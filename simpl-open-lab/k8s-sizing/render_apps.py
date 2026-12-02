@@ -28,6 +28,8 @@ def pull(repo, chart, ver):
     if not os.path.isdir(os.path.join(d, chart)):
         os.makedirs(d, exist_ok=True)
         cmd = ["helm", "pull", "--untar", "-d", d, "--version", str(ver)]
+        if not repo.startswith(("http://", "https://", "oci://")):   # Argo CD treats a scheme-less repo as OCI
+            repo = "oci://" + repo
         cmd += [f"{repo}/{chart}"] if repo.startswith("oci://") else ["--repo", repo, chart]
         r = run(cmd)
         if r.returncode and "charts.bitnami.com" in repo:   # Bitnami moved its charts to OCI
@@ -65,7 +67,7 @@ while apps:
         if not s or not s.get("chart"):
             continue
         name = s.get("chart"); helm = s.get("helm") or {}
-        rel = helm.get("releaseName") or name
+        rel = helm.get("releaseName") or app["metadata"].get("name") or name  # Argo CD default: the Application name
         cdir = pull(s["repoURL"], name, s.get("targetRevision"))
         if not cdir:
             rows.append({"app": app["metadata"].get("name"), "chart": name, "error": "pull failed"}); continue
