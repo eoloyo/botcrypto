@@ -75,3 +75,33 @@ avoid tearing down the running cluster mid-install.
 The post-renderer `pr.sh` (-> inject-runsc.py) stamps `runtimeClassName: runsc`
 and `imagePullPolicy: IfNotPresent` on every workload, which is what lets the
 side-loaded images be used without a registry round-trip.
+
+## Blocker 4 — the post-renderer can't reach helm hooks or system pods
+runc **cannot create any pod sandbox** in this nested environment, so every pod
+needs `runtimeClassName: runsc`. The post-renderer only stamps the workloads it
+renders — it does **not** touch:
+- k3s's own system pods (coredns, local-path-provisioner) → they sat `Pending`;
+- helm **pre-install hook Jobs** (e.g. `argocd-redis-secret-init`) → created
+  with runc → `FailedCreatePodSandBox: runc create failed: can't get final
+  child's PID from pipe: EOF`, which **blocks the whole argocd install** behind
+  the hook.
+
+Fix — make **runsc the default runtime** in containerd so nothing depends on
+the per-workload stamp. The base k3s template emits
+`[plugins."io.containerd.grpc.v1.cri".containerd]` **without**
+`default_runtime_name`, and you can't re-declare that table in the `.tmpl`
+(TOML "duplicated tables"). So instead of templating, make the `.tmpl` the
+full **rendered** config with the key added (it has no `{{ }}` directives, so
+k3s reproduces it verbatim):
+```
+# in the running container, add the key to the rendered config:
+sed -i 's|^\[plugins."io.containerd.grpc.v1.cri".containerd\]|&\n  default_runtime_name = "runsc"|' \
+  /var/lib/rancher/k3s/agent/etc/containerd/config.toml
+# copy that rendered file out to the host-mounted tmpl, then restart:
+docker cp k3s-gvisor:/var/lib/rancher/k3s/agent/etc/containerd/config.toml \
+  simpl-open-lab/k8s-gvisor/config/config.toml.tmpl
+docker restart k3s-gvisor
+```
+The old templated version is kept as `config.toml.tmpl.templated.bak`. After
+this, coredns/local-path and all helm hooks run under gVisor with no stamping
+needed (the post-renderer is still useful for `imagePullPolicy: IfNotPresent`).
