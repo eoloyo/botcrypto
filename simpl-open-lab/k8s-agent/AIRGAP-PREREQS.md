@@ -105,3 +105,66 @@ docker restart k3s-gvisor
 The old templated version is kept as `config.toml.tmpl.templated.bak`. After
 this, coredns/local-path and all helm hooks run under gVisor with no stamping
 needed (the post-renderer is still useful for `imagePullPolicy: IfNotPresent`).
+
+---
+
+# Part 2 — deploying Common Components (the ma3u app-of-apps) offline
+
+`common_components:4.1.1` is a 4 KB **app-of-apps**: it only emits ArgoCD
+Application CRs (openbao, vswh, main) that in turn pull ~10 helm charts + a git
+repo and ~25 images from code.europa.eu, openbao.github.io, ghcr.io, quay.io,
+zalando, elastic, Docker Hub. To run it offline we had to:
+
+## argocd-repo-server needs the proxy CA
+Pods get **direct** TCP egress, but a transparent MITM proxy terminates all
+443 and only the host trusts its CA — so repo-server's `helm pull` / `git`
+fail `x509: unknown authority`. Fix: configmap of `/root/.ccr/ca-bundle.crt`
+mounted into repo-server with `SSL_CERT_FILE` + `GIT_SSL_CAINFO` pointing at
+it. (One CA suffices because the proxy fronts every host.)
+
+## The Application has no auto-sync
+ma3u's `10-common.yaml` has no `syncPolicy`. Patch in
+`syncPolicy.automated{prune,selfHeal}` + `CreateNamespace=true` or it sits
+`OutOfSync`.
+
+## Blocker 5 — images on a non-standard registry port are unreachable
+`job-tools:1.0.0` lives on `code.europa.eu:4567` (GitLab container registry).
+The agent proxy **does not support non-443 HTTPS ports** (by design), so it
+can't be pulled at all. It's used in one openbao-config init container that
+only needs `openssl`+`kubectl`, so we built a drop-in substitute
+(`job-tools-sub/Dockerfile`: `alpine/kubectl` + `apk add openssl bash jq curl`)
+and imported it under the exact name. **Finding:** a real hardened/air-gapped
+Simpl deploy must mirror the :4567 GitLab registry; it is not reachable over
+standard 443 egress.
+
+## Blocker 6 — Docker Hub anonymous rate limits (HTTP 429)
+busybox / curlimages/curl / nginx hit `429 Too Many Requests`. Pull the same
+images from a 443 mirror (quay.io, public.ecr.aws) and retag to the Hub name.
+
+## Blocker 7 — ReadWriteMany PVCs never bind (no RWX provisioner)
+`init-bao-common-pvc` (and `apprise-...-state`) request **RWX**; local-path is
+RWO-only, so they stay `Pending` → openbao-init never runs → OpenBao stays
+`security barrier not initialized` → the whole secret chain stalls. ma3u's
+fix 11 recreates them on an `nfs` class; with no NFS we recreate them
+**RWO/local-path** (fine on a single node, where RWO allows multiple same-node
+pods). local-path is `WaitForFirstConsumer`, so they bind when the init pod
+schedules.
+
+## Blocker 8 — ma3u's lab fixes all require Kubernetes 1.36
+`03-trust.yaml` (local-CA trust injection), `12-cap-requests.yaml` (cap mem/cpu
+requests), `20-single-node-affinity.yaml` (drop openbao-injector anti-affinity)
+are all `MutatingAdmissionPolicy` (admissionregistration.k8s.io/v1) — **GA only
+in k8s 1.36**. This cluster is k3s 1.30, so none apply. They must be
+re-expressed as a mutating webhook (Kyverno) or by direct patching with
+selfHeal disabled. The single-node anti-affinity issue is benign (a 1/2
+"Degraded" injector still serves); request-capping and trust-injection need
+translation before the Authority backends (which do mutual HTTPS over
+`*.simpl.test`) will come up.
+
+**Bottom line on the "easy 32 GB laptop install":** it is real, but it leans on
+(a) open internet incl. the :4567 registry, (b) a laptop k8s new enough (1.36)
+for the MutatingAdmissionPolicy fixes, and (c) ~9 lab workaround scripts that
+cap requests, relax probes, tune JVM memory, fix PVCs and reset databases.
+Strip any of those — as a hardened/air-gapped/older-k8s deployment would — and
+each becomes a manual step. None of this is visible from the one-line
+"installed end-to-end on a 32 GB MacBook" claim.
