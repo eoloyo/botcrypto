@@ -161,6 +161,59 @@ selfHeal disabled. The single-node anti-affinity issue is benign (a 1/2
 translation before the Authority backends (which do mutual HTTPS over
 `*.simpl.test`) will come up.
 
+## Blocker 9 — the egress proxy MITMs *in-cluster* pod→ingress HTTPS
+The real keystone. openbao-config step `4-common-secrets` runs `bao` against
+`https://secrets.common.simpl.test` and failed `x509: unknown authority` even
+after the simpl-trust bundle (with simpl-ca) was injected. Reason: the
+sandbox's transparent egress proxy intercepts the pod's TLS to that name and
+presents its **own** cert (`issuer=O=Anthropic, CN=Egress Gateway SDS Issuing
+CA`), not the simpl-ca ingress cert. Two fixes together:
+1. **Trust the proxy CA inside the cluster** — ma3u's `03-trust.yaml` already
+   anticipated this with a `corporate-ca` source ("only needed behind
+   TLS-inspecting proxies, e.g. corporate SASE"), which we'd dropped. Recreate
+   it from `/root/.ccr/ca-bundle.crt` as secret `corporate-ca` in cert-manager
+   and add it as a Bundle source. After this the x509 error becomes
+   `403 Destination IP is in a private/reserved range` — progress: TLS now
+   verifies, but the proxy refuses the connection because…
+2. **Keep the traffic in-cluster** — `*.simpl.test` resolved to the fake
+   LoadBalancer IP `192.168.97.200`, which isn't a ClusterIP, so the packet
+   left the node and hit the egress proxy (which blocks private IPs). Repoint
+   coredns's `simpl.test` template at the **ingress-nginx ClusterIP** so the
+   traffic is handled in-cluster by kube-proxy and never reaches the egress
+   proxy. After both, `bao` reaches OpenBao (TLS verified; only auth remained)
+   and openbao-config runs to completion.
+
+This is a pure **sandbox artifact** (an egress proxy that MITMs and filters
+even node-internal 443). On a normal laptop/cluster, pod→ingress stays internal
+and sees the real simpl-ca cert, so neither fix is needed — another thing the
+"it just worked on my MacBook" claim never has to confront.
+
+## Kyverno translation of ma3u's 1.36 policies
+`kyverno-simpl-trust.yaml` (in this dir) is the k8s-1.30 replacement for
+`03-trust.yaml`: a Kyverno ClusterPolicy that mounts the `simpl-trust` bundle
+and sets SSL_CERT_FILE / REQUESTS_CA_BUNDLE / NODE_EXTRA_CA_CERTS /
+GIT_SSL_CAINFO / BAO_CACERT / VAULT_CACERT / JAVA_TOOL_OPTIONS on every
+container and initContainer in the simpl namespaces. Install Kyverno
+admission-controller-only (`backgroundController/cleanupController/
+reportsController/webhooksCleanup/policyReportsCleanup` all disabled) to keep
+the node light. **Critical gotcha:** set
+`pod-policies.kyverno.io/autogen-controllers: none` on the policy — otherwise
+Kyverno autogen also mutates Job/Deployment pod templates, and re-mutating an
+**immutable Job template** on every update wedges the resource (can't even
+clear a finalizer) and breaks argocd's server-side diff.
+
+## ArgoCD friction worth knowing
+- The chart sets `ServerSideApply=true` on the `common` app, which forces
+  server-side **diff**; a server-side-apply dry-run on an immutable Job
+  (apprise-loader) or a changed-immutable PVC throws a ComparisonError that
+  wedges the whole app. Disable it: `controller.diff.server.side=false` in
+  argocd-cmd-params-cm + restart the application-controller, and strip
+  `ServerSideApply` from the app's syncOptions (disable common-deployer
+  selfHeal first, or it restores it).
+- A single OutOfSync immutable PVC fails the whole sync (so PostSync hooks like
+  openbao-config never run). Add it to the app's `ignoreDifferences`
+  (`jqPathExpressions: [".spec"]`) so the sync succeeds and the hooks fire.
+
 **Bottom line on the "easy 32 GB laptop install":** it is real, but it leans on
 (a) open internet incl. the :4567 registry, (b) a laptop k8s new enough (1.36)
 for the MutatingAdmissionPolicy fixes, and (c) ~9 lab workaround scripts that

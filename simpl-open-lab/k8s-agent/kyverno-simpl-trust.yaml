@@ -1,0 +1,91 @@
+# k8s-1.30 translation of ma3u's 03-trust.yaml MutatingAdmissionPolicy (which needs 1.36).
+# Injects the trust-manager "simpl-trust" bundle into every pod in the simpl namespaces
+# and points every TLS client at it, so services trust the local simpl-ca (*.simpl.test).
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: simpl-inject-local-ca
+spec:
+  background: false
+  rules:
+    - name: inject-trust
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [common, common-vswh, authority, provider, consumer]
+      mutate:
+        patchStrategicMerge:
+          spec:
+            volumes:
+              - name: simpl-trust
+                configMap:
+                  name: simpl-trust
+                  optional: true
+    - name: inject-trust-containers
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [common, common-vswh, authority, provider, consumer]
+      mutate:
+        foreach:
+          - list: "request.object.spec.containers"
+            patchStrategicMerge:
+              spec:
+                containers:
+                  - name: "{{ element.name }}"
+                    volumeMounts:
+                      - name: simpl-trust
+                        mountPath: /etc/simpl-trust
+                        readOnly: true
+                    env:
+                      - name: SSL_CERT_FILE
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: REQUESTS_CA_BUNDLE
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: NODE_EXTRA_CA_CERTS
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: GIT_SSL_CAINFO
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: BAO_CACERT
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: VAULT_CACERT
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: JAVA_TOOL_OPTIONS
+                        value: "-Djavax.net.ssl.trustStore=/etc/simpl-trust/truststore.jks -Djavax.net.ssl.trustStorePassword=changeit"
+    - name: inject-trust-initcontainers
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [common, common-vswh, authority, provider, consumer]
+      preconditions:
+        all:
+          - key: "{{ request.object.spec.initContainers[] || `[]` | length(@) }}"
+            operator: GreaterThan
+            value: 0
+      mutate:
+        foreach:
+          - list: "request.object.spec.initContainers"
+            patchStrategicMerge:
+              spec:
+                initContainers:
+                  - name: "{{ element.name }}"
+                    volumeMounts:
+                      - name: simpl-trust
+                        mountPath: /etc/simpl-trust
+                        readOnly: true
+                    env:
+                      - name: SSL_CERT_FILE
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: REQUESTS_CA_BUNDLE
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: NODE_EXTRA_CA_CERTS
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: GIT_SSL_CAINFO
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: BAO_CACERT
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: VAULT_CACERT
+                        value: /etc/simpl-trust/ca-bundle.crt
