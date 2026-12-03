@@ -32,6 +32,11 @@ build_one() {
       || { echo "$n: yarn FAILED ($L)"; return 1; }
   fi
   local df=Dockerfile
+  # FE images are FROM dhi.io/nginx (Docker Hardened Images, subscription-only / unreachable here).
+  # Rewrite to a public nginx base pre-tagged nginx-fe-base:local (functionally equivalent for serving dist).
+  if grep -q '^FROM dhi.io/nginx' "$d/$df" 2>/dev/null; then
+    sed 's#^FROM dhi.io/nginx:[^ ]*#FROM nginx-fe-base:local#' "$d/$df" > "$d/Dockerfile.lab"; df=Dockerfile.lab
+  fi
   if [ "$n" = ejbca-preconfig ]; then
     # the kubectl the Dockerfile downloads (the *latest* stable release): dl.k8s.io is not reliably reachable through the sandbox
     # proxy, so take the binary from the ejbca-preconfig image already in the cluster when there is one
