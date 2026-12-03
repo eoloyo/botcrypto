@@ -266,10 +266,124 @@ config (`kubectl get --raw /api/v1/nodes/<node>/proxy/configz` →
 `imageGCHighThresholdPercent: 100`), not `/proc/1/cmdline` (config.yaml args are
 parsed internally, not re-exec'd, so they don't appear there).
 
+## Blocker 13 — Redis (Lettuce) 500 ms init timeout vs gVisor cold-start handshake
+
+`authentication-provider-be` and `users-roles-be` crash-loop at
+`redisKeyValueAdapter` start with
+`RedisConnectionException: Unable to connect to redis-master.authority.svc.cluster.local/<unresolved>:6379`
+→ `RedisCommandTimeoutException: Connection initialization timed out after 500
+millisecond(s)`. The image hard-codes a 500 ms Lettuce connection-init timeout.
+`redis-cli` to the same Service succeeds (PONG), so the server, password
+(`redis-secrets#redis`) and ACL are fine — the failure is purely that a cold JVM
+under gVisor takes longer than 500 ms to do DNS + TCP + AUTH + HELLO on the very
+first connection (note the `<unresolved>` host). Fix without rebuilding: point
+the client at the Service **ClusterIP** so the handshake carries no DNS leg, and
+raise the Spring timeouts:
+
+```
+kubectl set env deploy/<be> -n authority \
+  SPRING_DATA_REDIS_HOST=<redis-master ClusterIP> \
+  SPRING_DATA_REDIS_TIMEOUT=15s SPRING_DATA_REDIS_CONNECT_TIMEOUT=15s
+```
+
+The env var overrides the chart's `spring.data.redis.host` (a DNS name) and the
+yaml `password: admin` placeholder. "Easy install" on bare Docker Desktop never
+hits this because the handshake there is sub-millisecond.
+
+## Blocker 14 — in-cluster `*.simpl.test` ingress FQDNs do not resolve
+
+`users-roles-be`'s liquibase bootstrap calls Keycloak through the **public
+ingress hostname** `https://authority.be.authority.simpl.test` and dies with
+`UnknownHostException: Name does not resolve`. The charts assume every component
+reaches every other one via the ingress FQDN, which on a laptop resolves through
+the host's `/etc/hosts`/dnsmasq — but **pods** use CoreDNS, which knows nothing
+about `simpl.test`. Fix: add a CoreDNS zone that maps the ingress FQDNs to the
+ingress-controller ClusterIP (k3s imports `/etc/coredns/custom/*.server`):
+
+```yaml
+# configmap coredns-custom -n kube-system, key simpl.server
+simpl.test:53 {
+    hosts {
+        <ingress-nginx ClusterIP> authority.be.authority.simpl.test authority.fe.authority.simpl.test \
+            kafka-bootstrap.common.simpl.test kafka0.common.simpl.test \
+            mailpit.common.simpl.test secrets.common.simpl.test
+        fallthrough
+    }
+    forward . /etc/resolv.conf
+}
+```
+
+then `kubectl rollout restart deploy/coredns -n kube-system`.
+
+## Blocker 15 — trust-store injection is inconsistent across workloads → PKIX
+
+With Blocker 14 fixed, `users-roles-be` then fails the same Keycloak call with
+`PKIX path building failed: unable to find valid certification path` even though
+the ingress cert is signed by the in-cluster `Simpl-Open Local Root CA` and that
+root **is** present in the mounted `simpl-trust` bundle (both `ca-bundle.crt` and
+`truststore.jks`, 162 entries). Root cause: the JVM never looks at that
+truststore — this pod's effective `JAVA_TOOL_OPTIONS` was only
+`-XX:-UseBASE64Intrinsics` (a gVisor workaround), i.e. the trust-manager /
+admission injection that set `-Djavax.net.ssl.trustStore=...` landed on some
+backends (e.g. `authentication-provider-be`) but **not** this one, so it fell
+back to the stock JDK `cacerts` (public CAs only). This is the admission-webhook
+unreliability of Blocker 9/the nested env showing up as a *partial* mutation.
+Fix per-workload:
+
+```
+kubectl set env deploy/users-roles-be -n authority \
+  JAVA_TOOL_OPTIONS='-XX:-UseBASE64Intrinsics -Djavax.net.ssl.trustStore=/etc/simpl-trust/truststore.jks -Djavax.net.ssl.trustStorePassword=changeit'
+```
+
+(the `simpl-trust` volume is already mounted; only the JVM flag was missing).
+
+## Blocker 16 — EJBCA / WildFly auto-sizes `-Xmx` to ~95 % of node RAM → OOM
+
+The EJBCA pod ships **no** resource requests/limits, and its `start.sh` computes
+the heap from total machine memory (`/proc/meminfo`), so on the lab node it chose
+`-Xmx15751m` on a 16 GB node — the JVM alone exceeds node RAM and is OOM-killed
+(`Killed`, exit 137) before `ejbca.ear` deploys, taking `identity-provider-be`
+(which mounts the yet-to-be-created `ejbca-rest-api-secret`) down with it. The
+script skips its auto-sizing entirely when `JAVA_OPTS_CUSTOM` is already set, so:
+
+```
+kubectl set env deploy/ejbca-community-helm -n authority --containers='*' \
+  JAVA_OPTS_CUSTOM='-Xms128m -Xmx2560m -Xss256k -XX:MetaspaceSize=160m -XX:MaxMetaspaceSize=256m -XX:+UseParallelGC -XX:+ExitOnOutOfMemoryError -Djava.net.preferIPv4Stack=true'
+```
+
+(set it on **both** the `ejbca-init` and main container — the init container runs
+the same WildFly to bootstrap the CAs).
+
+## Blocker 17 — CPU oversubscription aborts WildFly boot (`TimeoutException`)
+
+Even with the heap capped, EJBCA's WildFly boot rolled back with
+`WFLYCTL0190 ... java.util.concurrent.TimeoutException` on `add-deployer-chains`
+/ `boottime-controller-initializer-step`, then the JVM was killed. Cause is not
+memory (7 GB free) but **CPU**: with keycloak + 6 Spring-Boot JVMs + EJBCA all
+booting on a 4-vCPU node under gVisor, `loadavg` sat at **20–50** and WildFly's
+default 300 s boot-step timeout expired. Fix: give boot steps headroom and cut
+concurrent load:
+
+```
+# add to JAVA_OPTS_CUSTOM:
+-Djboss.as.management.blocking.timeout=1800 -Dorg.jboss.as.server.bootstrap.timeout=1800
+# and temporarily scale down the non-PKI common stack while EJBCA bootstraps:
+kubectl scale -n common deploy/strimzi-cluster-operator deploy/apprise-notification-apprise \
+  deploy/kafka-entity-operator --replicas=0
+```
+
+EJBCA then reaches `ejbca.ear.deployed` → `super admin ready` → runs its CA /
+REST bootstrap. This is the clearest refutation of "runs on a laptop": the
+bottleneck is **cores**, not the 32 GB of RAM the claim advertises.
+
 **Bottom line on the "easy 32 GB laptop install":** it is real, but it leans on
 (a) open internet incl. the :4567 registry, (b) a laptop k8s new enough (1.36)
-for the MutatingAdmissionPolicy fixes, and (c) ~9 lab workaround scripts that
-cap requests, relax probes, tune JVM memory, fix PVCs and reset databases.
-Strip any of those — as a hardened/air-gapped/older-k8s deployment would — and
-each becomes a manual step. None of this is visible from the one-line
-"installed end-to-end on a 32 GB MacBook" claim.
+for the MutatingAdmissionPolicy fixes, (c) host-level `*.simpl.test` DNS and
+sub-ms localhost networking (Blockers 13–14), (d) admission webhooks that
+actually fire so trust/secret/JVM mutations are applied uniformly (Blocker 15),
+and (e) spare CPU — the full stack wants far more than 4 cores to boot the JVMs
+concurrently (Blockers 16–17), plus ~9 lab workaround scripts that cap requests,
+relax probes, tune JVM memory, fix PVCs and reset databases. Strip any of those
+— as a hardened/air-gapped/older-k8s/constrained-CPU deployment would — and each
+becomes a manual step. None of this is visible from the one-line "installed
+end-to-end on a 32 GB MacBook" claim.

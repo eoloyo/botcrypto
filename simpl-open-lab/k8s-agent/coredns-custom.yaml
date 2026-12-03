@@ -1,0 +1,32 @@
+# Blocker 14 fix: make the public *.simpl.test ingress FQDNs resolvable INSIDE the
+# cluster. The charts have components call each other via the ingress hostname,
+# which on a laptop resolves through the host's /etc/hosts — but pods use CoreDNS,
+# which has no knowledge of simpl.test. k3s imports /etc/coredns/custom/*.server
+# as additional server blocks; this adds a simpl.test zone whose hosts plugin
+# maps every ingress FQDN to the ingress-nginx controller's ClusterIP.
+#
+#   Replace 10.43.6.208 with:  kubectl get svc ingress-nginx-controller \
+#       -n ingress-nginx -o jsonpath='{.spec.clusterIP}'
+#   Apply, then:  kubectl rollout restart deploy/coredns -n kube-system
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  simpl.server: |
+    simpl.test:53 {
+        errors
+        hosts {
+            10.43.6.208 authority.be.authority.simpl.test
+            10.43.6.208 authority.fe.authority.simpl.test
+            10.43.6.208 kafka-bootstrap.common.simpl.test
+            10.43.6.208 kafka0.common.simpl.test
+            10.43.6.208 mailpit.common.simpl.test
+            10.43.6.208 secrets.common.simpl.test
+            ttl 60
+            fallthrough
+        }
+        forward . /etc/resolv.conf
+        cache 30
+    }
