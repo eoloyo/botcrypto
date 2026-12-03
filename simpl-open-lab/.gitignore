@@ -12,3 +12,6 @@ src/
 # Redis dump written by redis-server at runtime
 *.rdb
 __pycache__/
+
+# Private security/architecture review findings — NEVER commit/push (authorized private lab review)
+PRIVATE-findings/
