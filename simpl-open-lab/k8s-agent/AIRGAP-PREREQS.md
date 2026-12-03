@@ -376,14 +376,66 @@ EJBCA then reaches `ejbca.ear.deployed` → `super admin ready` → runs its CA 
 REST bootstrap. This is the clearest refutation of "runs on a laptop": the
 bottleneck is **cores**, not the 32 GB of RAM the claim advertises.
 
+## Blocker 18 — Authority self-onboarding dead-ends at credential activation
+
+With every pod Ready, the Authority still isn't usable until it onboards
+*itself*: the `initialization-authority` Job drives the tier-1 API to mint the
+Authority's own participant credential, and `tier2-proxy` refuses to start until
+`GET /tier1/v2/credentials/active` returns 200. Observing that Job end-to-end
+surfaced the real onboarding flow and its failure:
+
+```
+POST authn  /tier1/v2/keypairs                      201  (generate keypair)
+PUT  authn  /tier1/v2/identity/dataspace            200
+POST authn  /tier1/v2/keypairs/{id}/csr             200  (CSR)
+POST idp    /tier1/v2/participants                   201  (create participant)
+PUT  idp    /tier1/v2/participants/{id}/csr          201
+POST idp    /tier1/v2/participants/{id}/credentials  200  (EJBCA issues cert, status VALID)
+POST authn  /tier1/v2/credentials                    400  <-- "credential is not valid, status is UNKNOWN"
+```
+
+EJBCA issues a perfectly valid cert chain (`OnBoardingCA`→`SimplCA`), but the
+final *activation* on authn-provider rejects it. Root cause in the authn-provider
+log: credential validation finds the trusted/trustor-authority lists empty and
+falls back to fetching the issuing CA cert over HTTPS —
+`Error retrieving certificate from https://authority.be.authority.simpl.test/ca/OnBoardingCA
+(certificate_unknown) PKIX path building failed`. That is **Blocker 15 again**:
+authn-provider's JVM had only `-XX:-UseBASE64Intrinsics`, no
+`-Djavax.net.ssl.trustStore`, so its outbound TLS to the ingress didn't trust the
+Simpl root. Applying the truststore flag to `authentication-provider-be` and
+re-running the Job makes every step return 2xx, `credentials/active` flip to 200,
+and `tier2-proxy`/`tier2-gateway` start — **a fully onboarded Authority (17/17
+Ready)**.
+
+Two aggravating traps while recovering this:
+- **Not idempotent / split state.** State lives in two DBs (authn `keypair`/
+  `credential`, idp `participant`/`credential`). A partial failure leaves a
+  keypair/participant behind; retries then hit `409 Unique constraint
+  keypair_v2_name_key` or `409 Authority already initialized`, and there is **no
+  participant DELETE API** (`405`), so recovery needs direct SQL on
+  `authority_authenticationprovider` (delete `private_key`→`keypair`) and
+  `authority_identityprovider` (delete `credential`→`participant`).
+- **ArgoCD recreates the hook Job on every sync**, so 4 copies ran concurrently
+  and raced on the unique keypair name. Suspend duplicates
+  (`kubectl patch job … -p '{"spec":{"suspend":true}}'`) and run exactly one.
+
 **Bottom line on the "easy 32 GB laptop install":** it is real, but it leans on
 (a) open internet incl. the :4567 registry, (b) a laptop k8s new enough (1.36)
 for the MutatingAdmissionPolicy fixes, (c) host-level `*.simpl.test` DNS and
 sub-ms localhost networking (Blockers 13–14), (d) admission webhooks that
 actually fire so trust/secret/JVM mutations are applied uniformly (Blocker 15),
 and (e) spare CPU — the full stack wants far more than 4 cores to boot the JVMs
-concurrently (Blockers 16–17), plus ~9 lab workaround scripts that cap requests,
-relax probes, tune JVM memory, fix PVCs and reset databases. Strip any of those
-— as a hardened/air-gapped/older-k8s/constrained-CPU deployment would — and each
-becomes a manual step. None of this is visible from the one-line "installed
-end-to-end on a 32 GB MacBook" claim.
+concurrently (Blockers 16–17), plus (f) a credential-activation path whose TLS
+trust and idempotency happen to work on the laptop (Blocker 18), plus ~9 lab
+workaround scripts that cap requests, relax probes, tune JVM memory, fix PVCs and
+reset databases. Strip any of those — as a hardened/air-gapped/older-k8s/
+constrained-CPU deployment would — and each becomes a manual step. None of this
+is visible from the one-line "installed end-to-end on a 32 GB MacBook" claim.
+
+**Outcome in this sandbox:** after working through Blockers 1–18 the full
+Common + Authority stack reached **17/17 Ready**, the Authority completed its
+self-onboarding (`credentials/active` = 200, a VALID credential issued by the
+local `OnBoardingCA`/`SimplCA` chain, valid to 2028), and the tier-2
+participant-facing proxy/gateway came up — i.e. the "easy install" is reproducible
+on a hardened k3s-gVisor host, but only after ~18 distinct manual interventions
+that the one-line claim hides.
