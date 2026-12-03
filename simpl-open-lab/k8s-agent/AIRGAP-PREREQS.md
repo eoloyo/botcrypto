@@ -214,6 +214,58 @@ clear a finalizer) and breaks argocd's server-side diff.
   openbao-config never run). Add it to the app's `ignoreDifferences`
   (`jqPathExpressions: [".spec"]`) so the sync succeeds and the hooks fire.
 
+## Blocker 10 — every image is `imagePullPolicy: Always` (air-gap deadlock)
+
+Effectively every container and initContainer in the Simpl charts sets
+`imagePullPolicy: Always`. Side-loading images into the node's containerd
+(`docker save | ctr -n k8s.io images import -`) is not enough: with `Always`,
+kubelet does a registry HEAD against `code.europa.eu:4567` on **every** pod
+start, which is unreachable offline → `ErrImagePull` → `ImagePullBackOff`, and
+the locally-present image is never used. Symptom is confusing because
+`ctr images ls` shows the image right there while the pod reports it can't pull.
+Fix (kyverno-image-pullpolicy.yaml): a Kyverno ClusterPolicy that rewrites
+`imagePullPolicy: IfNotPresent` on all containers/initContainers in the simpl
+namespaces, so imported images are used as-is. (`autogen-controllers=none`, same
+reason as the trust policy — immutable Job templates must not be autogen-mutated.)
+Then delete the stuck pods once so their replacements are mutated.
+
+## Blocker 11 — curl initContainers ignore `SSL_CERT_FILE`
+
+keycloak's `init-spi` (and other `curlimages/curl` initContainers) download SPI
+jars over HTTPS, which the egress proxy MITMs. Injecting `SSL_CERT_FILE` (as the
+trust policy did for OpenSSL/Python/Node) is *not* enough for curl: the
+`curlimages/curl` binary is built with a compiled-in CA path
+(`--with-ca-bundle=...`), and curl only falls back to OpenSSL's `SSL_CERT_FILE`
+when no build-time bundle is set. So curl kept failing with "self-signed
+certificate in certificate chain" against the proxy CA despite `SSL_CERT_FILE`
+being present. Fix: add `CURL_CA_BUNDLE=/etc/simpl-trust/ca-bundle.crt` to the
+trust-injection env (kyverno-simpl-trust.yaml) — curl always honors that one.
+After recreating keycloak-0, `init-spi` completed and the pod reached Running.
+
+## Blocker 12 — kubelet image GC deletes side-loaded images
+
+In this nested-overlay setup cadvisor miscomputes imagefs, and kubelet's image
+garbage collector fires ("attempted to free 15 GB, found 40 MB eligible"),
+deleting every imported image **not currently referenced by a running pod** —
+which is exactly the freshly-built ones whose pods are still stuck pulling
+(see Blocker 10). A whole build cycle of 14 images can vanish. Because image GC
+only spares in-use images and the pods can't start until the images exist, it is
+a deadlock. Fix: disable image GC by setting a 100% high threshold. k3s reads
+`/etc/rancher/k3s/config.yaml` at startup and *merges* `kubelet-arg` list values
+with the container's CLI args, so inside the k3s container:
+
+```yaml
+# /etc/rancher/k3s/config.yaml
+kubelet-arg:
+  - "image-gc-high-threshold=100"
+  - "image-gc-low-threshold=99"
+```
+
+then `docker restart k3s-gvisor`. Verify it took effect via the live kubelet
+config (`kubectl get --raw /api/v1/nodes/<node>/proxy/configz` →
+`imageGCHighThresholdPercent: 100`), not `/proc/1/cmdline` (config.yaml args are
+parsed internally, not re-exec'd, so they don't appear there).
+
 **Bottom line on the "easy 32 GB laptop install":** it is real, but it leans on
 (a) open internet incl. the :4567 registry, (b) a laptop k8s new enough (1.36)
 for the MutatingAdmissionPolicy fixes, and (c) ~9 lab workaround scripts that

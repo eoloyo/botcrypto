@@ -42,6 +42,12 @@ spec:
                     env:
                       - name: SSL_CERT_FILE
                         value: /etc/simpl-trust/ca-bundle.crt
+                      # curlimages/curl (used by keycloak init-spi and others) is built with a
+                      # compiled-in CA path, which disables OpenSSL's SSL_CERT_FILE fallback; curl
+                      # only reliably honors CURL_CA_BUNDLE. Without it: "self-signed certificate
+                      # in certificate chain" against the egress proxy's MITM CA.
+                      - name: CURL_CA_BUNDLE
+                        value: /etc/simpl-trust/ca-bundle.crt
                       - name: REQUESTS_CA_BUNDLE
                         value: /etc/simpl-trust/ca-bundle.crt
                       - name: NODE_EXTRA_CA_CERTS
@@ -78,6 +84,8 @@ spec:
                         readOnly: true
                     env:
                       - name: SSL_CERT_FILE
+                        value: /etc/simpl-trust/ca-bundle.crt
+                      - name: CURL_CA_BUNDLE
                         value: /etc/simpl-trust/ca-bundle.crt
                       - name: REQUESTS_CA_BUNDLE
                         value: /etc/simpl-trust/ca-bundle.crt
