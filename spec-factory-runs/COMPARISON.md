@@ -10,6 +10,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | Code writer | API (582) | Database down (15) | UI (71) | Total (668) |
 |---|---|---|---|---|
 | Claude, Barry's run 14 | 581 | 15 | 68 | **664 (99.4%)** |
+| Claude Sonnet 5.5 (high, Claude plan, helpers pinned to Sonnet) | 581 | 15 | 68 | **664 (99.4%)** |
 | Claude Haiku 5.5 (high, Claude plan, helpers pinned to Haiku) | 574 | 15 | 62 | **651 (97.5%)** |
 | DeepSeek V4.1 Flash (high effort) | 568 | 15 | 60 | **643 (96.3%)** |
 | MiMo V2.6 Flash (high) | 556 | 15 | 38 | **609 (91.2%)** |
@@ -86,6 +87,16 @@ unreachable its backend correctly answers 503, so the wait never ends. Run once 
 Its API failures are spread over many features (external vocabularies 24, search 15, create 14; wrong status codes such
 as 400 for 413 or 405). Its UI is weak too (3 of 71), mostly for the same missing controls as Qwen's and Hy's.
 
+Claude Sonnet 5.5 ran the same way as Haiku (Claude Code on the user's Claude plan, helper agents pinned to Sonnet; all
+1,319 model entries in its transcripts are Sonnet 5.5) and tied Claude's own run 14 at 664 of 668. It spent the 5-hour
+window much faster than Haiku (about 20-25 minutes of work per window, against about an hour), so it ran in four sittings
+over about 8.5 hours of wall time for about 115 minutes of agent time; one sitting was cut by a container restart and the
+next agent finished from the files on disk. It delivered all seven documents and scripts, ran its own backup/restore round
+trip, a 5-minute load test and before/after security scans, and passed every database-down scenario. Its 4 failures:
+1 API edge case (a bad percent-encoding problem lists issues, the same failure as Haiku), and 3 in the UI: the keyboard
+focus after opening the row actions menu, and the external-vocabularies table (a row's Download action not found when
+paging, and the Remove action that depends on it).
+
 Claude Haiku 5.5 ran in Claude Code on the user's own Claude plan (the same account as the orchestrating session),
 paced by the plan's meters: paused at 90% of the 5-hour window and resumed after the reset, with a stop at 30% of the
 week. A first try was discarded: Haiku handed the UI to a Sonnet helper agent and the backend to an Opus helper, so
@@ -114,6 +125,7 @@ suite expects more often than the other models do.
 | MiniMax M3.1 Flash (NVIDIA API) | about 17.6 h (2 sittings), mostly waiting for NVIDIA's free tier | 1,186 | 292 M (cache not reported) | 981 k | none (NVIDIA API) |
 | Nemotron 3 Ultra, Deep Agents Code | about 2.5 h of agent time (4 attempts) | 485 answers (272 refusals retried) | not reported | about 3 MB streamed | none (NVIDIA API) |
 | Hy4 Flash (OpenCode Go) | 55 min (1 sitting) | 313 | 73 M (72 M from cache) | 168 k | about 0.3% of the OpenCode month (estimated from token prices) |
+| Claude Sonnet 5.5 (Claude plan) | about 115 min (4 sittings over 8.5 h: three pauses at the 5-hour limit, one container restart) | 478 | 79 M (78 M from cache) | 676 k | about 14 points of the weekly meter and about 2.5 five-hour windows; about $18 at API list prices ($2/$10 per M tokens, cache reads $0.10) |
 | Claude Haiku 5.5 (Claude plan) | about 105 min (2 sittings: paused at the 5-hour limit, resumed after the reset) | 620 | 107 M (105 M from cache) | 1.05 M | about 5 points of the weekly meter and about 65 points of 5-hour windows (incl. light use by the orchestrating session); about $8 at API list prices (78% of requests above 100k tokens, billed at 5x) |
 
 The first four runs delivered all seven required documents and scripts: TRACEABILITY, REUSE, QUALITY, DEVIATIONS,
@@ -129,7 +141,9 @@ it used a full 5-hour session window in 24 minutes.
 
 ## Conclusions
 
-0. **Claude Haiku 5.5 scored highest after Claude (97.5%)**, with no deployment bug, for about $8 at list price;
+0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a
+   5-hour window in about 20-25 minutes, so a build takes several windows.
+   **Claude Haiku 5.5 came next (97.5%)**, with no deployment bug, for about $8 at list price;
    on a Claude subscription its limit is the 5-hour window (about an hour of this work per window), not money.
 1. **DeepSeek V4.1 Flash is the clear choice among the non-Claude models:** 96% of the score Claude reached, all database-down scenarios passed,
    UI close behind, and about 3% of a week's allowance for a complete application.
@@ -154,4 +168,4 @@ it used a full 5-hour session window in 24 minutes.
   plan's 5x price above 100k tokens of context, it used about 18% of the OpenCode month. Gemini 4 Argon was stopped
   after 14 requests for the same reason (10% of the month).
 - Run directories: ~/src/spec-factory-runs/simpl-open-vocabulary-manager-{mistral1,dsflash1,glmflash1,mimoflash1,mistral2,hyflash1,qwenflash1,minimaxnv1},
-  and haikucc1 (the discarded mixed-model try is in _haikucc1-mixed-sonnet-opus-helpers), each with judge-results.json (GLM's includes the re-check under "rejudge_2026-12-04", Mistral high's under "rejudge_2026-12-05").
+  haikucc1 and sonnetcc1 (the discarded mixed-model try is in _haikucc1-mixed-sonnet-opus-helpers), each with judge-results.json (GLM's includes the re-check under "rejudge_2026-12-04", Mistral high's under "rejudge_2026-12-05").
