@@ -271,6 +271,96 @@ Notes:
   MiniMax's image build; the stacks were then started with a clean environment, as the factory does. The builds that started
   under the first script were not affected in a way that showed (same patterns as under Claude's suite), but were not re-run.
 
+## Patterns across the builds (7 December 2026)
+
+### Held-out repair: the honest test of "cheap model writes, cheap model repairs"
+
+The three repairs above (667) were steered by the failure list of the suite that then judged them. A clean test:
+DeepSeek repairs its build from the failures of DeepSeek's own suite (17 scenarios), and Claude's suite, which the
+repairer never saw, judges the result.
+
+| DeepSeek build | Claude suite (held out) | DeepSeek suite (drove the repair) |
+|---|---|---|
+| as built | 643 (API 568, store-down 15, UI 60) | 278 |
+| repaired from DeepSeek's suite | **648** (API 574, store-down 15, UI 59) | **293 (100%)** |
+| repaired from Claude's suite (for comparison) | 667 | 283 |
+
+The repair is perfect on the suite that drove it and gains only 5 points on the held-out one (50 minutes, about 1% of the
+Ollama week). The jump to 667 came mostly from the judge's own list. A repair loop fits whatever suite drives it, so the
+quality of a cheap pipeline is set by its own acceptance suite, not by the repairer. DeepSeek's suite lacks most of the
+edge rules that Claude's suite checks (see the hardest scenarios below).
+
+### Where the points are lost
+
+Pass rate (%) per area of Claude's suite (API areas from each build's report; store-down and UI as officially scored):
+
+| Area (API suite) | scenarios | Sonnet | Haiku | DeepSeek | MiMo | Qwen | GLM | Vibe | MiniMax | Hy4 | Mistral-hi | Mistral-lo |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| access_control | 96 | 100 | 97 | 98 | 95 | 98 | 98 | 70 | 91 | 50 | 49 | 17 |
+| vocabulary_read | 94 | 100 | 100 | 100 | 98 | 100 | 98 | 83 | 95 | 85 | 68 | 22 |
+| external_vocabularies | 67 | 100 | 100 | 99 | 96 | 100 | 93 | 78 | 64 | 3 | 24 | 25 |
+| vocabulary_list_query | 56 | 100 | 100 | 100 | 100 | 100 | 100 | 91 | 91 | 88 | 68 | 41 |
+| vocabulary_create | 55 | 100 | 100 | 95 | 95 | 98 | 96 | 82 | 75 | 91 | 84 | 49 |
+| search | 54 | 100 | 100 | 100 | 100 | 100 | 81 | 81 | 72 | 52 | 78 | 44 |
+| status_change | 45 | 100 | 100 | 100 | 100 | 100 | 96 | 82 | 91 | 96 | 62 | 76 |
+| vocabulary_version_create | 44 | 100 | 100 | 91 | 93 | 100 | 100 | 86 | 80 | 89 | 32 | 9 |
+| references | 33 | 100 | 100 | 100 | 100 | 100 | 85 | 82 | 73 | 58 | 15 | 55 |
+| validation | 28 | 100 | 93 | 93 | 75 | 100 | 61 | 71 | 89 | 79 | 79 | 75 |
+| http_rules | 7 | 86 | 71 | 71 | 57 | 57 | 57 | 57 | 57 | 57 | 57 | 43 |
+| health | 3 | 100 | 67 | 100 | 100 | 100 | 100 | 67 | 100 | 100 | 100 | 100 |
+| store-down (15, official) | 15 | 100 | 100 | 100 | 100 | 0 | 0 | 100 | 0 | 93 | 0 | 20 |
+| UI (71, official) | 71 | 96 | 87 | 85 | 54 | 1 | 0 | 18 | 4 | 8 | 15 | 0 |
+
+
+- The six best builds are at or near 100% in every API area. Below them, losses spread across all areas.
+- The big differences are store-down and UI: deployment bugs zero store-down for Qwen, GLM, MiniMax and Mistral high,
+  and the UI separates Sonnet, Haiku and DeepSeek (85-96%) from everyone else (0-54%).
+- Qwen and GLM write an API as good as the best (98-100% in most areas) and lose 90-125 points on deployment and UI.
+
+### The hardest scenarios
+
+Of 582 API scenarios, 472 fail in at least one of the 11 builds, but most failures are scattered (173 fail in one build only).
+Seven scenarios fail in 8 to 11 builds:
+
+| Builds failing (of 11) | Scenario | Decision |
+|---|---|---|
+| 11 | A query with bad percent-encoding gets 400 badRequest without issues | D158 |
+| 10 | TRACE on a declared path gets 405 with Allow | D166, D178 |
+| 10 | Headers that are too large get 431 as problem+json | D158, D178 |
+| 9 | S2 with a labelled blank node writes the label from the file | D199 |
+| 9 | S2 with an anonymous blank node writes [] | D199 |
+| 8 | A path with an encoded slash is refused before the token check | D67, D158 |
+| 8 | A URL that is too long gets 414 as problem+json | D158, D178 |
+
+Five of the seven are answers the web server or proxy gives before any application code runs (Tomcat, nginx). The
+models leave the framework's defaults, which differ from the decisions. Even Sonnet fails the first. These are good
+candidates for spec feedback: either make them explicit build requirements with an example, or check them in a smoke test
+the code writer must pass. Lateness of a decision alone does not explain difficulty (hard scenarios cite decisions numbered
+71 on average, against 61 for all scenarios, and are no more often refinements).
+
+### Where the code writers spend their effort
+
+Tool calls of each code writer (step 50), from the transcripts. "Write/edit" counts file writes, including writes through
+the shell; "other shell" is mostly reading files with grep, sed and cat. Wall time includes pauses and restarts.
+
+| Writer | tool calls | write/edit | read/search | docker/stack | maven | npm/ui | curl | scans | other shell | helper agents | wall time |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Sonnet | 484 | 173 (36%) | 9 (2%) | 75 (15%) | 23 (5%) | 21 (4%) | 18 (4%) | 7 | 100 (21%) | 2 | 8.5 h |
+| Haiku | 625 | 179 (29%) | 27 (4%) | 76 (12%) | 26 (4%) | 29 (5%) | 19 (3%) | 15 | 188 (30%) | 4 | 5.6 h |
+| DeepSeek | 522 | 223 (43%) | 22 (4%) | 111 (21%) | 20 (4%) | 20 (4%) | 17 (3%) | 10 | 47 (9%) | 0 | 3.0 h |
+| MiMo | 382 | 221 (58%) | 8 (2%) | 48 (13%) | 22 (6%) | 6 (2%) | 19 (5%) | 6 | 35 (9%) | 0 | 2.0 h |
+| Qwen | 1043 | 446 (43%) | 125 (12%) | 153 (15%) | 42 (4%) | 33 (3%) | 30 (3%) | 13 | 101 (10%) | 3 | 6.0 h |
+| GLM | 1122 | 510 (45%) | 56 (5%) | 157 (14%) | 45 (4%) | 66 (6%) | 38 (3%) | 8 | 106 (9%) | 2 | 4.7 h |
+| MiniMax | 1289 | 499 (39%) | 82 (6%) | 194 (15%) | 69 (5%) | 73 (6%) | 53 (4%) | 8 | 136 (11%) | 2 | 17.7 h |
+| Hy4 | 312 | 97 (31%) | 15 (5%) | 52 (17%) | 20 (6%) | 13 (4%) | 26 (8%) | 20 | 46 (15%) | 0 | 0.9 h |
+| Mistral-hi | 960 | 340 (35%) | 103 (11%) | 188 (20%) | 90 (9%) | 16 (2%) | 25 (3%) | 1 | 56 (6%) | 0 | 11.1 h |
+| Mistral-lo | 33 | 5 (15%) | 4 (12%) | 6 (18%) | 7 (21%) | 0 (0%) | 2 (6%) | 1 | 4 (12%) | 0 | 0.1 h |
+
+- The best builds came from the fewest tool calls: Sonnet 484, DeepSeek 522, Haiku 625. Weaker writers needed about twice as
+  many (Qwen, GLM, MiniMax over 1,000; Mistral high 960), mostly small edits: rewriting rather than writing once.
+- Docker and the stack take 12-21% of calls for every writer: not a difference between good and weak builds.
+- The two fastest runs, MiMo (2 h) and Hy4 (under 1 h), checked their UI least and scored lowest on it.
+
 ## Conclusions
 
 0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a
@@ -279,6 +369,8 @@ Notes:
    on a Claude subscription its limit is the 5-hour window (about an hour of this work per window), not money.
    **Best value: DeepSeek writes, a cheap model repairs.** With the judge's failure list, Haiku, Qwen3.8 Flash and DeepSeek itself
    each lifted DeepSeek's 643 to 667; DeepSeek's self-repair cost about 0.6% of the Ollama week. Claude is not needed for this step.
+   **But a repair is only as good as the suite that drives it:** repaired from DeepSeek's own suite, the build gains 5 points
+   on Claude's held-out suite (643 to 648) while passing its own suite 100%. A cheap pipeline needs a thorough acceptance suite.
    **The ranking does not depend on who wrote the judge:** a DeepSeek-written suite gives the same order (rank correlation 0.98);
    the top four builds are equal within noise.
 1. **DeepSeek V4.1 Flash is the clear choice among the non-Claude models:** 96% of the score Claude reached, all database-down scenarios passed,

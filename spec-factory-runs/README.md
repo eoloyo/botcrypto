@@ -21,3 +21,4 @@ Later archives:
 - suite2-and-repairs-2026-12-07.tgz: the second judge suite written by DeepSeek V4.1 Flash (runs/...-dssuite1/tests),
   every build re-judged with it (rejudge/<run>/: judge-dssuite1.json and the reports), the Qwen3.8 Flash and DeepSeek
   repairs of DeepSeek's build (runs/, with their diffs), transcripts, logs and the scripts used.
+- patterns-heldout-2026-12-07.tgz: the held-out repair (DeepSeek repairs from its own suite, judged by Claude's), and the scripts and tables behind "Patterns across the builds" in COMPARISON.md.
