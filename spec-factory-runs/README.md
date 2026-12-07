@@ -18,3 +18,6 @@ Later archives:
 - dsfixhaiku1-2026-12-07.tgz: Haiku 5.5 repairing DeepSeek's build from the judge's failure list (667/668), with
   haiku-repair.diff (its source changes), the failure list it was given, and code-quality/ (the line, test, dependency
   and Trivy measurements behind the "Code quality beyond the score" table in COMPARISON.md, with the scripts).
+- suite2-and-repairs-2026-12-07.tgz: the second judge suite written by DeepSeek V4.1 Flash (runs/...-dssuite1/tests),
+  every build re-judged with it (rejudge/<run>/: judge-dssuite1.json and the reports), the Qwen3.8 Flash and DeepSeek
+  repairs of DeepSeek's build (runs/, with their diffs), transcripts, logs and the scripts used.

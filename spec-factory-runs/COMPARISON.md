@@ -13,6 +13,8 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | Claude Sonnet 5.5 (high, Claude plan, helpers pinned to Sonnet) | 581 | 15 | 68 | **664 (99.4%)** |
 | Claude Haiku 5.5 (high, Claude plan, helpers pinned to Haiku) | 574 | 15 | 62 | **651 (97.5%)** |
 | DeepSeek V4.1 Flash, then repaired by Claude Haiku 5.5 from the judge's failure list (see below) | 581 | 15 | 71 | **667 (99.9%)** |
+| DeepSeek V4.1 Flash, then repaired by Qwen3.8 Flash (OpenCode Go), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
+| DeepSeek V4.1 Flash, then repaired by DeepSeek V4.1 Flash itself (Ollama), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
 | DeepSeek V4.1 Flash (high effort) | 568 | 15 | 60 | **643 (96.3%)** |
 | MiMo V2.6 Flash (high) | 556 | 15 | 38 | **609 (91.2%)** |
 | Qwen3.8 Flash (OpenCode Go plan, high), as built | 576 | 0 | 1 | **577 (86.4%)** |
@@ -155,7 +157,7 @@ Mistral's own harness, Vibe, uses lowercase tool names. A run in Vibe at medium 
 Allowance is the Ollama plan's own meter. GLM spends it about eight times faster per token than DeepSeek, and more than ten times faster than MiMo:
 it used a full 5-hour session window in 24 minutes.
 
-## A cheap model writes, Claude repairs (7 December 2026)
+## A cheap model writes, another model repairs (7 December 2026)
 
 DeepSeek's build (643) was copied and given to Claude Haiku 5.5 (high effort, Claude plan, helpers pinned to Haiku) with one
 file: the 25 judge scenarios that failed, each with its failing step and error message. Haiku did not see the suite itself.
@@ -169,6 +171,18 @@ It was told to follow the spec, fix the failures without breaking anything, and 
 - **Change:** 17 files, +361/-54 lines: request validation (query parameters, percent-encoded slashes), Turtle blank-node
   locations, TRACE and header-size handling in nginx and Tomcat, and UI accessibility fixes (keyboard menu, button names,
   `aria-current`, alerts, validation on blur, file-size limit). It added unit tests (Java 145 to 146, UI 30 to 33), all pass.
+- **Repairer comparison (same build copy, failure list and prompt):**
+
+  | Repairer | Claude suite | DeepSeek suite | Time | Turns | Cost |
+  |---|---|---|---|---|---|
+  | Claude Haiku 5.5 (Claude plan) | 667 | 283 | 15.5 min | 70 | $1.10 at list price; about 12 points of the 5-hour window |
+  | Qwen3.8 Flash (OpenCode Go) | 667 | 283 | 44 min | 212 | about 3% of the OpenCode month |
+  | DeepSeek V4.1 Flash, its own build (Ollama) | 667 | 283 | 21 min | 197 | about 0.6% of the Ollama week |
+
+  All three fixed the same 24 failures and left the same one (bad percent-encoding). The repair step does not need
+  Claude: DeepSeek repairing its own build was the cheapest, Haiku the fastest. (DeepSeek on OpenCode Go was refused:
+  the account allows only models hosted in Europe and the United States, so it ran on Ollama.) Qwen made the largest
+  change (a gateway in front of nginx) for the same result.
 - **Caveat:** this is not a fair comparison with the other builds. The repair agent was steered by the judge's own failure
   messages, which no other writer had, so 667 partly measures how well a model follows a bug list. It shows a practical
   workflow (cheap model writes, an acceptance suite finds the gaps, a cheap Claude model closes them) more than a better
@@ -210,14 +224,63 @@ the same database for all; container images were not scanned here (each build's 
 - No build has TODO or FIXME markers left in code. All builds except Mistral high (no build log, no security scan)
   delivered the full document set (traceability, deviations, security scan, quality, build log).
 
+## A second judge suite, not written by Claude (7 December 2026)
+
+The run-14 suite was written by Claude, which could favour the Claude builds. DeepSeek V4.1 Flash (Ollama, high effort)
+wrote a second suite with the factory's own test-writer steps and the same input: step 40 (API and store-down scenarios
+from the spec and decisions), step 45 (review and fix, both by DeepSeek) and step 60 (browser steps). For step 60 the
+writer ran against DeepSeek's own build, as run 14's UI writer ran against Claude's build. It took about 75 minutes
+and about 3% of the Ollama week. The suite is smaller: 237 API, 11 store-down and 45 UI scenarios (293).
+Every build was then re-judged with it (no allowance used).
+
+| Code writer | Claude suite (668) | DeepSeek suite (293): API / store-down / UI |
+|---|---|---|
+| DeepSeek + repair (Haiku, Qwen or DeepSeek: identical) | 667 (99.9%) | **283 (96.6%)**: 230 / 11 / 42 |
+| Claude Haiku 5.5 | 651 (97.5%) | **281 (95.9%)**: 231 / 11 / 39 |
+| Claude Sonnet 5.5 | **664 (99.4%)** | 278 (94.9%): 231 / 11 / 36 |
+| DeepSeek V4.1 Flash | 643 (96.3%) | 278 (94.9%): 225 / 11 / 42 |
+| Qwen3.8 Flash | 577 (86.4%) | 229 (78.2%): 228 / 0 / 1 |
+| GLM-5.3-Flash | 540 (80.8%) | 219 (74.7%): 219 / 0 / 0 |
+| MiniMax M3.1 Flash | 485 (72.6%) | 208 (71.0%): 197 / 11 / 0 (UI run hung, see below) |
+| Mistral Large 4, Vibe | 493 (73.8%) | 197 (67.2%): 182 / 11 / 4 |
+| Hy4 Flash | 407 (60.9%) | 185 (63.1%): 172 / 11 / 2 |
+| Mistral Large 4 high | 340 (50.9%) | 163 (55.6%): 159 / 0 / 4 |
+| Mistral Large 4 low | 214 (32.0%) | 53 (18.1%): 47 / 6 / 0 |
+| Nemotron, both harnesses | 0 | 0 (stacks do not start) |
+| MiMo V2.6 Flash | 609 (91.2%) | not re-scored (see below) |
+
+- **The ranking holds.** Rank correlation between the two suites over the 12 builds scored by both: 0.98 (Spearman).
+  The only swaps are inside pairs that are close under both suites: Sonnet and Haiku at the top, MiniMax and Mistral Vibe
+  in the middle. The real deployment bugs show up in both suites (Qwen's and GLM's store-down and UI, Mistral high's store-down).
+- **The top four are equal within noise.** Claude's suite puts Sonnet first; DeepSeek's puts Haiku first and ties Sonnet
+  with DeepSeek. Gaps of 1-2% are within what a second run of the same model could change.
+- **A mild own-suite effect, mostly from the UI steps.** On its own suite DeepSeek's build catches up with Sonnet but does
+  not pass it. The gain is on the UI steps written against its build (42/45 against Sonnet's 36), the same kind of
+  advantage run 14's UI steps gave Claude's builds.
+- **The repairs are real, not tuned to Claude's tests.** They were steered by the Claude suite's failure list, yet each also gains
+  5 API points on the independent suite (225 to 230).
+
+Notes:
+- Claude's own run-14 build is not on this machine, so it was not re-judged; Sonnet 5.5 stands in for it.
+- MiMo's image build runs `apk upgrade` against Alpine's package server, which refuses connections from Docker builds on
+  this machine now; its first judging used image layers cached on 5-6 December, since pruned. Giving Docker builds network
+  access was not done (a sandbox rule), so MiMo is left out of this table.
+- MiniMax's UI run hung on one scenario (a browser step with no time limit in DeepSeek's suite, against MiniMax's broken UI).
+  It was stopped after 50 minutes: 0 passed and 4 errors in the UI scenarios that finished. With Claude's suite its UI was 3/71.
+- The first re-judge script passed the suite's environment variables (API_URL and so on) to the stack scripts too, which broke
+  MiniMax's image build; the stacks were then started with a clean environment, as the factory does. The builds that started
+  under the first script were not affected in a way that showed (same patterns as under Claude's suite), but were not re-run.
+
 ## Conclusions
 
 0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a
    5-hour window in about 20-25 minutes, so a build takes several windows.
    **Claude Haiku 5.5 came next (97.5%)**, with no deployment bug, for about $8 at list price;
    on a Claude subscription its limit is the 5-hour window (about an hour of this work per window), not money.
-   **Best value: DeepSeek writes, Haiku repairs.** With the judge's failure list, Haiku lifted DeepSeek's 643 to 667 in 15 minutes
-   for about $1 (the list steered it, so this is a workflow result, not a writer ranking).
+   **Best value: DeepSeek writes, a cheap model repairs.** With the judge's failure list, Haiku, Qwen3.8 Flash and DeepSeek itself
+   each lifted DeepSeek's 643 to 667; DeepSeek's self-repair cost about 0.6% of the Ollama week. Claude is not needed for this step.
+   **The ranking does not depend on who wrote the judge:** a DeepSeek-written suite gives the same order (rank correlation 0.98);
+   the top four builds are equal within noise.
 1. **DeepSeek V4.1 Flash is the clear choice among the non-Claude models:** 96% of the score Claude reached, all database-down scenarios passed,
    UI close behind, and about 3% of a week's allowance for a complete application.
 2. **MiMo V2.6 Flash** is as cheap and nearly as good on the API, but its UI is much weaker (38/71).
@@ -235,6 +298,7 @@ the same database for all; container images were not scanned here (each build's 
 - One run per model. Agent runs vary; a second run could move each score by a few points.
 - The judge suite was written by Claude in Barry's run 14 and encodes that run's reading of the spec, so it
   slightly favours a build that reads the spec the same way. Claude's own score is against its own tests.
+  A second suite written by DeepSeek gives the same ranking (see above), so this bias is small.
 - The OpenCode Go runs used a different provider and plan; their allowance figures are OpenCode's, not Ollama's.
 - Hy4 Flash, Qwen3.8 Flash and MiniMax ran at the same time on one small machine (4 CPUs) sharing Docker; agents
   sometimes found the standard ports taken by another agent's test stack. Judging was made exclusive (other agents
