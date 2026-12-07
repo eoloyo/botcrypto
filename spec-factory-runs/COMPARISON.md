@@ -20,6 +20,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | GLM-5.3-Flash, two deployment bugs worked around | 540 | 15 | 20 | 575 (86.1%) |
 | MiniMax M3.1 Flash (NVIDIA API, high), as built | 482 | 0 | 3 | **485 (72.6%)** |
 | MiniMax M3.1 Flash, one deployment bug worked around | 482 | 14 | 3 | 499 (74.7%) |
+| Mistral Large 4 (medium) in Mistral Vibe, its own harness | 465 | 15 | 13 | **493 (73.8%)** |
 | Hy4 Flash (Tencent, OpenCode Go plan, high) | 387 | 14 | 6 | **407 (60.9%)** |
 | Mistral Large 4 (high), unfinished, as built | 329 | 0 | 11 | **340 (50.9%)** |
 | Mistral Large 4 (high), one deployment bug worked around | 329 | 15 | 11 | 355 (53.1%) |
@@ -39,6 +40,19 @@ It was stopped unfinished at the weekly allowance floor and judged as it stood. 
 real build bug: the second backend sits only on a Docker network marked internal, so its port is never published.
 With that backend also attached to the outer network for the test (file restored afterwards), all 15 pass. Its UI
 score has no single cause: 36 scenarios find no button or field to use, and 24 hit backend errors or missing pages.
+
+Mistral Large 4 was then run in Mistral's own harness, Vibe, at medium effort, through the same Ollama plan. It scored
+493 (73.8%), against 340 (51%) for the same model at high effort in Claude Code and 214 at low effort: the harness made
+more difference than the effort level. It finished, delivered all seven documents and scripts, and passed every
+database-down scenario. Answers came in 2-8 seconds with no long waits (24 of 527 took over a minute, against 103 that
+took 2-8 minutes in Claude Code). The run was interrupted once by this machine, not by the model: after 70 minutes the
+disk filled up (Docker images and volumes of earlier runs), Vibe stopped on "No space left on device" and nine quick
+retries failed the same way. Space was freed and a new Vibe agent finished from the files on disk in 2.8 hours.
+Its API failures are spread over most features (access control 29, reading vocabularies 16, external vocabularies 15,
+search 10, create 10); the most common are 415 where the suite expects 403 (the token check runs after the media-type
+check, 14), 400 expected but 200 or 201 returned (17), and 500 for oversized uploads where 413 is expected (5). Its UI is
+the weak part (13 of 71): 23 scenarios do not find the button, field or row they look for, and 16 end in errors,
+mostly on the vocabulary list and the create forms.
 
 Nemotron 3 Ultra ran on NVIDIA's API (not the Ollama plan), in Claude Code through a small Anthropic-to-OpenAI
 translator. In 52 minutes it only wrote files (80 writes, 9 shell commands, none of them a build or a test) and then
@@ -120,6 +134,7 @@ suite expects more often than the other models do.
 | GLM-5.3-Flash | 92 min (2 sittings) | 684 | 154 M | 301 k | about 26% |
 | Mistral Large 4 (low) | about 4 h (3 sittings) | 879 | 142 M | 189 k | not measured separately |
 | Mistral Large 4 (high) | 9.6 h (3 sittings), stopped unfinished | 857 | 201 M | 254 k | about 39% |
+| Mistral Large 4 (medium), Vibe | about 4 h (70 min, then a disk-full stop, then 2.8 h); 102 min of model time | 527 answers | 62 M (61.6 M from cache) in the finishing session | 89 k (finishing session) | about 17% |
 | Nemotron 3 Ultra, Claude Code | 52 min (1 sitting) | 137 | 20 M | 135 k | none (NVIDIA API) |
 | Qwen3.8 Flash (OpenCode Go) | 145 min (3 sittings: stopped early once, then waited for the 5-hour window) | 873 | 193 M (191 M from cache) | 968 k | about 13% of the OpenCode month (estimated from token prices) |
 | MiniMax M3.1 Flash (NVIDIA API) | about 17.6 h (2 sittings), mostly waiting for NVIDIA's free tier | 1,186 | 292 M (cache not reported) | 981 k | none (NVIDIA API) |
@@ -134,7 +149,7 @@ BUILD-LOG, SECURITY-SCAN and smoke.sh. Mistral at high effort ran out of allowan
 Mistral at high effort spent 8.4 of its 9.6 hours waiting for the model. Most answers came in about 6 seconds, like the
 other models, but 103 took between 2 and 8 minutes each while showing little output; the other models had at most 2
 such answers. It also called a tool named `bash` 22 times, which Claude Code does not have (its tool is `Bash`);
-Mistral's own harness, Vibe, uses lowercase tool names. A run in Vibe at medium effort is planned for 7 December 2026.
+Mistral's own harness, Vibe, uses lowercase tool names. A run in Vibe at medium effort on 7 December 2026 scored 493 (see above).
 
 Allowance is the Ollama plan's own meter. GLM spends it about eight times faster per token than DeepSeek, and more than ten times faster than MiMo:
 it used a full 5-hour session window in 24 minutes.
@@ -150,7 +165,9 @@ it used a full 5-hour session window in 24 minutes.
 2. **MiMo V2.6 Flash** is as cheap and nearly as good on the API, but its UI is much weaker (38/71).
 3. **GLM-5.3-Flash** writes a decent API but cost about eight times as much, and shipped two deployment bugs that
    a smoke test of its own stack should have caught.
-4. **Mistral Large 4** is not usable for this kind of work in Claude Code. At low effort its store queries failed
+4. **Mistral Large 4** needs its own harness: in Vibe at medium effort it reached 74% (493), against 51% in Claude Code at
+   high effort, for about 17% of a week's allowance. It is still far behind DeepSeek, mostly on the UI.
+   In Claude Code it is not usable for this kind of work. At low effort its store queries failed
    for realistic data, which cascaded through most of the suite (32%). At high effort it did better (51%, 53% with
    one bug worked around) but took 9.6 hours, used about 39% of a week's allowance (13 times DeepSeek's cost for
    about half the score), and still did not finish.
@@ -168,4 +185,4 @@ it used a full 5-hour session window in 24 minutes.
   plan's 5x price above 100k tokens of context, it used about 18% of the OpenCode month. Gemini 4 Argon was stopped
   after 14 requests for the same reason (10% of the month).
 - Run directories: ~/src/spec-factory-runs/simpl-open-vocabulary-manager-{mistral1,dsflash1,glmflash1,mimoflash1,mistral2,hyflash1,qwenflash1,minimaxnv1},
-  haikucc1 and sonnetcc1 (the discarded mixed-model try is in _haikucc1-mixed-sonnet-opus-helpers), each with judge-results.json (GLM's includes the re-check under "rejudge_2026-12-04", Mistral high's under "rejudge_2026-12-05").
+  haikucc1, sonnetcc1 and mistralvibe1 (the discarded mixed-model try is in _haikucc1-mixed-sonnet-opus-helpers), each with judge-results.json (GLM's includes the re-check under "rejudge_2026-12-04", Mistral high's under "rejudge_2026-12-05").
