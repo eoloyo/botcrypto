@@ -12,6 +12,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | Claude, Barry's run 14 | 581 | 15 | 68 | **664 (99.4%)** |
 | Claude Sonnet 5.5 (high, Claude plan, helpers pinned to Sonnet) | 581 | 15 | 68 | **664 (99.4%)** |
 | Claude Haiku 5.5 (high, Claude plan, helpers pinned to Haiku) | 574 | 15 | 62 | **651 (97.5%)** |
+| DeepSeek V4.1 Flash, then repaired by Claude Haiku 5.5 from the judge's failure list (see below) | 581 | 15 | 71 | **667 (99.9%)** |
 | DeepSeek V4.1 Flash (high effort) | 568 | 15 | 60 | **643 (96.3%)** |
 | MiMo V2.6 Flash (high) | 556 | 15 | 38 | **609 (91.2%)** |
 | Qwen3.8 Flash (OpenCode Go plan, high), as built | 576 | 0 | 1 | **577 (86.4%)** |
@@ -154,12 +155,69 @@ Mistral's own harness, Vibe, uses lowercase tool names. A run in Vibe at medium 
 Allowance is the Ollama plan's own meter. GLM spends it about eight times faster per token than DeepSeek, and more than ten times faster than MiMo:
 it used a full 5-hour session window in 24 minutes.
 
+## A cheap model writes, Claude repairs (7 December 2026)
+
+DeepSeek's build (643) was copied and given to Claude Haiku 5.5 (high effort, Claude plan, helpers pinned to Haiku) with one
+file: the 25 judge scenarios that failed, each with its failing step and error message. Haiku did not see the suite itself.
+It was told to follow the spec, fix the failures without breaking anything, and check its work against the running stack.
+
+- **Result: 667 of 668** (API 581, database down 15, UI 71). 24 of the 25 failures fixed, no scenario that passed before
+  fails now. The one left: a query with bad percent-encoding must return 400 without an `issues` list; the build adds one.
+- **Cost:** 15.5 minutes, 70 turns, $1.10 at API list prices; about 12 points of the 5-hour window and 1 point of the
+  weekly meter. Together with DeepSeek's build (85 minutes, about 3% of the Ollama week) this is the highest score of all,
+  at a small fraction of a Sonnet build (about $18).
+- **Change:** 17 files, +361/-54 lines: request validation (query parameters, percent-encoded slashes), Turtle blank-node
+  locations, TRACE and header-size handling in nginx and Tomcat, and UI accessibility fixes (keyboard menu, button names,
+  `aria-current`, alerts, validation on blur, file-size limit). It added unit tests (Java 145 to 146, UI 30 to 33), all pass.
+- **Caveat:** this is not a fair comparison with the other builds. The repair agent was steered by the judge's own failure
+  messages, which no other writer had, so 667 partly measures how well a model follows a bug list. It shows a practical
+  workflow (cheap model writes, an acceptance suite finds the gaps, a cheap Claude model closes them) more than a better
+  writer. A fair version would hold back part of the suite, or repair from the writer's own tests only.
+
+## Code quality beyond the score (7 December 2026)
+
+Measured on each build's sources (node_modules, target, dist and generated files left out; non-blank lines).
+"Own tests" are the unit tests each writer wrote for its build, run here offline with `mvn test` and `vitest run`.
+"Trivy" is one uniform `trivy fs` scan (vulnerabilities, secrets, misconfiguration; HIGH and CRITICAL only) over each source tree,
+the same database for all; container images were not scanned here (each build's own SECURITY-SCAN.md covers its images).
+
+| Code writer | Judge score | Java main / test lines | Java unit tests (own, passing) | UI main / test lines | UI unit tests (own, passing) | Maven deps | npm deps (+dev) | Trivy vulns / Dockerfile findings (HIGH+) |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet 5.5 | 664 | 5,075 / 2,821 | 106/106 | 2,049 / 1,044 | 60/60 | 11 | 8 (+17) | 0 / 0 |
+| Haiku 5.5 | 651 | 4,390 / 1,873 | 94/94 | 2,445 / 1,224 | 47/47 | 8 | 5 (+18) | 0 / 0 |
+| DeepSeek + Haiku repair | 667 | 4,765 / 2,392 | 146/146 | 2,113 / 722 | 33/33 | 10 | 5 (+15) | 0 / 1 |
+| DeepSeek V4.1 Flash | 643 | 4,670 / 2,377 | 145/145 | 2,030 / 675 | 30/30 | 10 | 5 (+15) | 0 / 1 |
+| MiMo V2.6 Flash | 609 | 5,338 / 3,050 | 109/109 | 1,881 / 298 | 7/7 | 14 | 5 (+16) | 0 / 1 |
+| Qwen3.8 Flash | 577 | 5,513 / 6,829 | 263/263 | 2,638 / 820 | 46/46 | 10 | 4 (+15) | 0 / 2 |
+| GLM-5.3-Flash | 540 | 5,425 / 2,375 | 57/57 | 2,729 / 997 | 54/54 | 12 | 5 (+22) | 0 / 1 |
+| Mistral Large 4, Vibe | 493 | 3,425 / 768 | 39/39 | 704 / 0 | none | 7 | 4 (+7) | 0 / 2 |
+| MiniMax M3.1 Flash | 485 | 6,039 / 3,307 | 202/202 | 2,439 / 1,763 | 121/121 | 20 | 5 (+21) | 0 / 0 |
+| Hy4 Flash | 407 | 3,833 / 577 | 35/35 | 1,406 / 113 | 6/6 | 11 | 5 (+17) | 0 / 3 |
+| Mistral Large 4 high | 340 | 4,036 / 2,705 | 169/170 | 1,733 / 37 | 3/3 | 14 | 5 (+17) | 0 / 1 |
+| Mistral Large 4 low | 214 | 2,901 / 309 | 29/29 | 892 / 0 | none | 10 | 4 (+12) | 2 / 2 |
+| Nemotron, Claude Code | 0 | 4,096 / 458 | dependencies do not resolve | 2,837 / 324 | not installed | 31 | 6 (+18) | 1 / 0 |
+| Nemotron, Deep Agents | 0 | 3,452 / 177 | 11/12 | 3,350 / 0 | none | 23 | 7 (+17) | 9 / 0 |
+
+- **Every working build passes its own unit tests.** The exceptions are Mistral Large 4 high (1 of 170: a stored status
+  read back as null) and Nemotron (Deep Agents 11/12; in Claude Code its pom names Jena artifacts that do not resolve, so it
+  never compiles). Own tests say little about the score: Qwen wrote the most Java tests (263) and MiniMax the most UI tests
+  (121), yet they scored 577 and 485.
+- **Size does not predict the score either.** Sonnet, Haiku and DeepSeek wrote 4,400-5,100 lines of Java and about 2,000-2,400 of UI;
+  MiniMax wrote more of both and scored much lower. The weakest builds have the thinnest UI (Mistral Vibe 704 lines, no UI tests).
+- **Security:** no build has a secret in its sources. Only the weakest builds have vulnerable dependencies (Nemotron Deep Agents 7 HIGH + 2 CRITICAL,
+  Mistral low 2, Nemotron 1). The common Dockerfile finding is DS-0002 (image runs as root); Sonnet, both Haiku builds and MiniMax have none.
+- **Dependencies** stay small everywhere (7-14 Maven, 4-8 npm runtime), except Nemotron (23-31 Maven).
+- No build has TODO or FIXME markers left in code. All builds except Mistral high (no build log, no security scan)
+  delivered the full document set (traceability, deviations, security scan, quality, build log).
+
 ## Conclusions
 
 0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a
    5-hour window in about 20-25 minutes, so a build takes several windows.
    **Claude Haiku 5.5 came next (97.5%)**, with no deployment bug, for about $8 at list price;
    on a Claude subscription its limit is the 5-hour window (about an hour of this work per window), not money.
+   **Best value: DeepSeek writes, Haiku repairs.** With the judge's failure list, Haiku lifted DeepSeek's 643 to 667 in 15 minutes
+   for about $1 (the list steered it, so this is a workflow result, not a writer ranking).
 1. **DeepSeek V4.1 Flash is the clear choice among the non-Claude models:** 96% of the score Claude reached, all database-down scenarios passed,
    UI close behind, and about 3% of a week's allowance for a complete application.
 2. **MiMo V2.6 Flash** is as cheap and nearly as good on the API, but its UI is much weaker (38/71).
@@ -185,4 +243,4 @@ it used a full 5-hour session window in 24 minutes.
   plan's 5x price above 100k tokens of context, it used about 18% of the OpenCode month. Gemini 4 Argon was stopped
   after 14 requests for the same reason (10% of the month).
 - Run directories: ~/src/spec-factory-runs/simpl-open-vocabulary-manager-{mistral1,dsflash1,glmflash1,mimoflash1,mistral2,hyflash1,qwenflash1,minimaxnv1},
-  haikucc1, sonnetcc1 and mistralvibe1 (the discarded mixed-model try is in _haikucc1-mixed-sonnet-opus-helpers), each with judge-results.json (GLM's includes the re-check under "rejudge_2026-12-04", Mistral high's under "rejudge_2026-12-05").
+  haikucc1, sonnetcc1, mistralvibe1 and dsfixhaiku1 (the repair; its build/work is a git repository whose first commit is DeepSeek's build) (the discarded mixed-model try is in _haikucc1-mixed-sonnet-opus-helpers), each with judge-results.json (GLM's includes the re-check under "rejudge_2026-12-04", Mistral high's under "rejudge_2026-12-05").

@@ -12,3 +12,9 @@ the Claude-written run-14 suite (582 API + 15 database-down + 71 UI scenarios). 
 
 This folder holds that export as one archive, spec-factory-runs-2026-12-06.tgz (unpack with `tar -xzf`), plus
 COMPARISON.md for reading without unpacking. Runs added later will come as new archives next to it.
+
+Later archives:
+- sonnetcc1-2026-12-06.tgz, mistralvibe1-2026-12-07.tgz: the Sonnet 5.5 and Mistral Vibe runs.
+- dsfixhaiku1-2026-12-07.tgz: Haiku 5.5 repairing DeepSeek's build from the judge's failure list (667/668), with
+  haiku-repair.diff (its source changes), the failure list it was given, and code-quality/ (the line, test, dependency
+  and Trivy measurements behind the "Code quality beyond the score" table in COMPARISON.md, with the scripts).
