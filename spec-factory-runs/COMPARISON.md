@@ -290,6 +290,25 @@ Ollama week). The jump to 667 came mostly from the judge's own list. A repair lo
 quality of a cheap pipeline is set by its own acceptance suite, not by the repairer. DeepSeek's suite lacks most of the
 edge rules that Claude's suite checks (see the hardest scenarios below).
 
+### Run-to-run noise: the same model twice
+
+DeepSeek V4.1 Flash built the component a second time with exactly the same settings (dsflash2, 1 h 44 min, 433 turns,
+about 3% of the Ollama week).
+
+| DeepSeek run | Claude suite: API / store-down / UI | Total | DeepSeek suite: API / store-down / UI | Total |
+|---|---|---|---|---|
+| first (dsflash1) | 568 / 15 / 60 | **643** | 225 / 11 / 42 | **278** |
+| second (dsflash2) | 573 / 14 / 36 | **623** | 232 / 11 / 21 | **264** |
+
+- **The same model and settings moved 20 points (3%) on Claude's suite and 14 on DeepSeek's.** Almost all of it is the UI
+  (60 vs 36 of 71); the API is stable and even slightly better in the second run (its 232 is the best API score of any build
+  on DeepSeek's suite).
+- So single-run differences of a few percent, like Sonnet 664, Haiku 651 and DeepSeek 643, are within noise. The groups
+  (top four, then Qwen and GLM, then the rest) are far apart compared with this and are real.
+- It also confirms the UI-step leak: DeepSeek's UI steps were written against the first DeepSeek build, which gets 42 of 45
+  on them; the second DeepSeek build gets 21.
+- The UI is the unstable part of a build, and the part where checking in a real browser matters most.
+
 ### Where the points are lost
 
 Pass rate (%) per area of Claude's suite (API areas from each build's report; store-down and UI as officially scored):
@@ -371,6 +390,8 @@ the shell; "other shell" is mostly reading files with grep, sed and cat. Wall ti
    each lifted DeepSeek's 643 to 667; DeepSeek's self-repair cost about 0.6% of the Ollama week. Claude is not needed for this step.
    **But a repair is only as good as the suite that drives it:** repaired from DeepSeek's own suite, the build gains 5 points
    on Claude's held-out suite (643 to 648) while passing its own suite 100%. A cheap pipeline needs a thorough acceptance suite.
+   **One run per model is noisy:** a second DeepSeek run scored 623 instead of 643, almost all from the UI; gaps of a few
+   percent between single runs are not meaningful, the groups are.
    **The ranking does not depend on who wrote the judge:** a DeepSeek-written suite gives the same order (rank correlation 0.98);
    the top four builds are equal within noise.
 1. **DeepSeek V4.1 Flash is the clear choice among the non-Claude models:** 96% of the score Claude reached, all database-down scenarios passed,
@@ -387,7 +408,8 @@ the shell; "other shell" is mostly reading files with grep, sed and cat. Wall ti
 
 ## Limits of this comparison
 
-- One run per model. Agent runs vary; a second run could move each score by a few points.
+- One run per model (two for DeepSeek). A second DeepSeek run scored 20 points lower (643 to 623), almost all in the UI, so
+  differences of a few percent between models are within noise.
 - The judge suite was written by Claude in Barry's run 14 and encodes that run's reading of the spec, so it
   slightly favours a build that reads the spec the same way. Claude's own score is against its own tests.
   A second suite written by DeepSeek gives the same ranking (see above), so this bias is small.
