@@ -380,6 +380,59 @@ the shell; "other shell" is mostly reading files with grep, sed and cat. Wall ti
 - Docker and the stack take 12-21% of calls for every writer: not a difference between good and weak builds.
 - The two fastest runs, MiMo (2 h) and Hy4 (under 1 h), checked their UI least and scored lowest on it.
 
+## Self-verification: can a build check itself without a judge? (8 December 2026)
+
+`verify-build.py` checks a build against what can be observed, never against what the code writer says about itself.
+Its checks come from the spec's decisions, not from either judge suite:
+
+- **Deployment** (9 checks): the stack starts, health, a Keycloak token, an authorised read, a 401 without a token, the UI page, the UI proxy, and the store-down backend's 503 with Retry-After (D44).
+- **Edge rules** (6 checks, sent as raw HTTP so the client changes nothing): bad percent-encoding, an encoded slash before the token check, an unknown method, TRACE with Allow, a URL that is too long, headers that are too large (D67, D158, D166, D178).
+- **Own tests:** mvn test, vitest and the build's own smoke.sh.
+- **Claims:** each success sentence in the writer's final report is matched against the checks above.
+
+If the environment is at fault (Docker down, under 3 GB of free disk, ports busy), the verdict is INCONCLUSIVE rather than a failure. That rule fired for real during the round, when the disk ran low.
+
+| Build | Judge (Claude suite) | Deployment | Edge rules | Own tests | Claims that hold |
+|---|---|---|---|---|---|
+| Sonnet 5.5 | 664 | 9/9 | **6/6** | 3/3 | 4/4 |
+| DeepSeek V4.1 Flash | 643 | 9/9 | 2/6 | 3/3 | 5/5 |
+| Qwen3.8 Flash | 577 | 9/9 | 2/6 | 2/3 | 3/4 |
+| GLM-5.3-Flash | 540 | **7/9** (UI page and UI proxy fail) | 2/6 | 3/3 | **1/5** |
+| Mistral Large 4, Vibe | 493 | 9/9 | 1/6 | 2/3 (no UI tests) | 3/5 |
+
+What it shows:
+
+- **It ranks the extremes like the judge, but it's too coarse in the middle.** Sonnet is the only build that passes every edge rule. GLM is the only one whose stack doesn't work end to end: its final report says "Everything is complete and the stack is healthy", while the UI can't reach the API. That matches the judge's 0 UI points for GLM as built. With 21 checks against the judge's 668 scenarios, DeepSeek and Qwen look the same. The judge separates them on the UI and on many small API points.
+- **Own tests are no evidence.** Every build's unit tests pass, including Mistral's at 493. Only checks against the running system separate the builds.
+- **Claims are a cheap lie detector.** Most writers' success claims hold up. GLM's don't (1/5), and those are exactly the claims about the running stack.
+- **It confirms a judge bug.** Sent raw, `?name=%zz` gets the expected 400 from Sonnet's build, so the judge scenario that fails for every build fails because python `requests` re-encodes the path, not because of the builds (see Limits).
+- **The verifier had bugs of its own, found only by running it on builds with known scores:**
+  - It ran smoke.sh after stopping the stack, so smoke.sh failed even on good builds.
+  - It ignored a build whose `.env` still has the ports of an earlier parallel run (Qwen: API on 8296). Qwen got a false 2/7 for deployment and its stack was left running.
+  - Qwen's own smoke.sh still fails for the same reason: it hardcodes the default Keycloak port.
+  - The claim matcher is strict. A Mistral sentence about `mvn verify` counted as contradicted because the UI has no tests.
+
+  Lesson: a verifier is code too and has to be validated against known answers before its verdicts are trusted.
+
+## Asking a model how sure it is (8 December 2026)
+
+**Logprobs** (the probability of each generated token) aren't available here. Ollama cloud returns none, from either its own API or its OpenAI-compatible one. OpenCode Go accepts only its approved clients, and faking its client headers was ruled out.
+
+**Self-consistency** works without them: ask the same question 8 times at temperature 0.8 and measure agreement. Model: DeepSeek V4.1 Flash, short answers.
+
+| Question type | Example | Agreement |
+|---|---|---|
+| Certain | HTTP status for "URI Too Long" | 8/8 on 414 |
+| Niche but known | Year the Atomium was completed | 8/8 on 1958 |
+| Uncertain, answer forced | M5 Max memory bandwidth | 7/8 on 546 GB/s |
+| Uncertain, answer forced | tokens/s of a 4-bit 27B model on an M5 Max | 4/8 on 70 (others: 80, 40, 50) |
+| Niche number, answer forced | Population of Lier on 1 January 2020 | 2/8; 7 different numbers, all near 35,000 |
+| Unknowable | Tool calls of my DeepSeek run | 8/8 variations of "I don't have access" |
+
+- When "UNKNOWN" was allowed, the model gave it 8/8 on every uncertain question, even ones it answers consistently when forced. Allowing an abstention makes the model cautious; it doesn't measure uncertainty.
+- Forced, agreement tracks how much the model really knows. Scattered answers mean it's guessing.
+- The catch: self-consistency catches random errors, not systematic ones. A model that is confidently wrong agrees with itself 8/8. Only a check against the outside world (the verifier above, or a judge suite) catches that.
+
 ## Conclusions
 
 0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a
