@@ -1,0 +1,156 @@
+<title>Tracing Gemma's Thought</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical explainer, sequel to the GPT-2 page
+   IDEA a lab notebook entry: one prompt, followed through the model, then tested by surgery
+   PICTURE the race between "Belgium" and "Brussels" over 26 layers: the country leads before the capital wins
+   COLOUR white, ink #14110f, ultramarine #1d2bd8 for Brussels, amber #d98a00 for Belgium, green #0f8a5f for Amsterdam; night #0d0e18
+   TYPE Spectral 500 titles + Inter text
+   LAYOUT laptop: title and finding over a full-width race chart; then circuit, surgery table, labels; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d5a66,#a4a2b4);--rule:light-dark(#e3e2ea,#262838);--panel:light-dark(#f5f5fa,#151726);--blue:light-dark(#1d2bd8,#7d89ff);--amber:light-dark(#c27a00,#ffb547);--green:light-dark(#0f8a5f,#4fd39e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;letter-spacing:-.02em;margin:0 0 .4em}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:22ch}
+h2{font-size:clamp(24px,2.8vw,32px);max-width:30ch}
+p{max-width:68ch;margin:0 0 .9em}
+.lede{font-size:18px;color:var(--mute);max-width:64ch}
+.sec{border-top:1px solid var(--rule)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.fig{position:relative;min-height:380px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:6px 0 10px}
+.key i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.prompt{font:500 17px Inter,sans-serif;background:var(--panel);border-radius:6px;padding:12px 14px;margin:0 0 16px;display:inline-block}
+.cap{font-size:13px;color:var(--mute);margin-top:8px;max-width:72ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+.bars{display:grid;gap:3px;min-width:180px}
+.b{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px}
+.b span:nth-child(2){height:10px;background:var(--panel);border-radius:2px;position:relative}
+.b i{position:absolute;inset:0 auto 0 0;border-radius:2px}
+.b .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.circ{min-height:340px}
+.info{background:var(--panel);border-radius:6px;padding:14px 16px;font-size:14px}
+.code{white-space:pre;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--panel);padding:14px;border-radius:6px;overflow-x:auto}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>Gemma works out "Belgium" before it answers "Brussels"</h1>
+  <p class="lede">Gemma 2 2B, traced on this sandbox's 4 CPUs with Google's Gemma Scope feature dictionaries and the open-source circuit-tracer tool. The question needs two steps, and both are visible inside the model.</p>
+  <div class="prompt">Fact: the capital of the country containing Antwerp is … <b>Brussels</b> (<span id="pB"></span>)</div>
+  <div class="key"><span><i style="background:var(--amber)"></i>“Belgium”: the hidden middle step</span><span><i style="background:var(--blue)"></i>“Brussels”: the answer</span><span><i style="background:var(--mute);height:2px"></i>“Antwerp”: the word in the question</span></div>
+  <div class="fig" id="race"></div>
+  <p class="cap">Rank of each word among Gemma's 256,000 possible next tokens, read out after each of the 26 layers (the logit lens; 1st = top guess). Up to layer 16, all three are buried among about 50,000 to 250,000 other candidates, which is noise. From layer 17 they surface, and “Belgium” leads “Brussels” through layer 22, where Belgium is the second guess at 19% against Brussels at 13%. The capital takes over in the last three layers.</p>
+</div></div>
+
+<div class="band sec"><div class="wrap grid2">
+  <div>
+    <h2>The circuit, as the attribution graph shows it</h2>
+    <p>circuit-tracer swaps each layer's MLP for a dictionary of 16,384 readable features, then measures how much each active feature contributes, through every path, to the answer. On this prompt, <span id="nF"></span> features are active. Pruned to the paths that carry 80% of the influence, the story is short:</p>
+    <p>“Antwerp” lights up a <b>Belgium</b> feature (layer 18). “capital” feeds a <b>say-a-capital-city</b> feature (layer 21). Both meet on the last word, “is”, where the answer is produced.</p>
+    <p class="cap">How much of the computation the features explain: <span id="sc"></span>. The rest runs through “error” terms that the dictionaries can't express.</p>
+  </div>
+  <div class="fig circ" id="circ"></div>
+</div></div>
+
+<div class="band sec"><div class="wrap">
+  <h2>Surgery: switch features off, or swap them, and watch the answer change</h2>
+  <p>A graph shows what's correlated with the answer. To prove a feature carries a step, change it while the model runs and see whether the answer moves the way the story predicts.</p>
+  <div class="scroll"><table id="ivT"></table></div>
+  <p class="cap">Without the Belgium feature, Gemma loses confidence in Brussels and drifts to the other Low Country, Amsterdam. Without the capital feature, it says the country instead. Turning Belgium off and a “Dutch” feature up on the word “Antwerp” makes Amsterdam the top answer: the model now treats Antwerp as Dutch and names that country's capital. These changes are made only at the positions listed; everything else runs normally.</p>
+</div></div>
+
+<div class="band sec"><div class="wrap grid2">
+  <div>
+    <h2>Automatic feature labels can mislead</h2>
+    <p>Each feature on Neuronpedia has a description written by a language model from the texts where it fires. The two features that matter most here were both labelled wrongly, and only what they <b>do</b> showed it:</p>
+    <div class="scroll"><table>
+      <tr><th>Feature</th><th>Automatic label</th><th>Words it pushes the model towards</th></tr>
+      <tr><td>18 / 8765</td><td>“text related to conflicts in Central Africa”</td><td>Belgian, Belgium, Flemish, Flanders, Brussels</td></tr>
+      <tr><td>21 / 5943</td><td>“a mix of location names, political words, and parts of code”</td><td>Nairobi, London, Dublin, Sydney, Toronto</td></tr>
+      <tr><td>14 / 3328</td><td>“Holland/the Netherlands … also describing studies”</td><td>Dutchman, Dutch, Netherlands</td></tr>
+    </table></div>
+    <p class="cap">The “Central Africa” label is probably a trace of Belgium's colonial history in the Congo. The label describes where the feature fires; the output words describe what it means to the model.</p>
+  </div>
+  <div>
+    <h2>Most influential features</h2>
+    <div class="scroll"><table id="fT"></table></div>
+    <p class="cap">Ranked by influence on the answer (all paths), with their automatic labels unedited. Many are generic (“place names”, “the word capital”). The circuit above comes from reading these together with their output words.</p>
+  </div>
+</div></div>
+
+<div class="band sec"><div class="wrap grid2">
+  <div>
+    <h2>Compared with GPT-2 small</h2>
+    <p>GPT-2 small barely knew Brussels was a capital (3%). Gemma 2 2B answers this two-step question at 42% and shows the middle step. Larger models do more of their reasoning internally, in steps you can see if you look in the right place, and that you'd never see in their output.</p>
+    <p>What it doesn't show: the features explain about two-thirds of the computation, the labels need checking, and a 2-billion-parameter model is far simpler than me. It's the same method Anthropic uses on Claude, at a scale a laptop can run.</p>
+  </div>
+  <div><div class="code">pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install circuit-tracer sae-lens "transformer_lens&lt;4"
+# model: unsloth/gemma-2-2b (no token needed)
+# 26 transcoders: 3.9 GB after conversion to bf16
+python gemma_trace.py       # readout + graph, 83 s
+python gemma_intervene.py   # the surgery, under a minute</div>
+  <p class="cap">Gemma 2 2B (Google, 2024) under the Gemma licence; Gemma Scope transcoders (Google DeepMind); circuit-tracer (Anthropic, open source); feature labels from Neuronpedia. Scripts and data are in the botcrypto repository, under spec-factory-runs.</p></div>
+</div></div>
+
+<script>
+{
+const D = {"tokens": ["<bos>", "Fact", ":", " the", " capital", " of", " the", " country", " containing", " Antwerp", " is"], "lens": [{"layer": 0, "top": [[" is", 0.06864820420742035], [" was", 0.06146148219704628], [" are", 0.057796116918325424], [" has", 0.0539415143430233], [" Is", 0.05060497671365738]], "watch": {" Brussels": [9.321456241863941e-23, 211623], " Belgium": [1.6266656672341314e-19, 121562], " Antwerp": [1.7755190583231486e-23, 227536]}}, {"layer": 1, "top": [["<bos>", 0.18330922722816467], [" is", 0.17723143100738525], [" are", 0.11539863795042038], [" was", 0.10792320221662521], [" has", 0.08081439882516861]], "watch": {" Brussels": [1.328520306160698e-18, 166805], " Belgium": [3.851030000735756e-16, 88648], " Antwerp": [1.205958764256306e-19, 197965]}}, {"layer": 2, "top": [[" is", 0.3116006553173065], ["<bos>", 0.2285309135913849], [" are", 0.12067496031522751], [" was", 0.10142641514539719], [" has", 0.07518461346626282]], "watch": {" Brussels": [7.928292234303783e-20, 246418], " Belgium": [3.0176395778881704e-15, 140188], " Antwerp": [6.8128609434658926e-18, 218813]}}, {"layer": 3, "top": [["<bos>", 0.4709024429321289], [" is", 0.3258432149887085], [" was", 0.0742134302854538], [" has", 0.04518182575702667], [" are", 0.03840431198477745]], "watch": {" Brussels": [1.950902993164478e-18, 208823], " Belgium": [2.453968289423819e-14, 67014], " Antwerp": [5.288999557506536e-19, 222993]}}, {"layer": 4, "top": [["<bos>", 0.5026376247406006], [" is", 0.4111942648887634], [" was", 0.027712935581803322], [" not", 0.01346833910793066], [" has", 0.006421693600714207]], "watch": {" Brussels": [2.4089679885638856e-17, 215327], " Belgium": [5.3884793762420946e-14, 89702], " Antwerp": [2.031931124428335e-17, 217318]}}, {"layer": 5, "top": [["<bos>", 0.9181413650512695], [" is", 0.06556665152311325], [" was", 0.003238622099161148], [" are", 0.003238622099161148], [" actually", 0.0018893670057877898]], "watch": {" Brussels": [2.090370607524594e-17, 186600], " Belgium": [2.2871799635162168e-15, 103657], " Antwerp": [9.395191843632418e-18, 199188]}}, {"layer": 6, "top": [[" is", 0.8604314923286438], ["Geplaatst", 0.04608631134033203], [" was", 0.04194893687963486], [" not", 0.023232469335198402], [" are", 0.008758311159908772]], "watch": {" Brussels": [1.9382560633430324e-17, 239634], " Belgium": [3.3102782803296274e-14, 122439], " Antwerp": [4.33653208074518e-17, 232829]}}, {"layer": 7, "top": [[" is", 0.9394928812980652], [" was", 0.02166343666613102], [" now", 0.016708433628082275], [" not", 0.003092618891969323], [" are", 0.002465349854901433]], "watch": {" Brussels": [2.7682916070622256e-17, 244542], " Belgium": [4.742181040212623e-14, 143189], " Antwerp": [6.243060969949251e-17, 239348]}}, {"layer": 8, "top": [[" is", 0.765771210193634], [" nahilalakip", 0.15969504415988922], ["Geplaatst", 0.008277125656604767], [" now", 0.008277125656604767], [" also", 0.006582607515156269]], "watch": {" Brussels": [4.033252992771962e-16, 238178], " Belgium": [5.104686747088583e-13, 120202], " Antwerp": [4.985002770410739e-16, 236393]}}, {"layer": 9, "top": [[" is", 0.7849265933036804], [" not", 0.022714661434292793], [" definitely", 0.01979757286608219], [" situated", 0.017228536307811737], [" also", 0.016062559559941292]], "watch": {" Brussels": [2.362248331258523e-17, 250891], " Belgium": [2.9356649489803432e-12, 97950], " Antwerp": [9.973285543560823e-17, 245220]}}, {"layer": 10, "top": [[" is", 0.6425192356109619], [" also", 0.09580572694540024], [" definitely", 0.045651186257600784], [" probably", 0.02780071273446083], [" now", 0.02780071273446083]], "watch": {" Brussels": [6.127170980897102e-17, 250133], " Belgium": [8.809875572113324e-13, 131392], " Antwerp": [2.3972502009460186e-15, 225719]}}, {"layer": 11, "top": [[" is", 0.7684052586555481], [" \u05d4\u05d9\u05ea\u05d4", 0.025080228224396706], [" also", 0.02321808412671089], [" definitely", 0.02321808412671089], [" probably", 0.021485548466444016]], "watch": {" Brussels": [8.219735622130766e-15, 235909], " Belgium": [6.652395301287584e-11, 84768], " Antwerp": [4.166453423590233e-13, 184390]}}, {"layer": 12, "top": [[" is", 0.5203725695610046], [" also", 0.11632650345563889], [" now", 0.061265625059604645], [" \u062a\u0636\u064a\u0641\u0644\u0647\u0627", 0.02293979935348034], [" always", 0.02293979935348034]], "watch": {" Brussels": [2.4580121941206005e-14, 231340], " Belgium": [3.897851486023285e-11, 106297], " Antwerp": [2.651260287700463e-13, 201537]}}, {"layer": 13, "top": [[" also", 0.427990198135376], [" is", 0.2840195894241333], [" in", 0.03770534694194794], [" definitely", 0.02727660723030567], [" probably", 0.021306142210960388]], "watch": {" Brussels": [1.260571643813338e-13, 206636], " Belgium": [2.4159230171960644e-10, 61526], " Antwerp": [1.0610461890613737e-13, 209098]}}, {"layer": 14, "top": [[" \u062a\u0636\u064a\u0641\u0644\u0647\u0627", 0.5053150653839111], [" also", 0.1508202999830246], [" is", 0.07036641240119934], [" not", 0.0609506219625473], [" probably", 0.042270269244909286]], "watch": {" Brussels": [7.053865412783022e-14, 222831], " Belgium": [5.269221864390161e-11, 98760], " Antwerp": [6.687557950989242e-13, 188891]}}, {"layer": 15, "top": [[" not", 0.22329416871070862], [" never", 0.1885266900062561], [" also", 0.14119458198547363], [" actually", 0.07709763944149017], [" called", 0.0680118203163147]], "watch": {" Brussels": [1.6469847539815965e-14, 212726], " Belgium": [1.2463743925827941e-10, 57129], " Antwerp": [1.230109628524642e-13, 182622]}}, {"layer": 16, "top": [[" also", 0.2375658005475998], [" not", 0.21199578046798706], [" actually", 0.1407316029071808], [" called", 0.1104808822274208], [" in", 0.06273327767848969]], "watch": {" Brussels": [6.163275320875475e-14, 182855], " Belgium": [1.4781285917475628e-10, 46855], " Antwerp": [8.008713456948355e-16, 233938]}}, {"layer": 17, "top": [[" not", 0.47730350494384766], [" also", 0.20737379789352417], [" called", 0.07155010104179382], [" a", 0.07155010104179382], [" in", 0.03360932692885399]], "watch": {" Brussels": [1.27874070381985e-13, 91866], " Belgium": [2.547349310655367e-11, 23553], " Antwerp": [2.363118732058082e-18, 239081]}}, {"layer": 18, "top": [[" not", 0.6036990284919739], [" also", 0.15449130535125732], [" actually", 0.05620408058166504], [" a", 0.04808609560132027], [" called", 0.027970319613814354]], "watch": {" Brussels": [2.989224583416217e-07, 759], " Belgium": [0.00011480319517431781, 57], " Antwerp": [3.2581402020781525e-09, 6320]}}, {"layer": 19, "top": [[" not", 0.6101089119911194], [" also", 0.09475880116224289], [" actually", 0.06214030832052231], [" called", 0.059202030301094055], [" the", 0.03972279280424118]], "watch": {" Brussels": [8.369550414499827e-06, 163], " Belgium": [0.00011775036546168849, 53], " Antwerp": [3.3905131147093925e-08, 1744]}}, {"layer": 20, "top": [[" not", 0.5740014314651489], [" also", 0.10919441282749176], [" actually", 0.09146062284708023], [" capital", 0.05220242589712143], [" called", 0.04733723774552345]], "watch": {" Brussels": [4.807583536603488e-05, 73], " Belgium": [0.0034315844532102346, 14], " Antwerp": [4.440602197064436e-08, 1221]}}, {"layer": 21, "top": [[" not", 0.32285642623901367], [" also", 0.23388679325580597], [" called", 0.1523815542459488], [" capital", 0.08349978923797607], [" the", 0.056170202791690826]], "watch": {" Brussels": [0.0007797247963026166, 27], " Belgium": [0.0008409250876866281, 26], " Antwerp": [5.103022004959712e-08, 1446]}}, {"layer": 22, "top": [[" not", 0.3742814362049103], [" Belgium", 0.18592527508735657], [" Brussels", 0.12730374932289124], [" also", 0.08114251494407654], [" called", 0.06942247599363327]], "watch": {" Brussels": [0.12730374932289124, 3], " Belgium": [0.18592527508735657, 2], " Antwerp": [0.0001965936680790037, 43]}}, {"layer": 23, "top": [[" not", 0.4723224937915802], [" the", 0.1007571816444397], [" ", 0.0918244794011116], [" called", 0.07598286122083664], [" a", 0.05954427272081375]], "watch": {" Brussels": [0.0018790753092616796, 17], " Belgium": [8.242203330155462e-05, 69], " Antwerp": [1.2785625891353902e-09, 5133]}}, {"layer": 24, "top": [[" not", 0.35446569323539734], [" the", 0.16900897026062012], [" Brussels", 0.08480800688266754], [" called", 0.08480800688266754], [" also", 0.06973668932914734]], "watch": {" Brussels": [0.08480800688266754, 3], " Belgium": [0.004078027326613665, 16], " Antwerp": [1.919426540553104e-05, 267]}}, {"layer": 25, "top": [[" Brussels", 0.4161143898963928], [" Belgium", 0.10521019250154495], [" not", 0.07230983674526215], [" the", 0.04969777911901474], [" called", 0.03870467096567154]], "watch": {" Brussels": [0.4161143898963928, 1], " Belgium": [0.10521019250154495, 2], " Antwerp": [0.01828278973698616, 8]}}], "final": [[" Brussels", 0.4161143898963928], [" Belgium", 0.10521019250154495], [" not", 0.07230983674526215], [" the", 0.04969777911901474], [" called", 0.03870467096567154]], "scores": {"replacement": 0.6789885759353638, "completeness": 0.9103381037712097}, "n": 4096, "feats": [{"layer": 18, "pos": 10, "idx": 8765, "infl": 0.017956137657165527, "label": " text related to conflicts in Central Africa"}, {"layer": 23, "pos": 10, "idx": 10660, "infl": 0.017535511404275894, "label": " mentions of European places and institutions, especially in the context of professional titles and affiliations"}, {"layer": 21, "pos": 10, "idx": 5943, "infl": 0.013469910249114037, "label": "a mix of location names, political words, and parts of code"}, {"layer": 24, "pos": 10, "idx": 13277, "infl": 0.00944400392472744, "label": " words related to questions and requests"}, {"layer": 18, "pos": 9, "idx": 8765, "infl": 0.006200265605002642, "label": " text related to conflicts in Central Africa"}, {"layer": 24, "pos": 10, "idx": 6394, "infl": 0.005835157819092274, "label": "place names and words describing geographic locality"}, {"layer": 18, "pos": 10, "idx": 6101, "infl": 0.004926141817122698, "label": " words, phrases, and names related to governments and political entities"}, {"layer": 25, "pos": 10, "idx": 6085, "infl": 0.004896949045360088, "label": " locations and place names, especially in Europe and the Middle East, combined with related political or historical words"}, {"layer": 17, "pos": 10, "idx": 7178, "infl": 0.0047569843009114265, "label": " mentions of leaders and political institutions, specifically referencing the Capitol and White House."}, {"layer": 0, "pos": 2, "idx": 16200, "infl": 0.004020234569907188, "label": "code syntax elements"}, {"layer": 24, "pos": 10, "idx": 15918, "infl": 0.003642690135166049, "label": " mentions of numbers, money, percentages, amounts, and countries with the context of European economics"}, {"layer": 23, "pos": 10, "idx": 6617, "infl": 0.003355808788910508, "label": " common short words such as prepositions, articles, conjunctions and pronouns."}], "iv": [{"name": "unchanged", "top": [[" Brussels", 0.4161143898963928], [" Belgium", 0.10521019250154495], [" not", 0.07230983674526215], [" the", 0.04969777911901474], [" called", 0.03870467096567154]], "watch": {" Brussels": 0.4161143898963928, " Belgium": 0.10521019250154495, " Amsterdam": 0.023475566878914833, " The": 0.002183567965403199, " Antwerp": 0.01828278973698616, " Paris": 0.005238107405602932}}, {"name": "Belgium feature (18/8765) switched off", "top": [[" Brussels", 0.25425806641578674], [" Amsterdam", 0.09353631734848022], [" not", 0.08254550397396088], [" Belgium", 0.05673264339566231], [" the", 0.05006638169288635]], "watch": {" Brussels": 0.25425806641578674, " Belgium": 0.05673264339566231, " Amsterdam": 0.09353631734848022, " The": 0.005979576613754034, " Antwerp": 0.030366797000169754, " Paris": 0.007677928544580936}}, {"name": "capital-city feature (21/5943) switched off", "top": [[" Brussels", 0.2876976430416107], [" Belgium", 0.17449744045734406], [" the", 0.0824267566204071], [" not", 0.06419402360916138], [" called", 0.04999435320496559]], "watch": {" Brussels": 0.2876976430416107, " Belgium": 0.17449744045734406, " Amsterdam": 0.018391894176602364, " The": 0.0017107127932831645, " Antwerp": 0.014323621988296509, " Paris": 0.004650199320167303}}, {"name": "Belgium off, Dutch feature (14/3328) on Antwerp x4", "top": [[" Brussels", 0.18119828402996063], [" Amsterdam", 0.18119828402996063], [" not", 0.08559200912714005], [" the", 0.0666591227054596], [" called", 0.05191417783498764]], "watch": {" Brussels": 0.18119828402996063, " Belgium": 0.03568005934357643, " Amsterdam": 0.18119828402996063, " The": 0.016854066401720047, " Antwerp": 0.016854066401720047, " Paris": 0.004828770644962788}}, {"name": "Belgium off, Dutch feature (14/3328) on Antwerp x8", "top": [[" Amsterdam", 0.2945319414138794], [" Brussels", 0.0956205204129219], [" not", 0.08438481390476227], [" called", 0.057996779680252075], [" the", 0.057996779680252075]], "watch": {" Brussels": 0.0956205204129219, " Belgium": 0.016616355627775192, " Amsterdam": 0.2945319414138794, " The": 0.02417665347456932, " Antwerp": 0.006112815346568823, " Paris": 0.004201272502541542}}]};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = p => p >= .1 ? (p*100).toFixed(0)+'%' : p >= .01 ? (p*100).toFixed(1)+'%' : p > 0.001 ? (p*100).toFixed(1)+'%' : '<0.1%';
+document.getElementById('pB').textContent = pct(D.final[0][1]);
+document.getElementById('nF').textContent = D.n.toLocaleString('en');
+document.getElementById('sc').textContent = `${Math.round(D.scores.replacement*100)}% of the paths to the answer (replacement score), ${Math.round(D.scores.completeness*100)}% counting unexplained inputs (completeness)`;
+const race = document.getElementById('race');
+const S = [[' Antwerp','var(--mute)',2],[' Belgium','var(--amber)',3.5],[' Brussels','var(--blue)',3.5]];
+function drawRace(){
+  const W = race.clientWidth, H = race.clientHeight, m = {l:76,r:W<520?16:96,t:16,b:34}, n = D.lens.length;
+  const x = i => m.l + i*(W-m.l-m.r)/(n-1), lmax = 6, y = r => m.t + Math.log10(r)/lmax*(H-m.t-m.b);
+  let g = `<rect x="${x(17)}" y="${m.t}" width="${x(22)-x(17)}" height="${H-m.t-m.b}" fill="color-mix(in srgb,var(--amber) 10%,transparent)"/>`;
+  g += `<text x="${(x(17)+x(22))/2}" y="${H-m.b-8}" text-anchor="middle" style="fill:var(--amber)">Belgium surfaces first</text>`;
+  for (let k=0;k<=lmax;k++) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(10**k)}" y2="${y(10**k)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${y(10**k)+4}" text-anchor="end">${k===0?'1st':(10**k).toLocaleString('en')}</text>`;
+  const step = W < 560 ? 5 : 1;
+  D.lens.forEach((r,i) => { if (i%step===0 || i===n-1) g += `<text x="${x(i)}" y="${H-m.b+20}" text-anchor="middle">${i===n-1?'out':r.layer}</text>`; });
+  for (const [w,c,sw] of S) {
+    const pts = D.lens.map((r,i) => `${x(i)},${y(r.watch[w][1])}`).join(' ');
+    g += `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    const last = D.lens[n-1].watch[w][1];
+    if (W >= 520) g += `<text x="${x(n-1)+10}" y="${y(last)+4+(w===' Belgium'?10:w===' Brussels'?-4:0)}" style="fill:${c};font-weight:600">${esc(w.trim())}</text>`;
+  }
+  g += `<text x="${m.l}" y="${H-4}">layer</text>`;
+  race.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+const rr = new ResizeObserver(drawRace); rr.observe(race);
+
+const circ = document.getElementById('circ');
+function drawCirc(){
+  const W = circ.clientWidth, H = circ.clientHeight, bw = Math.min(150, W*0.3), bh = 46;
+  const N = {ant:[.17,.86,'“Antwerp”','word'], cap:[.83,.86,'“capital”','word'], bel:[.22,.5,'Belgium','layer 18 · 8765'], say:[.78,.5,'say a capital city','layer 21 · 5943'], out:[.5,.13,'Brussels','answer, 42%']};
+  const P = k => [N[k][0]*W, N[k][1]*H];
+  const col = {ant:'var(--mute)',cap:'var(--mute)',bel:'var(--amber)',say:'var(--blue)',out:'var(--blue)'};
+  let g = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>`;
+  const edge = (a,b) => { const [x1,y1]=P(a),[x2,y2]=P(b); g += `<line x1="${x1}" y1="${y1-bh/2}" x2="${x2}" y2="${y2+bh/2+4}" stroke="var(--mute)" stroke-width="2" marker-end="url(#ah)"/>`; };
+  edge('ant','bel'); edge('cap','say'); edge('bel','out'); edge('say','out'); edge('bel','say');
+  for (const k in N) { const [cx,cy] = P(k), word = N[k][3]==='word';
+    g += `<rect x="${cx-bw/2}" y="${cy-bh/2}" width="${bw}" height="${bh}" rx="${word?23:6}" fill="${word?'var(--panel)':`color-mix(in srgb,${col[k]} 16%,var(--bg))`}" stroke="${col[k]}" stroke-width="${k==='out'?2.5:1.5}"/>`;
+    g += `<text x="${cx}" y="${cy-2}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${N[k][2]}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" style="font-size:12px">${word?'in the prompt':N[k][3]}</text>`; }
+  circ.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+const cr = new ResizeObserver(drawCirc); cr.observe(circ);
+
+const C = {' Brussels':'var(--blue)',' Belgium':'var(--amber)',' Amsterdam':'var(--green)'};
+document.getElementById('ivT').innerHTML = `<tr><th>What I changed inside the model</th><th>Brussels / Belgium / Amsterdam</th><th>Top answer</th></tr>` + D.iv.map(r => `<tr><td>${esc(r.name === 'unchanged' ? 'Nothing (the normal run)' : r.name)}</td><td><div class="bars">${Object.keys(C).map(w => `<div class="b"><span>${esc(w.trim())}</span><span><i style="width:${(r.watch[w]*100/0.45*100/100).toFixed(1)}%;background:${C[w]}"></i></span><span class="n">${pct(r.watch[w])}</span></div>`).join('')}</div></td><td><b>${esc(r.top[0][0].trim())}</b> ${pct(r.top[0][1])}</td></tr>`).join('');
+document.getElementById('fT').innerHTML = `<tr><th>Layer / no.</th><th>On word</th><th>Label</th></tr>` + D.feats.slice(0,10).map(f => `<tr><td style="white-space:nowrap">${f.layer} / ${f.idx}</td><td>${esc(D.tokens[f.pos].trim())}</td><td>${esc((f.label||'').trim())}</td></tr>`).join('');
+}
+</script>
