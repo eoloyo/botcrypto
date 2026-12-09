@@ -433,6 +433,33 @@ What it shows:
 - Forced, agreement tracks how much the model really knows. Scattered answers mean it's guessing.
 - The catch: self-consistency catches random errors, not systematic ones. A model that is confidently wrong agrees with itself 8/8. Only a check against the outside world (the verifier above, or a judge suite) catches that.
 
+## A gated harness: verification in the loop (9 December 2026)
+
+Qwen3.8 Flash wrote the build again (`qwengate1`) in a harness with two changes, run by `gate-run.py`:
+
+1. **A leaner prompt.** Claude Code was limited to the six tools the factory allows (`--tools`, not only `--allowedTools`). Measured with a fake API that records the first request, the fixed prompt fell from 13,700 to 5,400 tokens. For comparison: Codex 9,800, OpenCode 7,500, Cline 3,100.
+2. **Outside checks in the loop.** The factory's unchanged step-50 brief, plus one paragraph on the order of work (stack, then API, then UI). When the writer finished, `verify-build.py` checked the running build. Failed checks and their evidence went back to the writer in the same session. The writer never saw either judge suite.
+
+| | Gated Qwen | Original Qwen |
+|---|---|---|
+| Claude suite (668) | **551**: API 542, store-down 8, UI 1 | **577**: API 576, store-down 0, UI 1 |
+| DeepSeek suite (293) | **234**: API 225, store-down 8, UI 1 | **229**: API 228, store-down 0, UI 1 |
+| Verifier: deployment, edge, own tests, claims | 9/9, 6/6, 3/3, 3/3 | 9/9, 2/6, 2/3, 3/4 |
+| Writer time | 172 min (599 turns) + one 32-minute repair round (48 turns) | 145 min |
+| OpenCode month | 18% | about 13% |
+
+What it shows:
+
+- **The gates work for exactly what they check.** Gate 0 failed five edge rules. After one repair round, all six passed, which only Sonnet's build had managed before. Those fixes reached the judges: the Claude suite now passes TRACE with Allow, 414, 431 and the 64-part limit, and the store-down scenarios went from 0 to 8.
+- **The total fell anyway**, because of what the gates don't check. Thirty-nine API scenarios that the original build passed fail here, spread over features no check touches: sorting the list (11), syntax-error reports (8), reads (7), external vocabulary conflicts (6). These are bugs of a different build, not damage from the repairs. DeepSeek's two identical runs differed by 20 points; this is the same kind of variance.
+- **The UI stays at 1 in both builds.** The judge logs in through Keycloak's sign-in page. The verifier only checks that the UI page loads and reaches the API, so no gate caught it.
+- **Claims held up: 3/3.** The writer's final report matched the running system.
+- **Running it surfaced two harness bugs:**
+  - A 400-turn cap stopped the writer mid-brief; the runner now resumes the session to finish the brief before gating.
+  - A Docker image rebuild failed on a temporary package-mirror error and was reported to the writer as a dead stack. That gate was discarded and the repair round stopped after a few minutes. The verifier now marks package-download and network errors as INCONCLUSIVE.
+
+Lesson: an outside check reliably fixes what it covers and nothing else. To lift the score, the checks must cover where builds differ: list sorting, syntax-error reports, conflict rules and a UI login. They should be derived from the spec, kept away from the judge suites, and still judged by both suites.
+
 ## Conclusions
 
 0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a
