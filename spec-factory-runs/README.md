@@ -25,3 +25,4 @@ Later archives:
 - noise-dsflash2-2026-12-07.tgz: a second DeepSeek build with the same settings (run-to-run noise), judged with both suites.
 - verify-confidence-2026-12-08.tgz: the self-verifier (scripts/verify-build.py), its verdicts on five builds with known scores (verify.json/md per build, logs), and the logprobs and self-consistency experiments (scripts/consistency*.json).
 - gated-harness-qwen-2026-12-09.tgz: the gated harness (scripts/gate-run.py, the verifier as used), the harness prompt-size measurement (hsize/), and the gated Qwen build qwengate1 with its logs, gate states and both judge results (the downloaded Fuseki distribution left out).
+- repair-qwen-2026-12-10.tgz: the extended verifier (API rules and UI sign-in checks) and gate runner, the repair round on qwengate1 (gate state, verify results, repair log), the repaired build source, both judge results with Claude-suite reports, and the scenario diff script.

@@ -460,6 +460,60 @@ What it shows:
 
 Lesson: an outside check reliably fixes what it covers and nothing else. To lift the score, the checks must cover where builds differ: list sorting, syntax-error reports, conflict rules and a UI login. They should be derived from the spec, kept away from the judge suites, and still judged by both suites.
 
+## More checks, one repair round (10 December 2026)
+
+The gated run showed that an outside check fixes what it covers and nothing else. So `verify-build.py` got two new groups,
+written from the spec's wording, and Qwen's `qwengate1` build went through one more repair round in its own session.
+There was no new build, because a full gated run costs about 18% of the OpenCode month.
+
+**New checks**
+
+- **API rules (8):** all eight sort values, with ties broken by name and names compared by code point (D23/D58/D128);
+  the default order; a syntax error gives 400 with one issue, a "line N, column M" location and the spec's detail text,
+  and nothing is stored (D9); an undeclared prefix is a syntax error; a duplicate name gives 409 (D15);
+  a namespace already registered gives 409, compared without a trailing '#' or '/' and against aliases (D30);
+  a status change returns 200.
+- **UI (2):** a Playwright script opens the UI, expects Keycloak's sign-in page, signs in as ga-admin and waits for the
+  vocabulary table with its Name column (D18, D31, D100).
+
+Caveat: the areas were chosen after seeing where the judges failed this build. The checks use the spec's text and
+their own data, not the judge scenarios, but the choice of areas is not blind.
+
+**Validating the checks first** on Sonnet's build (664/668) caught two bugs in the verifier itself. An empty `sort=`
+parameter gave 400 on every build, and the UI wait expected a page "load" event that never fires after Keycloak's redirect.
+After the fixes Sonnet passed 8/8 and 2/2. Qwen's build passed 5/8 and 1/2.
+
+**Repair**
+
+| Gate | Deployment | Edge | API rules | UI | Own tests | Claims |
+|---|---|---|---|---|---|---|
+| 2, before repair | 9/9 | 6/6 | 5/8 | 1/2 | 3/3 | 3/3 |
+| 3, after one round (55 turns, 22 min) | 9/9 | 6/6 | **8/8** | **2/2** | 3/3 | 3/3 |
+
+Qwen fixed the sorting, the default order, the namespace conflict and the list after sign-in. The round used about 3% of the OpenCode month.
+
+**Judges**
+
+| | Original Qwen | Gated, before | Gated, after this repair |
+|---|---|---|---|
+| Claude suite (668) | 577 | 551: API 542, store-down 8, UI 1 | **622**: API 563, store-down 8, UI 51 |
+| DeepSeek suite (293) | 229 | 234: API 225, store-down 8, UI 1 | **259**: API 225, store-down 8, UI 26 |
+
+On DeepSeek's suite the gain is all UI (1 to 26); the API stays at 225.
+
+On Claude's suite 71 scenarios now pass that failed before, and none that passed before fail now:
+
+- **UI: 50 fixed.** The vocabulary list (17), the create and new version forms (16), details and downloads (9), accessibility (6), external vocabularies (2). One UI check unblocked most of the suite.
+- **API: 21 fixed.** Sorting and paging (8), reads (6), external vocabularies (4), new versions (2), status (1).
+
+Still failing: 19 API scenarios (syntax validation 8, list 3, external 2, search 2, create 2, other 2), 20 UI and 7 store-down.
+The syntax check passes, yet 8 syntax scenarios fail. The check covers the shape of the error report, not every kind of bad content.
+
+Lesson: the earlier lesson holds, and it cuts both ways. A check written from the spec in an area where builds differ
+pays off quickly: one 22-minute round took the build from 551 to 622, above the original 577 and near DeepSeek's 643.
+A check that never signs in leaves a whole UI broken. The judges should stay held out: the verifier should grow from
+the spec, not from judge failures, and that last condition was only partly met here.
+
 ## Conclusions
 
 0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a
