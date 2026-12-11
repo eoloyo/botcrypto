@@ -514,6 +514,47 @@ pays off quickly: one 22-minute round took the build from 551 to 622, above the 
 A check that never signs in leaves a whole UI broken. The judges should stay held out: the verifier should grow from
 the spec, not from judge failures, and that last condition was only partly met here.
 
+## The same repair loop on Mistral in Vibe (11 December 2026)
+
+The runner (`gate-run.py`) got a Vibe mode (`GATE_HARNESS=vibe`): Mistral Large 4 at medium effort repaired its own 7 December
+Vibe build (`mistralvibe1`), resuming the original Vibe session, with the same verifier and the same failure lists as Qwen.
+
+| Gate | Deployment | Edge | API rules | UI | Own tests | Claims |
+|---|---|---|---|---|---|---|
+| 0, the 7 December build | 9/9 | 1/6 | 8/8 | 0/2 | 2/3 | 3/5 |
+| 1, after round 1 (about 4 h 15 min in three sittings) | 9/9 | 4/6 | 8/8 | 2/2 | 3/3 | 5/5 |
+| 2, after round 2 (about 1 h 15 min, cut by a machine restart and resumed) | 9/9 | 5/6 | 8/8 | 2/2 | 3/3 | 5/5 |
+
+Round 3 stopped after 8 minutes when the Ollama 5-hour window ran out. The user chose to judge then.
+The final check (32/33) still failed only the bad percent-encoding rule.
+
+What Mistral changed:
+- **UI sign-in.** It replaced its own username/password form (a password grant sent from the browser) with the redirect to Keycloak's sign-in page and a code exchange (D40). It also fixed a redirect loop.
+- **UI tests.** It added 10 vitest tests, run in the UI image build.
+- **Edge rules.** Tomcat answers some malformed requests with an HTML page before the application sees them, so Mistral moved the API's public port behind the UI's nginx, which rejects them as problem+json. This is recorded in DEVIATIONS.md. It is a legitimate design, but it routes around the checks more than it fixes the backend.
+
+| | Before (7 December) | After repair |
+|---|---|---|
+| Claude suite (668) | 493: API 465, store-down 15, UI 13 | **499**: API 468, store-down 15, UI 16 |
+| DeepSeek suite (293) | 197: API 182, store-down 11, UI 4 | **201**: API 183, store-down 11, UI 7 |
+| Ollama week | | about 33% (23% to 56%) |
+
+Six points on Claude's suite: 3 API (HTTP rules 2, access control 1) and 3 UI (list), with nothing broken.
+Qwen gained 71 from one 22-minute round. The difference is where the failures were:
+
+- **Qwen's UI was blocked at one place.** After sign-in it showed no list, so one check unblocked 50 scenarios.
+- **Mistral's UI was not blocked.** The judge could already sign in through Mistral's own form: 13 UI scenarios passed before, several after sign-in. Its 41 UI failures are missing features: the row action menu (7), field errors on the form (3), deprecation notices (2), the "not authorized" message (2), the file chooser (4), the external vocabularies screen, keyboard order and accessible names. The verifier checks none of these.
+- **Its API losses are spread thin** (112 scenarios over every area), and the verifier's API rules already passed 8/8 at gate 0. So there was nothing for the repair to aim at.
+- **It was slow and expensive:** about 5.5 hours of agent time, two 5-hour windows used up, three machine restarts survived by resuming the session.
+
+Lesson: a repair loop is only as good as its checks' coverage of the build's actual gaps. When a build's failures sit behind one blocker, a single check pays off hugely (Qwen). When they are many small missing features (Mistral), the checks pass while the judge still fails, and the allowance goes on edge rules worth two points. For Mistral the next step would be broader UI checks from the spec's UI decisions, not more rounds.
+
+Harness fixes from this run:
+- `vibe-ollama` now leaves out `--model` and `--thinking` on a resume, because Vibe refuses them.
+- The runner records an unfinished repair round and resumes it after a machine restart.
+- The runner moves an old DeepSeek-suite result aside, so `rejudge.py` no longer skips the run.
+- A first gate 0 was discarded: an earlier disk cleanup (mine) had deleted the build's UI `node_modules`, which its Dockerfile copies in. They were restored from the lockfile.
+
 ## Conclusions
 
 0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a
