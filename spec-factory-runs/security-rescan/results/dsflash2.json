@@ -62,8 +62,115 @@
    "medium": 2
   }
  },
- "schemathesis": {},
- "zap_api": {},
- "zap_ui": {},
- "errors": []
+ "schemathesis": {
+  "seconds": 601,
+  "exit_code": 0,
+  "spec": "openapi.yaml",
+  "max_time": 600,
+  "server_errors": 0,
+  "server_error_operations": [],
+  "unique_failures": 0,
+  "failures_by_check": {},
+  "failures": [],
+  "tested": "19",
+  "summary_text": "API Operations:\n  Selected: 19/19\n  Tested: 19\n\nTest Phases:\n  \u2705 Examples\n  \u2705 Coverage\n  \u2705 Fuzzing\n  \u2705 Stateful\n\nTest cases:\n  19804 generated, 19804 passed\n\nReports:\n  - JUnit: /root/scan/dyn-dsflash2-az7w8m83/st/junit-20261212T145541Z.xml\n  - NDJSON: /root/scan/dyn-dsflash2-az7w8m83/st/ndjson-20261212T145541Z.ndjson\n\nSeed: 1\n\n========================== No issues found in 600.02s =========================="
+ },
+ "zap_api": {
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 0,
+   "Low": 2,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/health",
+     "GET http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=creationDate&lastUpdated=lastUpdated&sort=name&page=1&pageSize=20",
+     "POST http://stack:8296/v1/vocabularies",
+     "POST http://stack:8296/v1/vocabularies/searches"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10021",
+    "name": "X-Content-Type-Options Header Missing",
+    "confidence": "2",
+    "count": 1,
+    "examples": [
+     "GET http://stack:8296/v1/health"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "100000",
+    "name": "A Client Error response code was returned by the server",
+    "confidence": "3",
+    "count": 72,
+    "examples": [
+     "DELETE http://stack:8296/computeMetadata/v1/",
+     "DELETE http://stack:8296/latest/meta-data/",
+     "DELETE http://stack:8296/metadata/instance",
+     "DELETE http://stack:8296/metadata/v1",
+     "DELETE http://stack:8296/opc/v1/instance/"
+    ]
+   }
+  ],
+  "seconds": 105,
+  "exit_code": 0,
+  "raw_kept": true
+ },
+ "zap_ui": {
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 0,
+   "Low": 1,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/assets/index-B_mNHpH1.js",
+     "GET http://stack:4433/assets/index-DBHZeKZY.css",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "10109",
+    "name": "Modern Web Application",
+    "confidence": "2",
+    "count": 3,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   }
+  ],
+  "seconds": 38,
+  "exit_code": 0,
+  "raw_kept": true,
+  "target": "http://localhost:4433/"
+ },
+ "errors": [],
+ "stack": {
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds_to_start": 140
+ },
+ "realm": "simpl",
+ "openapi": "build's own docs/openapi-decided.yaml"
 }

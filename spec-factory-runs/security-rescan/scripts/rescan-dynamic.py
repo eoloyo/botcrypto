@@ -239,14 +239,14 @@ def parse_schemathesis(console, rep):
     sm = re.search(r"=+ SUMMARY =+(.*)", console, re.S)
     if sm:
         s = sm.group(1)
-        for k, pat in (("operations", r"API Operations:\s+(\d+) selected / (\d+) total"), ("tested", r"Tested:\s+(\d+)"),
-                       ("test_cases", r"Test cases:\s+(\d+) generated, (\d+) found (\d+) unique failures"),
-                       ("duration", r"Seconds:\s+([\d.]+)")):
+        for k, pat in (("operations_selected", r"Selected:\s+(\d+)/(\d+)"), ("operations_tested", r"Tested:\s+(\d+)"),
+                       ("test_cases_generated", r"(\d+) generated"), ("failures_found_in", r"(\d+) found (\d+) unique failures")):
             mm = re.search(pat, s)
             if mm:
-                summ[k] = mm.groups() if len(mm.groups()) > 1 else mm.group(1)
+                summ[k] = int(mm.group(1))
         summ["summary_text"] = s.strip()[-2500:]
-    uniq = int(summ["test_cases"][2]) if "test_cases" in summ else len(failures)
+    mm = re.search(r"found (\d+) unique failures", sm.group(1)) if sm else None
+    uniq = int(mm.group(1)) if mm else len(failures)
     return {"server_errors": server_errors, "server_error_operations": sorted(err_ops), "unique_failures": uniq, "failures_by_check": dict(by_check.most_common()),
             "failures": failures[:200], **summ}
 
@@ -281,7 +281,7 @@ def main(run, max_time=900):
     finally:
         st.shutdown(); st.server_close()
     save(run, d)
-    print(run, "schemathesis", {k: d["schemathesis"].get(k) for k in ("server_errors", "unique_failures", "test_cases")}, flush=True)
+    print(run, "schemathesis", {k: d["schemathesis"].get(k) for k in ("server_errors", "unique_failures", "test_cases_generated")}, flush=True)
 
     zr = start_http_relay(BRIDGE, ZAP_RELAY, tok, "zap")
     try:

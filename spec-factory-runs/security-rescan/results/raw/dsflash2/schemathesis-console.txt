@@ -1,0 +1,56 @@
+Schemathesis v4.35.3
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from /root/scan/dyn-dsflash2-az7w8m83/openapi.yaml
+ (in 0.25s)
+
+     Base URL:         http://127.0.0.1:8297/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ✅  Examples (in 5.86s)
+
+     ✅ 11 passed  ⏭   8 skipped
+
+ ✅  Coverage (in 16.85s)
+
+     ✅ 19 passed
+
+ ✅  Fuzzing (in 246.81s)
+
+     ✅ 19 passed
+
+ ✅  Stateful (in 330.33s)
+
+     Scenarios:    1517
+     API Links:    0 covered / 19 selected / 19 total
+
+     ✅ 1517 passed
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ✅ Examples
+  ✅ Coverage
+  ✅ Fuzzing
+  ✅ Stateful
+
+Test cases:
+  19804 generated, 19804 passed
+
+Reports:
+  - JUnit: /root/scan/dyn-dsflash2-az7w8m83/st/junit-20261212T145541Z.xml
+  - NDJSON: /root/scan/dyn-dsflash2-az7w8m83/st/ndjson-20261212T145541Z.ndjson
+
+Seed: 1
+
+========================== No issues found in 600.02s ==========================

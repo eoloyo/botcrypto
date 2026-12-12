@@ -1,6 +1,6 @@
 # Security rescan: summary
 
-Generated 2026-12-12 14:53 UTC by `scripts/rescan-summary.py` from `results/<run>.json`.
+Generated 2026-12-12 15:37 UTC by `scripts/rescan-summary.py` from `results/<run>.json`.
 
 Columns: CodeQL alerts by security severity (critical >= 9.0, high >= 7.0, medium >= 4.0; java + javascript-typescript,
 security-extended suites, build mode none). Schemathesis: operations answering 5xx / unique failures of all checks.
@@ -13,9 +13,9 @@ and `errors` in the build's JSON).
 | dsfixhaiku1 | 0 | 1 | 0 | 5 / 24 | 0 / 0 | 0 / 0 | CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`TurtleParser.java:118`); API returns 5xx on fuzzed input (DELETE /external-vocabularies/{name}, GET /external-vocabularies, GET /vocabularies/{vocabularyName}/versions…) |
 | dsfixqwen1 | 0 | 1 | 0 | 5 / 24 | 0 / 0 | 0 / 0 | CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`TurtleParser.java:96`); API returns 5xx on fuzzed input (DELETE /external-vocabularies/{name}, GET /external-vocabularies, GET /vocabularies/{vocabularyName}/versions…) |
 | dsflash1 | 0 | 1 | 0 | 5 / 24 | 0 / 0 | 0 / 0 | CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`TurtleParser.java:70`); API returns 5xx on fuzzed input (DELETE /external-vocabularies/{name}, GET /external-vocabularies, GET /vocabularies/{vocabularyName}/versions…) |
-| dsflash2 | 0 | 1 | 2 | — | — | — | CodeQL medium: user input written to logs unescaped ×2 (`VocabularyService.java:106`); CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`Turtle.java:79`) |
-| dsheld1 | 0 | 1 | 0 | — | — | — | CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`TurtleParser.java:70`) |
-| dssuite1 | 0 | 1 | 0 | — | — | — | CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`TurtleParser.java:70`) |
+| dsflash2 | 0 | 1 | 2 | 0 / 0 | 0 / 0 | 0 / 0 | CodeQL medium: user input written to logs unescaped ×2 (`VocabularyService.java:106`); CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`Turtle.java:79`) |
+| dsheld1 | 0 | 1 | 0 | 5 / 24 | 0 / 0 | 0 / 0 | CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`TurtleParser.java:70`); API returns 5xx on fuzzed input (DELETE /external-vocabularies/{name}, GET /external-vocabularies, GET /vocabularies/{vocabularyName}/versions…) |
+| dssuite1 | 0 | 1 | 0 | 5 / 24 | 0 / 0 | 0 / 0 | CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`TurtleParser.java:70`); API returns 5xx on fuzzed input (DELETE /external-vocabularies/{name}, GET /external-vocabularies, GET /vocabularies/{vocabularyName}/versions…) |
 | glmflash1 | 0 | 2 | 0 | — | — | — | CodeQL high: CSRF protection disabled ×2 (`SecurityConfig.java:83`) |
 | haikucc1 | 0 | 0 | 0 | — | — | — | nothing at medium or above |
 | hyflash1 | 0 | 1 | 0 | — | — | — | CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`VocabularyValidator.java:253`) |
