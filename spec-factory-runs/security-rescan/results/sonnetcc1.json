@@ -15,8 +15,139 @@
   },
   "total_by_severity": {}
  },
- "schemathesis": {},
- "zap_api": {},
- "zap_ui": {},
- "errors": []
+ "schemathesis": {
+  "seconds": 601,
+  "exit_code": 1,
+  "spec": "openapi.yaml",
+  "max_time": 600,
+  "server_errors": 0,
+  "server_error_operations": [],
+  "unique_failures": 4,
+  "failures_by_check": {
+   "ST202 Schema-valid request rejected": 4
+  },
+  "failures": [
+   {
+    "operation": "GET /vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /external-vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /vocabularies/{vocabularyName}/versions",
+    "check": "ST202 Schema-valid request rejected"
+   }
+  ],
+  "operations_selected": 19,
+  "operations_tested": 19,
+  "test_cases_generated": 17640,
+  "failures_found_in": 4,
+  "summary_text": "API Operations:\n  Selected: 19/19\n  Tested: 19\n\nTest Phases:\n  \u274c Examples\n  \u274c Coverage\n  \u274c Fuzzing\n  \u274c Stateful\n\nFailures:\n  \u274c ST202 Schema-valid request rejected: 4\n\nFor more information, run `st explain ST202`.\n\nTest cases:\n  17640 generated, 4 found 4 unique failures\n\nReports:\n  - JUnit: /root/scan/dyn-sonnetcc1-6pxi1u1p/st/junit-20261212T173721Z.xml\n  - NDJSON: /root/scan/dyn-sonnetcc1-6pxi1u1p/st/ndjson-20261212T173721Z.ndjson\n\nSeed: 1\n\n============================ 4 failures in 600.03s ============================="
+ },
+ "zap_api": {
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 0,
+   "Low": 2,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Low",
+    "pluginid": "100000",
+    "name": "A Server Error response code was returned by the server",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/content/",
+     "GET http://stack:8296/v1/content/vocabularyName/versions/",
+     "GET http://stack:8296/v1/external-vocabularies/",
+     "GET http://stack:8296/v1/vocabularies/",
+     "GET http://stack:8296/v1/vocabularies/vocabularyName/versions/"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/health",
+     "GET http://stack:8296/v1/vocabularies/vocabularyName",
+     "GET http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=2024-03-01T00:00Z&lastUpdated=2024-03-01T00:00Z&sort=name&page=1&pageSize=20",
+     "POST http://stack:8296/v1/vocabularies",
+     "POST http://stack:8296/v1/vocabularies/searches"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "100000",
+    "name": "A Client Error response code was returned by the server",
+    "confidence": "3",
+    "count": 78,
+    "examples": [
+     "DELETE http://stack:8296/computeMetadata/v1/",
+     "DELETE http://stack:8296/latest/meta-data/",
+     "DELETE http://stack:8296/metadata/instance",
+     "DELETE http://stack:8296/metadata/v1",
+     "DELETE http://stack:8296/opc/v1/instance/"
+    ]
+   }
+  ],
+  "seconds": 94,
+  "exit_code": 0,
+  "raw_kept": true
+ },
+ "zap_ui": {
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 1,
+   "Low": 0,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Medium",
+    "pluginid": "10055",
+    "name": "CSP: Failure to Define Directive with No Fallback",
+    "confidence": "3",
+    "count": 2,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "10109",
+    "name": "Modern Web Application",
+    "confidence": "2",
+    "count": 3,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   }
+  ],
+  "seconds": 33,
+  "exit_code": 0,
+  "raw_kept": true,
+  "target": "http://localhost:4433/"
+ },
+ "errors": [],
+ "stack": {
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds_to_start": 113
+ },
+ "realm": "simpl",
+ "openapi": "build's own docs/openapi-decided.yaml"
 }

@@ -1,0 +1,134 @@
+Schemathesis v4.35.3
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from /root/scan/dyn-sonnetcc1-6pxi1u1p/openapi.yaml
+ (in 0.32s)
+
+     Base URL:         http://127.0.0.1:8297/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ❌  Examples (in 1.48s)
+
+     ✅  9 passed  ❌  2 failed  ⏭   8 skipped
+
+ ❌  Coverage (in 16.16s)
+
+     ✅ 17 passed  ❌  2 failed
+
+ ❌  Fuzzing (in 210.29s)
+
+     ✅ 15 passed  ❌  4 failed
+
+ ❌  Stateful (in 371.87s)
+
+     Scenarios:    1529
+     API Links:    0 covered / 19 selected / 19 total
+
+     ✅ 1527 passed  ❌ 2 failed
+
+=================================== FAILURES ===================================
+______________________________ GET /vocabularies _______________________________
+1. Test Case ID: Ai6B4I
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:7f726440-4566-4b02-89ca-8a20f7002a5e","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Query parameter 'cre // Output truncated...`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies?creationDate=0365-01-09T13%3A30%3A03%2B20%3A27&lastUpdated=6232-05-11T12%3A21%3A06Z&status=ACTIVE&name=TgZy2zl0oo&page=20&pageSize=19&sort=name'
+
+    st replay Ai6B4I
+
+_________________________ POST /external-vocabularies __________________________
+1. Test Case ID: iH6StC
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:fc07d692-fd5b-417e-b30d-87b8f21a0771","issues":[{"type":"urn:problem-type:belgif:input-validation:invalidInput","href":"https://www.belgif.be/specification/rest/api-guide/issues/invalidInput.html","title":"Invalid input","detail":"Encountered invalid Turtle syntax. The content is not // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=6e3aae3e47a22cbc783a2db9244a2566' -d $'--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="aliasUris"\r\n\r\nhttps://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--6e3aae3e47a22cbc783a2db9244a2566--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay iH6StC
+
+______________________________ POST /vocabularies ______________________________
+1. Test Case ID: I8h4N4
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:1c71df9c-67e7-4f59-ac30-02e0730f0f2a","issues":[{"type":"urn:problem-type:belgif:input-validation:invalidInput","href":"https://www.belgif.be/specification/rest/api-guide/issues/invalidInput.html","title":"Invalid input","detail":"Encountered invalid Turtle syntax. The content is not // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=cce7ae92f7e74d55f4a4fda0ecff68e4' -d $'--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="name"\r\n\r\nHealthcareVocabulary\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay I8h4N4
+
+_________________ POST /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: aX4qIB
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:59c8c342-db69-4b4d-8cf1-4cde1e108b8c","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Field 'description'  // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=498f5bfc4da03a9b172d99a04148a40e' -d $'--498f5bfc4da03a9b172d99a04148a40e\r\nContent-Disposition: form-data; name="changelog"\r\n\r\n0\r\n--498f5bfc4da03a9b172d99a04148a40e\r\nContent-Disposition: form-data; name="description"\r\n\r\n \r\n--498f5bfc4da03a9b172d99a04148a40e\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--498f5bfc4da03a9b172d99a04148a40e--\r\n' http://127.0.0.1:8297/v1/vocabularies/T26c1sx0wj8Lnb0Y0kIj000000/versions
+
+    st replay aX4qIB
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ❌ Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ❌ Stateful
+
+Failures:
+  ❌ ST202 Schema-valid request rejected: 4
+
+For more information, run `st explain ST202`.
+
+Test cases:
+  17640 generated, 4 found 4 unique failures
+
+Reports:
+  - JUnit: /root/scan/dyn-sonnetcc1-6pxi1u1p/st/junit-20261212T173721Z.xml
+  - NDJSON: /root/scan/dyn-sonnetcc1-6pxi1u1p/st/ndjson-20261212T173721Z.ndjson
+
+Seed: 1
+
+============================ 4 failures in 600.03s =============================

@@ -16,9 +16,11 @@ find "$W" -xtype l \( -name '*.pem' -o -name '*.crt' -o -name 'cacerts' \) -not 
   esac
   echo "CA placed: ${f#$W/}"
 done
-for f in build-ca/egress-ca.pem deploy/certs/egress-ca.pem; do
-  [ -d "$W/$(dirname $f)" ] && [ "$1" = qwenflash1 ] && { cp "$ONE" "$W/$f"; echo "CA placed: $f"; }
-done
+if [ "$1" = qwenflash1 ]; then  # README: qwenflash1 copied the build machine's CA to these two paths
+  for f in backend/build-ca/egress-ca.pem deploy/certs/egress-ca.pem; do
+    mkdir -p "$W/$(dirname $f)"; cp "$ONE" "$W/$f"; echo "CA placed: $f"
+  done
+fi
 if [ "$1" = dsflash2 ]; then cp "$ONE" "$W/build-ca.pem"; echo "CA placed: build-ca.pem"; fi
 if [ -f "$W/fuseki/Dockerfile" ] && grep -q 'COPY dist/' "$W/fuseki/Dockerfile" && [ ! -d "$W/fuseki/dist" ]; then
   echo "e3b8b033872cd2f24091603bec1e7eb21cc3e1def5b9572658c48143e86b977f  /root/scan/fuseki-dl/apache-jena-fuseki-6.2.0.tar.gz" | sha256sum -c -
@@ -52,6 +54,8 @@ esac
 case "$1" in
   mimoflash1)  # stack.sh runs `npm run build` on the host and expects node_modules
     [ -d "$W/ui/node_modules" ] || (cd "$W/ui" && npm ci --no-audit --no-fund >/dev/null 2>&1 && echo "ui: npm ci (host)") ;;
+  qwengate1)  # stack.sh runs `npm run build:copy`, which copies an existing ui/dist (left out of the archive)
+    [ -d "$W/ui/dist" ] || (cd "$W/ui" && npm ci --no-audit --no-fund >/dev/null 2>&1 && npx vite build >/dev/null 2>&1 && echo "ui/dist: vite build (host)") ;;
   mistralvibe1)  # the Dockerfiles copy ui/node_modules (Alpine image) and backend/repository (mvn -o)
     if [ ! -d "$W/ui/node_modules" ]; then
       img=$(sed -n 's/^FROM \(node:[^ ]*\).*/\1/p' "$W/ui/Dockerfile" | head -1)
