@@ -72,8 +72,21 @@
    "medium": 1
   }
  },
- "schemathesis": {},
- "zap_api": {},
- "zap_ui": {},
- "errors": []
+ "schemathesis": {
+  "skipped": "stack did not start"
+ },
+ "zap_api": {
+  "skipped": "stack did not start"
+ },
+ "zap_ui": {
+  "skipped": "stack did not start"
+ },
+ "errors": [
+  "stack: stack.sh up exit 1; API /v1/health not 200 (last 000)"
+ ],
+ "stack": {
+  "started": false,
+  "reason": "stack.sh up exit 1; API /v1/health not 200 (last 000)",
+  "log_tail": " 17:14:43,984 ERROR [org.keycloak.quarkus.runtime.cli.ExecutionExceptionHandler] (main) For more details run the same command passing the '--verbose' option. Also you can use '--help' to see the details about the usage of the particular command.\n--- logs /vm-factory-run14-fuseki-1\n17:17:26 INFO  Fuseki          :: [21] 200 OK (5 ms)\n17:17:36 INFO  Fuseki          :: [22] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:17:36 INFO  Fuseki          :: [22] Query = ASK{}\n17:17:36 INFO  Fuseki          :: [22] 200 OK (4 ms)\n17:17:46 INFO  Fuseki          :: [23] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:17:46 INFO  Fuseki          :: [23] Query = ASK{}\n17:17:46 INFO  Fuseki          :: [23] 200 OK (5 ms)\n17:17:56 INFO  Fuseki          :: [24] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:17:56 INFO  Fuseki          :: [24] Query = ASK{}\n17:17:56 INFO  Fuseki          :: [24] 200 OK (4 ms)\n17:18:06 INFO  Fuseki          :: [25] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:06 INFO  Fuseki          :: [25] Query = ASK{}\n17:18:06 INFO  Fuseki          :: [25] 200 OK (5 ms)\n17:18:16 INFO  Fuseki          :: [26] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:16 INFO  Fuseki          :: [26] Query = ASK{}\n17:18:16 INFO  Fuseki          :: [26] 200 OK (4 ms)\n17:18:26 INFO  Fuseki          :: [27] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:26 INFO  Fuseki          :: [27] Query = ASK{}\n17:18:26 INFO  Fuseki          :: [27] 200 OK (5 ms)\n17:18:36 INFO  Fuseki          :: [28] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:36 INFO  Fuseki          :: [28] Query = ASK{}\n17:18:36 INFO  Fuseki          :: [28] 200 OK (6 ms)\n17:18:46 INFO  Fuseki          :: [29] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:46 INFO  Fuseki          :: [29] Query = ASK{}\n17:18:46 INFO  Fuseki          :: [29] 200 OK (4 ms)\n17:18:56 INFO  Fuseki          :: [30] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:56 INFO  Fuseki          :: [30] Query = ASK{}\n17:18:56 INFO  Fuseki          :: [30] 200 OK (5 ms)\n17:19:06 INFO  Fuseki          :: [31] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:19:06 INFO  Fuseki          :: [31] Query = ASK{}\n17:19:06 INFO  Fuseki          :: [31] 200 OK (6 ms)\n17:19:16 INFO  Fuseki          :: [32] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:19:16 INFO  Fuseki          :: [32] Query = ASK{}\n17:19:16 INFO  Fuseki          :: [32] 200 OK (4 ms)\n17:19:26 INFO  Fuseki          :: [33] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:19:26 INFO  Fuseki          :: [33] Query = ASK{}\n17:19:26 INFO  Fuseki          :: [33] 200 OK (4 ms)\n17:19:37 INFO  Fuseki          :: [34] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:19:37 INFO  Fuseki          :: [34] Query = ASK{}\n17:19:37 INFO  Fuseki          :: [34] 200 OK (5 ms)\n"
+ }
 }

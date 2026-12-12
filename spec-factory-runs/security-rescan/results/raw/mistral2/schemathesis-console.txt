@@ -1,0 +1,408 @@
+Schemathesis v4.35.3
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from /root/scan/dyn-mistral2-wo3e3y06/openapi.yaml
+ (in 0.26s)
+
+     Base URL:         http://127.0.0.1:8297/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✘
+
+ ❌  Examples (in 4.08s)
+
+     ❌ 11 failed  ⏭   8 skipped
+
+ ❌  Coverage (in 1.55s)
+
+     ❌ 19 failed
+
+ ❌  Fuzzing (in 247.79s)
+
+     ✅  1 passed  ❌ 18 failed
+
+ ❌  Stateful (in 346.42s)
+
+     Scenarios:    1613
+     API Links:    0 covered / 19 selected / 19 total
+
+     ✅ 1609 passed  ❌ 4 failed
+
+=================================== FAILURES ===================================
+_____________________ DELETE /external-vocabularies/{name} _____________________
+1. Test Case ID: qVSz6W
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 204, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:c0c03bb1-7ab2-4605-bffa-7e134bd73dce"}`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay qVSz6W
+
+________________________ GET /content/{vocabularyName} _________________________
+1. Test Case ID: 3qCQBY
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:1023887f-10b0-4908-b91e-75a341bf3d8b"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00
+
+    st replay 3qCQBY
+
+_______________ GET /content/{vocabularyName}/versions/{version} _______________
+1. Test Case ID: DAXSqo
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:cba5743b-6008-412f-a4bd-7efa72e3e6d2"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00/versions/1
+
+    st replay DAXSqo
+
+__________________________ GET /external-vocabularies __________________________
+1. Test Case ID: kNNZET
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:a30cf5cc-013f-4251-8a65-fc5eebc9a90e"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/external-vocabularies?page=1&pageSize=20'
+
+    st replay kNNZET
+
+______________________ GET /external-vocabularies/{name} _______________________
+1. Test Case ID: sANMQH
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:aae19eca-c2a2-46cf-8167-8ddf6066168c"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay sANMQH
+
+__________________ GET /external-vocabularies/{name}/content ___________________
+1. Test Case ID: fdBLYE
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:a53fddc8-a64a-4575-8dfe-5ba1f2068e9c"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms/content
+
+    st replay fdBLYE
+
+_________________________________ GET /health __________________________________
+1. Test Case ID: 88WesV
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:55c91773-488f-45fe-8f0f-852d1858987e"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/health
+
+    st replay 88WesV
+
+______________________________ GET /vocabularies _______________________________
+1. Test Case ID: 1BJlJf
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:819e9a38-7028-4604-a1db-f917e550ce32"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies?page=1&pageSize=20&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z'
+
+    st replay 1BJlJf
+
+______________________ GET /vocabularies/{vocabularyName} ______________________
+1. Test Case ID: ZYAgZB
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:77a4bcd1-b1d2-4159-af09-e6b0c9d6c415"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay ZYAgZB
+
+_________________ GET /vocabularies/{vocabularyName}/versions __________________
+1. Test Case ID: lje96U
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:e9482d03-246c-4569-9ece-45acb30e5dbf"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies/A00/versions?page=1&pageSize=20'
+
+    st replay lje96U
+
+____________ GET /vocabularies/{vocabularyName}/versions/{version} _____________
+1. Test Case ID: HWSO9W
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:9bb584b3-7e4b-42a9-bb6f-19865180efda"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/2
+
+    st replay HWSO9W
+
+_____________________ PATCH /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: pwZJk6
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 409, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:f900ecf7-03e9-4536-9189-f73bcccffe53"}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay pwZJk6
+
+___________ PATCH /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: qP0vsL
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 409, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:74e319f4-4f48-4540-80fd-f07cd9f09b9c"}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/2
+
+    st replay qP0vsL
+
+_________________________ POST /external-vocabularies __________________________
+1. Test Case ID: oA4OLY
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 201, 400, 413, 406, 409, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:db07de7b-0159-4574-ae0d-e4909a06bba9"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=6e3aae3e47a22cbc783a2db9244a2566' -d $'--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="aliasUris"\r\n\r\nhttps://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--6e3aae3e47a22cbc783a2db9244a2566--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay oA4OLY
+
+_____________________ POST /external-vocabularies/content ______________________
+1. Test Case ID: dDyr4f
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:09e2488f-0bf4-4301-afbf-1e88c9f2e38c"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms/"}' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay dDyr4f
+
+______________________ POST /external-vocabulary/searches ______________________
+1. Test Case ID: tjiub2
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:fb8ce7e9-d2c0-49f8-b7c0-6192ae8249f7"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUris": ["http://purl.org/dc/terms", "https://schema.org"], "aliasUris": ["https://purl.org/dc/terms"]}' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay tjiub2
+
+______________________________ POST /vocabularies ______________________________
+1. Test Case ID: 9Gyl1D
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 201, 400, 413, 406, 409, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:fa02265f-e03d-4c77-934f-838e698c92cd"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=cce7ae92f7e74d55f4a4fda0ecff68e4' -d $'--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="name"\r\n\r\nHealthcareVocabulary\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay 9Gyl1D
+
+_________________________ POST /vocabularies/searches __________________________
+1. Test Case ID: LyXo54
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:961a31a4-af71-47c1-88f1-86b9e0419b41"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"name": "HealthcareVocabulary", "version": 1}]}' http://127.0.0.1:8297/v1/vocabularies/searches
+
+    st replay LyXo54
+
+_________________ POST /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: VmXrS2
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 201, 400, 413, 404, 406, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"A valid bearer token is required.","instance":"urn:uuid:ec1306d4-3c7c-4a0a-b9f9-d2c8296ad597"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=1bb3d722a43c99d8ae279b1e0359bbac' -d $'--1bb3d722a43c99d8ae279b1e0359bbac\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types with extended diagnostics.\r\n--1bb3d722a43c99d8ae279b1e0359bbac\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nAdded new concept scheme for diagnostics.\r\n--1bb3d722a43c99d8ae279b1e0359bbac\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--1bb3d722a43c99d8ae279b1e0359bbac--\r\n' http://127.0.0.1:8297/v1/vocabularies/A00/versions
+
+    st replay VmXrS2
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ❌ Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ❌ Stateful
+
+Failures:
+  ❌ ST102 Server error on undeclared request Content-Type: 1
+  ❌ ST103 Undocumented status code: 18
+
+For more information, run `st explain <code>` for ST102, ST103.
+
+Test cases:
+  20154 generated, 19 found 19 unique failures
+
+Reports:
+  - JUnit: /root/scan/dyn-mistral2-wo3e3y06/st/junit-20261212T170006Z.xml
+  - NDJSON: /root/scan/dyn-mistral2-wo3e3y06/st/ndjson-20261212T170006Z.ndjson
+
+Seed: 1
+
+============================ 19 failures in 600.02s ============================
+/root/scan/venv/lib/python3.13/site-packages/hypothesis/core.py:1099: HypothesisWarning: Generating overly large repr. This is an expensive operation, and with a length of 35 kB is unlikely to be useful. Use -Wignore to ignore the warning, or -Werror to get a traceback.
+  text_repr = repr_call(test, args, kwargs)

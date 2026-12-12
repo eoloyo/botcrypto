@@ -36,8 +36,21 @@
    "high": 1
   }
  },
- "schemathesis": {},
- "zap_api": {},
- "zap_ui": {},
- "errors": []
+ "schemathesis": {
+  "skipped": "stack did not start"
+ },
+ "zap_api": {
+  "skipped": "stack did not start"
+ },
+ "zap_ui": {
+  "skipped": "stack did not start"
+ },
+ "errors": [
+  "stack: stack.sh up exit 1; API /v1/health not 200 (last 000)"
+ ],
+ "stack": {
+  "started": false,
+  "reason": "stack.sh up exit 1; API /v1/health not 200 (last 000)",
+  "log_tail": " load local bake definitions\n#1 reading from stdin 1.78kB done\n#1 DONE 0.0s\n\n#2 [frontend internal] load build definition from Dockerfile\n#2 transferring dockerfile: 1.02kB done\n#2 DONE 0.0s\n\n#3 [backend internal] load build definition from Dockerfile\n#3 transferring dockerfile: 759B done\n#3 DONE 0.0s\n\n#4 [frontend internal] load metadata for docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694\n#4 DONE 0.0s\n\n#5 [backend-store-down internal] load metadata for docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70\n#5 DONE 0.0s\n\n#6 [backend internal] load .dockerignore\n#6 transferring context: 2B done\n#6 DONE 0.0s\n\n#7 [backend-store-down internal] load build context\n#7 DONE 0.0s\n\n#8 [backend-store-down 1/6] FROM docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70\n#8 resolve docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 0.0s done\n#8 resolve docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 0.0s done\n#8 CACHED\n\n#7 [backend internal] load build context\n#7 ...\n\n#9 [backend-store-down 2/6] RUN apk add --no-cache curl\n#9 0.285 WARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/APKINDEX.tar.gz: TLS: server certificate not trusted\n#9 0.298 WARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/APKINDEX.tar.gz: TLS: server certificate not trusted\n#9 0.299 ERROR: unable to select packages:\n#9 0.299   curl (no such package):\n#9 0.299     required by: world[curl]\n#9 ERROR: process \"/bin/sh -c apk add --no-cache curl\" did not complete successfully: exit code: 1\n\n#7 [backend internal] load build context\n#7 transferring context: 0.5s done\n#7 CANCELED\n\n#10 [frontend internal] load metadata for docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10\n#10 CANCELED\n------\n > [backend-store-down 2/6] RUN apk add --no-cache curl:\n0.285 WARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/APKINDEX.tar.gz: TLS: server certificate not trusted\n0.298 WARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/APKINDEX.tar.gz: TLS: server certificate not trusted\n0.299 ERROR: unable to select packages:\n0.299   curl (no such package):\n0.299     required by: world[curl]\n------\nDockerfile:4\n\n--------------------\n\n   2 |     \n\n   3 |     # Install curl for health checks\n\n   4 | >>> RUN apk add --no-cache curl\n\n   5 |     \n\n   6 |     WORKDIR /app\n\n--------------------\n\ntarget backend-store-down: failed to solve: process \"/bin/sh -c apk add --no-cache curl\" did not complete successfully: exit code: 1\n\nNAME                STATUS              CONFIG FILES\nCONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
+ }
 }
