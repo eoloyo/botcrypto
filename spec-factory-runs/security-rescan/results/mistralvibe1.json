@@ -73,20 +73,346 @@
   }
  },
  "schemathesis": {
-  "skipped": "stack did not start"
+  "seconds": 601,
+  "exit_code": 1,
+  "spec": "openapi.yaml",
+  "max_time": 600,
+  "server_errors": 9,
+  "server_error_operations": [
+   "DELETE /external-vocabularies/{name}",
+   "GET /vocabularies",
+   "GET /vocabularies/{vocabularyName}/versions",
+   "PATCH /vocabularies/{vocabularyName}",
+   "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+   "POST /external-vocabularies/content",
+   "POST /external-vocabulary/searches",
+   "POST /vocabularies/searches",
+   "Stateful tests"
+  ],
+  "unique_failures": 37,
+  "failures_by_check": {
+   "ST202 Schema-valid request rejected": 13,
+   "ST204 Wrong response to undeclared method": 11,
+   "ST101 Server error": 8,
+   "ST201 Schema-violating request accepted": 3,
+   "ST121 Server error on malformed Accept header": 2
+  },
+  "failures": [
+   {
+    "operation": "DELETE /external-vocabularies/{name}",
+    "check": "ST121 Server error on malformed Accept header"
+   },
+   {
+    "operation": "GET /content/{vocabularyName}/versions/{version}",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "GET /external-vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "GET /vocabularies",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "GET /vocabularies",
+    "check": "ST201 Schema-violating request accepted"
+   },
+   {
+    "operation": "GET /vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "PATCH /external-vocabularies/content",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "PATCH /vocabularies/searches",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}",
+    "check": "ST121 Server error on malformed Accept header"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /external-vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /external-vocabularies/content",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "POST /external-vocabularies/content",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /external-vocabulary/searches",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "POST /vocabularies",
+    "check": "ST201 Schema-violating request accepted"
+   },
+   {
+    "operation": "POST /vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /vocabularies/searches",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "POST /vocabularies/searches",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /vocabularies/{vocabularyName}/versions",
+    "check": "ST201 Schema-violating request accepted"
+   },
+   {
+    "operation": "POST /vocabularies/{vocabularyName}/versions",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "QUERY /content/{vocabularyName}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /content/{vocabularyName}/versions/{version}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /external-vocabularies/{name}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /external-vocabularies/{name}/content",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /external-vocabulary/searches",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /health",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /vocabularies/{vocabularyName}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /vocabularies/{vocabularyName}/versions",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "Stateful tests",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "Stateful tests",
+    "check": "ST202 Schema-valid request rejected"
+   }
+  ],
+  "operations_selected": 19,
+  "operations_tested": 19,
+  "test_cases_generated": 16875,
+  "failures_found_in": 37,
+  "summary_text": "API Operations:\n  Selected: 19/19\n  Tested: 19\n\nTest Phases:\n  \u274c Examples\n  \u274c Coverage\n  \u274c Fuzzing\n  \u274c Stateful\n\nFailures:\n  \u274c ST101 Server error: 8\n  \u274c ST121 Server error on malformed Accept header: 2\n  \u274c ST202 Schema-valid request rejected: 13\n  \u274c ST201 Schema-violating request accepted: 3\n  \u274c ST204 Wrong response to undeclared method: 11\n\nFor more information, run `st explain <code>` for ST101, ST121, ST201, ST202, ST204.\n\nTest cases:\n  16875 generated, 37 found 37 unique failures\n\nReports:\n  - JUnit: /root/scan/dyn-mistralvibe1-w6xvqwty/st/junit-20261212T182232Z.xml\n  - NDJSON: /root/scan/dyn-mistralvibe1-w6xvqwty/st/ndjson-20261212T182232Z.ndjson\n\nSeed: 1\n\n============================ 37 failures in 600.04s ============================"
  },
  "zap_api": {
-  "skipped": "stack did not start"
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 0,
+   "Low": 3,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Low",
+    "pluginid": "100000",
+    "name": "A Server Error response code was returned by the server",
+    "confidence": "3",
+    "count": 9,
+    "examples": [
+     "GET http://stack:8296/v1/external-vocabularies?=&pageSize=20",
+     "GET http://stack:8296/v1/external-vocabularies?page=1&=",
+     "GET http://stack:8296/v1/vocabularies?=&status=ACTIVE&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z&sort=name&page=1&pageSize=20",
+     "GET http://stack:8296/v1/vocabularies?name=ZAP&=&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z&sort=name&page=1&pageSize=20",
+     "GET http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&=&lastUpdated=2024-03-01T00%3A00%3A00Z&sort=name&page=1&pageSize=20"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/health",
+     "POST http://stack:8296/v1/vocabularies",
+     "POST http://stack:8296/v1/vocabularies/searches"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10021",
+    "name": "X-Content-Type-Options Header Missing",
+    "confidence": "2",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/external-vocabularies?page=1&pageSize=20",
+     "GET http://stack:8296/v1/health",
+     "GET http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=2024-03-01T00:00:00Z&lastUpdated=2024-03-01T00:00:00Z&sort=name&page=1&pageSize=20",
+     "POST http://stack:8296/v1/external-vocabulary/searches",
+     "POST http://stack:8296/v1/vocabularies/searches"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "100000",
+    "name": "A Client Error response code was returned by the server",
+    "confidence": "3",
+    "count": 77,
+    "examples": [
+     "DELETE http://stack:8296/computeMetadata/v1/",
+     "DELETE http://stack:8296/latest/meta-data/",
+     "DELETE http://stack:8296/metadata/instance",
+     "DELETE http://stack:8296/metadata/v1",
+     "DELETE http://stack:8296/opc/v1/instance/"
+    ]
+   }
+  ],
+  "seconds": 103,
+  "exit_code": 0,
+  "raw_kept": true
  },
  "zap_ui": {
-  "skipped": "stack did not start"
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 2,
+   "Low": 2,
+   "Informational": 2
+  },
+  "alerts": [
+   {
+    "risk": "Medium",
+    "pluginid": "10038",
+    "name": "Content Security Policy (CSP) Header Not Set",
+    "confidence": "3",
+    "count": 3,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Medium",
+    "pluginid": "10020",
+    "name": "Missing Anti-clickjacking Header",
+    "confidence": "2",
+    "count": 2,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/assets/index-CuyRmUCy.js",
+     "GET http://stack:4433/assets/index-DBsM2PEX.css",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10021",
+    "name": "X-Content-Type-Options Header Missing",
+    "confidence": "2",
+    "count": 5,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/assets/index-CuyRmUCy.js",
+     "GET http://stack:4433/assets/index-DBsM2PEX.css",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "10027",
+    "name": "Information Disclosure - Suspicious Comments",
+    "confidence": "2",
+    "count": 1,
+    "examples": [
+     "GET http://stack:4433/assets/index-CuyRmUCy.js"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "10109",
+    "name": "Modern Web Application",
+    "confidence": "2",
+    "count": 3,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   }
+  ],
+  "seconds": 31,
+  "exit_code": 0,
+  "raw_kept": true,
+  "target": "http://localhost:4433/"
  },
- "errors": [
-  "stack: stack.sh up exit 1; API /v1/health not 200 (last 000)"
- ],
+ "errors": [],
  "stack": {
-  "started": false,
-  "reason": "stack.sh up exit 1; API /v1/health not 200 (last 000)",
-  "log_tail": " 17:14:43,984 ERROR [org.keycloak.quarkus.runtime.cli.ExecutionExceptionHandler] (main) For more details run the same command passing the '--verbose' option. Also you can use '--help' to see the details about the usage of the particular command.\n--- logs /vm-factory-run14-fuseki-1\n17:17:26 INFO  Fuseki          :: [21] 200 OK (5 ms)\n17:17:36 INFO  Fuseki          :: [22] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:17:36 INFO  Fuseki          :: [22] Query = ASK{}\n17:17:36 INFO  Fuseki          :: [22] 200 OK (4 ms)\n17:17:46 INFO  Fuseki          :: [23] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:17:46 INFO  Fuseki          :: [23] Query = ASK{}\n17:17:46 INFO  Fuseki          :: [23] 200 OK (5 ms)\n17:17:56 INFO  Fuseki          :: [24] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:17:56 INFO  Fuseki          :: [24] Query = ASK{}\n17:17:56 INFO  Fuseki          :: [24] 200 OK (4 ms)\n17:18:06 INFO  Fuseki          :: [25] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:06 INFO  Fuseki          :: [25] Query = ASK{}\n17:18:06 INFO  Fuseki          :: [25] 200 OK (5 ms)\n17:18:16 INFO  Fuseki          :: [26] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:16 INFO  Fuseki          :: [26] Query = ASK{}\n17:18:16 INFO  Fuseki          :: [26] 200 OK (4 ms)\n17:18:26 INFO  Fuseki          :: [27] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:26 INFO  Fuseki          :: [27] Query = ASK{}\n17:18:26 INFO  Fuseki          :: [27] 200 OK (5 ms)\n17:18:36 INFO  Fuseki          :: [28] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:36 INFO  Fuseki          :: [28] Query = ASK{}\n17:18:36 INFO  Fuseki          :: [28] 200 OK (6 ms)\n17:18:46 INFO  Fuseki          :: [29] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:46 INFO  Fuseki          :: [29] Query = ASK{}\n17:18:46 INFO  Fuseki          :: [29] 200 OK (4 ms)\n17:18:56 INFO  Fuseki          :: [30] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:18:56 INFO  Fuseki          :: [30] Query = ASK{}\n17:18:56 INFO  Fuseki          :: [30] 200 OK (5 ms)\n17:19:06 INFO  Fuseki          :: [31] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:19:06 INFO  Fuseki          :: [31] Query = ASK{}\n17:19:06 INFO  Fuseki          :: [31] 200 OK (6 ms)\n17:19:16 INFO  Fuseki          :: [32] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:19:16 INFO  Fuseki          :: [32] Query = ASK{}\n17:19:16 INFO  Fuseki          :: [32] 200 OK (4 ms)\n17:19:26 INFO  Fuseki          :: [33] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:19:26 INFO  Fuseki          :: [33] Query = ASK{}\n17:19:26 INFO  Fuseki          :: [33] 200 OK (4 ms)\n17:19:37 INFO  Fuseki          :: [34] GET http://localhost:3030/vocabulary/sparql?query=ASK%7B%7D\n17:19:37 INFO  Fuseki          :: [34] Query = ASK{}\n17:19:37 INFO  Fuseki          :: [34] 200 OK (5 ms)\n"
- }
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds_to_start": 214
+ },
+ "realm": "simpl",
+ "openapi": "spec tier-1 openapi (build has none)"
 }

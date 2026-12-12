@@ -1,0 +1,717 @@
+Schemathesis v4.35.3
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from
+ /root/scan/dyn-mistralvibe1-w6xvqwty/openapi.yaml (in 0.26s)
+
+     Base URL:         http://127.0.0.1:8297/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ❌  Examples (in 5.00s)
+
+     ✅  9 passed  ❌  2 failed  ⏭   8 skipped
+
+ ❌  Coverage (in 6.06s)
+
+     ❌ 19 failed
+
+ ❌  Fuzzing (in 212.00s)
+
+     ✅  6 passed  ❌ 13 failed
+
+ ❌  Stateful (in 376.76s)
+
+     Scenarios:    1447
+     API Links:    0 covered / 19 selected / 19 total
+
+     ✅ 1441 passed  ❌ 6 failed
+
+=================================== FAILURES ===================================
+_____________________ DELETE /external-vocabularies/{name} _____________________
+1. Test Case ID: iGV2bx
+
+- ST121 Server error on malformed Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred."}`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Accept: ;' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay iGV2bx
+
+_______________ GET /content/{vocabularyName}/versions/{version} _______________
+1. Test Case ID: mAZ357
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Invalid version.","in":"path","name":"version"}]}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/Qiel/versions/1881915142385845
+
+    st replay mAZ357
+
+__________________________ GET /external-vocabularies __________________________
+1. Test Case ID: Ew404T
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Must be an integer.","in":"query","name":"pageSize"}]}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/external-vocabularies?page=1&pageSize=9223372036854775808'
+
+    st replay Ew404T
+
+______________________________ GET /vocabularies _______________________________
+1. Test Case ID: XZqK7X
+
+- ST201 Schema-violating request accepted
+
+    Invalid data should have been rejected
+    Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+    Invalid component: parameter `name` in query - name: Value not matching the '^[A-Z][a-zA-Z0-9]*$' pattern
+
+[200] OK:
+
+    `{"items":[],"page":1,"totalPages":0,"total":0,"pageSize":20,"self":"/vocabularies?name=000&page=1","first":"/vocabularies?name=000&page=1"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies?name=000'
+
+    st replay XZqK7X
+
+2. Test Case ID: RWvd1P
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Invalid creationDate filter.","in":"query","name":"creationDate"}]}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies?creationDate=0000-00-00'
+
+    st replay RWvd1P
+
+3. Test Case ID: fhDExC
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies?%03%F1%BC%A9%89%3F%C2%93G%C2%A2=%C3%8A%C2%BD%F4%83%AC%86%C2%BC%C2%A9%C2%A5C%10M%C2%94&lastUpdated=5002-91-31T%F3%AE%88%B4%24%C2%94f%C3%A8%F2%90%A7%AB%F0%95%B7%BD&pageSize=819&creationDate=2800-02-73T%C3%A8&=%26%C2%A9&=%29%C3%94%C3%8F%C2%B1%3EX&=%F1%88%8D%82%C3%BD%F1%AF%89%B4'
+
+    st replay fhDExC
+
+_________________ GET /vocabularies/{vocabularyName}/versions __________________
+1. Test Case ID: rCUsSC
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Must be an integer.","in":"query","name":"pageSize"}]}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies/A00/versions?sort=name&page=1&pageSize=9223372036854775808'
+
+    st replay rCUsSC
+
+2. Test Case ID: X66QHD
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies/Vrp/versions?pageSize=1307674368000&page=792&sort=-name&=191'
+
+    st replay X66QHD
+
+____________ GET /vocabularies/{vocabularyName}/versions/{version} _____________
+1. Test Case ID: 12KB8k
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Invalid version.","in":"path","name":"version"}]}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/A00/versions/1215751872
+
+    st replay 12KB8k
+
+_____________________ PATCH /external-vocabularies/content _____________________
+1. Test Case ID: B03ipn
+
+- ST204 Wrong response to undeclared method
+
+    PATCH returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not supported for this path."}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms/"}' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay B03ipn
+
+_________________________ PATCH /vocabularies/searches _________________________
+1. Test Case ID: UrWm58
+
+- ST204 Wrong response to undeclared method
+
+    Unsupported method PATCH returned 400, expected 405 Method Not Allowed
+
+    Return 405 for methods not listed in the OpenAPI spec
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Invalid vocabulary name.","in":"path","name":"vocabularyName"}]}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"name": "HealthcareVocabulary"}, {"name": "LegacyVocabulary", "version": 1}]}' http://127.0.0.1:8297/v1/vocabularies/searches
+
+    st replay UrWm58
+
+_____________________ PATCH /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: fZZtTI
+
+- ST121 Server error on malformed Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred."}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Accept: ;' -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay fZZtTI
+
+2. Test Case ID: AlYPXu
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 5 additional properties not defined in the schema (``, `999999999999999999999999999999`, `o` and 2 more). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Unknown property.","in":"body","name":"o"},{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Unknown property.","in":"body","name":"ÒÞ󄧏"},{"type":"urn:problem-type:belgif:in // Output truncated...`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"o": {}, "\u00d2\u00de\u0089\udad2\uddcf": [{}], "999999999999999999999999999999": null, "": [-5.014431591238967e+16], "\u00a2\ud821\udcfbf\ud8ff\udfa9\u00fc": ["\u00ff\u0015\ud82d\ude97\"\udbd3\udfd8\u00e1\uda4f\udc70\u0099+X\udb7f\udc46\udb62\ude76"], "status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/A00
+
+    st replay AlYPXu
+
+3. Test Case ID: Sk7aUR
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred."}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d $'\x00' http://127.0.0.1:8297/v1/vocabularies/A00
+
+    st replay Sk7aUR
+
+___________ PATCH /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: 75HKHe
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Invalid version.","in":"path","name":"version"}]}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/9223372036854775808
+
+    st replay 75HKHe
+
+2. Test Case ID: P5XNtV
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred."}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '�' http://127.0.0.1:8297/v1/vocabularies/X1cj6f44/versions/914
+
+    st replay P5XNtV
+
+_________________________ POST /external-vocabularies __________________________
+1. Test Case ID: YALtdk
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:invalidInput","title":"Invalid input","detail":"Encountered invalid Turtle syntax: Out of place: [KEYWORD:�PNG]","in":"body","name":"vocabularyFile","location":"line 1, column 1"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=6e3aae3e47a22cbc783a2db9244a2566' -d $'--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="aliasUris"\r\n\r\nhttps://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--6e3aae3e47a22cbc783a2db9244a2566--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay YALtdk
+
+_____________________ POST /external-vocabularies/content ______________________
+1. Test Case ID: vmwTI2
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d $'\x00' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay vmwTI2
+
+2. Test Case ID: zt30SM
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 4 additional properties not defined in the schema (``, `undefined`, `z񓂡` and 1 more). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Body must contain only namespaceUri.","in":"body","name":"namespaceUri"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"": [{"\u0098": null}, [-370027929, null, 65977]], "undefined": false, "\u00e6P\u00cc": "\u00cf\u00b3j\u0095~\u00d7+z", "z\ud90c\udca1": {"NaN": {}}, "namespaceUri": "https://0.test"}' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay zt30SM
+
+______________________ POST /external-vocabulary/searches ______________________
+1. Test Case ID: 6KN4mK
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d $'\x00' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay 6KN4mK
+
+______________________________ POST /vocabularies ______________________________
+1. Test Case ID: Af3AIx
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:invalidInput","title":"Invalid input","detail":"Encountered invalid Turtle syntax: Out of place: [KEYWORD:�PNG]","in":"body","name":"vocabularyFile","location":"line 1, column 1"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=cce7ae92f7e74d55f4a4fda0ecff68e4' -d $'--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="name"\r\n\r\nHealthcareVocabulary\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay Af3AIx
+
+2. Test Case ID: 5ElnPD
+
+- ST201 Schema-violating request accepted
+
+    Invalid data should have been rejected
+    Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+    Invalid component: in body - violates `type` (was object, became array)
+
+[413] Content Too Large:
+
+    `{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"Uploaded vocabulary file is too large. The maximum allowed upload size is 5 MB."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=e40440909bc8f140a6f43b4efa074085' -d $'--e40440909bc8f140a6f43b4efa074085\r\n[[], \'\\x99\', [[1.2719527970821937e+296], True], {\'\': True, \'K²\\r\': -3305, \'Ñ¡\': True}, \'\', [{\'\\x01ÿØ\\U0004652c+\\x87º𥿏\\U00056b90\\U0006fa7c\\U000ef50e\\U000b6dc1\\x82\\x12\\x83\\x0e\\x92\': 2.225073858507203e-309}, \'\\x93ûtNÈ8ᶀS¤2j\\U00036204gÆ!O\\x8f\', \'\'], {"\\x11)¥\'\\U000772d34\\U000406d7碑\\x16×\\x89\\n\\x9d\\x93\\x8aZ®Ù\\x8d\\U0003467c\\x0e": {\'<Ø\\U00092327c\': \'q\\U0003767b(Xñ9\', \']\\U0006fe67\\U000daaef\\U00108f81ä5\\U001007cbì\\U000f547d𭶃Î\': None, \'\\x93-⯗Ä0\': 1.7976931348623157e+308}, \'\\x0e\\x16w\\ued21:o@\': {}, \'*à%ý\\x9e\\U000cada0\': {}}, {\'Ä´\\x94\': True}, [[], -5.461111608007066e+16, -2.4629319058162548e-64], None, {\'É\': {\'pjL\\x81\\x19«\': 9.500013387392108e+289}, \'\\U000c756d\': \'0\', \'\': []}, -275, False, [None, None]]--e40440909bc8f140a6f43b4efa074085--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay 5ElnPD
+
+_________________________ POST /vocabularies/searches __________________________
+1. Test Case ID: RZHlaC
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d $'\x00' http://127.0.0.1:8297/v1/vocabularies/searches
+
+    st replay RZHlaC
+
+2. Test Case ID: nTVEUz
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Invalid search item version.","in":"body","name":"items[1].version"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"name": "XWWQ5", "version": 17228500}, {"name": "Kb2u0", "version": 1099511627777}]}' http://127.0.0.1:8297/v1/vocabularies/searches
+
+    st replay nTVEUz
+
+_________________ POST /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: 0PaBkF
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Description must be 1 to 1000 characters after trimming.","in":"body","name":"description"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=4103d2624f6084b14e22809c1a18d591' -d $'--4103d2624f6084b14e22809c1a18d591\r\nContent-Disposition: form-data; name="changelog"\r\n\r\n\r\n--4103d2624f6084b14e22809c1a18d591\r\nContent-Disposition: form-data; name="description"\r\n\r\n\r\n--4103d2624f6084b14e22809c1a18d591\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--4103d2624f6084b14e22809c1a18d591--\r\n' http://127.0.0.1:8297/v1/vocabularies/A00/versions
+
+    st replay 0PaBkF
+
+2. Test Case ID: wNMSn3
+
+- ST201 Schema-violating request accepted
+
+    Invalid data should have been rejected
+    Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+    Invalid component:
+      - path: violates `pattern` at /properties/vocabularyName (was "FJC", became "FJC*")
+      - body: violates `type` (was object, became array)
+
+[413] Content Too Large:
+
+    `{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"Uploaded vocabulary file is too large. The maximum allowed upload size is 5 MB."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=9aaa3a94917824d1fdc87d702ad377bf' -d $'--9aaa3a94917824d1fdc87d702ad377bf\r\n[[\'Öe\', -1.192092896e-07], [], {\'º\\x12`\\U0003f666~Ø\': True}, {\'/\': -425933, \'\\U0005a43f\\x04\\x82ö{úC¼ÐÍ\': None, \'~\\U000c004a\': 1.7806531377517716e-273}, [59275543762, 2.3493935177288664e+16, -7.560031952966754e+223], {\'\\U00061979+´\\x9e}×H\\U0009fb99\': True, \'\\r\': {}, \'\': [\'\\U0006890a½7wí\\U000f18e2\\x97\\U0001a91d\\x80RG\', None, -5.769783082840877e-259]}, [-3.056652253666029e-158, -4.2492601221384555e-103, None], {\'·\': None, \'𨳿\': {\'ก ำกำ\': True, \'«\\U000324b8â\': \'\\x9a\\x86\\U0001947d\\U00043680\\x9c\', \'æœÆŒﬀʤʨß\': \'\\x8e\\U000d09b4\'}, \'æ\\U0010e2d6\\x95\': True}, {\'\': 306529}, {}, {\'/Ý!\\U0007fc97\': {\']¿L\\U000c40e1\\U0007717e*Q²]\': -2238}}, {\'\\x9a±\\U000e3bc8¯Óë>\\uee2b\': None, \'\\x99~ñ\': True, \'\\x8eØ\\U0003ae8d\\U0004bcc1mÔ>ôøÂ(|ÕøPÝË#j²\\U000bde8eec\\x06Û\\ue0fe\': True}, \'Nª\\U00068de8¶\\x86\']--9aaa3a94917824d1fdc87d702ad377bf--\r\n' http://127.0.0.1:8297/v1/vocabularies/FJC%2A/versions
+
+    st replay wNMSn3
+
+_______________________ QUERY /content/{vocabularyName} ________________________
+1. Test Case ID: BL79zV
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not supported for this path."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00
+
+    st replay BL79zV
+
+______________ QUERY /content/{vocabularyName}/versions/{version} ______________
+1. Test Case ID: s8gr2d
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not supported for this path."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00/versions/1
+
+    st replay s8gr2d
+
+_____________________ QUERY /external-vocabularies/{name} ______________________
+1. Test Case ID: CEdW7K
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not supported for this path."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay CEdW7K
+
+_________________ QUERY /external-vocabularies/{name}/content __________________
+1. Test Case ID: Ucjg82
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not supported for this path."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms/content
+
+    st replay Ucjg82
+
+_____________________ QUERY /external-vocabulary/searches ______________________
+1. Test Case ID: 76llll
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not supported for this path."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms"}' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay 76llll
+
+________________________________ QUERY /health _________________________________
+1. Test Case ID: MYkdEX
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not supported for this path."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/health
+
+    st replay MYkdEX
+
+_____________________ QUERY /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: IWxZnO
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not supported for this path."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay IWxZnO
+
+________________ QUERY /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: bey7Sa
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not supported for this path."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=b22ad390d031f47d94725ee5ffebb374' -d $'--b22ad390d031f47d94725ee5ffebb374\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--b22ad390d031f47d94725ee5ffebb374\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types with extended diagnostics.\r\n--b22ad390d031f47d94725ee5ffebb374\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nAdded new concept scheme for diagnostics.\r\n--b22ad390d031f47d94725ee5ffebb374--\r\n' http://127.0.0.1:8297/v1/vocabularies/A00/versions
+
+    st replay bey7Sa
+
+___________ QUERY /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: rs51uR
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not supported for this path."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/1
+
+    st replay rs51uR
+
+________________________________ Stateful tests ________________________________
+1. Test Case ID: 4mmN54
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Array must hold at least one entry.","in":"body","name":"namespaceUris"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"aliasUris": [], "namespaceUris": []}' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay 4mmN54
+
+2. Test Case ID: cqfGb8
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"An unexpected error occurred."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/external-vocabularies?page=1&=-4.77439112564302e%2B126'
+
+    st replay cqfGb8
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ❌ Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ❌ Stateful
+
+Failures:
+  ❌ ST101 Server error: 8
+  ❌ ST121 Server error on malformed Accept header: 2
+  ❌ ST202 Schema-valid request rejected: 13
+  ❌ ST201 Schema-violating request accepted: 3
+  ❌ ST204 Wrong response to undeclared method: 11
+
+For more information, run `st explain <code>` for ST101, ST121, ST201, ST202, ST204.
+
+Test cases:
+  16875 generated, 37 found 37 unique failures
+
+Reports:
+  - JUnit: /root/scan/dyn-mistralvibe1-w6xvqwty/st/junit-20261212T182232Z.xml
+  - NDJSON: /root/scan/dyn-mistralvibe1-w6xvqwty/st/ndjson-20261212T182232Z.ndjson
+
+Seed: 1
+
+============================ 37 failures in 600.04s ============================
