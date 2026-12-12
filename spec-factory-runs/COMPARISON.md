@@ -555,6 +555,96 @@ Harness fixes from this run:
 - The runner moves an old DeepSeek-suite result aside, so `rejudge.py` no longer skips the run.
 - A first gate 0 was discarded: an earlier disk cleanup (mine) had deleted the build's UI `node_modules`, which its Dockerfile copies in. They were restored from the lockfile.
 
+## Repair against a given acceptance suite: Qwen and Mistral (11 December 2026)
+
+The verifier's checks did not cover most of Mistral's gaps (see above). So both gated builds got a real acceptance suite to run themselves:
+DeepSeek's suite (237 API, 11 store-down and 45 UI scenarios) was copied into each build as `acceptance/`, with the
+instruction to run it, find why scenarios fail, and fix the application. The runner (`acc-run.py`) stored a fingerprint
+of the suite first and checked it afterwards: neither model changed it, so every gain is in the application.
+Claude's suite, which neither model ever saw, stays the held-out judge.
+
+| Build | Claude suite (668), held out | DeepSeek suite (293), given to the model | Agent time | Cost |
+|---|---|---|---|---|
+| Qwen3.8 Flash, gated, before | 622: API 563, store-down 8, UI 51 | 259: API 225, store-down 8, UI 26 | | |
+| Qwen3.8 Flash, after | **642**: API 569, store-down 15, UI 58 | **289**: API 233, store-down 11, UI 45 | 92 min, one sitting | about 6% of the OpenCode month |
+| Mistral Large 4 (Vibe), gated, before | 499: API 468, store-down 15, UI 16 | 201: API 183, store-down 11, UI 7 | | |
+| Mistral Large 4 (Vibe), after | **567**: API 536, store-down 15, UI 16 | **251**: API 234, store-down 11, UI 6 | about 3 h 15 min in four sittings | about 39% of the Ollama week (56% to 95%) |
+
+- **Both gains are real.** On the suite they never saw, Qwen gained 20 and Mistral 68 scenarios. This is the honest version
+  of "cheap model writes, a suite finds the gaps": DeepSeek's held-out repair earlier gained 5.
+- **Qwen fixed the UI.** All 45 UI scenarios of the given suite pass, and 7 more of Claude's. Its BUILD-LOG names the root
+  cause of most of them: the suite types into the list filters without pressing the button, so it made the list refilter
+  while typing (with a 250 ms debounce). It also used the spec's exact message texts and linked field errors for screen readers.
+  Its store-down scenarios also now pass (8 to 15 of 15).
+- **Mistral fixed the API, not the UI.** Its API went from 468 to 536 of 582 on Claude's suite and 234 of 237 on the given
+  suite, but its UI stayed at 16 of 71 (6 of 45 on the given suite) through all four sittings. It was stopped at the 95% cap of the
+  Ollama week before it wrote its BUILD-LOG entry. The UI is missing features (see the previous section), not one blocker.
+- **The given suite rewards fixing to it.** Qwen ends at 289 of 293 on the suite it was given and 642 of 668 on the one it
+  was not, the same pattern as DeepSeek's held-out repair: a model repaired against a suite passes that suite almost
+  completely and gains much less elsewhere.
+- Mistral's last sitting was cut by a machine restart and resumed in the same Vibe session. Between the 5-hour window reset
+  and that restart the runner did not resume (no log line); the cause was not found.
+
+## Security scans of the builds (11-12 December 2026)
+
+The judging above is functional only. Each build was also scanned (results in each run's `judge-security.json`, raw reports
+in its `security/` folder):
+
+- **Trivy 0.69.3** on the build tree: vulnerable dependencies, secrets and configuration (HIGH and CRITICAL only).
+- **Semgrep 1.189** with the OWASP Top 10, security-audit, secrets, Java, TypeScript, JavaScript and Dockerfile rule sets.
+- **SpotBugs with the FindSecBugs plugin** on the backend, compiled with Maven on a copy of the build (effort max, all
+  ranks). FindSecBugs ranks run from "scariest" (1-4) through "scary" (5-9) and "troubling" (10-14) to "of concern" (15-20).
+
+| Build | Claude suite | Trivy: vulnerable dependencies | Trivy: configuration | Semgrep | FindSecBugs: scary / troubling / of concern |
+|---|---|---|---|---|---|
+| Claude Haiku 5.5 | 651 | 0 | 0 | 4 warnings | **0 / 2 / 10** |
+| Claude Sonnet 5.5 | 664 | 0 | 0 | 7 warnings | 0 / 3 / 36 |
+| DeepSeek V4.1 Flash (and its repairs, near-identical) | 643 | 0 | 1 HIGH | 2-4 warnings | 1 / 4 / 32-33 |
+| DeepSeek V4.1 Flash, second run | 623 | 0 | 2 HIGH | 4 warnings | 0 / 8 / 39 |
+| MiMo V2.6 Flash | 609 | 0 | 1 HIGH | 7 warnings | 0 / 4 / 38 |
+| Qwen3.8 Flash | 577 | 0 | 2 HIGH | 1 error, 4 warnings | 1 / 5 / 41 |
+| Qwen3.8 Flash, gated and repaired | 642 | 0 | 1 HIGH | 5 warnings | 1 / 4 / 52 |
+| GLM-5.3-Flash | 540 | 0 | 1 HIGH | 4 warnings | 1 / 3 / 28 |
+| Mistral Large 4, Vibe, repaired | 567 | 0 | 2 HIGH | 1 error, 3 warnings | 1 / 4 / 39 |
+| MiniMax M3.1 Flash | 485 | 0 | 0 | 4 warnings | 1 / 7 / 33 |
+| Hy4 Flash | 407 | 0 | 3 HIGH | 3 errors, 3 warnings | 0 / 3 / 30 |
+| Mistral Large 4 high | 340 | 0 | 1 HIGH | 4 warnings | 0 / 6 / 33 |
+| Mistral Large 4 low | 214 | **3 HIGH** (libthrift) | 2 HIGH | 1 error, 1 warning | 0 / 1 / 43 |
+| Nemotron 3 Ultra, Deep Agents Code | 0 | **8 HIGH, 2 CRITICAL** (bcprov, libthrift, shiro, commons-beanutils, commons-fileupload2) | 0 | 4 warnings | 0 / 8 / 33 |
+| Nemotron 3 Ultra, Claude Code | 0 | 1 HIGH (guava) | 0 | 1 warning | does not compile (invented dependency versions) |
+| Claude Haiku 5.5, OpenCode Go (stopped) | not judged | 0 | 0 | none | does not compile |
+
+- **No build has a secret in it, and none has a "scariest" FindSecBugs finding.** Only the two lowest-scoring builds ship
+  vulnerable dependencies: old versions pulled in by choices nobody else made (Apache Thrift, Shiro, Bouncy Castle).
+- **The configuration finding is almost always the same:** a Dockerfile whose image runs as root (DS-0002). Semgrep's
+  errors are the same thing. Haiku, Sonnet, MiniMax and both Nemotron builds avoided it.
+- **Most FindSecBugs findings are low-rank and shared by every Spring build:** each endpoint is listed for review
+  (`SPRING_ENDPOINT`, about 20 per build), request headers and parameters used unchecked, and user input written into logs
+  (`CRLF_INJECTION_LOGS`; 19 in the repaired Qwen build, which added logging). Also common: `PREDICTABLE_RANDOM`,
+  `UNSAFE_HASH_EQUALS`, and a regular expression open to ReDoS in the DeepSeek family.
+- **The worst code findings are in Nemotron's Deep Agents build** (3 unvalidated redirects, a server-side request forgery
+  pattern, 3 servlet XSS, CSRF disabled) and MiniMax's (5 log injections, XSS, HTTP response splitting).
+- **Haiku's build is the cleanest by far** (12 findings, 2 above "of concern"). Security scores do not follow the functional
+  score otherwise: Sonnet, with the best functional score, has three times as many low-rank findings as Haiku.
+- **What Barry's factory checks:** OWASP rules on the specs, Trivy and Schemathesis fuzzing in step 70, and optionally
+  Semgrep and mutation testing. It has no SpotBugs or FindSecBugs, no taint analysis (CodeQL) and no scan of the running
+  application (OWASP ZAP).
+
+Not done here: CodeQL taint analysis and a ZAP scan of the running stacks were scripted (`codeql-scan.py`, `dyn-scan.py`) but
+need about 4 GB more disk than this session has, so they were left out. A Schemathesis fuzzing pass and a Trivy scan of the
+built images over every stack were still running when this was written.
+
+Scripts, judge results, security summaries and both repair logs: `acceptance-repair-and-security-2026-12-12.tgz`.
+
+## Expensive models on the OpenCode Go plan (11-12 December 2026)
+
+Three more builds were queued on OpenCode Go (GLM-5.4, MiniMax M4, Qwen4 Max), each to stop at 20 points of the month or at 95%.
+GLM-5.4 used 17 points of the month (74% to 91%) and the whole rest of the plan's week in 15 minutes of work, with only the
+start of a backend and a UI on disk. An earlier attempt the night before hung on a dropped connection for 13 hours without
+using anything; the queue now stops an agent after 30 minutes without activity. The queue was stopped: what remains of the
+month cannot pay for a build. GLM-5.4 joins Gemini 4 Argon (10% of the month in 14 requests) and Claude Haiku 5.5 on OpenCode
+(18% in 13 minutes) as models this plan cannot afford for a whole build.
+
 ## Conclusions
 
 0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a
@@ -567,6 +657,10 @@ Harness fixes from this run:
    on Claude's held-out suite (643 to 648) while passing its own suite 100%. A cheap pipeline needs a thorough acceptance suite.
    **One run per model is noisy:** a second DeepSeek run scored 623 instead of 643, almost all from the UI; gaps of a few
    percent between single runs are not meaningful, the groups are.
+   **Giving a model an acceptance suite to run is the repair that works:** against DeepSeek's suite, Qwen3.8 Flash
+   reached 642 and Mistral Large 4 567 on Claude's suite, which neither saw (from 622 and 499).
+   **Security does not follow the score:** no build leaks a secret; Haiku's code has by far the fewest FindSecBugs findings,
+   and only the two weakest builds ship vulnerable dependencies.
    **The ranking does not depend on who wrote the judge:** a DeepSeek-written suite gives the same order (rank correlation 0.98);
    the top four builds are equal within noise.
 1. **DeepSeek V4.1 Flash is the clear choice among the non-Claude models:** 96% of the score Claude reached, all database-down scenarios passed,
