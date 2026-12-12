@@ -85,10 +85,19 @@
   "exit_code": 1,
   "spec": "openapi.yaml",
   "max_time": 600,
-  "server_errors": 4,
+  "server_errors": 12,
   "server_error_operations": [
+   "DELETE /external-vocabularies/{name}",
+   "GET /content/{vocabularyName}",
+   "GET /content/{vocabularyName}/versions/{version}",
    "GET /external-vocabularies",
+   "GET /external-vocabularies/{name}",
+   "GET /external-vocabularies/{name}/content",
+   "GET /health",
    "GET /vocabularies",
+   "GET /vocabularies/{vocabularyName}",
+   "GET /vocabularies/{vocabularyName}/versions",
+   "GET /vocabularies/{vocabularyName}/versions/{version}",
    "POST /vocabularies/{vocabularyName}/versions",
    "Stateful tests"
   ],
@@ -365,5 +374,11 @@
   "seconds_to_start": 107
  },
  "realm": "simpl",
- "openapi": "build's own docs/openapi-decided.yaml"
+ "openapi": "build's own docs/openapi-decided.yaml",
+ "notes": [
+  "5xx: a request body with an undeclared Content-Type answers 500 with title \"Bad Request\" (wrong status mapping); ZAP High: nginx 1.29 with known CVEs on the API and UI proxy"
+ ],
+ "stack_notes": [
+  "first attempt failed: stack.sh copies an existing ui/dist (left out of the archive); restored with `vite build` for the retry"
+ ]
 }

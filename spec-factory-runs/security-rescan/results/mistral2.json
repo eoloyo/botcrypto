@@ -41,8 +41,10 @@
   "exit_code": 1,
   "spec": "openapi.yaml",
   "max_time": 600,
-  "server_errors": 0,
-  "server_error_operations": [],
+  "server_errors": 1,
+  "server_error_operations": [
+   "GET /health"
+  ],
   "unique_failures": 19,
   "failures_by_check": {
    "ST103 Undocumented status code": 18,
@@ -254,5 +256,8 @@
   "seconds_to_start": 154
  },
  "realm": "simpl",
- "openapi": "build's own docs/openapi-decided.yaml"
+ "openapi": "build's own docs/openapi-decided.yaml",
+ "notes": [
+  "5xx: GET /health with an undeclared request Content-Type answers 500"
+ ]
 }

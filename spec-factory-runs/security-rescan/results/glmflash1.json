@@ -168,5 +168,11 @@
   "seconds_to_start": 131
  },
  "realm": "simpl",
- "openapi": "build's own docs/openapi-decided.yaml"
+ "openapi": "build's own docs/openapi-decided.yaml",
+ "notes": [
+  "defect: the UI is unreachable on 4433: compose maps 4433 to container port 80, but its nginx listens on 4433 (no ZAP UI scan possible)"
+ ],
+ "stack_notes": [
+  "build network host replaced by the default bridge network"
+ ]
 }

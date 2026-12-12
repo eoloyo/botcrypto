@@ -153,12 +153,10 @@
     "check": "ST204 Wrong response to undeclared method"
    }
   ],
-  "tested": "19",
-  "test_cases": [
-   "16031",
-   "24",
-   "24"
-  ],
+  "operations_selected": 19,
+  "operations_tested": 19,
+  "test_cases_generated": 16031,
+  "failures_found_in": 24,
   "summary_text": "API Operations:\n  Selected: 19/19\n  Tested: 19\n\nTest Phases:\n  \u274c Examples\n  \u274c Coverage\n  \u274c Fuzzing\n  \u274c Stateful\n\nFailures:\n  \u274c ST121 Server error on malformed Accept header: 5\n  \u274c ST202 Schema-valid request rejected: 8\n  \u274c ST204 Wrong response to undeclared method: 11\n\nFor more information, run `st explain <code>` for ST121, ST202, ST204.\n\nTest cases:\n  16031 generated, 24 found 24 unique failures\n\nReports:\n  - JUnit: /root/scan/dyn-dsfixqwen1-ki67gg66/st/junit-20261212T142607Z.xml\n  - NDJSON: /root/scan/dyn-dsfixqwen1-ki67gg66/st/ndjson-20261212T142607Z.ndjson\n\nSeed: 1\n\n============================ 24 failures in 600.04s ============================"
  },
  "zap_api": {
@@ -249,5 +247,8 @@
   "seconds_to_start": 120
  },
  "realm": "simpl",
- "openapi": "build's own docs/openapi-decided.yaml"
+ "openapi": "build's own docs/openapi-decided.yaml",
+ "notes": [
+  "5xx: five operations answer 500 to a malformed Accept header"
+ ]
 }

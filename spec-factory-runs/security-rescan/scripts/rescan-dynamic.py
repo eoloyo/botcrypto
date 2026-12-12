@@ -232,9 +232,9 @@ def parse_schemathesis(console, rep):
         for title in sorted(set(re.findall(r"^- (ST\d+ .+)$", body, re.M))):
             failures.append({"operation": op, "check": title.strip()})
             by_check[title.strip()] += 1
-            if title.startswith(("ST101", "ST121")):
+            if title.startswith(("ST101", "ST102", "ST121")):  # the three "server error" checks (5xx)
                 err_ops.add(op)
-    server_errors = len(err_ops)
+    server_errors = len([o for o in err_ops if o.split(" ")[0].isupper() and o != "Stateful tests"])
     summ = {}
     sm = re.search(r"=+ SUMMARY =+(.*)", console, re.S)
     if sm:

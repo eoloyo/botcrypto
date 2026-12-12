@@ -331,5 +331,11 @@
   "seconds_to_start": 187
  },
  "realm": "simpl",
- "openapi": "spec tier-1 openapi (build has none)"
+ "openapi": "spec tier-1 openapi (build has none)",
+ "notes": [
+  "5xx: GET/POST of external vocabularies and searches answer 503 \"identity provider is not available\" under fuzzing load"
+ ],
+ "stack_notes": [
+  "services ran in one shared network namespace instead of network_mode host; its UI listens on 80 (published as 4433)"
+ ]
 }

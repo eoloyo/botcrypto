@@ -72,7 +72,9 @@
   "unique_failures": 0,
   "failures_by_check": {},
   "failures": [],
-  "tested": "19",
+  "operations_selected": 19,
+  "operations_tested": 19,
+  "test_cases_generated": 19804,
   "summary_text": "API Operations:\n  Selected: 19/19\n  Tested: 19\n\nTest Phases:\n  \u2705 Examples\n  \u2705 Coverage\n  \u2705 Fuzzing\n  \u2705 Stateful\n\nTest cases:\n  19804 generated, 19804 passed\n\nReports:\n  - JUnit: /root/scan/dyn-dsflash2-az7w8m83/st/junit-20261212T145541Z.xml\n  - NDJSON: /root/scan/dyn-dsflash2-az7w8m83/st/ndjson-20261212T145541Z.ndjson\n\nSeed: 1\n\n========================== No issues found in 600.02s =========================="
  },
  "zap_api": {
@@ -172,5 +174,6 @@
   "seconds_to_start": 140
  },
  "realm": "simpl",
- "openapi": "build's own docs/openapi-decided.yaml"
+ "openapi": "build's own docs/openapi-decided.yaml",
+ "notes": []
 }

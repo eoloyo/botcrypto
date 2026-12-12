@@ -259,5 +259,8 @@
   "seconds_to_start": 105
  },
  "realm": "simpl",
- "openapi": "build's own docs/openapi-decided.yaml"
+ "openapi": "build's own docs/openapi-decided.yaml",
+ "notes": [
+  "5xx: five operations answer 500 to a malformed Accept header"
+ ]
 }

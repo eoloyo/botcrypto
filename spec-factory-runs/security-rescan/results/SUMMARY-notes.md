@@ -23,7 +23,7 @@ All scripts are in `../scripts/` (`rescan-*.py`, `rescan-*.sh`), adapted from th
   `--checks all`, phases examples, coverage, fuzzing, stateful, 4 workers, 600 s per build, seed 1, against
   `http://localhost:8196/v1` through a loopback relay that swaps the placeholder `Bearer RELAY` for a fresh token
   (requests the auth checks send without a token or with a broken one pass unchanged). "5xx" counts operations with
-  ST101 (server error) or ST121 (server error on a malformed Accept header).
+  ST101 (server error), ST102 (server error on an undeclared request Content-Type) or ST121 (server error on a malformed Accept header); failures seen only in stateful sequences are listed separately.
 - **ZAP** (`zaproxy/zap-stable`): `zap-api-scan.py` with the same OpenAPI file, active scan limited to 30 minutes,
   every request carrying a fresh token (relay); `zap-baseline.py` (passive, 3 minutes spider) against the UI on 4433.
   Counts are alert types, not instances.

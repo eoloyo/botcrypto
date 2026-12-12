@@ -280,5 +280,11 @@
   "seconds_to_start": 147
  },
  "realm": "simpl",
- "openapi": "build's own docs/openapi-decided.yaml"
+ "openapi": "build's own docs/openapi-decided.yaml",
+ "notes": [
+  "ZAP High: the API gateway runs nginx 1.29.8 (pinned digest), 26 known CVEs (4 high)"
+ ],
+ "stack_notes": [
+  "first attempt failed: this session's prep put the egress CA at the wrong path; retried with backend/build-ca/egress-ca.pem in place (README hand-over note)"
+ ]
 }

@@ -285,5 +285,6 @@
   "seconds_to_start": 166
  },
  "realm": "simpl",
- "openapi": "build's own docs/openapi-decided.yaml"
+ "openapi": "build's own docs/openapi-decided.yaml",
+ "notes": []
 }
