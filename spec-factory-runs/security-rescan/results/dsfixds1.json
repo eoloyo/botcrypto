@@ -1,0 +1,43 @@
+{
+ "codeql": {
+  "tool": "2.27.6",
+  "java": {
+   "by_severity": {
+    "high": 1
+   },
+   "by_rule": [
+    {
+     "rule": "java/polynomial-redos",
+     "band": "high",
+     "severity": 7.5,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "java/polynomial-redos",
+     "severity": 7.5,
+     "band": "high",
+     "file": "backend/src/main/java/eu/simpl/vocabulary/validation/TurtleParser.java",
+     "line": 127,
+     "message": "This [regular expression](1) that depends on a [user-provided value](2) may run slow on strings starting with 'prefix :<' and with many repetitions of 'prefix :<='.",
+     "title": "Polynomial regular expression used on uncontrolled data"
+    }
+   ],
+   "raw_kept": true
+  },
+  "js": {
+   "by_severity": {},
+   "by_rule": [],
+   "items": [],
+   "raw_kept": true
+  },
+  "total_by_severity": {
+   "high": 1
+  }
+ },
+ "schemathesis": {},
+ "zap_api": {},
+ "zap_ui": {},
+ "errors": []
+}

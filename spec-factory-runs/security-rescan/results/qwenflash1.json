@@ -1,0 +1,43 @@
+{
+ "codeql": {
+  "tool": "2.27.6",
+  "java": {
+   "by_severity": {
+    "high": 1
+   },
+   "by_rule": [
+    {
+     "rule": "java/comparison-with-wider-type",
+     "band": "high",
+     "severity": 8.1,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "java/comparison-with-wider-type",
+     "severity": 8.1,
+     "band": "high",
+     "file": "backend/src/test/java/eu/simpl/vm/support/StoreSim.java",
+     "line": 216,
+     "message": "Comparison between [expression](1) of type int and [expression](2) of wider type long.",
+     "title": "Comparison of narrow type with wide type in loop condition"
+    }
+   ],
+   "raw_kept": true
+  },
+  "js": {
+   "by_severity": {},
+   "by_rule": [],
+   "items": [],
+   "raw_kept": true
+  },
+  "total_by_severity": {
+   "high": 1
+  }
+ },
+ "schemathesis": {},
+ "zap_api": {},
+ "zap_ui": {},
+ "errors": []
+}

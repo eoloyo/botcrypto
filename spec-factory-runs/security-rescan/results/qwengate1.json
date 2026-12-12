@@ -1,0 +1,87 @@
+{
+ "codeql": {
+  "tool": "2.27.6",
+  "java": {
+   "by_severity": {
+    "high": 1,
+    "medium": 4
+   },
+   "by_rule": [
+    {
+     "rule": "java/log-injection",
+     "band": "medium",
+     "severity": 6.1,
+     "count": 4
+    },
+    {
+     "rule": "java/polynomial-redos",
+     "band": "high",
+     "severity": 7.5,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "java/polynomial-redos",
+     "severity": 7.5,
+     "band": "high",
+     "file": "backend/src/main/java/eu/simpl/vm/validation/TurtleContentParser.java",
+     "line": 86,
+     "message": "This [regular expression](1) that depends on a [user-provided value](2) may run slow on strings starting with 'prefix' and with many repetitions of ' '.\nThis [regular expression](3) that depends on a [user-provided value](2) may run slow on strings starting with 'prefix<' and with many repetitions o",
+     "title": "Polynomial regular expression used on uncontrolled data"
+    },
+    {
+     "rule": "java/log-injection",
+     "severity": 6.1,
+     "band": "medium",
+     "file": "backend/src/main/java/eu/simpl/vm/web/ProblemAdvice.java",
+     "line": 39,
+     "message": "This log entry depends on a [user-provided value](1).",
+     "title": "Log Injection"
+    },
+    {
+     "rule": "java/log-injection",
+     "severity": 6.1,
+     "band": "medium",
+     "file": "backend/src/main/java/eu/simpl/vm/web/ProblemAdvice.java",
+     "line": 112,
+     "message": "This log entry depends on a [user-provided value](1).",
+     "title": "Log Injection"
+    },
+    {
+     "rule": "java/log-injection",
+     "severity": 6.1,
+     "band": "medium",
+     "file": "backend/src/main/java/eu/simpl/vm/web/ProblemAdvice.java",
+     "line": 37,
+     "message": "This log entry depends on a [user-provided value](1).",
+     "title": "Log Injection"
+    },
+    {
+     "rule": "java/log-injection",
+     "severity": 6.1,
+     "band": "medium",
+     "file": "backend/src/main/java/eu/simpl/vm/web/ProblemAdvice.java",
+     "line": 118,
+     "message": "This log entry depends on a [user-provided value](1).",
+     "title": "Log Injection"
+    }
+   ],
+   "raw_kept": true
+  },
+  "js": {
+   "by_severity": {},
+   "by_rule": [],
+   "items": [],
+   "raw_kept": true
+  },
+  "total_by_severity": {
+   "high": 1,
+   "medium": 4
+  }
+ },
+ "schemathesis": {},
+ "zap_api": {},
+ "zap_ui": {},
+ "errors": []
+}

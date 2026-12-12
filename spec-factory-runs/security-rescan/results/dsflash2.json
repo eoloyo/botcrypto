@@ -1,0 +1,69 @@
+{
+ "codeql": {
+  "tool": "2.27.6",
+  "java": {
+   "by_severity": {
+    "high": 1,
+    "medium": 2
+   },
+   "by_rule": [
+    {
+     "rule": "java/log-injection",
+     "band": "medium",
+     "severity": 6.1,
+     "count": 2
+    },
+    {
+     "rule": "java/polynomial-redos",
+     "band": "high",
+     "severity": 7.5,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "java/polynomial-redos",
+     "severity": 7.5,
+     "band": "high",
+     "file": "src/main/java/eu/simpl/vocab/domain/Turtle.java",
+     "line": 79,
+     "message": "This [regular expression](1) that depends on a [user-provided value](2) may run slow on strings starting with 'prefix ' and with many repetitions of '  '.\nThis [regular expression](3) that depends on a [user-provided value](2) may run slow on strings starting with 'prefix :<' and with many repetitio",
+     "title": "Polynomial regular expression used on uncontrolled data"
+    },
+    {
+     "rule": "java/log-injection",
+     "severity": 6.1,
+     "band": "medium",
+     "file": "src/main/java/eu/simpl/vocab/domain/VocabularyService.java",
+     "line": 106,
+     "message": "This log entry depends on a [user-provided value](1).",
+     "title": "Log Injection"
+    },
+    {
+     "rule": "java/log-injection",
+     "severity": 6.1,
+     "band": "medium",
+     "file": "src/main/java/eu/simpl/vocab/store/StoreClient.java",
+     "line": 212,
+     "message": "This log entry depends on a [user-provided value](1).\nThis log entry depends on a [user-provided value](2).\nThis log entry depends on a [user-provided value](3).\nThis log entry depends on a [user-provided value](4).\nThis log entry depends on a [user-provided value](5).\nThis log entry depends on a [u",
+     "title": "Log Injection"
+    }
+   ],
+   "raw_kept": true
+  },
+  "js": {
+   "by_severity": {},
+   "by_rule": [],
+   "items": [],
+   "raw_kept": true
+  },
+  "total_by_severity": {
+   "high": 1,
+   "medium": 2
+  }
+ },
+ "schemathesis": {},
+ "zap_api": {},
+ "zap_ui": {},
+ "errors": []
+}

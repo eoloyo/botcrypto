@@ -1,0 +1,79 @@
+{
+ "codeql": {
+  "tool": "2.27.6",
+  "java": {
+   "by_severity": {
+    "high": 1,
+    "medium": 1
+   },
+   "by_rule": [
+    {
+     "rule": "java/polynomial-redos",
+     "band": "high",
+     "severity": 7.5,
+     "count": 1
+    },
+    {
+     "rule": "java/log-injection",
+     "band": "medium",
+     "severity": 6.1,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "java/polynomial-redos",
+     "severity": 7.5,
+     "band": "high",
+     "file": "backend/src/main/java/eu/simpl/vocabularymanager/domain/ContentValidator.java",
+     "line": 80,
+     "message": "This [regular expression](1) that depends on a [user-provided value](2) may run slow on strings starting with 'prefix ' and with many repetitions of '  '.\nThis [regular expression](1) that depends on a [user-provided value](3) may run slow on strings starting with 'prefix ' and with many repetitions",
+     "title": "Polynomial regular expression used on uncontrolled data"
+    },
+    {
+     "rule": "java/log-injection",
+     "severity": 6.1,
+     "band": "medium",
+     "file": "backend/src/main/java/eu/simpl/vocabularymanager/api/ApiExceptionHandler.java",
+     "line": 154,
+     "message": "This log entry depends on a [user-provided value](1).",
+     "title": "Log Injection"
+    }
+   ],
+   "raw_kept": true
+  },
+  "js": {
+   "by_severity": {
+    "high": 1
+   },
+   "by_rule": [
+    {
+     "rule": "js/user-controlled-bypass",
+     "band": "high",
+     "severity": 7.8,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "js/user-controlled-bypass",
+     "severity": 7.8,
+     "band": "high",
+     "file": "ui/src/App.vue",
+     "line": 36,
+     "message": "This condition guards a sensitive [action](1), but a [user-provided value](2) controls it.\nThis condition guards a sensitive [action](3), but a [user-provided value](2) controls it.\nThis condition guards a sensitive [action](1), but a [user-provided value](4) controls it.\nThis condition guards a sen",
+     "title": "User-controlled bypass of security check"
+    }
+   ],
+   "raw_kept": true
+  },
+  "total_by_severity": {
+   "high": 2,
+   "medium": 1
+  }
+ },
+ "schemathesis": {},
+ "zap_api": {},
+ "zap_ui": {},
+ "errors": []
+}

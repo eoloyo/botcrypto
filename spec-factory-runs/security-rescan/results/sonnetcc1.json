@@ -1,0 +1,22 @@
+{
+ "codeql": {
+  "tool": "2.27.6",
+  "java": {
+   "by_severity": {},
+   "by_rule": [],
+   "items": [],
+   "raw_kept": true
+  },
+  "js": {
+   "by_severity": {},
+   "by_rule": [],
+   "items": [],
+   "raw_kept": true
+  },
+  "total_by_severity": {}
+ },
+ "schemathesis": {},
+ "zap_api": {},
+ "zap_ui": {},
+ "errors": []
+}

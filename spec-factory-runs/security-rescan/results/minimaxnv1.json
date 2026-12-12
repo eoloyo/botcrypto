@@ -1,0 +1,62 @@
+{
+ "codeql": {
+  "tool": "2.27.6",
+  "java": {
+   "by_severity": {
+    "high": 1
+   },
+   "by_rule": [
+    {
+     "rule": "java/spring-disabled-csrf-protection",
+     "band": "high",
+     "severity": 8.8,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "java/spring-disabled-csrf-protection",
+     "severity": 8.8,
+     "band": "high",
+     "file": "backend/src/main/java/be/simpl/vocabularymanager/security/SecurityConfiguration.java",
+     "line": 38,
+     "message": "CSRF vulnerability due to protection being disabled.",
+     "title": "Disabled Spring CSRF protection"
+    }
+   ],
+   "raw_kept": true
+  },
+  "js": {
+   "by_severity": {
+    "high": 1
+   },
+   "by_rule": [
+    {
+     "rule": "js/incomplete-sanitization",
+     "band": "high",
+     "severity": 7.8,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "js/incomplete-sanitization",
+     "severity": 7.8,
+     "band": "high",
+     "file": "ui/tests/vocabulary-create-form.spec.ts",
+     "line": 33,
+     "message": "This replaces only the first occurrence of '*'.",
+     "title": "Incomplete string escaping or encoding"
+    }
+   ],
+   "raw_kept": true
+  },
+  "total_by_severity": {
+   "high": 2
+  }
+ },
+ "schemathesis": {},
+ "zap_api": {},
+ "zap_ui": {},
+ "errors": []
+}

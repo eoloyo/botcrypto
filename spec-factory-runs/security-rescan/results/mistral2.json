@@ -1,0 +1,43 @@
+{
+ "codeql": {
+  "tool": "2.27.6",
+  "java": {
+   "by_severity": {
+    "medium": 1
+   },
+   "by_rule": [
+    {
+     "rule": "java/log-injection",
+     "band": "medium",
+     "severity": 6.1,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "java/log-injection",
+     "severity": 6.1,
+     "band": "medium",
+     "file": "backend/src/main/java/eu/simpl/vocabulary/api/GlobalExceptionHandler.java",
+     "line": 84,
+     "message": "This log entry depends on a [user-provided value](1).",
+     "title": "Log Injection"
+    }
+   ],
+   "raw_kept": true
+  },
+  "js": {
+   "by_severity": {},
+   "by_rule": [],
+   "items": [],
+   "raw_kept": true
+  },
+  "total_by_severity": {
+   "medium": 1
+  }
+ },
+ "schemathesis": {},
+ "zap_api": {},
+ "zap_ui": {},
+ "errors": []
+}

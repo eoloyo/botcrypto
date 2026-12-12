@@ -1,0 +1,76 @@
+{
+ "codeql": {
+  "tool": "2.27.6",
+  "java": {
+   "by_severity": {
+    "high": 4
+   },
+   "by_rule": [
+    {
+     "rule": "java/tainted-arithmetic",
+     "band": "high",
+     "severity": 8.6,
+     "count": 3
+    },
+    {
+     "rule": "java/spring-disabled-csrf-protection",
+     "band": "high",
+     "severity": 8.8,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "java/spring-disabled-csrf-protection",
+     "severity": 8.8,
+     "band": "high",
+     "file": "backend/src/main/java/eu/simpl/vocabulary/config/SecurityConfig.java",
+     "line": 16,
+     "message": "CSRF vulnerability due to protection being disabled.",
+     "title": "Disabled Spring CSRF protection"
+    },
+    {
+     "rule": "java/tainted-arithmetic",
+     "severity": 8.6,
+     "band": "high",
+     "file": "backend/src/main/java/eu/simpl/vocabulary/service/VocabularyOperations.java",
+     "line": 284,
+     "message": "This arithmetic expression depends on a [user-provided value](1), potentially causing an underflow.",
+     "title": "User-controlled data in arithmetic expression"
+    },
+    {
+     "rule": "java/tainted-arithmetic",
+     "severity": 8.6,
+     "band": "high",
+     "file": "backend/src/main/java/eu/simpl/vocabulary/service/VocabularyOperations.java",
+     "line": 657,
+     "message": "This arithmetic expression depends on a [user-provided value](1), potentially causing an underflow.",
+     "title": "User-controlled data in arithmetic expression"
+    },
+    {
+     "rule": "java/tainted-arithmetic",
+     "severity": 8.6,
+     "band": "high",
+     "file": "backend/src/main/java/eu/simpl/vocabulary/service/VocabularyOperations.java",
+     "line": 926,
+     "message": "This arithmetic expression depends on a [user-provided value](1), potentially causing an underflow.",
+     "title": "User-controlled data in arithmetic expression"
+    }
+   ],
+   "raw_kept": true
+  },
+  "js": {
+   "by_severity": {},
+   "by_rule": [],
+   "items": [],
+   "raw_kept": true
+  },
+  "total_by_severity": {
+   "high": 4
+  }
+ },
+ "schemathesis": {},
+ "zap_api": {},
+ "zap_ui": {},
+ "errors": []
+}

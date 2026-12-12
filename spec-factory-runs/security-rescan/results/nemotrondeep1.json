@@ -1,0 +1,43 @@
+{
+ "codeql": {
+  "tool": "2.27.6",
+  "java": {
+   "by_severity": {
+    "high": 1
+   },
+   "by_rule": [
+    {
+     "rule": "java/spring-disabled-csrf-protection",
+     "band": "high",
+     "severity": 8.8,
+     "count": 1
+    }
+   ],
+   "items": [
+    {
+     "rule": "java/spring-disabled-csrf-protection",
+     "severity": 8.8,
+     "band": "high",
+     "file": "backend/src/main/java/eu/simpl/vocabulary/security/SecurityConfig.java",
+     "line": 24,
+     "message": "CSRF vulnerability due to protection being disabled.",
+     "title": "Disabled Spring CSRF protection"
+    }
+   ],
+   "raw_kept": true
+  },
+  "js": {
+   "by_severity": {},
+   "by_rule": [],
+   "items": [],
+   "raw_kept": true
+  },
+  "total_by_severity": {
+   "high": 1
+  }
+ },
+ "schemathesis": {},
+ "zap_api": {},
+ "zap_ui": {},
+ "errors": []
+}
