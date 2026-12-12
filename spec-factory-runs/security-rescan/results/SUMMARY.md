@@ -1,6 +1,6 @@
 # Security rescan: summary
 
-Generated 2026-12-12 17:49 UTC by `scripts/rescan-summary.py` from `results/<run>.json`.
+Generated 2026-12-12 18:18 UTC by `scripts/rescan-summary.py` from `results/<run>.json`.
 
 Columns: CodeQL alerts by security severity (critical >= 9.0, high >= 7.0, medium >= 4.0; java + javascript-typescript,
 security-extended suites, build mode none). Schemathesis: operations answering 5xx / unique failures of all checks.
@@ -25,8 +25,8 @@ and `errors` in the build's JSON).
 | mistral2 | 0 | 0 | 1 | 0 / 19 | 0 / 0 | 0 / 1 | CodeQL medium: user input written to logs unescaped ×1 (`GlobalExceptionHandler.java:84`); ZAP UI Medium: CSP: Failure to Define Directive with No Fallback |
 | mistralvibe1 | 0 | 2 | 1 | not run | — | — | stack did not start: stack.sh up exit 1; API /v1/health not 200 (last 000); CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`ContentValidator.java:80`); CodeQL medium: user input written to logs unescaped ×1 (`ApiExceptionHandler.java:154`); CodeQL high: js/user-controlled-bypass ×1 (`App.vue:36`) |
 | nemotrondeep1 | 0 | 1 | 0 | not run | — | — | stack did not start: stack.sh up exit 1; API /v1/health not 200 (last 000); CodeQL high: CSRF protection disabled ×1 (`SecurityConfig.java:24`) |
-| qwenflash1 | 0 | 1 | 0 | not run | — | — | stack did not start: stack.sh up exit 1; API /v1/health not 200 (last 000); CodeQL high: java/comparison-with-wider-type ×1 (`StoreSim.java:216`) |
-| qwengate1 | 0 | 1 | 4 | not run | — | — | stack did not start: stack.sh up exit 1; API /v1/health not 200 (last 000); CodeQL medium: user input written to logs unescaped ×4 (`ProblemAdvice.java:39`); CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`TurtleContentParser.java:86`) |
+| qwenflash1 | 0 | 1 | 0 | 0 / 24 | 1 / 0 | 0 / 1 | CodeQL high: java/comparison-with-wider-type ×1 (`StoreSim.java:216`); ZAP API High: nginx Version with Known Vulnerabilities; ZAP UI Medium: CSP: Failure to Define Directive with No Fallback |
+| qwengate1 | 0 | 1 | 4 | 4 / 25 | 1 / 0 | 1 / 1 | CodeQL medium: user input written to logs unescaped ×4 (`ProblemAdvice.java:39`); CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`TurtleContentParser.java:86`); API returns 5xx on fuzzed input (DELETE /external-vocabularies/{name}, GET /content/{vocabularyName}, GET /content/{vocabularyName}/versions/{version}…); ZAP API High: nginx Version with Known Vulnerabilities; ZAP UI High: nginx Version with Known Vulnerabilities; ZAP UI Medium: CSP: Failure to Define Directive with No Fallback |
 | sonnetcc1 | 0 | 0 | 0 | 0 / 4 | 0 / 0 | 0 / 1 | ZAP UI Medium: CSP: Failure to Define Directive with No Fallback |
 
 ## How the scans were run

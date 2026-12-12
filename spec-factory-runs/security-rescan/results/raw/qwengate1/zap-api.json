@@ -1,0 +1,1215 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.1",
+	"@generated": "Sat, 12 Dec 2026 18:18:13",
+	"created": "2026-12-12T18:18:13.253199182Z",
+	"insights":[
+		{
+			"level": "Medium",
+			"reason": "Exceeded High",
+			"site": "http://stack:8296",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "96"
+		},
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.error",
+			"description": "ZAP errors logged - see the zap.log file for details",
+			"statistic": "3"
+		},
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.warn",
+			"description": "ZAP warnings logged - see the zap.log file for details",
+			"statistic": "19"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "",
+			"key": "insight.network.failure",
+			"description": "Percentage of network failures",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://stack:8296",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "2"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://stack:8296",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "6"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://stack:8296",
+			"key": "insight.endpoint.ctype.application/problem+json",
+			"description": "Percentage of endpoints with content type application/problem+json",
+			"statistic": "92"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://stack:8296",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://stack:8296",
+			"key": "insight.endpoint.method.DELETE",
+			"description": "Percentage of endpoints with method DELETE",
+			"statistic": "11"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://stack:8296",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "64"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://stack:8296",
+			"key": "insight.endpoint.method.PATCH",
+			"description": "Percentage of endpoints with method PATCH",
+			"statistic": "5"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://stack:8296",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "18"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://stack:8296",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "79"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://stack:8296",
+			"@host": "stack",
+			"@port": "8296",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "20020",
+					"alertRef": "20020-5",
+					"alert": "nginx Version with Known Vulnerabilities",
+					"name": "nginx Version with Known Vulnerabilities",
+					"riskcode": "3",
+					"confidence": "2",
+					"riskdesc": "High (Medium)",
+					"desc": "<p>The server disclosed the version of a server side technology it is running via an HTTP response header, and that version is affected by known vulnerabilities. The version, header and vulnerabilities, listed by severity, are given in the other info. See the references for the details of each.</p><p>Note that some distributions backport security fixes without changing the version number, so check whether the fixes have actually been applied before reporting these as confirmed.</p>",
+					"instances":[ 
+						{
+							"id": "35",
+							"uri": "http://stack:8296/v1/vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies ()(multipart:vocabularyFile,name,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.29.8",
+							"otherinfo": "The server disclosed that it is running nginx version 1.29.8 via the \"Server\" HTTP response header.\n\n26 known vulnerabilities: 0 critical, 4 high, 18 medium, 4 low.\n\nHigh: CVE-2026-113425, CVE-2026-118899, CVE-2026-123007, CVE-2026-42533\n\nMedium: CVE-2026-120967, CVE-2026-121810, CVE-2026-123633, CVE-2026-123634, CVE-2026-15176, CVE-2026-40460, CVE-2026-40701, CVE-2026-42055, CVE-2026-42926, CVE-2026-42945, CVE-2026-42946, CVE-2026-56434, CVE-2026-60005, CVE-2026-90439, CVE-2026-9256, CVE-2026-95101, CVE-2026-97205, CVE-2026-97629\n\nLow: CVE-2026-123640, CVE-2026-125283, CVE-2026-42934, CVE-2026-48142"
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Upgrade nginx to a supported version which includes fixes for the listed vulnerabilities. Also configure the server not to disclose its version, e.g. by setting \"server_tokens off;\".</p>",
+					"otherinfo": "<p>The server disclosed that it is running nginx version 1.29.8 via the \"Server\" HTTP response header.</p><p></p><p>26 known vulnerabilities: 0 critical, 4 high, 18 medium, 4 low.</p><p></p><p>High: CVE-2026-113425, CVE-2026-118899, CVE-2026-123007, CVE-2026-42533</p><p></p><p>Medium: CVE-2026-120967, CVE-2026-121810, CVE-2026-123633, CVE-2026-123634, CVE-2026-15176, CVE-2026-40460, CVE-2026-40701, CVE-2026-42055, CVE-2026-42926, CVE-2026-42945, CVE-2026-42946, CVE-2026-56434, CVE-2026-60005, CVE-2026-90439, CVE-2026-9256, CVE-2026-95101, CVE-2026-97205, CVE-2026-97629</p><p></p><p>Low: CVE-2026-123640, CVE-2026-125283, CVE-2026-42934, CVE-2026-48142</p>",
+					"reference": "<p>https://nginx.org/en/security_advisories.html</p><p>https://nginx.org/en/CHANGES</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-113425</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-118899</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-123007</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-42533</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-120967</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-121810</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-123633</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-123634</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-15176</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-40460</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-40701</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-42055</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-42926</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-42945</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-42946</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-56434</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-60005</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-90439</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-9256</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-95101</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-97205</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-97629</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-123640</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-125283</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-42934</p><p>https://www.zaproxy.org/docs/desktop/addons/passive-scan-rules/nginx-known-vulnerabilities/#cve-2026-48142</p>",
+					"cweid": "1395",
+					"wascid": "13",
+					"sourceid": "5"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-2",
+					"alert": "A Server Error response code was returned by the server",
+					"name": "A Server Error response code was returned by the server",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>A response code of 500 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "1741",
+							"uri": "http://stack:8296/v1/external-vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies ()(multipart:vocabularyFile,name,namespaceUri,aliasUris,description,sourceUri)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "1862",
+							"uri": "http://stack:8296/v1/vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies ()(multipart:vocabularyFile,name,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "1829",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions ()(multipart:vocabularyFile,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						}
+					],
+					"count": "3",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "1811"
+				},
+				{
+					"pluginid": "10036",
+					"alertRef": "10036-2",
+					"alert": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+					"name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>The web/application server is leaking version information via the \"Server\" HTTP response header. Access to such information may facilitate attackers identifying other vulnerabilities your web/application server is subject to.</p>",
+					"instances":[ 
+						{
+							"id": "23",
+							"uri": "http://stack:8296/v1/health",
+							"nodeName": "http:\/\/stack:8296\/v1\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "BaseHTTP/0.6 Python/3.13.18",
+							"otherinfo": ""
+						},
+						{
+							"id": "27",
+							"uri": "http://stack:8296/v1/health",
+							"nodeName": "http:\/\/stack:8296\/v1\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.29.8",
+							"otherinfo": ""
+						},
+						{
+							"id": "24",
+							"uri": "http://stack:8296/v1/vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies ()(multipart:vocabularyFile,name,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "BaseHTTP/0.6 Python/3.13.18",
+							"otherinfo": ""
+						},
+						{
+							"id": "26",
+							"uri": "http://stack:8296/v1/vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies ()(multipart:vocabularyFile,name,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.29.8",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "http://stack:8296/v1/vocabularies/searches",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/searches ()({items:[{name},{name,version}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "BaseHTTP/0.6 Python/3.13.18",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to suppress the \"Server\" header or provide generic details.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://httpd.apache.org/docs/current/mod/core.html#servertokens</p><p>https://learn.microsoft.com/en-us/previous-versions/msp-n-p/ff648552(v=pandp.10)</p><p>https://www.troyhunt.com/shhh-dont-let-your-response-headers/</p>",
+					"cweid": "497",
+					"wascid": "13",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "100001",
+					"alertRef": "100001",
+					"alert": "Unexpected Content-Type was returned",
+					"name": "Unexpected Content-Type was returned",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>A Content-Type of text/html was returned by the server.</p><p>This is not one of the types expected to be returned by an API.</p><p>Raised by the 'Alert on Unexpected Content Types' script</p>",
+					"instances":[ 
+						{
+							"id": "206",
+							"uri": "http://stack:8296/v1",
+							"nodeName": "http:\/\/stack:8296\/v1",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "225"
+				},
+				{
+					"pluginid": "10021",
+					"alertRef": "10021",
+					"alert": "X-Content-Type-Options Header Missing",
+					"name": "X-Content-Type-Options Header Missing",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.</p>",
+					"instances":[ 
+						{
+							"id": "221",
+							"uri": "http://stack:8296/v1/external-vocabularies?page=1&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies (page,pageSize)",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "33",
+							"uri": "http://stack:8296/v1/health",
+							"nodeName": "http:\/\/stack:8296\/v1\/health",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "31",
+							"uri": "http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=2024-03-01T00:00:00Z&lastUpdated=2024-03-01T00:00:00Z&sort=name&page=1&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies (creationDate,lastUpdated,name,page,pageSize,sort,status)",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "282",
+							"uri": "http://stack:8296/v1/external-vocabulary/searches",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabulary\/searches ()({namespaceUri})",
+							"method": "POST",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "34",
+							"uri": "http://stack:8296/v1/vocabularies/searches",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/searches ()({items:[{name},{name,version}]})",
+							"method": "POST",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						}
+					],
+					"count": "5",
+					"systemic": false,
+					"solution": "<p>Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to 'nosniff' for all web pages.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.</p>",
+					"otherinfo": "<p>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.</p><p>At \"High\" threshold this scan rule will not alert on client or server error responses.</p>",
+					"reference": "<p>https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)</p><p>https://owasp.org/www-community/Security_Headers</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "21"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-1",
+					"alert": "A Client Error response code was returned by the server",
+					"name": "A Client Error response code was returned by the server",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A response code of 404 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "2937",
+							"uri": "http://stack:8296/computeMetadata/v1/",
+							"nodeName": "http:\/\/stack:8296\/computeMetadata\/v1\/",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2910",
+							"uri": "http://stack:8296/latest/meta-data/",
+							"nodeName": "http:\/\/stack:8296\/latest\/meta-data\/",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3040",
+							"uri": "http://stack:8296/metadata/instance",
+							"nodeName": "http:\/\/stack:8296\/metadata\/instance",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3043",
+							"uri": "http://stack:8296/metadata/v1",
+							"nodeName": "http:\/\/stack:8296\/metadata\/v1",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2960",
+							"uri": "http://stack:8296/opc/v1/instance/",
+							"nodeName": "http:\/\/stack:8296\/opc\/v1\/instance\/",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "2985",
+							"uri": "http://stack:8296/opc/v2/instance/",
+							"nodeName": "http:\/\/stack:8296\/opc\/v2\/instance\/",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "3047",
+							"uri": "http://stack:8296/openstack/latest/meta_data.json",
+							"nodeName": "http:\/\/stack:8296\/openstack\/latest\/meta_data.json",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "13",
+							"uri": "http://stack:8296/v1/external-vocabularies/ZAP",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/ZAP",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3917",
+							"uri": "http://stack:8296/v1/external-vocabularies/ZAP/",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/ZAP\/",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "201",
+							"uri": "http://stack:8296",
+							"nodeName": "http:\/\/stack:8296",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3925",
+							"uri": "http://stack:8296/",
+							"nodeName": "http:\/\/stack:8296\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "14",
+							"uri": "http://stack:8296/4217977046647708554",
+							"nodeName": "http:\/\/stack:8296\/4217977046647708554",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3926",
+							"uri": "http://stack:8296/v1/",
+							"nodeName": "http:\/\/stack:8296\/v1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "15",
+							"uri": "http://stack:8296/v1/691407005239491498",
+							"nodeName": "http:\/\/stack:8296\/v1\/691407005239491498",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "208",
+							"uri": "http://stack:8296/v1/content",
+							"nodeName": "http:\/\/stack:8296\/v1\/content",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3931",
+							"uri": "http://stack:8296/v1/content/",
+							"nodeName": "http:\/\/stack:8296\/v1\/content\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "16",
+							"uri": "http://stack:8296/v1/content/7919070166221920023",
+							"nodeName": "http:\/\/stack:8296\/v1\/content\/7919070166221920023",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "http://stack:8296/v1/content/vocabularyName",
+							"nodeName": "http:\/\/stack:8296\/v1\/content\/vocabularyName",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3929",
+							"uri": "http://stack:8296/v1/content/vocabularyName/",
+							"nodeName": "http:\/\/stack:8296\/v1\/content\/vocabularyName\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "17",
+							"uri": "http://stack:8296/v1/content/vocabularyName/4328584058201231935",
+							"nodeName": "http:\/\/stack:8296\/v1\/content\/vocabularyName\/4328584058201231935",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "211",
+							"uri": "http://stack:8296/v1/content/vocabularyName/versions",
+							"nodeName": "http:\/\/stack:8296\/v1\/content\/vocabularyName\/versions",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3930",
+							"uri": "http://stack:8296/v1/content/vocabularyName/versions/",
+							"nodeName": "http:\/\/stack:8296\/v1\/content\/vocabularyName\/versions\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "http://stack:8296/v1/content/vocabularyName/versions/10",
+							"nodeName": "http:\/\/stack:8296\/v1\/content\/vocabularyName\/versions\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3932",
+							"uri": "http://stack:8296/v1/content/vocabularyName/versions/10/",
+							"nodeName": "http:\/\/stack:8296\/v1\/content\/vocabularyName\/versions\/10\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "18",
+							"uri": "http://stack:8296/v1/content/vocabularyName/versions/437780367771376450",
+							"nodeName": "http:\/\/stack:8296\/v1\/content\/vocabularyName\/versions\/437780367771376450",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "4443",
+							"uri": "http://stack:8296/v1/external-vocabularies?page=1&=",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies (page)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "223",
+							"uri": "http://stack:8296/v1/external-vocabularies?page=http%3A%2F%2Fwww.google.com%2F&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies (page,pageSize)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "4428",
+							"uri": "http://stack:8296/v1/external-vocabularies?=&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies (pageSize)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3934",
+							"uri": "http://stack:8296/v1/external-vocabularies/",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "19",
+							"uri": "http://stack:8296/v1/external-vocabularies/922617832215595821",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/922617832215595821",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "12",
+							"uri": "http://stack:8296/v1/external-vocabularies/ZAP",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/ZAP",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3936",
+							"uri": "http://stack:8296/v1/external-vocabularies/ZAP/",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/ZAP\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "20",
+							"uri": "http://stack:8296/v1/external-vocabularies/ZAP/6530906465949446149",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/ZAP\/6530906465949446149",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "11",
+							"uri": "http://stack:8296/v1/external-vocabularies/ZAP/content",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/ZAP\/content",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3935",
+							"uri": "http://stack:8296/v1/external-vocabularies/ZAP/content/",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/ZAP\/content\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "4490",
+							"uri": "http://stack:8296/v1/external-vocabularies/actuator/health",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/actuator\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "224",
+							"uri": "http://stack:8296/v1/external-vocabulary",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabulary",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3939",
+							"uri": "http://stack:8296/v1/external-vocabulary/",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabulary\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "21",
+							"uri": "http://stack:8296/v1/external-vocabulary/5040485202576223702",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabulary\/5040485202576223702",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3938",
+							"uri": "http://stack:8296/v1/health/",
+							"nodeName": "http:\/\/stack:8296\/v1\/health\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "4453",
+							"uri": "http://stack:8296/v1/vocabularies?name=ZAP&=&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z&sort=name&page=1&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies (creationDate,lastUpdated,name,page,pageSize,sort)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "293",
+							"uri": "http://stack:8296/v1/vocabularies?name=http%3A%2F%2Fwww.google.com%2F&status=ACTIVE&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z&sort=name&page=1&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies (creationDate,lastUpdated,name,page,pageSize,sort,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "4471",
+							"uri": "http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z&=&page=1&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies (creationDate,lastUpdated,name,page,pageSize,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "4483",
+							"uri": "http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z&sort=name&page=1&=",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies (creationDate,lastUpdated,name,page,sort,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "4477",
+							"uri": "http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z&sort=name&=&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies (creationDate,lastUpdated,name,pageSize,sort,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "4441",
+							"uri": "http://stack:8296/v1/vocabularies?=&status=ACTIVE&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z&sort=name&page=1&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies (creationDate,lastUpdated,page,pageSize,sort,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "4465",
+							"uri": "http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=2024-03-01T00%3A00%3A00Z&=&sort=name&page=1&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies (creationDate,name,page,pageSize,sort,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "4459",
+							"uri": "http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&=&lastUpdated=2024-03-01T00%3A00%3A00Z&sort=name&page=1&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies (lastUpdated,name,page,pageSize,sort,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3942",
+							"uri": "http://stack:8296/v1/vocabularies/",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "http://stack:8296/v1/vocabularies/4039713682594615631",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/4039713682594615631",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "1",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3941",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "32",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/1210736606007023363",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/1210736606007023363",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "251",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions?sort=name&page=1&pageSize=20",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions (page,pageSize,sort)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3944",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions/",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "5",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions/10",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3943",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions/10/",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions\/10\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "36",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions/9208273931722949852",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions\/9208273931722949852",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "2",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName ()({status})",
+							"method": "PATCH",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3918",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/ ()({status})",
+							"method": "PATCH",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions/10",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions\/10 ()({status})",
+							"method": "PATCH",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3920",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions/10/",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions\/10\/ ()({status})",
+							"method": "PATCH",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "4506",
+							"uri": "http://stack:8296/v1/external-vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies ()(multipart:rtobject,name,namespaceUri,aliasUris,description,sourceUri)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "http://stack:8296/v1/external-vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies ()(multipart:vocabularyFile,name,namespaceUri,aliasUris,description,sourceUri)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3947",
+							"uri": "http://stack:8296/v1/external-vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies ()(multipart:vocabularyFile,name,namespaceUri,aliasUris,description,sourceUri)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "413",
+							"otherinfo": ""
+						},
+						{
+							"id": "3915",
+							"uri": "http://stack:8296/v1/external-vocabularies/",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/ ()(multipart:vocabularyFile,name,namespaceUri,aliasUris,description,sourceUri)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "83",
+							"uri": "http://stack:8296/v1/external-vocabularies/content",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/content ()({namespaceUri})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "10",
+							"uri": "http://stack:8296/v1/external-vocabularies/content",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/content ()({namespaceUri})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3914",
+							"uri": "http://stack:8296/v1/external-vocabularies/content/",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabularies\/content\/ ()({namespaceUri})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "87",
+							"uri": "http://stack:8296/v1/external-vocabulary/searches",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabulary\/searches ()({namespaceUri})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3916",
+							"uri": "http://stack:8296/v1/external-vocabulary/searches/",
+							"nodeName": "http:\/\/stack:8296\/v1\/external-vocabulary\/searches\/ ()({namespaceUri})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "4573",
+							"uri": "http://stack:8296/v1/vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies ()(multipart:rtobject,name,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "0",
+							"uri": "http://stack:8296/v1/vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies ()(multipart:vocabularyFile,name,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3964",
+							"uri": "http://stack:8296/v1/vocabularies",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies ()(multipart:vocabularyFile,name,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "413",
+							"otherinfo": ""
+						},
+						{
+							"id": "3922",
+							"uri": "http://stack:8296/v1/vocabularies/",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/ ()(multipart:vocabularyFile,name,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "43",
+							"uri": "http://stack:8296/v1/vocabularies/searches",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/searches ()({items:[{name},{name,version}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3919",
+							"uri": "http://stack:8296/v1/vocabularies/searches/",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/searches\/ ()({items:[{name},{name,version}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "4564",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions ()(multipart:rtobject,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "4",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions ()(multipart:vocabularyFile,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3962",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions ()(multipart:vocabularyFile,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "413",
+							"otherinfo": ""
+						},
+						{
+							"id": "3921",
+							"uri": "http://stack:8296/v1/vocabularies/vocabularyName/versions/",
+							"nodeName": "http:\/\/stack:8296\/v1\/vocabularies\/vocabularyName\/versions\/ ()(multipart:vocabularyFile,description,changelog)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						}
+					],
+					"count": "82",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "3019"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

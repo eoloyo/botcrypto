@@ -37,20 +37,248 @@
   }
  },
  "schemathesis": {
-  "skipped": "stack did not start"
+  "seconds": 601,
+  "exit_code": 1,
+  "spec": "openapi.yaml",
+  "max_time": 600,
+  "server_errors": 0,
+  "server_error_operations": [],
+  "unique_failures": 24,
+  "failures_by_check": {
+   "ST204 Wrong response to undeclared method": 13,
+   "ST105 Undocumented Content-Type": 11
+  },
+  "failures": [
+   {
+    "operation": "DELETE /external-vocabularies/{name}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /content/{vocabularyName}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /content/{vocabularyName}/versions/{version}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /external-vocabularies/{name}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /external-vocabularies/{name}/content",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "POST /vocabularies/{vocabularyName}/versions",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "TRACE /content/{vocabularyName}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /content/{vocabularyName}/versions/{version}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /external-vocabularies",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /external-vocabularies/content",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /external-vocabularies/{name}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /external-vocabularies/{name}/content",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /external-vocabulary/searches",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /health",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /vocabularies",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /vocabularies/searches",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /vocabularies/{vocabularyName}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /vocabularies/{vocabularyName}/versions",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST204 Wrong response to undeclared method"
+   }
+  ],
+  "operations_selected": 19,
+  "operations_tested": 19,
+  "test_cases_generated": 20616,
+  "failures_found_in": 24,
+  "summary_text": "API Operations:\n  Selected: 19/19\n  Tested: 19\n\nTest Phases:\n  \u2705 Examples\n  \u274c Coverage\n  \u274c Fuzzing\n  \u2705 Stateful\n\nFailures:\n  \u274c ST105 Undocumented Content-Type: 11\n  \u274c ST204 Wrong response to undeclared method: 13\n\nFor more information, run `st explain <code>` for ST105, ST204.\n\nTest cases:\n  20616 generated, 24 found 24 unique failures\n\nReports:\n  - JUnit: /root/scan/dyn-qwenflash1-l99pug8d/st/junit-20261212T175215Z.xml\n  - NDJSON: /root/scan/dyn-qwenflash1-l99pug8d/st/ndjson-20261212T175215Z.ndjson\n\nSeed: 1\n\n============================ 24 failures in 600.03s ============================"
  },
  "zap_api": {
-  "skipped": "stack did not start"
+  "alerts_by_risk": {
+   "High": 1,
+   "Medium": 0,
+   "Low": 3,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "High",
+    "pluginid": "20020",
+    "name": "nginx Version with Known Vulnerabilities",
+    "confidence": "2",
+    "count": 1,
+    "examples": [
+     "GET http://stack:8296/v1/health"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/health",
+     "GET http://stack:8296/v1/vocabularies/vocabularyName",
+     "GET http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=&lastUpdated=&sort=name&page=1&pageSize=20"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "100001",
+    "name": "Unexpected Content-Type was returned",
+    "confidence": "3",
+    "count": 1,
+    "examples": [
+     "GET http://stack:8296/v1"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10021",
+    "name": "X-Content-Type-Options Header Missing",
+    "confidence": "2",
+    "count": 1,
+    "examples": [
+     "GET http://stack:8296/v1/health"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "100000",
+    "name": "A Client Error response code was returned by the server",
+    "confidence": "3",
+    "count": 74,
+    "examples": [
+     "DELETE http://stack:8296/computeMetadata/v1/",
+     "DELETE http://stack:8296/latest/meta-data/",
+     "DELETE http://stack:8296/metadata/instance",
+     "DELETE http://stack:8296/metadata/v1",
+     "DELETE http://stack:8296/opc/v1/instance/"
+    ]
+   }
+  ],
+  "seconds": 98,
+  "exit_code": 0,
+  "raw_kept": true
  },
  "zap_ui": {
-  "skipped": "stack did not start"
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 1,
+   "Low": 1,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Medium",
+    "pluginid": "10055",
+    "name": "CSP: Failure to Define Directive with No Fallback",
+    "confidence": "3",
+    "count": 3,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/assets/index-BQO6jAk3.js",
+     "GET http://stack:4433/assets/index-CiY0FAat.css",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "10109",
+    "name": "Modern Web Application",
+    "confidence": "2",
+    "count": 3,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   }
+  ],
+  "seconds": 33,
+  "exit_code": 0,
+  "raw_kept": true,
+  "target": "http://localhost:4433/"
  },
- "errors": [
-  "stack: stack.sh up exit 1; API /v1/health not 200 (last 000)"
- ],
+ "errors": [],
  "stack": {
-  "started": false,
-  "reason": "stack.sh up exit 1; API /v1/health not 200 (last 000)",
-  "log_tail": "ld 1/8] FROM docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320\n#21 resolve docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 0.0s done\n#21 CACHED\n\n#19 [api-proxy 1/3] FROM docker.io/library/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de\n#19 sha256:612c0c1df4c55a0bf145f84df03cb28de505e6a52fb8e49c9da7b143fc00ad2d 2.10MB / 20.25MB 0.3s\n#19 sha256:583599bb7d382e9e986a9ff65204981307bfa71670a29f4190eedae93c4858be 0B / 627B 0.2s\n#19 sha256:612c0c1df4c55a0bf145f84df03cb28de505e6a52fb8e49c9da7b143fc00ad2d 6.29MB / 20.25MB 0.4s\n#19 ...\n\n#22 [backend internal] load build context\n#22 transferring context: 519.79kB 0.0s done\n#22 DONE 0.1s\n\n#23 [backend build 2/8] COPY build-ca/egress-ca.pem /tmp/egress-ca.pem\n#23 ERROR: failed to calculate checksum of ref pl8knva4jr7e0eomlu9lafgdp::ratc0znobok7faevoq4uv8qar: \"/build-ca/egress-ca.pem\": not found\n\n#24 [fuseki 1/9] FROM docker.io/library/eclipse-temurin:21-jre@sha256:6685f53f44eb3e4878625c6995e05384066e9d400df2eb18fcc7888740492ec7\n#24 resolve docker.io/library/eclipse-temurin:21-jre@sha256:6685f53f44eb3e4878625c6995e05384066e9d400df2eb18fcc7888740492ec7 0.0s done\n#24 DONE 0.1s\n\n#25 [fuseki internal] load build context\n#25 transferring context: 8.62MB 0.1s done\n#25 CANCELED\n\n#26 [api-proxy 2/3] COPY certs/egress-ca.pem /usr/local/share/ca-certificates/egress-ca.crt\n#26 CANCELED\n\n#27 [fuseki 2/9] RUN apt-get update -qq  && apt-get install -y -qq --no-install-recommends curl  && rm -rf /var/lib/apt/lists/*  && useradd -r -u 10001 fuseki\n#27 CANCELED\n\n#28 [ui stage-1 2/4] RUN --mount=type=secret,id=cabundle,required=false     if [ -f /run/secrets/cabundle ]; then cp /run/secrets/cabundle /usr/local/share/ca-certificates/egress-ca.crt && update-ca-certificates; fi;     apk upgrade --no-cache;     rm -f /usr/local/share/ca-certificates/egress-ca.crt /etc/ssl/certs/egress-ca.pem /etc/ssl/certs/egress-ca.r0 2>/dev/null || true\n#28 CANCELED\n\n#16 [ui internal] load build context\n#16 transferring context: 14.77kB 0.7s done\n#16 CANCELED\n------\n > [backend build 2/8] COPY build-ca/egress-ca.pem /tmp/egress-ca.pem:\n------\nDockerfile:6\n\n--------------------\n\n   4 |     # same certificate the host trusts (/etc/ssl/certs), copied in so Maven can reach\n\n   5 |     # Maven Central through it. See BUILD-LOG.md.\n\n   6 | >>> COPY build-ca/egress-ca.pem /tmp/egress-ca.pem\n\n   7 |     RUN keytool -importcert -cacerts -storepass changeit -noprompt -alias egress-ca -file /tmp/egress-ca.pem \\\n\n   8 |      && rm /tmp/egress-ca.pem\n\n--------------------\n\ntarget backend: failed to solve: failed to compute cache key: failed to calculate checksum of ref pl8knva4jr7e0eomlu9lafgdp::ratc0znobok7faevoq4uv8qar: \"/build-ca/egress-ca.pem\": not found\n\nNAME                STATUS              CONFIG FILES\nCONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
- }
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds_to_start": 147
+ },
+ "realm": "simpl",
+ "openapi": "build's own docs/openapi-decided.yaml"
 }

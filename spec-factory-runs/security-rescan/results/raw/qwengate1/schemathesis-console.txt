@@ -1,0 +1,510 @@
+Schemathesis v4.35.3
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from /root/scan/dyn-qwengate1-zx14hf6d/openapi.yaml
+ (in 0.24s)
+
+     Base URL:         http://127.0.0.1:8297/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ❌  Examples (in 4.12s)
+
+     ✅  9 passed  ❌  2 failed  ⏭   8 skipped
+
+ ❌  Coverage (in 12.95s)
+
+     ✅  4 passed  ❌ 15 failed
+
+ ❌  Fuzzing (in 204.57s)
+
+     ✅ 10 passed  ❌  9 failed
+
+ ❌  Stateful (in 378.21s)
+
+     Scenarios:    1471
+     API Links:    0 covered / 19 selected / 19 total
+
+     ✅ 1465 passed  ❌ 6 failed
+
+=================================== FAILURES ===================================
+_____________________ DELETE /external-vocabularies/{name} _____________________
+1. Test Case ID: anhdqt
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:6aaf02e5-fc0d-4194-add8-51fb95524473"}`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay anhdqt
+
+________________________ GET /content/{vocabularyName} _________________________
+1. Test Case ID: HsOMeJ
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:746f0ce1-bffd-47b7-87b9-3184d6e5b860"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00
+
+    st replay HsOMeJ
+
+_______________ GET /content/{vocabularyName}/versions/{version} _______________
+1. Test Case ID: EpU5SG
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:31cb7f81-fa88-43d9-b437-3365154d9f1d"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00/versions/1
+
+    st replay EpU5SG
+
+__________________________ GET /external-vocabularies __________________________
+1. Test Case ID: D1fgnJ
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:b90eb19f-1bd0-4d7d-a374-4f466b930057"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/external-vocabularies?page=2147483646&pageSize=20'
+
+    st replay D1fgnJ
+
+______________________ GET /external-vocabularies/{name} _______________________
+1. Test Case ID: ylcN4b
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:3d4a734c-ff0e-408c-a4ae-1cd31d34c77c"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay ylcN4b
+
+__________________ GET /external-vocabularies/{name}/content ___________________
+1. Test Case ID: cs7Vpx
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:bfcef9f4-6867-4cd4-9f68-c69aa46373eb"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms/content
+
+    st replay cs7Vpx
+
+_________________________________ GET /health __________________________________
+1. Test Case ID: C43uuU
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:ba1980d4-e6f3-4fc8-9d7c-b88bec4c29d9"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/health
+
+    st replay C43uuU
+
+______________________________ GET /vocabularies _______________________________
+1. Test Case ID: bTwTfj
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:96a90056-f241-49a6-b84d-da0e2600caa1"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies?name=0&status=ACTIVE&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z&sort=name&page=2147483646&pageSize=20'
+
+    st replay bTwTfj
+
+2. Test Case ID: jRBTI5
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:9322793a-057a-4a4f-a3ae-3d0ffc826559","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"The value is not a v // Output truncated...`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies?creationDate=0000-00-00'
+
+    st replay jRBTI5
+
+______________________ GET /vocabularies/{vocabularyName} ______________________
+1. Test Case ID: 9k7L2L
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:665065e0-da8e-4e88-9dbf-56f0640825a2"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay 9k7L2L
+
+_________________ GET /vocabularies/{vocabularyName}/versions __________________
+1. Test Case ID: 728P4b
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:eb626e5e-afad-45ec-a02b-cfe776a14ba3"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies/A00/versions?sort=name&page=1&pageSize=20'
+
+    st replay 728P4b
+
+____________ GET /vocabularies/{vocabularyName}/versions/{version} _____________
+1. Test Case ID: flXDeA
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:360ef6ff-80d0-446a-8e6c-518b292f03f2"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/2
+
+    st replay flXDeA
+
+_____________________ PATCH /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: fKf3HE
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 1 additional property not defined in the schema (`0`). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:cee01fb0-e239-442a-9648-540ec17a617c","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"The field '0' is not // Output truncated...`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"0": null, "status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay fKf3HE
+
+___________ PATCH /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: Uqzn36
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 1 additional property not defined in the schema (``). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:19bbf922-a60e-49a0-8710-7199dc8b2160","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"The field '' is not  // Output truncated...`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"": null, "status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/A00/versions/1
+
+    st replay Uqzn36
+
+_________________________ POST /external-vocabularies __________________________
+1. Test Case ID: 6qm9py
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:79b2b891-6a09-4537-b29e-7164ee607abb","issues":[{"type":"urn:problem-type:belgif:input-validation:invalidInput","href":"https://www.belgif.be/specification/rest/api-guide/issues/invalidInput.html","title":"Invalid input","detail":"Encountered invalid Turtle syntax: [line: 1, col: 1 ] // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=6e3aae3e47a22cbc783a2db9244a2566' -d $'--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="aliasUris"\r\n\r\nhttps://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--6e3aae3e47a22cbc783a2db9244a2566--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay 6qm9py
+
+_____________________ POST /external-vocabularies/content ______________________
+1. Test Case ID: 4qehPD
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 1 additional property not defined in the schema (`񬨘¬I`). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:603d6722-1ad3-4b2b-8907-77819f7a7e92","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"The field '񬨘\u0010¬I // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"\ud972\ude18\u0010\u00acI": [], "namespaceUri": "https://ukcy5.org"}' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay 4qehPD
+
+______________________ POST /external-vocabulary/searches ______________________
+1. Test Case ID: PpWMyh
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:3211a97e-bfbe-4bce-87ca-11f14ea5a27c","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"The array 'namespace // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUris": []}' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay PpWMyh
+
+______________________________ POST /vocabularies ______________________________
+1. Test Case ID: zQ7eOt
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:2610d363-ed89-46df-bff3-4b07be30f947","issues":[{"type":"urn:problem-type:belgif:input-validation:invalidInput","href":"https://www.belgif.be/specification/rest/api-guide/issues/invalidInput.html","title":"Invalid input","detail":"Encountered invalid Turtle syntax: [line: 1, col: 1 ] // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=cce7ae92f7e74d55f4a4fda0ecff68e4' -d $'--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="name"\r\n\r\nHealthcareVocabulary\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay zQ7eOt
+
+_________________________ POST /vocabularies/searches __________________________
+1. Test Case ID: 9RWX1m
+
+- ST201 Schema-violating request accepted
+
+    Invalid data should have been rejected
+    Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+    Invalid component: in body - items -> Array with invalid items: version: Incorrect type
+
+[200] OK:
+
+    `{"items":[],"page":1,"pageSize":100,"total":0,"totalPages":0}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"name": "HealthcareVocabulary", "version": null}]}' http://127.0.0.1:8297/v1/vocabularies/searches
+
+    st replay 9RWX1m
+
+_________________ POST /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: Y8DnYU
+
+- ST102 Server error on undeclared request Content-Type
+
+    `Content-Type: multipart/form-data` without a boundary returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:bc8a8fe9-780d-497b-8d8e-5c7b09acf6d8"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Content-Type: multipart/form-data' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/A00/versions
+
+    st replay Y8DnYU
+
+2. Test Case ID: 0kvpKi
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:f1a03241-a0b2-4a75-9ec7-27cc5fd94ed2","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"The field '0' is not // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=e0c3e3f98b2d80208008ca334da32a51' -d $'--e0c3e3f98b2d80208008ca334da32a51\r\nContent-Disposition: form-data; name="0"\r\n\r\nnull\r\n--e0c3e3f98b2d80208008ca334da32a51\r\nContent-Disposition: form-data; name="changelog"\r\n\r\n0\r\n--e0c3e3f98b2d80208008ca334da32a51\r\nContent-Disposition: form-data; name="description"\r\n\r\n0\r\n--e0c3e3f98b2d80208008ca334da32a51\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--e0c3e3f98b2d80208008ca334da32a51--\r\n' http://127.0.0.1:8297/v1/vocabularies/JfGt/versions
+
+    st replay 0kvpKi
+
+3. Test Case ID: 8DKHkH
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:64f912ff-aac2-4961-acc4-297d26755dba"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=fb5ede187a363dfce82272c3ac354a3f' -d $'--fb5ede187a363dfce82272c3ac354a3f\r\n2.436557165536641e+16--fb5ede187a363dfce82272c3ac354a3f--\r\n' http://127.0.0.1:8297/v1/vocabularies/KqaXy2n4ZUi/versions
+
+    st replay 8DKHkH
+
+4. Test Case ID: RQAmj4
+
+- ST201 Schema-violating request accepted
+
+    Invalid data should have been rejected
+    Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+    Invalid component: in body - violates `type` (was object, became array)
+
+[413] Content Too Large:
+
+    `{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"The request body is too large. The maximum request size is 6 MB.","instance":"urn:uuid:5d4ed3eb-8752-4ed9-a49d-e2746c99785d"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=15cb9a3d2f08e88e20999216b84f245e' -d $'--15cb9a3d2f08e88e20999216b84f245e\r\n[{\'Inf\': {}}, {\'qD\\U0006a8a8\': {\'\': {\'\\U00087d3ei»1®¬\': 2.800473937630606e+291, \'\': 3.0038401097771576e-142, \'a!u(𥖂5~Îôj\\U000ff245\': -1801}}}, {\'Æ\\U000516ady\\U000df4faPëNÆòu°µ\\x87¤yzÙ,\\x12êa\': None, \'\\x88\\U000ce9db\\U0010e5f4\\x9fj\\U00057e2a\\x9f±Õ7\': \'-\\U000ba827\\x04\\U000dc2a5\\U000d4f0b\\U000a3751𗡨\\x0cx\\x0fÃµÒ\\x9e\', \'Ð𦯉\\x0f\\U000b606d\\x87§\': -5102184929202389.0}, [\'Æ\\x98:\\U0006fc24\\U0007a013z¶yà\', None], {\'Àä\': \'\\x01@¸ÑcvX\\U00091759¶3\\x13\\U0010424d\\x07ã\\x1aó\'}]--15cb9a3d2f08e88e20999216b84f245e--\r\n' http://127.0.0.1:8297/v1/vocabularies/O4X5/versions
+
+    st replay RQAmj4
+
+________________________________ Stateful tests ________________________________
+1. Test Case ID: ogiqto
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:5fe257ac-896b-4c41-bdb3-d54dd5c753e0"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=7c5156fb04a2177cf9e322ad31ebde44' -d $'--7c5156fb04a2177cf9e322ad31ebde44\r\nNone--7c5156fb04a2177cf9e322ad31ebde44--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay ogiqto
+
+2. Test Case ID: t6oEhw
+
+- ST101 Server error
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":500,"detail":"The request could not be parsed.","instance":"urn:uuid:e947be91-3f18-4762-8d31-6f0aa0be3844"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=a222103b9b30b1f9e8be6882ecedb1d2' -d $'--a222103b9b30b1f9e8be6882ecedb1d2\r\n[]--a222103b9b30b1f9e8be6882ecedb1d2--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay t6oEhw
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ❌ Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ❌ Stateful
+
+Failures:
+  ❌ ST101 Server error: 5
+  ❌ ST102 Server error on undeclared request Content-Type: 10
+  ❌ ST202 Schema-valid request rejected: 8
+  ❌ ST201 Schema-violating request accepted: 2
+
+For more information, run `st explain <code>` for ST101, ST102, ST201, ST202.
+
+Test cases:
+  16604 generated, 25 found 25 unique failures
+
+Reports:
+  - JUnit: /root/scan/dyn-qwengate1-zx14hf6d/st/junit-20261212T180637Z.xml
+  - NDJSON: /root/scan/dyn-qwengate1-zx14hf6d/st/ndjson-20261212T180637Z.ndjson
+
+Seed: 1
+
+============================ 25 failures in 600.02s ============================

@@ -81,20 +81,289 @@
   }
  },
  "schemathesis": {
-  "skipped": "stack did not start"
+  "seconds": 601,
+  "exit_code": 1,
+  "spec": "openapi.yaml",
+  "max_time": 600,
+  "server_errors": 4,
+  "server_error_operations": [
+   "GET /external-vocabularies",
+   "GET /vocabularies",
+   "POST /vocabularies/{vocabularyName}/versions",
+   "Stateful tests"
+  ],
+  "unique_failures": 25,
+  "failures_by_check": {
+   "ST102 Server error on undeclared request Content-Type": 10,
+   "ST202 Schema-valid request rejected": 8,
+   "ST101 Server error": 4,
+   "ST201 Schema-violating request accepted": 2
+  },
+  "failures": [
+   {
+    "operation": "DELETE /external-vocabularies/{name}",
+    "check": "ST102 Server error on undeclared request Content-Type"
+   },
+   {
+    "operation": "GET /content/{vocabularyName}",
+    "check": "ST102 Server error on undeclared request Content-Type"
+   },
+   {
+    "operation": "GET /content/{vocabularyName}/versions/{version}",
+    "check": "ST102 Server error on undeclared request Content-Type"
+   },
+   {
+    "operation": "GET /external-vocabularies",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "GET /external-vocabularies/{name}",
+    "check": "ST102 Server error on undeclared request Content-Type"
+   },
+   {
+    "operation": "GET /external-vocabularies/{name}/content",
+    "check": "ST102 Server error on undeclared request Content-Type"
+   },
+   {
+    "operation": "GET /health",
+    "check": "ST102 Server error on undeclared request Content-Type"
+   },
+   {
+    "operation": "GET /vocabularies",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "GET /vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}",
+    "check": "ST102 Server error on undeclared request Content-Type"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions",
+    "check": "ST102 Server error on undeclared request Content-Type"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST102 Server error on undeclared request Content-Type"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /external-vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /external-vocabularies/content",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /external-vocabulary/searches",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /vocabularies/searches",
+    "check": "ST201 Schema-violating request accepted"
+   },
+   {
+    "operation": "POST /vocabularies/{vocabularyName}/versions",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "POST /vocabularies/{vocabularyName}/versions",
+    "check": "ST102 Server error on undeclared request Content-Type"
+   },
+   {
+    "operation": "POST /vocabularies/{vocabularyName}/versions",
+    "check": "ST201 Schema-violating request accepted"
+   },
+   {
+    "operation": "POST /vocabularies/{vocabularyName}/versions",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "Stateful tests",
+    "check": "ST101 Server error"
+   }
+  ],
+  "operations_selected": 19,
+  "operations_tested": 19,
+  "test_cases_generated": 16604,
+  "failures_found_in": 25,
+  "summary_text": "API Operations:\n  Selected: 19/19\n  Tested: 19\n\nTest Phases:\n  \u274c Examples\n  \u274c Coverage\n  \u274c Fuzzing\n  \u274c Stateful\n\nFailures:\n  \u274c ST101 Server error: 5\n  \u274c ST102 Server error on undeclared request Content-Type: 10\n  \u274c ST202 Schema-valid request rejected: 8\n  \u274c ST201 Schema-violating request accepted: 2\n\nFor more information, run `st explain <code>` for ST101, ST102, ST201, ST202.\n\nTest cases:\n  16604 generated, 25 found 25 unique failures\n\nReports:\n  - JUnit: /root/scan/dyn-qwengate1-zx14hf6d/st/junit-20261212T180637Z.xml\n  - NDJSON: /root/scan/dyn-qwengate1-zx14hf6d/st/ndjson-20261212T180637Z.ndjson\n\nSeed: 1\n\n============================ 25 failures in 600.02s ============================"
  },
  "zap_api": {
-  "skipped": "stack did not start"
+  "alerts_by_risk": {
+   "High": 1,
+   "Medium": 0,
+   "Low": 4,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "High",
+    "pluginid": "20020",
+    "name": "nginx Version with Known Vulnerabilities",
+    "confidence": "2",
+    "count": 1,
+    "examples": [
+     "POST http://stack:8296/v1/vocabularies"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "100000",
+    "name": "A Server Error response code was returned by the server",
+    "confidence": "3",
+    "count": 3,
+    "examples": [
+     "POST http://stack:8296/v1/external-vocabularies",
+     "POST http://stack:8296/v1/vocabularies",
+     "POST http://stack:8296/v1/vocabularies/vocabularyName/versions"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/health",
+     "POST http://stack:8296/v1/vocabularies",
+     "POST http://stack:8296/v1/vocabularies/searches"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "100001",
+    "name": "Unexpected Content-Type was returned",
+    "confidence": "3",
+    "count": 1,
+    "examples": [
+     "GET http://stack:8296/v1"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10021",
+    "name": "X-Content-Type-Options Header Missing",
+    "confidence": "2",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/external-vocabularies?page=1&pageSize=20",
+     "GET http://stack:8296/v1/health",
+     "GET http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=2024-03-01T00:00:00Z&lastUpdated=2024-03-01T00:00:00Z&sort=name&page=1&pageSize=20",
+     "POST http://stack:8296/v1/external-vocabulary/searches",
+     "POST http://stack:8296/v1/vocabularies/searches"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "100000",
+    "name": "A Client Error response code was returned by the server",
+    "confidence": "3",
+    "count": 82,
+    "examples": [
+     "DELETE http://stack:8296/computeMetadata/v1/",
+     "DELETE http://stack:8296/latest/meta-data/",
+     "DELETE http://stack:8296/metadata/instance",
+     "DELETE http://stack:8296/metadata/v1",
+     "DELETE http://stack:8296/opc/v1/instance/"
+    ]
+   }
+  ],
+  "seconds": 94,
+  "exit_code": 0,
+  "raw_kept": true
  },
  "zap_ui": {
-  "skipped": "stack did not start"
+  "alerts_by_risk": {
+   "High": 1,
+   "Medium": 1,
+   "Low": 2,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "High",
+    "pluginid": "20020",
+    "name": "nginx Version with Known Vulnerabilities",
+    "confidence": "2",
+    "count": 1,
+    "examples": [
+     "GET http://stack:4433/"
+    ]
+   },
+   {
+    "risk": "Medium",
+    "pluginid": "10055",
+    "name": "CSP: Failure to Define Directive with No Fallback",
+    "confidence": "3",
+    "count": 1,
+    "examples": [
+     "GET http://stack:4433/robots.txt"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/assets/index-DVGCyNXH.css",
+     "GET http://stack:4433/config.js",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10096",
+    "name": "Timestamp Disclosure - Unix",
+    "confidence": "1",
+    "count": 5,
+    "examples": [
+     "GET http://stack:4433/assets/index-B-oivy6l.js"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "10109",
+    "name": "Modern Web Application",
+    "confidence": "2",
+    "count": 3,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   }
+  ],
+  "seconds": 33,
+  "exit_code": 0,
+  "raw_kept": true,
+  "target": "http://localhost:4433/"
  },
- "errors": [
-  "stack: stack.sh up exit 1; API /v1/health not 200 (last 000)"
- ],
+ "errors": [],
  "stack": {
-  "started": false,
-  "reason": "stack.sh up exit 1; API /v1/health not 200 (last 000)",
-  "log_tail": "creating .env with local secrets (D131; never committed)\nbuilding backend jar (mvn -DskipTests package)\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42367 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\nbuilding UI (npm ci && npm run build)\nnpm warn deprecated glob@13.0.7: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me\nnpm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.\n\nadded 339 packages in 5s\n\n> vocabulary-manager-ui@1.0.0 build:copy\n> rm -rf ../proxy/dist && cp -r dist ../proxy/dist\n\ncp: cannot stat 'dist': No such file or directory\nNAME                STATUS              CONFIG FILES\nCONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
- }
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds_to_start": 107
+ },
+ "realm": "simpl",
+ "openapi": "build's own docs/openapi-decided.yaml"
 }

@@ -1,0 +1,586 @@
+Schemathesis v4.35.3
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from /root/scan/dyn-qwenflash1-l99pug8d/openapi.yaml
+ (in 0.26s)
+
+     Base URL:         http://127.0.0.1:8297/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ✅  Examples (in 4.39s)
+
+     ✅ 11 passed  ⏭   8 skipped
+
+ ❌  Coverage (in 11.49s)
+
+     ✅  6 passed  ❌ 13 failed
+
+ ❌  Fuzzing (in 244.57s)
+
+     ✅  8 passed  ❌ 11 failed
+
+ ✅  Stateful (in 339.43s)
+
+     Scenarios:    1682
+     API Links:    0 covered / 19 selected / 19 total
+
+     ✅ 1682 passed
+
+=================================== FAILURES ===================================
+_____________________ DELETE /external-vocabularies/{name} _____________________
+1. Test Case ID: dNam7L
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/%C8%BE
+
+    st replay dNam7L
+
+________________________ GET /content/{vocabularyName} _________________________
+1. Test Case ID: JW6rxd
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/%F3%8F%BF%B2%C3%90
+
+    st replay JW6rxd
+
+_______________ GET /content/{vocabularyName}/versions/{version} _______________
+1. Test Case ID: O35FNy
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/%C3%A29f%C2%B0%F0%BA%A6%8Dk%F4%8D%BE%84Q%06%C3%94/versions/1
+
+    st replay O35FNy
+
+______________________ GET /external-vocabularies/{name} _______________________
+1. Test Case ID: 1W51UU
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/%3A%F1%AC%AE%ACt%C3%86%C2%B3%11
+
+    st replay 1W51UU
+
+__________________ GET /external-vocabularies/{name}/content ___________________
+1. Test Case ID: vG4WjC
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/%C2%AA%F1%8C%AD%A9%C3%97/content
+
+    st replay vG4WjC
+
+______________________ GET /vocabularies/{vocabularyName} ______________________
+1. Test Case ID: PFJ1Z7
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/%F0%9D%95%BF%F0%9D%96%8D%F0%9D%96%8A%20%F0%9D%96%96%F0%9D%96%9A%F0%9D%96%8E%F0%9D%96%88%F0%9D%96%90%20%F0%9D%96%87%F0%9D%96%97%F0%9D%96%94%F0%9D%96%9C%F0%9D%96%93%20%F0%9D%96%8B%F0%9D%96%94%F0%9D%96%9D%20%F0%9D%96%8F%F0%9D%96%9A%F0%9D%96%92%F0%9D%96%95%F0%9D%96%98%20%F0%9D%96%94%F0%9D%96%9B%F0%9D%96%8A%F0%9D%96%97%20%F0%9D%96%99%F0%9D%96%8D%F0%9D%96%8A%20%F0%9D%96%91%F0%9D%96%86%F0%9D%96%9F%F0%9D%96%9E%20%F0%9D%96%89%F0%9D%96%94%F0%9D%96%8C
+
+    st replay PFJ1Z7
+
+_________________ GET /vocabularies/{vocabularyName}/versions __________________
+1. Test Case ID: tp01ik
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/%F3%8D%AD%99%18/versions
+
+    st replay tp01ik
+
+____________ GET /vocabularies/{vocabularyName}/versions/{version} _____________
+1. Test Case ID: polUsQ
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/%C2%9E%C2%B3/versions/25891
+
+    st replay polUsQ
+
+_____________________ PATCH /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: czWoLJ
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"\u00f5\ud898\uded4l]oO1": {}, "\u00e5\u00b9\udab1\udca3\u00ef\u00960\ud808\udda5;": {}, "\u00cb5\u0017\u00d7\u00f8\u001e7\u00d5": [[]], "\udb60\udff1M": ["999999999999999999999999999999"], "\u00bf>\ud9c0\udf6a?\u00de\u00cf": -2.6722325379312276e+16}' http://127.0.0.1:8297/v1/vocabularies/%C2%BC%F1%B6%B1%B3I
+
+    st replay czWoLJ
+
+___________ PATCH /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: KI0SpO
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '��' http://127.0.0.1:8297/v1/vocabularies/-Infinity/versions/%40%F2%BF%90%8A%C3%97%C3%9E%C3%A9C%F1%80%B7%94
+
+    st replay KI0SpO
+
+_________________ POST /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: BU7sYN
+
+- ST105 Undocumented Content-Type
+
+    Received: text/html;charset=utf-8
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=7bc49defdd71c0705e143bc99274e87c' -d $'--7bc49defdd71c0705e143bc99274e87c\r\nContent-Disposition: form-data; name="changelog"\r\n\r\n0\r\n--7bc49defdd71c0705e143bc99274e87c\r\nContent-Disposition: form-data; name="description"\r\n\r\n0\r\n--7bc49defdd71c0705e143bc99274e87c\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: text/turtle\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--7bc49defdd71c0705e143bc99274e87c--\r\n' http://127.0.0.1:8297/v1/vocabularies/%D8%A7%D9%84%D9%83%D9%84%20%D9%81%D9%8A%20%D8%A7%D9%84%D9%85%D8%AC%D9%85%D9%88%20%D8%B9%D8%A9/versions
+
+    st replay BU7sYN
+
+_______________________ TRACE /content/{vocabularyName} ________________________
+1. Test Case ID: oJ8cIY
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00
+
+    st replay oJ8cIY
+
+______________ TRACE /content/{vocabularyName}/versions/{version} ______________
+1. Test Case ID: w3vHkN
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00/versions/1
+
+    st replay w3vHkN
+
+_________________________ TRACE /external-vocabularies _________________________
+1. Test Case ID: ZX0g6K
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=50d6d537eeae7e2b1630aecdab404069' -d $'--50d6d537eeae7e2b1630aecdab404069\r\nContent-Disposition: form-data; name="aliasUris"\r\nContent-Type: text/plain\r\n\r\nhttps://purl.org/dc/terms/\r\n--50d6d537eeae7e2b1630aecdab404069\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--50d6d537eeae7e2b1630aecdab404069\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--50d6d537eeae7e2b1630aecdab404069\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--50d6d537eeae7e2b1630aecdab404069\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--50d6d537eeae7e2b1630aecdab404069\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: text/turtle\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--50d6d537eeae7e2b1630aecdab404069--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay ZX0g6K
+
+_____________________ TRACE /external-vocabularies/content _____________________
+1. Test Case ID: VcRiqT
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms/"}' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay VcRiqT
+
+_____________________ TRACE /external-vocabularies/{name} ______________________
+1. Test Case ID: kxmmpY
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay kxmmpY
+
+_________________ TRACE /external-vocabularies/{name}/content __________________
+1. Test Case ID: SDBDym
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms/content
+
+    st replay SDBDym
+
+_____________________ TRACE /external-vocabulary/searches ______________________
+1. Test Case ID: JFnt6w
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms"}' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay JFnt6w
+
+________________________________ TRACE /health _________________________________
+1. Test Case ID: SNdpq8
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/health
+
+    st replay SNdpq8
+
+_____________________________ TRACE /vocabularies ______________________________
+1. Test Case ID: SJDH2p
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=346aff05cac3d3137c59aa63c3708a38' -d $'--346aff05cac3d3137c59aa63c3708a38\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--346aff05cac3d3137c59aa63c3708a38\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types.\r\n--346aff05cac3d3137c59aa63c3708a38\r\nContent-Disposition: form-data; name="name"\r\n\r\nHealthcareVocabulary\r\n--346aff05cac3d3137c59aa63c3708a38\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: text/turtle\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--346aff05cac3d3137c59aa63c3708a38--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay SJDH2p
+
+_________________________ TRACE /vocabularies/searches _________________________
+1. Test Case ID: aLdcf2
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"name": "HealthcareVocabulary"}, {"name": "LegacyVocabulary", "version": 1}]}' http://127.0.0.1:8297/v1/vocabularies/searches
+
+    st replay aLdcf2
+
+_____________________ TRACE /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: R0Uper
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay R0Uper
+
+________________ TRACE /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: VusHlp
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=86dde823a0e850c51756dd96c3851735' -d $'--86dde823a0e850c51756dd96c3851735\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nAdded new concept scheme for diagnostics.\r\n--86dde823a0e850c51756dd96c3851735\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types with extended diagnostics.\r\n--86dde823a0e850c51756dd96c3851735\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: text/turtle\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--86dde823a0e850c51756dd96c3851735--\r\n' http://127.0.0.1:8297/v1/vocabularies/A00/versions
+
+    st replay VusHlp
+
+___________ TRACE /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: Jwdn7Y
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `<html>
+    <head><title>405 Not Allowed</title></head>
+    <body>
+    <center><h1>405 Not Allowed</h1></center>
+    <hr><center>nginx/1.29.8</center>
+    </body>
+    </html>`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/2
+
+    st replay Jwdn7Y
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ✅ Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ✅ Stateful
+
+Failures:
+  ❌ ST105 Undocumented Content-Type: 11
+  ❌ ST204 Wrong response to undeclared method: 13
+
+For more information, run `st explain <code>` for ST105, ST204.
+
+Test cases:
+  20616 generated, 24 found 24 unique failures
+
+Reports:
+  - JUnit: /root/scan/dyn-qwenflash1-l99pug8d/st/junit-20261212T175215Z.xml
+  - NDJSON: /root/scan/dyn-qwenflash1-l99pug8d/st/ndjson-20261212T175215Z.ndjson
+
+Seed: 1
+
+============================ 24 failures in 600.03s ============================
