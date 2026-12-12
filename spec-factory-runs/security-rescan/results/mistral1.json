@@ -69,8 +69,267 @@
    "high": 4
   }
  },
- "schemathesis": {},
- "zap_api": {},
- "zap_ui": {},
- "errors": []
+ "schemathesis": {
+  "seconds": 601,
+  "exit_code": 1,
+  "spec": "openapi.yaml",
+  "max_time": 600,
+  "server_errors": 5,
+  "server_error_operations": [
+   "GET /external-vocabularies",
+   "POST /external-vocabularies",
+   "POST /external-vocabularies/content",
+   "POST /external-vocabulary/searches",
+   "POST /vocabularies/searches"
+  ],
+  "unique_failures": 35,
+  "failures_by_check": {
+   "ST103 Undocumented status code": 18,
+   "ST105 Undocumented Content-Type": 6,
+   "ST101 Server error": 5,
+   "ST204 Wrong response to undeclared method": 1
+  },
+  "failures": [
+   {
+    "operation": "DELETE /external-vocabularies/{name}",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "DELETE /external-vocabularies/{name}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /content/{vocabularyName}",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "GET /content/{vocabularyName}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /content/{vocabularyName}/versions/{version}",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "GET /content/{vocabularyName}/versions/{version}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /external-vocabularies",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "GET /external-vocabularies",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "GET /external-vocabularies/{name}",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "GET /external-vocabularies/{name}/content",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "GET /external-vocabularies/{name}/content",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /vocabularies",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST105 Undocumented Content-Type"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "POST /external-vocabularies",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "POST /external-vocabularies",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "POST /external-vocabularies/content",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "POST /external-vocabularies/content",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "POST /external-vocabulary/searches",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "POST /external-vocabulary/searches",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "POST /vocabularies",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "POST /vocabularies/searches",
+    "check": "ST101 Server error"
+   },
+   {
+    "operation": "POST /vocabularies/searches",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "POST /vocabularies/{vocabularyName}/versions",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "QUERY /health",
+    "check": "ST204 Wrong response to undeclared method"
+   }
+  ],
+  "operations_selected": 19,
+  "operations_tested": 19,
+  "test_cases_generated": 19811,
+  "failures_found_in": 30,
+  "summary_text": "API Operations:\n  Selected: 19/19\n  Tested: 19\n\nTest Phases:\n  \u274c Examples\n  \u274c Coverage\n  \u274c Fuzzing\n  \u274c Stateful\n\nFailures:\n  \u274c ST101 Server error: 5\n  \u274c ST105 Undocumented Content-Type: 6\n  \u274c ST103 Undocumented status code: 23\n  \u274c ST204 Wrong response to undeclared method: 1\n\nFor more information, run `st explain <code>` for ST101, ST103, ST105, ST204.\n\nTest cases:\n  19811 generated, 30 found 35 unique failures\n\nReports:\n  - JUnit: /root/scan/dyn-mistral1-1flu06zk/st/junit-20261212T164457Z.xml\n  - NDJSON: /root/scan/dyn-mistral1-1flu06zk/st/ndjson-20261212T164457Z.ndjson\n\nSeed: 1\n\n============================ 35 failures in 600.01s ============================\n/root/scan/venv/lib/python3.13/site-packages/hypothesis/core.py:1099: HypothesisWarning: Generating overly large repr. This is an expensive operation, and with a length of 34 kB is unlikely to be useful. Use -Wignore to ignore the warning, or -Werror to get a traceback.\n  text_repr = repr_call(test, args, kwargs)"
+ },
+ "zap_api": {
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 0,
+   "Low": 1,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/health",
+     "GET http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=2024-03-01T00:00:00Z&lastUpdated=2024-03-01T00:00:00Z&sort=name&page=1&pageSize=20",
+     "PATCH http://stack:8296/v1/vocabularies/vocabularyName",
+     "POST http://stack:8296/v1/vocabularies",
+     "POST http://stack:8296/v1/vocabularies/searches"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "100000",
+    "name": "A Client Error response code was returned by the server",
+    "confidence": "3",
+    "count": 72,
+    "examples": [
+     "DELETE http://stack:8296/computeMetadata/v1/",
+     "DELETE http://stack:8296/latest/meta-data/",
+     "DELETE http://stack:8296/metadata/instance",
+     "DELETE http://stack:8296/metadata/v1",
+     "DELETE http://stack:8296/opc/v1/instance/"
+    ]
+   }
+  ],
+  "seconds": 102,
+  "exit_code": 0,
+  "raw_kept": true
+ },
+ "zap_ui": {
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 1,
+   "Low": 2,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Medium",
+    "pluginid": "10055",
+    "name": "CSP: Failure to Define Directive with No Fallback",
+    "confidence": "3",
+    "count": 3,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/assets/index-6fyPpGpT.css",
+     "GET http://stack:4433/assets/index-CYoFfMQq.js",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "10021",
+    "name": "X-Content-Type-Options Header Missing",
+    "confidence": "2",
+    "count": 5,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/assets/index-6fyPpGpT.css",
+     "GET http://stack:4433/assets/index-CYoFfMQq.js",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "10109",
+    "name": "Modern Web Application",
+    "confidence": "2",
+    "count": 3,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   }
+  ],
+  "seconds": 33,
+  "exit_code": 0,
+  "raw_kept": true,
+  "target": "http://localhost:4433/"
+ },
+ "errors": [],
+ "stack": {
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds_to_start": 187
+ },
+ "realm": "simpl",
+ "openapi": "spec tier-1 openapi (build has none)"
 }

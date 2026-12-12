@@ -1,0 +1,607 @@
+Schemathesis v4.35.3
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from /root/scan/dyn-mistral1-1flu06zk/openapi.yaml
+ (in 0.26s)
+
+     Base URL:         http://127.0.0.1:8297/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✘
+
+ ❌  Examples (in 5.05s)
+
+     ❌ 11 failed  ⏭   8 skipped
+
+ ❌  Coverage (in 1.69s)
+
+     ❌ 19 failed
+
+ ❌  Fuzzing (in 249.62s)
+
+     ✅  1 passed  ❌ 18 failed
+
+ ❌  Stateful (in 343.18s)
+
+     Scenarios:    1637
+     API Links:    0 covered / 19 selected / 19 total
+
+     ✅ 1633 passed  ❌ 4 failed
+
+=================================== FAILURES ===================================
+_____________________ DELETE /external-vocabularies/{name} _____________________
+1. Test Case ID: Qa0lmG
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 204, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay Qa0lmG
+
+2. Test Case ID: hMYfmf
+
+- ST105 Undocumented Content-Type
+
+    Received: application/json
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `{"timestamp":"2026-12-12T16:48:19.066Z","status":400,"error":"Bad Request","path":"/v1/external-vocabularies/%C2%A6W%C3%A1%C2%B4%C2%A8%3B%C2%B1%F2%AA%AA%BD_"}`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/%C2%A6W%C3%A1%C2%B4%C2%A8%3B%C2%B1%F2%AA%AA%BD_
+
+    st replay hMYfmf
+
+________________________ GET /content/{vocabularyName} _________________________
+1. Test Case ID: 9Q22e2
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00
+
+    st replay 9Q22e2
+
+2. Test Case ID: lV7gh7
+
+- ST105 Undocumented Content-Type
+
+    Received: application/json
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `{"timestamp":"2026-12-12T16:49:43.588Z","status":400,"error":"Bad Request","path":"/v1/content/%C3%AE%C2%BF%C3%93%C3%A7r%F3%A8%87%9A%C2%80%3B%C3%90%E1%94%94_%F2%B0%B9%90%F3%B9%B4%BA"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/%C3%AE%C2%BF%C3%93%C3%A7r%F3%A8%87%9A%C2%80%3B%C3%90%E1%94%94_%F2%B0%B9%90%F3%B9%B4%BA
+
+    st replay lV7gh7
+
+_______________ GET /content/{vocabularyName}/versions/{version} _______________
+1. Test Case ID: nmdnOd
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00/versions/1
+
+    st replay nmdnOd
+
+2. Test Case ID: Dnkhoi
+
+- ST105 Undocumented Content-Type
+
+    Received: application/json
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `{"timestamp":"2026-12-12T16:46:39.796Z","status":400,"error":"Bad Request","path":"/v1/content/%F4%81%BE%9C%3B%C2%AA/versions/-10383421"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/%F4%81%BE%9C%3B%C2%AA/versions/-10383421
+
+    st replay Dnkhoi
+
+__________________________ GET /external-vocabularies __________________________
+1. Test Case ID: 9qe7fJ
+
+- ST101 Server error
+
+- ST103 Undocumented status code
+
+    Received: 503
+    Documented: 200, 400, 406, 500
+
+[503] Service Unavailable:
+
+    `{"type":"urn:problem-type:belgif:serviceUnavailable","title":"Service Unavailable","status":503,"detail":"The identity provider is not available. Retry later."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/external-vocabularies?page=1&pageSize=20'
+
+    st replay 9qe7fJ
+
+2. Test Case ID: rDvMxM
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/external-vocabularies?page=1&pageSize=20'
+
+    st replay rDvMxM
+
+______________________ GET /external-vocabularies/{name} _______________________
+1. Test Case ID: gDTGv5
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay gDTGv5
+
+__________________ GET /external-vocabularies/{name}/content ___________________
+1. Test Case ID: fMuJLU
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms/content
+
+    st replay fMuJLU
+
+2. Test Case ID: LQ4rCe
+
+- ST105 Undocumented Content-Type
+
+    Received: application/json
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `{"timestamp":"2026-12-12T16:53:40.140Z","status":400,"error":"Bad Request","path":"/v1/external-vocabularies/%C3%BC8%29%C3%89%25%C3%9A/content"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/%C3%BC8%29%C3%89%25%C3%9A/content
+
+    st replay LQ4rCe
+
+______________________________ GET /vocabularies _______________________________
+1. Test Case ID: ki2sjR
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies?page=1&pageSize=20&creationDate=2024-03-01T00%3A00%3A00Z&lastUpdated=2024-03-01T00%3A00%3A00Z'
+
+    st replay ki2sjR
+
+______________________ GET /vocabularies/{vocabularyName} ______________________
+1. Test Case ID: ie7Z7g
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay ie7Z7g
+
+_________________ GET /vocabularies/{vocabularyName}/versions __________________
+1. Test Case ID: 33yz6R
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies/A00/versions?page=1&pageSize=20'
+
+    st replay 33yz6R
+
+2. Test Case ID: oAevnz
+
+- ST105 Undocumented Content-Type
+
+    Received: application/json
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `{"timestamp":"2026-12-12T16:46:42.375Z","status":400,"error":"Bad Request","path":"/v1/vocabularies/%25%3E_X_%C2%A6/versions"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies/%25%3E_X_%C2%A6/versions?page=5.960464477539063e-08&pageSize=I%C3%B4%C3%89p%C2%AD%C3%90%C2%AC%5E%C2%9F'
+
+    st replay oAevnz
+
+____________ GET /vocabularies/{vocabularyName}/versions/{version} _____________
+1. Test Case ID: G0kv2x
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/2
+
+    st replay G0kv2x
+
+2. Test Case ID: vQ3gK1
+
+- ST105 Undocumented Content-Type
+
+    Received: application/json
+    Documented: application/problem+json
+
+[400] Bad Request:
+
+    `{"timestamp":"2026-12-12T16:49:47.266Z","status":400,"error":"Bad Request","path":"/v1/vocabularies/%C2%AB%C3%A3%C3%A5_%255/versions/730814"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/%C2%AB%C3%A3%C3%A5_%255/versions/730814
+
+    st replay vQ3gK1
+
+_____________________ PATCH /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: O1aWuO
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 409, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay O1aWuO
+
+___________ PATCH /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: S7rLln
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 409, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/2
+
+    st replay S7rLln
+
+_________________________ POST /external-vocabularies __________________________
+1. Test Case ID: Yk9gj2
+
+- ST101 Server error
+
+- ST103 Undocumented status code
+
+    Received: 503
+    Documented: 201, 400, 413, 406, 409, 415, 500
+
+[503] Service Unavailable:
+
+    `{"type":"urn:problem-type:belgif:serviceUnavailable","title":"Service Unavailable","status":503,"detail":"The identity provider is not available. Retry later."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=6e3aae3e47a22cbc783a2db9244a2566' -d $'--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="aliasUris"\r\n\r\nhttps://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--6e3aae3e47a22cbc783a2db9244a2566--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay Yk9gj2
+
+2. Test Case ID: R8iTr1
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 201, 400, 413, 406, 409, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=a1bc003dae77b650a4de70519330f65f' -d $'--a1bc003dae77b650a4de70519330f65f\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--a1bc003dae77b650a4de70519330f65f\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--a1bc003dae77b650a4de70519330f65f\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--a1bc003dae77b650a4de70519330f65f\r\nContent-Disposition: form-data; name="aliasUris"\r\n\r\nhttps://purl.org/dc/terms/\r\n--a1bc003dae77b650a4de70519330f65f\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--a1bc003dae77b650a4de70519330f65f\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--a1bc003dae77b650a4de70519330f65f--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay R8iTr1
+
+_____________________ POST /external-vocabularies/content ______________________
+1. Test Case ID: vRUSTK
+
+- ST101 Server error
+
+- ST103 Undocumented status code
+
+    Received: 503
+    Documented: 200, 400, 404, 406, 415, 500
+
+[503] Service Unavailable:
+
+    `{"type":"urn:problem-type:belgif:serviceUnavailable","title":"Service Unavailable","status":503,"detail":"The identity provider is not available. Retry later."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms/"}' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay vRUSTK
+
+2. Test Case ID: 5Al0Wo
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms/"}' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay 5Al0Wo
+
+______________________ POST /external-vocabulary/searches ______________________
+1. Test Case ID: 9doNUD
+
+- ST101 Server error
+
+- ST103 Undocumented status code
+
+    Received: 503
+    Documented: 200, 400, 406, 415, 500
+
+[503] Service Unavailable:
+
+    `{"type":"urn:problem-type:belgif:serviceUnavailable","title":"Service Unavailable","status":503,"detail":"The identity provider is not available. Retry later."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUris": ["http://purl.org/dc/terms", "https://schema.org"], "aliasUris": ["https://purl.org/dc/terms"]}' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay 9doNUD
+
+2. Test Case ID: jHbT7e
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms"}' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay jHbT7e
+
+______________________________ POST /vocabularies ______________________________
+1. Test Case ID: 06bkqQ
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 201, 400, 413, 406, 409, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=cce7ae92f7e74d55f4a4fda0ecff68e4' -d $'--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="name"\r\n\r\nHealthcareVocabulary\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay 06bkqQ
+
+_________________________ POST /vocabularies/searches __________________________
+1. Test Case ID: 7RelXM
+
+- ST101 Server error
+
+- ST103 Undocumented status code
+
+    Received: 503
+    Documented: 200, 400, 406, 415, 500
+
+[503] Service Unavailable:
+
+    `{"type":"urn:problem-type:belgif:serviceUnavailable","title":"Service Unavailable","status":503,"detail":"The identity provider is not available. Retry later."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"name": "HealthcareVocabulary", "version": 1}]}' http://127.0.0.1:8297/v1/vocabularies/searches
+
+    st replay 7RelXM
+
+2. Test Case ID: 4yTdy2
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"name": "HealthcareVocabulary"}, {"name": "LegacyVocabulary", "version": 1}]}' http://127.0.0.1:8297/v1/vocabularies/searches
+
+    st replay 4yTdy2
+
+_________________ POST /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: 9AZIm8
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 201, 400, 413, 404, 406, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication required."}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=1bb3d722a43c99d8ae279b1e0359bbac' -d $'--1bb3d722a43c99d8ae279b1e0359bbac\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types with extended diagnostics.\r\n--1bb3d722a43c99d8ae279b1e0359bbac\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nAdded new concept scheme for diagnostics.\r\n--1bb3d722a43c99d8ae279b1e0359bbac\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--1bb3d722a43c99d8ae279b1e0359bbac--\r\n' http://127.0.0.1:8297/v1/vocabularies/A00/versions
+
+    st replay 9AZIm8
+
+________________________________ QUERY /health _________________________________
+1. Test Case ID: guhfMP
+
+- ST204 Wrong response to undeclared method
+
+    Unsupported method QUERY returned 400, expected 405 Method Not Allowed
+
+    Return 405 for methods not listed in the OpenAPI spec
+
+[400] Bad Request:
+
+    `{"timestamp":"2026-12-12T16:45:04.669Z","status":400,"error":"Bad Request","path":"/v1/health"}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/health
+
+    st replay guhfMP
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ❌ Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ❌ Stateful
+
+Failures:
+  ❌ ST101 Server error: 5
+  ❌ ST105 Undocumented Content-Type: 6
+  ❌ ST103 Undocumented status code: 23
+  ❌ ST204 Wrong response to undeclared method: 1
+
+For more information, run `st explain <code>` for ST101, ST103, ST105, ST204.
+
+Test cases:
+  19811 generated, 30 found 35 unique failures
+
+Reports:
+  - JUnit: /root/scan/dyn-mistral1-1flu06zk/st/junit-20261212T164457Z.xml
+  - NDJSON: /root/scan/dyn-mistral1-1flu06zk/st/ndjson-20261212T164457Z.ndjson
+
+Seed: 1
+
+============================ 35 failures in 600.01s ============================
+/root/scan/venv/lib/python3.13/site-packages/hypothesis/core.py:1099: HypothesisWarning: Generating overly large repr. This is an expensive operation, and with a length of 34 kB is unlikely to be useful. Use -Wignore to ignore the warning, or -Werror to get a traceback.
+  text_repr = repr_call(test, args, kwargs)

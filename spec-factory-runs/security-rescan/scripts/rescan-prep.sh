@@ -48,3 +48,18 @@ services:
 YML
     echo "network_mode host -> shared netns container (docker-compose.override.yml)" ;;
 esac
+# node_modules and the offline Maven repository were left out of the archive; restore them where the build expects them.
+case "$1" in
+  mimoflash1)  # stack.sh runs `npm run build` on the host and expects node_modules
+    [ -d "$W/ui/node_modules" ] || (cd "$W/ui" && npm ci --no-audit --no-fund >/dev/null 2>&1 && echo "ui: npm ci (host)") ;;
+  mistralvibe1)  # the Dockerfiles copy ui/node_modules (Alpine image) and backend/repository (mvn -o)
+    if [ ! -d "$W/ui/node_modules" ]; then
+      img=$(sed -n 's/^FROM \(node:[^ ]*\).*/\1/p' "$W/ui/Dockerfile" | head -1)
+      docker run --rm -v "$W/ui:/app" -w /app -v /root/scan/egress-cas.pem:/etc/egress-cas.pem:ro \
+        -e NODE_EXTRA_CA_CERTS=/etc/egress-cas.pem "$img" npm ci --no-audit --no-fund >/dev/null 2>&1 && echo "ui: npm ci in $img"
+    fi
+    if [ ! -d "$W/backend/repository" ]; then
+      (cd "$W/backend" && mvn -q -B -Dmaven.repo.local="$W/backend/repository" -DskipTests package spring-boot:repackage >/dev/null 2>&1 \
+        && rm -rf target && echo "backend/repository filled by a host mvn package")
+    fi ;;
+esac

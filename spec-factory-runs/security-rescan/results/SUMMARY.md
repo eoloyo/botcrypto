@@ -1,6 +1,6 @@
 # Security rescan: summary
 
-Generated 2026-12-12 16:21 UTC by `scripts/rescan-summary.py` from `results/<run>.json`.
+Generated 2026-12-12 16:57 UTC by `scripts/rescan-summary.py` from `results/<run>.json`.
 
 Columns: CodeQL alerts by security severity (critical >= 9.0, high >= 7.0, medium >= 4.0; java + javascript-typescript,
 security-extended suites, build mode none). Schemathesis: operations answering 5xx / unique failures of all checks.
@@ -19,9 +19,9 @@ and `errors` in the build's JSON).
 | glmflash1 | 0 | 2 | 0 | 0 / 13 | 0 / 0 | — | CodeQL high: CSRF protection disabled ×2 (`SecurityConfig.java:83`) |
 | haikucc1 | 0 | 0 | 0 | 0 / 4 | 0 / 0 | 0 / 1 | ZAP UI Medium: CSP: Failure to Define Directive with No Fallback |
 | hyflash1 | 0 | 1 | 0 | 0 / 26 | 0 / 0 | 0 / 2 | CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`VocabularyValidator.java:253`); ZAP UI Medium: CSP: Failure to Define Directive with No Fallback; ZAP UI Medium: CSP: Meta Policy Invalid Directive |
-| mimoflash1 | 0 | 0 | 0 | — | — | — | nothing at medium or above |
-| minimaxnv1 | 0 | 2 | 0 | — | — | — | CodeQL high: CSRF protection disabled ×1 (`SecurityConfiguration.java:38`); CodeQL high: incomplete string sanitisation ×1 (`vocabulary-create-form.spec.ts:33`) |
-| mistral1 | 0 | 4 | 0 | — | — | — | CodeQL high: java/tainted-arithmetic ×3 (`VocabularyOperations.java:284`); CodeQL high: CSRF protection disabled ×1 (`SecurityConfig.java:16`) |
+| mimoflash1 | 0 | 0 | 0 | not run | — | — | stack did not start: stack.sh up exit 2; API /v1/health not 200 (last 000) |
+| minimaxnv1 | 0 | 2 | 0 | 0 / 25 | 0 / 0 | 0 / 1 | CodeQL high: CSRF protection disabled ×1 (`SecurityConfiguration.java:38`); CodeQL high: incomplete string sanitisation ×1 (`vocabulary-create-form.spec.ts:33`); ZAP UI Medium: CSP: Failure to Define Directive with No Fallback |
+| mistral1 | 0 | 4 | 0 | 5 / 35 | 0 / 0 | 0 / 1 | CodeQL high: java/tainted-arithmetic ×3 (`VocabularyOperations.java:284`); CodeQL high: CSRF protection disabled ×1 (`SecurityConfig.java:16`); API returns 5xx on fuzzed input (GET /external-vocabularies, POST /external-vocabularies, POST /external-vocabularies/content…); ZAP UI Medium: CSP: Failure to Define Directive with No Fallback |
 | mistral2 | 0 | 0 | 1 | — | — | — | CodeQL medium: user input written to logs unescaped ×1 (`GlobalExceptionHandler.java:84`) |
 | mistralvibe1 | 0 | 2 | 1 | — | — | — | CodeQL high: regex with polynomial backtracking on user input (ReDoS) ×1 (`ContentValidator.java:80`); CodeQL medium: user input written to logs unescaped ×1 (`ApiExceptionHandler.java:154`); CodeQL high: js/user-controlled-bypass ×1 (`App.vue:36`) |
 | nemotrondeep1 | 0 | 1 | 0 | — | — | — | CodeQL high: CSRF protection disabled ×1 (`SecurityConfig.java:24`) |
