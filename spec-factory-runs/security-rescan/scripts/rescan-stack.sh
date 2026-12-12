@@ -2,7 +2,7 @@
 # One build: prepare, `stack.sh up`, wait for the API, Schemathesis + ZAP (rescan-dynamic.py), take the stack down,
 # remove its volumes and images. Logs in /root/scan/logs/<run>-*.log. Usage: rescan-stack.sh RUN [max-schemathesis-seconds]
 set -uo pipefail
-RUN=$1; MAXT=${2:-900}
+RUN=$1; MAXT=${2:-600}; [ "$MAXT" = teardown ] && MAXT=600
 HERE="$(cd "$(dirname "$0")" && pwd)"
 W=/root/scan/builds/simpl-open-vocabulary-manager-$RUN/build/work
 LOG=/root/scan/logs; mkdir -p "$LOG"
@@ -35,6 +35,7 @@ teardown() {
   df -h / | tail -1
 }
 
+if [ "${2:-}" = teardown ]; then teardown; exit 0; fi
 echo "=== $RUN $(date -u +%H:%M)"
 bash "$HERE/rescan-prep.sh" "$RUN" 2>&1 | tee "$LOG/$RUN-prep.log"
 cd "$W"

@@ -1,0 +1,515 @@
+Schemathesis v4.35.3
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from /root/scan/dyn-dsfixhaiku1-el07yadm/openapi.yaml
+ (in 0.29s)
+
+     Base URL:         http://127.0.0.1:8297/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✘
+
+ ❌  Examples (in 6.83s)
+
+     ✅  9 passed  ❌  2 failed  ⏭   8 skipped
+
+ ❌  Coverage (in 8.96s)
+
+     ❌ 19 failed
+
+ ❌  Fuzzing (in 203.36s)
+
+     ✅ 11 passed  ❌  8 failed
+
+ ❌  Stateful (in 380.66s)
+
+     Scenarios:    1341
+     API Links:    0 covered / 19 selected / 19 total
+
+     ✅ 1338 passed  ❌ 3 failed
+
+=================================== FAILURES ===================================
+_____________________ DELETE /external-vocabularies/{name} _____________________
+1. Test Case ID: sQFoSD
+
+- ST121 Server error on malformed Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"Internal Server Error"}`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Accept: ;' -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay sQFoSD
+
+__________________________ GET /external-vocabularies __________________________
+1. Test Case ID: 9AFIKt
+
+- ST121 Server error on malformed Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"Internal Server Error"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Accept: ;' -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/external-vocabularies?page=1&pageSize=20'
+
+    st replay 9AFIKt
+
+______________________________ GET /vocabularies _______________________________
+1. Test Case ID: AI63ut
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","detail":"The value is not a valid date or date-time.","in":"query","name":"creationDate"}]}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies?name=0&status=ACTIVE&creationDate=0000-00-00&lastUpdated=0000-00-00&sort=name&page=1&pageSize=20'
+
+    st replay AI63ut
+
+_________________ GET /vocabularies/{vocabularyName}/versions __________________
+1. Test Case ID: k6miKe
+
+- ST121 Server error on malformed Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"Internal Server Error"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Accept: ;' -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies/A00/versions?sort=name&page=1&pageSize=20'
+
+    st replay k6miKe
+
+_____________________ PATCH /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: kkQIPO
+
+- ST121 Server error on malformed Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"Internal Server Error"}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Accept: ;' -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay kkQIPO
+
+2. Test Case ID: OzpfEs
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 1 additional property not defined in the schema (`0`). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","detail":"The property is not supported.","in":"body","name":"0"}]}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"0": null, "status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay OzpfEs
+
+___________ PATCH /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: IdDtM8
+
+- ST121 Server error on malformed Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","title":"Internal Server Error","status":500,"detail":"Internal Server Error"}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Accept: ;' -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/2
+
+    st replay IdDtM8
+
+2. Test Case ID: eczdpa
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 1 additional property not defined in the schema (``). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","detail":"The property is not supported.","in":"body","name":""}]}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"": null, "status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/A00/versions/1
+
+    st replay eczdpa
+
+_________________________ POST /external-vocabularies __________________________
+1. Test Case ID: okNrPt
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:invalidInput","detail":"Encountered invalid Turtle syntax.","in":"body","name":"vocabularyFile","location":"line 1, column 1"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=0cf8a4ea934d1e5c784d943208c1ab96' -d $'--0cf8a4ea934d1e5c784d943208c1ab96\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--0cf8a4ea934d1e5c784d943208c1ab96\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--0cf8a4ea934d1e5c784d943208c1ab96\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--0cf8a4ea934d1e5c784d943208c1ab96\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--0cf8a4ea934d1e5c784d943208c1ab96\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--0cf8a4ea934d1e5c784d943208c1ab96--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay okNrPt
+
+_____________________ POST /external-vocabularies/content ______________________
+1. Test Case ID: zoPUrj
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 1 additional property not defined in the schema (`񬨘¬I`). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","detail":"The property is not supported.","in":"body","name":"񬨘\u0010¬I"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"\ud972\ude18\u0010\u00acI": [], "namespaceUri": "https://ukcy5.com"}' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay zoPUrj
+
+______________________ POST /external-vocabulary/searches ______________________
+1. Test Case ID: DmS36M
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","detail":"At least one URI is required.","in":"body","name":"namespaceUris"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUris": []}' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay DmS36M
+
+______________________________ POST /vocabularies ______________________________
+1. Test Case ID: iu3IkH
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:invalidInput","detail":"Encountered invalid Turtle syntax.","in":"body","name":"vocabularyFile","location":"line 1, column 1"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=72f3a4bf469e8e8322addc13f6a55ca1' -d $'--72f3a4bf469e8e8322addc13f6a55ca1\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types.\r\n--72f3a4bf469e8e8322addc13f6a55ca1\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--72f3a4bf469e8e8322addc13f6a55ca1\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--72f3a4bf469e8e8322addc13f6a55ca1\r\nContent-Disposition: form-data; name="name"\r\n\r\nA00\r\n--72f3a4bf469e8e8322addc13f6a55ca1--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay iu3IkH
+
+_________________ POST /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: BI9oHV
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","detail":"The value must be 1 to 1000 characters.","in":"body","name":"description"},{"type":"urn:problem-type:belgif:input-validation:schemaViolation","detail":"The value must be 1 to 1000 characters.","in":"body","name":"changelog"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=4103d2624f6084b14e22809c1a18d591' -d $'--4103d2624f6084b14e22809c1a18d591\r\nContent-Disposition: form-data; name="changelog"\r\n\r\n\r\n--4103d2624f6084b14e22809c1a18d591\r\nContent-Disposition: form-data; name="description"\r\n\r\n\r\n--4103d2624f6084b14e22809c1a18d591\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--4103d2624f6084b14e22809c1a18d591--\r\n' http://127.0.0.1:8297/v1/vocabularies/A00/versions
+
+    st replay BI9oHV
+
+_______________________ QUERY /content/{vocabularyName} ________________________
+1. Test Case ID: kyglyC
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00
+
+    st replay kyglyC
+
+______________ QUERY /content/{vocabularyName}/versions/{version} ______________
+1. Test Case ID: 8pdkuq
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00/versions/1
+
+    st replay 8pdkuq
+
+_____________________ QUERY /external-vocabularies/content _____________________
+1. Test Case ID: HzOviZ
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms/"}' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay HzOviZ
+
+_____________________ QUERY /external-vocabularies/{name} ______________________
+1. Test Case ID: 0RQ1o3
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay 0RQ1o3
+
+_________________ QUERY /external-vocabularies/{name}/content __________________
+1. Test Case ID: i31oBu
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms/content
+
+    st replay i31oBu
+
+_____________________ QUERY /external-vocabulary/searches ______________________
+1. Test Case ID: SOMbtv
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms"}' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay SOMbtv
+
+________________________________ QUERY /health _________________________________
+1. Test Case ID: SrF9RQ
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/health
+
+    st replay SrF9RQ
+
+_________________________ QUERY /vocabularies/searches _________________________
+1. Test Case ID: d5xkG5
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"name": "HealthcareVocabulary"}, {"name": "LegacyVocabulary", "version": 1}]}' http://127.0.0.1:8297/v1/vocabularies/searches
+
+    st replay d5xkG5
+
+_____________________ QUERY /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: zykOwG
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay zykOwG
+
+________________ QUERY /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: x0JdRn
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=d7722eacaee307630e43fc0cf14cff69' -d $'--d7722eacaee307630e43fc0cf14cff69\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nAdded new concept scheme for diagnostics.\r\n--d7722eacaee307630e43fc0cf14cff69\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types with extended diagnostics.\r\n--d7722eacaee307630e43fc0cf14cff69\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--d7722eacaee307630e43fc0cf14cff69--\r\n' http://127.0.0.1:8297/v1/vocabularies/A00/versions
+
+    st replay x0JdRn
+
+___________ QUERY /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: q3xjc4
+
+- ST204 Wrong response to undeclared method
+
+    QUERY returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this resource."}`
+
+Reproduce with:
+
+    curl -X QUERY -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/2
+
+    st replay q3xjc4
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ❌ Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ❌ Stateful
+
+Failures:
+  ❌ ST121 Server error on malformed Accept header: 5
+  ❌ ST202 Schema-valid request rejected: 8
+  ❌ ST204 Wrong response to undeclared method: 11
+
+For more information, run `st explain <code>` for ST121, ST202, ST204.
+
+Test cases:
+  15582 generated, 24 found 24 unique failures
+
+Reports:
+  - JUnit: /root/scan/dyn-dsfixhaiku1-el07yadm/st/junit-20261212T141136Z.xml
+  - NDJSON: /root/scan/dyn-dsfixhaiku1-el07yadm/st/ndjson-20261212T141136Z.ndjson
+
+Seed: 1
+
+============================ 24 failures in 600.04s ============================
+/root/scan/venv/lib/python3.13/site-packages/hypothesis/core.py:1099: HypothesisWarning: Generating overly large repr. This is an expensive operation, and with a length of 84 kB is unlikely to be useful. Use -Wignore to ignore the warning, or -Werror to get a traceback.
+  text_repr = repr_call(test, args, kwargs)

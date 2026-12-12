@@ -22,7 +22,12 @@ API, KC, UI_PORT = "http://127.0.0.1:8196", "http://127.0.0.1:8193", 4433
 BRIDGE = "172.17.0.1"
 ZAP_RELAY, ST_RELAY = 8296, 8297
 TIER1 = Path("/root/scan/builds/simpl-open-vocabulary-manager-sonnetcc1/security/openapi.yaml")  # the spec's tier-1 file
-NOPROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):  # the relays pass 3xx through unchanged
+        return None
+
+
+NOPROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
 
 
 class Tok:
@@ -83,6 +88,11 @@ def make_relay(tok, mode):
             if self.command != "HEAD":
                 self.wfile.write(data)
         do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = do_OPTIONS = do_TRACE = _go
+
+        def __getattr__(self, name):  # any other method (QUERY, PROPFIND, ...) goes to the API too, not a relay 501
+            if name.startswith("do_"):
+                return self._go
+            raise AttributeError(name)
 
         def log_message(self, *a): pass
     return Relay
@@ -216,14 +226,15 @@ def parse_schemathesis(console, rep):
     m = re.search(r"=+ FAILURES =+(.*?)(=+ (WARNINGS|SUMMARY) =+)", console, re.S)
     failures_text = m.group(1) if m else ""
     groups = re.split(r"\n_{3,} (.+?) _{3,}\n", failures_text)
-    failures = []
+    failures, err_ops = [], set()
     for i in range(1, len(groups), 2):
         op, body = groups[i].strip(), groups[i + 1]
-        for title in re.findall(r"^- (.+)$", body, re.M):
+        for title in sorted(set(re.findall(r"^- (ST\d+ .+)$", body, re.M))):
             failures.append({"operation": op, "check": title.strip()})
             by_check[title.strip()] += 1
-            if "Server error" in title:
-                server_errors += 1
+            if title.startswith(("ST101", "ST121")):
+                err_ops.add(op)
+    server_errors = len(err_ops)
     summ = {}
     sm = re.search(r"=+ SUMMARY =+(.*)", console, re.S)
     if sm:
@@ -236,7 +247,7 @@ def parse_schemathesis(console, rep):
                 summ[k] = mm.groups() if len(mm.groups()) > 1 else mm.group(1)
         summ["summary_text"] = s.strip()[-2500:]
     uniq = int(summ["test_cases"][2]) if "test_cases" in summ else len(failures)
-    return {"server_errors": server_errors, "unique_failures": uniq, "failures_by_check": dict(by_check.most_common()),
+    return {"server_errors": server_errors, "server_error_operations": sorted(err_ops), "unique_failures": uniq, "failures_by_check": dict(by_check.most_common()),
             "failures": failures[:200], **summ}
 
 
@@ -260,6 +271,8 @@ def main(run, max_time=900):
     spec = tmp / "openapi.yaml"; shutil.copy(spec_src, spec); os.chmod(spec, 0o644)
     d["openapi"] = "build's own docs/openapi-decided.yaml" if spec_src != TIER1 else "spec tier-1 openapi (build has none)"
 
+    if ONLY_UI:
+        return ui_scan(run, d, tmp)
     st = start_http_relay("127.0.0.1", ST_RELAY, tok, "schemathesis")
     try:
         d["schemathesis"] = schemathesis(run, spec, tmp, max_time)
@@ -281,33 +294,45 @@ def main(run, max_time=900):
     save(run, d)
     print(run, "zap-api", d["zap_api"].get("alerts_by_risk", d["zap_api"].get("error")), flush=True)
 
-    ui = None
-    for scheme in ("https", "http"):
-        try:
-            import ssl
-            ctx = ssl._create_unverified_context()  # probe only: which scheme the local UI speaks (self-signed); no data sent
-            urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=ctx)).open(
-                f"{scheme}://127.0.0.1:{UI_PORT}/", timeout=10)
-            ui = scheme; break
-        except urllib.error.HTTPError:
-            ui = scheme; break
-        except Exception:
-            continue
+    ui_scan(run, d, tmp)
+
+
+def ui_scheme():
+    """http or https on the UI port, from a plain-text request (no TLS client involved): an HTTP server answers with
+    a status line, nginx's TLS port answers 400 "plain HTTP request was sent to HTTPS port", a bare TLS server
+    answers with a TLS alert (first byte 0x15) or closes."""
+    try:
+        with socket.create_connection(("127.0.0.1", UI_PORT), timeout=10) as c:
+            c.sendall(b"GET / HTTP/1.0\r\nHost: localhost\r\n\r\n")
+            r = c.recv(4096)
+    except OSError:
+        return None
+    if r.startswith(b"HTTP/") and b"HTTPS port" not in r:
+        return "http"
+    return "https"
+
+
+def ui_scan(run, d, tmp):
+    ui = ui_scheme()
     if ui is None:
         d["zap_ui"] = {"skipped": f"nothing answers on port {UI_PORT}"}; d["errors"].append(f"zap ui: nothing on {UI_PORT}")
     else:
-        tr = TcpRelay(BRIDGE, UI_PORT)
+        try:
+            tr = TcpRelay(BRIDGE, UI_PORT)
+        except OSError:  # the stack already publishes the UI on all interfaces, docker0 included
+            tr = None
         try:
             d["zap_ui"] = zap(run, ["zap-baseline.py", "-t", f"{ui}://stack:{UI_PORT}/", "-m", "3", "-T", "10"], tmp, "zap-ui")
             d["zap_ui"]["target"] = f"{ui}://localhost:{UI_PORT}/"
         except Exception as e:
             d["zap_ui"] = {"error": str(e)}; d["errors"].append(f"zap ui: {e}")
         finally:
-            tr.close()
+            if tr: tr.close()
     save(run, d)
     print(run, "zap-ui", d["zap_ui"].get("alerts_by_risk", d["zap_ui"].get("error") or d["zap_ui"].get("skipped")), flush=True)
     shutil.rmtree(tmp, ignore_errors=True)
 
 
+ONLY_UI = len(sys.argv) > 3 and sys.argv[3] == "ui"
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 900)
+    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 600)

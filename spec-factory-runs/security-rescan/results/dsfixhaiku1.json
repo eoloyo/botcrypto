@@ -36,8 +36,228 @@
    "high": 1
   }
  },
- "schemathesis": {},
- "zap_api": {},
- "zap_ui": {},
- "errors": []
+ "schemathesis": {
+  "seconds": 601,
+  "exit_code": 1,
+  "spec": "openapi.yaml",
+  "max_time": 600,
+  "server_errors": 5,
+  "server_error_operations": [
+   "DELETE /external-vocabularies/{name}",
+   "GET /external-vocabularies",
+   "GET /vocabularies/{vocabularyName}/versions",
+   "PATCH /vocabularies/{vocabularyName}",
+   "PATCH /vocabularies/{vocabularyName}/versions/{version}"
+  ],
+  "unique_failures": 24,
+  "failures_by_check": {
+   "ST204 Wrong response to undeclared method": 11,
+   "ST202 Schema-valid request rejected": 8,
+   "ST121 Server error on malformed Accept header": 5
+  },
+  "failures": [
+   {
+    "operation": "DELETE /external-vocabularies/{name}",
+    "check": "ST121 Server error on malformed Accept header"
+   },
+   {
+    "operation": "GET /external-vocabularies",
+    "check": "ST121 Server error on malformed Accept header"
+   },
+   {
+    "operation": "GET /vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "GET /vocabularies/{vocabularyName}/versions",
+    "check": "ST121 Server error on malformed Accept header"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}",
+    "check": "ST121 Server error on malformed Accept header"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST121 Server error on malformed Accept header"
+   },
+   {
+    "operation": "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /external-vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /external-vocabularies/content",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /external-vocabulary/searches",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /vocabularies",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "POST /vocabularies/{vocabularyName}/versions",
+    "check": "ST202 Schema-valid request rejected"
+   },
+   {
+    "operation": "QUERY /content/{vocabularyName}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /content/{vocabularyName}/versions/{version}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /external-vocabularies/content",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /external-vocabularies/{name}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /external-vocabularies/{name}/content",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /external-vocabulary/searches",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /health",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /vocabularies/searches",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /vocabularies/{vocabularyName}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /vocabularies/{vocabularyName}/versions",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "QUERY /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST204 Wrong response to undeclared method"
+   }
+  ],
+  "tested": "19",
+  "test_cases": [
+   "15582",
+   "24",
+   "24"
+  ],
+  "summary_text": "API Operations:\n  Selected: 19/19\n  Tested: 19\n\nTest Phases:\n  \u274c Examples\n  \u274c Coverage\n  \u274c Fuzzing\n  \u274c Stateful\n\nFailures:\n  \u274c ST121 Server error on malformed Accept header: 5\n  \u274c ST202 Schema-valid request rejected: 8\n  \u274c ST204 Wrong response to undeclared method: 11\n\nFor more information, run `st explain <code>` for ST121, ST202, ST204.\n\nTest cases:\n  15582 generated, 24 found 24 unique failures\n\nReports:\n  - JUnit: /root/scan/dyn-dsfixhaiku1-el07yadm/st/junit-20261212T141136Z.xml\n  - NDJSON: /root/scan/dyn-dsfixhaiku1-el07yadm/st/ndjson-20261212T141136Z.ndjson\n\nSeed: 1\n\n============================ 24 failures in 600.04s ============================\n/root/scan/venv/lib/python3.13/site-packages/hypothesis/core.py:1099: HypothesisWarning: Generating overly large repr. This is an expensive operation, and with a length of 84 kB is unlikely to be useful. Use -Wignore to ignore the warning, or -Werror to get a traceback.\n  text_repr = repr_call(test, args, kwargs)"
+ },
+ "zap_api": {
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 0,
+   "Low": 2,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/health",
+     "GET http://stack:8296/v1/vocabularies?name=ZAP&status=ACTIVE&creationDate=creationDate&lastUpdated=lastUpdated&sort=name&page=1&pageSize=20",
+     "POST http://stack:8296/v1/vocabularies"
+    ]
+   },
+   {
+    "risk": "Low",
+    "pluginid": "100001",
+    "name": "Unexpected Content-Type was returned",
+    "confidence": "3",
+    "count": 12,
+    "examples": [
+     "DELETE http://stack:8296/computeMetadata/v1/",
+     "DELETE http://stack:8296/latest/meta-data/",
+     "DELETE http://stack:8296/metadata/instance",
+     "DELETE http://stack:8296/metadata/v1",
+     "DELETE http://stack:8296/opc/v1/instance/"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "100000",
+    "name": "A Client Error response code was returned by the server",
+    "confidence": "3",
+    "count": 69,
+    "examples": [
+     "DELETE http://stack:8296/computeMetadata/v1/",
+     "DELETE http://stack:8296/latest/meta-data/",
+     "DELETE http://stack:8296/metadata/instance",
+     "DELETE http://stack:8296/metadata/v1",
+     "DELETE http://stack:8296/opc/v1/instance/"
+    ]
+   }
+  ],
+  "seconds": 106,
+  "exit_code": 0,
+  "raw_kept": true
+ },
+ "zap_ui": {
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 0,
+   "Low": 1,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:4433/",
+     "GET http://stack:4433/assets/index-9Q58X1jN.js",
+     "GET http://stack:4433/assets/index-CNZngbJz.css",
+     "GET http://stack:4433/robots.txt",
+     "GET http://stack:4433/sitemap.xml"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "10109",
+    "name": "Modern Web Application",
+    "confidence": "2",
+    "count": 1,
+    "examples": [
+     "GET http://stack:4433/"
+    ]
+   }
+  ],
+  "seconds": 35,
+  "exit_code": 0,
+  "raw_kept": true,
+  "target": "http://localhost:4433/"
+ },
+ "errors": [],
+ "stack": {
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds_to_start": 124
+ },
+ "realm": "simpl",
+ "openapi": "build's own docs/openapi-decided.yaml"
 }

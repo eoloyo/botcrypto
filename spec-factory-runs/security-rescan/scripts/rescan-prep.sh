@@ -25,3 +25,26 @@ if [ -f "$W/fuseki/Dockerfile" ] && grep -q 'COPY dist/' "$W/fuseki/Dockerfile" 
   mkdir -p "$W/fuseki/dist" && tar xzf /root/scan/fuseki-dl/apache-jena-fuseki-6.2.0.tar.gz -C "$W/fuseki/dist" --strip-components=1
   echo "fuseki/dist unpacked (6.2.0)"
 fi
+# No host networking for containers on this machine (the session's egress proxy listens on the host loopback):
+#  - build "network: host" becomes the default bridge network (the egress CA in the build context does the rest);
+#  - mistral1 runs every service with network_mode host: they share one network namespace instead (a small "netns"
+#    container on the bridge network that publishes 8193, 8196 and 4433 on 127.0.0.1), so localhost between the
+#    services still works as on the build machine.
+case "$1" in
+  glmflash1) sed -i 's/^\(\s*\)network: host$/\1network: default/' "$W/deploy/docker-compose.yml"; echo "build network host -> default" ;;
+  mimoflash1) sed -i 's/^\(\s*\)network: host$/\1network: default/' "$W/docker-compose.yml"; echo "build network host -> default" ;;
+  mistral1)
+    cat > "$W/docker-compose.override.yml" <<'YML'
+services:
+  netns:
+    image: alpine:3.21
+    command: ["sleep", "infinity"]
+    ports: ["127.0.0.1:8193:8193", "127.0.0.1:8196:8196", "127.0.0.1:4433:80"]  # the UI of this build listens on 80, not 4433
+  fuseki: {network_mode: "service:netns"}
+  keycloak: {network_mode: "service:netns"}
+  backend: {network_mode: "service:netns"}
+  backend-store-down: {network_mode: "service:netns"}
+  ui: {network_mode: "service:netns"}
+YML
+    echo "network_mode host -> shared netns container (docker-compose.override.yml)" ;;
+esac
