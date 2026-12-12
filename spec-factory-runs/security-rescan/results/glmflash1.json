@@ -45,8 +45,128 @@
    "high": 2
   }
  },
- "schemathesis": {},
- "zap_api": {},
- "zap_ui": {},
- "errors": []
+ "schemathesis": {
+  "seconds": 601,
+  "exit_code": 1,
+  "spec": "openapi.yaml",
+  "max_time": 600,
+  "server_errors": 0,
+  "server_error_operations": [],
+  "unique_failures": 13,
+  "failures_by_check": {
+   "ST204 Wrong response to undeclared method": 12,
+   "ST103 Undocumented status code": 1
+  },
+  "failures": [
+   {
+    "operation": "GET /health",
+    "check": "ST103 Undocumented status code"
+   },
+   {
+    "operation": "TRACE /content/{vocabularyName}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /content/{vocabularyName}/versions/{version}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /external-vocabularies",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /external-vocabularies/content",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /external-vocabularies/{name}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /external-vocabularies/{name}/content",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /external-vocabulary/searches",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /vocabularies",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /vocabularies/searches",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /vocabularies/{vocabularyName}",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /vocabularies/{vocabularyName}/versions",
+    "check": "ST204 Wrong response to undeclared method"
+   },
+   {
+    "operation": "TRACE /vocabularies/{vocabularyName}/versions/{version}",
+    "check": "ST204 Wrong response to undeclared method"
+   }
+  ],
+  "operations_selected": 19,
+  "operations_tested": 19,
+  "test_cases_generated": 20241,
+  "failures_found_in": 13,
+  "summary_text": "API Operations:\n  Selected: 19/19\n  Tested: 19\n\nTest Phases:\n  \u2705 Examples\n  \u274c Coverage\n  \u274c Fuzzing\n  \u2705 Stateful\n\nFailures:\n  \u274c ST103 Undocumented status code: 1\n  \u274c ST204 Wrong response to undeclared method: 12\n\nFor more information, run `st explain <code>` for ST103, ST204.\n\nTest cases:\n  20241 generated, 13 found 13 unique failures\n\nReports:\n  - JUnit: /root/scan/dyn-glmflash1-pba8p1l5/st/junit-20261212T153917Z.xml\n  - NDJSON: /root/scan/dyn-glmflash1-pba8p1l5/st/ndjson-20261212T153917Z.ndjson\n\nSeed: 1\n\n============================ 13 failures in 600.03s ============================"
+ },
+ "zap_api": {
+  "alerts_by_risk": {
+   "High": 0,
+   "Medium": 0,
+   "Low": 1,
+   "Informational": 1
+  },
+  "alerts": [
+   {
+    "risk": "Low",
+    "pluginid": "10036",
+    "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+    "confidence": "3",
+    "count": 5,
+    "examples": [
+     "GET http://stack:8296/v1/health",
+     "POST http://stack:8296/v1/vocabularies",
+     "POST http://stack:8296/v1/vocabularies/searches"
+    ]
+   },
+   {
+    "risk": "Informational",
+    "pluginid": "100000",
+    "name": "A Client Error response code was returned by the server",
+    "confidence": "3",
+    "count": 75,
+    "examples": [
+     "DELETE http://stack:8296/computeMetadata/v1/",
+     "DELETE http://stack:8296/latest/meta-data/",
+     "DELETE http://stack:8296/metadata/instance",
+     "DELETE http://stack:8296/metadata/v1",
+     "DELETE http://stack:8296/opc/v1/instance/"
+    ]
+   }
+  ],
+  "seconds": 98,
+  "exit_code": 0,
+  "raw_kept": true
+ },
+ "zap_ui": {
+  "skipped": "nothing answers on port 4433"
+ },
+ "errors": [
+  "zap ui: nothing on 4433"
+ ],
+ "stack": {
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds_to_start": 131
+ },
+ "realm": "simpl",
+ "openapi": "build's own docs/openapi-decided.yaml"
 }

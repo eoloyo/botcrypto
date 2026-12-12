@@ -1,0 +1,309 @@
+Schemathesis v4.35.3
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from /root/scan/dyn-glmflash1-pba8p1l5/openapi.yaml
+ (in 0.25s)
+
+     Base URL:         http://127.0.0.1:8297/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ✅  Examples (in 4.09s)
+
+     ✅ 11 passed  ⏭   8 skipped
+
+ ❌  Coverage (in 10.57s)
+
+     ✅  6 passed  ❌ 13 failed
+
+ ❌  Fuzzing (in 239.10s)
+
+     ✅ 18 passed  ❌  1 failed
+
+ ✅  Stateful (in 346.13s)
+
+     Scenarios:    1649
+     API Links:    0 covered / 19 selected / 19 total
+
+     ✅ 1649 passed
+
+=================================== FAILURES ===================================
+_________________________________ GET /health __________________________________
+1. Test Case ID: kMBYO2
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 503, 406
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"The request was refused before it reached the API. Unauthorized.","instance":"urn:uuid:2d76c40e-0613-40cd-8d72-311c6a361ee9","issues":[]}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/health
+
+    st replay kMBYO2
+
+_______________________ TRACE /content/{vocabularyName} ________________________
+1. Test Case ID: amQNak
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00
+
+    st replay amQNak
+
+______________ TRACE /content/{vocabularyName}/versions/{version} ______________
+1. Test Case ID: RrKPpU
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/content/A00/versions/1
+
+    st replay RrKPpU
+
+_________________________ TRACE /external-vocabularies _________________________
+1. Test Case ID: L3NMiH
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=9bf0f7827e828f2cb45210d715d090b0' -d $'--9bf0f7827e828f2cb45210d715d090b0\r\nContent-Disposition: form-data; name="aliasUris"\r\n\r\nhttps://purl.org/dc/terms/\r\n--9bf0f7827e828f2cb45210d715d090b0\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--9bf0f7827e828f2cb45210d715d090b0\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--9bf0f7827e828f2cb45210d715d090b0\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--9bf0f7827e828f2cb45210d715d090b0\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--9bf0f7827e828f2cb45210d715d090b0\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--9bf0f7827e828f2cb45210d715d090b0--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay L3NMiH
+
+_____________________ TRACE /external-vocabularies/content _____________________
+1. Test Case ID: lKJ4cC
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms/"}' http://127.0.0.1:8297/v1/external-vocabularies/content
+
+    st replay lKJ4cC
+
+_____________________ TRACE /external-vocabularies/{name} ______________________
+1. Test Case ID: lWzJiZ
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms
+
+    st replay lWzJiZ
+
+_________________ TRACE /external-vocabularies/{name}/content __________________
+1. Test Case ID: pAwCJq
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/external-vocabularies/DublinCoreTerms/content
+
+    st replay pAwCJq
+
+_____________________ TRACE /external-vocabulary/searches ______________________
+1. Test Case ID: pp0ePu
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms"}' http://127.0.0.1:8297/v1/external-vocabulary/searches
+
+    st replay pp0ePu
+
+_____________________________ TRACE /vocabularies ______________________________
+1. Test Case ID: CmYdPC
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=a36dc71a754214ba0985ee73e160abe7' -d $'--a36dc71a754214ba0985ee73e160abe7\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--a36dc71a754214ba0985ee73e160abe7\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types.\r\n--a36dc71a754214ba0985ee73e160abe7\r\nContent-Disposition: form-data; name="name"\r\n\r\nHealthcareVocabulary\r\n--a36dc71a754214ba0985ee73e160abe7\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--a36dc71a754214ba0985ee73e160abe7--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay CmYdPC
+
+_________________________ TRACE /vocabularies/searches _________________________
+1. Test Case ID: QWXJWq
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"name": "HealthcareVocabulary"}, {"name": "LegacyVocabulary", "version": 1}]}' http://127.0.0.1:8297/v1/vocabularies/searches
+
+    st replay QWXJWq
+
+_____________________ TRACE /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: uwE2qA
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary
+
+    st replay uwE2qA
+
+________________ TRACE /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: t5WKsM
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=d7722eacaee307630e43fc0cf14cff69' -d $'--d7722eacaee307630e43fc0cf14cff69\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nAdded new concept scheme for diagnostics.\r\n--d7722eacaee307630e43fc0cf14cff69\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types with extended diagnostics.\r\n--d7722eacaee307630e43fc0cf14cff69\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--d7722eacaee307630e43fc0cf14cff69--\r\n' http://127.0.0.1:8297/v1/vocabularies/A00/versions
+
+    st replay t5WKsM
+
+___________ TRACE /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: l86F6J
+
+- ST204 Wrong response to undeclared method
+
+    TRACE returned 405 without required `Allow` header
+
+    Add `Allow` header listing supported methods (required by RFC 9110)
+
+[405] Method Not Allowed:
+
+    `{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405}`
+
+Reproduce with:
+
+    curl -X TRACE -H 'Authorization: [Filtered]' http://127.0.0.1:8297/v1/vocabularies/HealthcareVocabulary/versions/2
+
+    st replay l86F6J
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ✅ Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ✅ Stateful
+
+Failures:
+  ❌ ST103 Undocumented status code: 1
+  ❌ ST204 Wrong response to undeclared method: 12
+
+For more information, run `st explain <code>` for ST103, ST204.
+
+Test cases:
+  20241 generated, 13 found 13 unique failures
+
+Reports:
+  - JUnit: /root/scan/dyn-glmflash1-pba8p1l5/st/junit-20261212T153917Z.xml
+  - NDJSON: /root/scan/dyn-glmflash1-pba8p1l5/st/ndjson-20261212T153917Z.ndjson
+
+Seed: 1
+
+============================ 13 failures in 600.03s ============================

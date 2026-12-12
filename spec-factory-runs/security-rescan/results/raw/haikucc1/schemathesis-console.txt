@@ -1,0 +1,134 @@
+Schemathesis v4.35.3
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from /root/scan/dyn-haikucc1-y1xzd5z1/openapi.yaml
+ (in 0.24s)
+
+     Base URL:         http://127.0.0.1:8297/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✘
+
+ ❌  Examples (in 4.17s)
+
+     ✅  9 passed  ❌  2 failed  ⏭   8 skipped
+
+ ❌  Coverage (in 14.91s)
+
+     ✅ 17 passed  ❌  2 failed
+
+ ❌  Fuzzing (in 213.97s)
+
+     ✅ 15 passed  ❌  4 failed
+
+ ❌  Stateful (in 366.82s)
+
+     Scenarios:    1479
+     API Links:    0 covered / 19 selected / 19 total
+
+     ✅ 1477 passed  ❌ 2 failed
+
+=================================== FAILURES ===================================
+______________________________ GET /vocabularies _______________________________
+1. Test Case ID: olBSN3
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:68dfa777-2829-4d5b-a2e8-6915b14e67aa","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Query parameter 'creationDate' must be an ISO 8601 date or date-time.","in":"query","name":"creationDate"}]}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://127.0.0.1:8297/v1/vocabularies?sort=-lastUpdated&pageSize=76&lastUpdated=1198-09-12&creationDate=0610-11-27T07%3A12%3A42.0%2B22%3A50'
+
+    st replay olBSN3
+
+_________________________ POST /external-vocabularies __________________________
+1. Test Case ID: jXsJ4B
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:72746ffc-a801-4815-b30c-762aa77659b9","issues":[{"type":"urn:problem-type:belgif:input-validation:invalidInput","title":"Invalid input","detail":"Encountered invalid Turtle syntax.","in":"body","name":"vocabularyFile","location":"line 1, column 1"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=bacfbd6fa20694633dfe46ce1be4b1bb' -d $'--bacfbd6fa20694633dfe46ce1be4b1bb\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--bacfbd6fa20694633dfe46ce1be4b1bb\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--bacfbd6fa20694633dfe46ce1be4b1bb\r\nContent-Disposition: form-data; name="aliasUris"\r\n\r\nhttps://purl.org/dc/terms/\r\n--bacfbd6fa20694633dfe46ce1be4b1bb\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--bacfbd6fa20694633dfe46ce1be4b1bb\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--bacfbd6fa20694633dfe46ce1be4b1bb\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: text/turtle\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--bacfbd6fa20694633dfe46ce1be4b1bb--\r\n' http://127.0.0.1:8297/v1/external-vocabularies
+
+    st replay jXsJ4B
+
+______________________________ POST /vocabularies ______________________________
+1. Test Case ID: K1BLoN
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:0090a69c-7b51-4d26-be5a-ae9f3c37e8f5","issues":[{"type":"urn:problem-type:belgif:input-validation:invalidInput","title":"Invalid input","detail":"Encountered invalid Turtle syntax.","in":"body","name":"vocabularyFile","location":"line 1, column 1"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=c9421e1a09249ee8744a2ffdcf669855' -d $'--c9421e1a09249ee8744a2ffdcf669855\r\nContent-Disposition: form-data; name="name"\r\n\r\nHealthcareVocabulary\r\n--c9421e1a09249ee8744a2ffdcf669855\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types.\r\n--c9421e1a09249ee8744a2ffdcf669855\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--c9421e1a09249ee8744a2ffdcf669855\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: text/turtle\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--c9421e1a09249ee8744a2ffdcf669855--\r\n' http://127.0.0.1:8297/v1/vocabularies
+
+    st replay K1BLoN
+
+_________________ POST /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: MbIA0H
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:5a0a354e-596f-46b0-83cd-6cb5d3013383","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","title":"Input isn't valid with respect to schema","detail":"Field 'changelog' must be 1 to 1000 characters after trimming.","in":"body","name":"changelog"}]}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=5caf8ca8c72d0ffbc8c619672e44e613' -d $'--5caf8ca8c72d0ffbc8c619672e44e613\r\nContent-Disposition: form-data; name="description"\r\n\r\n\t¹B\r\n--5caf8ca8c72d0ffbc8c619672e44e613\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.zip"\r\nContent-Type: text/turtle\r\n\r\nPK\x03\x04\x14\x00\x00\x00\x00\x00P�;]C���\x01\x00\x00\x00\x01\x00\x00\x00\x05\x00\x00\x00a.txtaPK\x01\x02\x14\x03\x14\x00\x00\x00\x00\x00P�;]C���\x01\x00\x00\x00\x01\x00\x00\x00\x05\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00�\x01\x00\x00\x00\x00a.txtPK\x05\x06\x00\x00\x00\x00\x01\x00\x01\x003\x00\x00\x00$\x00\x00\x00\x00\x00\r\n--5caf8ca8c72d0ffbc8c619672e44e613\r\nContent-Disposition: form-data; name="changelog"\r\n\r\n\x07\r\n--5caf8ca8c72d0ffbc8c619672e44e613--\r\n' http://127.0.0.1:8297/v1/vocabularies/BHR2CLJLqga7TBrpW9ncJukORdCtD/versions
+
+    st replay MbIA0H
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ❌ Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ❌ Stateful
+
+Failures:
+  ❌ ST202 Schema-valid request rejected: 4
+
+For more information, run `st explain ST202`.
+
+Test cases:
+  17919 generated, 4 found 4 unique failures
+
+Reports:
+  - JUnit: /root/scan/dyn-haikucc1-y1xzd5z1/st/junit-20261212T155332Z.xml
+  - NDJSON: /root/scan/dyn-haikucc1-y1xzd5z1/st/ndjson-20261212T155332Z.ndjson
+
+Seed: 1
+
+============================ 4 failures in 600.03s =============================
