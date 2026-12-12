@@ -630,9 +630,51 @@ in its `security/` folder):
   Semgrep and mutation testing. It has no SpotBugs or FindSecBugs, no taint analysis (CodeQL) and no scan of the running
   application (OWASP ZAP).
 
-Not done here: CodeQL taint analysis and a ZAP scan of the running stacks were scripted (`codeql-scan.py`, `dyn-scan.py`) but
-need about 4 GB more disk than this session has, so they were left out. A Schemathesis fuzzing pass and a Trivy scan of the
-built images over every stack were still running when this was written.
+### CodeQL, Schemathesis and OWASP ZAP (12 December 2026)
+
+These needed more disk than the judging machine had, so a fresh cloud session ran them from a hand-over archive of the 19 build
+sources (`security-rescan/`; full table in `security-rescan/results/SUMMARY.md`, method and per-build notes beside it).
+CodeQL 2.27.6 (security-extended suites for Java and JavaScript/TypeScript) ran on all 19. Schemathesis 4.35.3 (all checks,
+600 s per build) and ZAP (API scan with the OpenAPI file and a live token; baseline scan of the UI) ran on the 17 stacks that started.
+
+| Build | Claude suite | CodeQL high / medium | Schemathesis: operations with 5xx / failures | ZAP API High / Medium | ZAP UI High / Medium |
+|---|---|---|---|---|---|
+| Claude Sonnet 5.5 | 664 | 0 / 0 | 0 / 4 | 0 / 0 | 0 / 1 |
+| Claude Haiku 5.5 | 651 | 0 / 0 | 0 / 4 | 0 / 0 | 0 / 1 |
+| DeepSeek V4.1 Flash and its five repaired or reused copies | 643-667 | 1 / 0 | 5 / 24 | 0 / 0 | 0 / 0 |
+| DeepSeek V4.1 Flash, second run | 623 | 1 / 2 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Qwen3.8 Flash, gated and repaired | 642 | 1 / 4 | **12** / 25 | **1** / 0 | **1** / 1 |
+| MiMo V2.6 Flash | 609 | 0 / 0 | stack did not start here | | |
+| Qwen3.8 Flash | 577 | 1 / 0 | 0 / 24 | **1** / 0 | 0 / 1 |
+| Mistral Large 4, Vibe, repaired | 567 | 2 / 1 | **8** / 37 | 0 / 0 | 0 / 2 |
+| GLM-5.3-Flash | 540 | 2 / 0 | 0 / 13 | 0 / 0 | UI unreachable |
+| MiniMax M3.1 Flash | 485 | 2 / 0 | 0 / 25 | 0 / 0 | 0 / 1 |
+| Hy4 Flash | 407 | 1 / 0 | 0 / 26 | 0 / 0 | 0 / 2 |
+| Mistral Large 4 high | 340 | 0 / 1 | 0 / 19 | 0 / 0 | 0 / 1 |
+| Mistral Large 4 low | 214 | 4 / 0 | 5 / 35 | 0 / 0 | 0 / 1 |
+| Nemotron 3 Ultra, Deep Agents Code | 0 | 1 / 0 | stack did not start here | | |
+
+No build has a critical CodeQL finding.
+
+- **The only ZAP High alerts are in the two Qwen builds:** Qwen pinned nginx 1.29.8, which has 26 known CVEs (4 high).
+- **Server errors on bad input:**
+  - Qwen gated: 12 operations. A request body with an undeclared Content-Type gets a 500 titled "Bad Request".
+  - Mistral (Vibe): 8 operations, on extreme or malformed query parameters.
+  - The six DeepSeek-family builds: 5 operations each, on a malformed Accept header. None of the three repairs fixed it, because neither suite tests it.
+  - Mistral at low effort: also 5xx, including 503s under load.
+- **CodeQL's common high finding is a regular expression open to ReDoS in the Turtle parser**, in most builds. That agrees with
+  SpotBugs. CodeQL also flags CSRF protection turned off in GLM, MiniMax, Mistral low and Nemotron. For an API that accepts only
+  bearer tokens this is usually harmless, but it is rated high. Mistral low also does arithmetic on user-supplied numbers without overflow checks.
+- **Almost every UI has the same Medium ZAP alert:** a Content-Security-Policy without a fallback for one directive.
+- **Sonnet and Haiku are again the cleanest:** no CodeQL finding at medium or above, no server errors, 4 contract failures each.
+- **Two more deployment defects:**
+  - GLM's UI is unreachable: host port 4433 is mapped to 80 while nginx listens on 4433. Judging found this too.
+  - Mistral Vibe's first `stack.sh up` always fails: a `umask 077` set while writing `.env` stays in effect, so Keycloak (non-root) cannot read its import folder. The second start works.
+- **Why two stacks did not start:** the MiMo and Nemotron Deep Agents images run `apk upgrade` or `apk add` over HTTPS without trusting the
+  machine's egress certificate. That is the same cause as on the judging machine.
+
+A Trivy scan of the built images (on this machine, for Qwen gated, Sonnet and Haiku only, before the disk filled) found 4-13
+HIGH vulnerabilities in each public base image (Keycloak, nginx, Temurin), as is usual for public images.
 
 Scripts, judge results, security summaries and both repair logs: `acceptance-repair-and-security-2026-12-12.tgz`.
 
@@ -660,7 +702,9 @@ month cannot pay for a build. GLM-5.4 joins Gemini 4 Argon (10% of the month in 
    **Giving a model an acceptance suite to run is the repair that works:** against DeepSeek's suite, Qwen3.8 Flash
    reached 642 and Mistral Large 4 567 on Claude's suite, which neither saw (from 622 and 499).
    **Security does not follow the score:** no build leaks a secret; Haiku's code has by far the fewest FindSecBugs findings,
-   and only the two weakest builds ship vulnerable dependencies.
+   and only the two weakest builds ship vulnerable dependencies. CodeQL, Schemathesis and ZAP agree that Sonnet and Haiku
+   are the cleanest, and they find no critical issue anywhere. The worst are an outdated nginx in both Qwen builds and API
+   500s on malformed input in the DeepSeek family, Qwen gated and Mistral.
    **The ranking does not depend on who wrote the judge:** a DeepSeek-written suite gives the same order (rank correlation 0.98);
    the top four builds are equal within noise.
 1. **DeepSeek V4.1 Flash is the clear choice among the non-Claude models:** 96% of the score Claude reached, all database-down scenarios passed,
