@@ -1,0 +1,15 @@
+{
+ "build": "glmflash1",
+ "stack": {
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds": 176
+ },
+ "seed": 1,
+ "run": "1x86451",
+ "sequences": 40,
+ "length": 25,
+ "requests": 1000,
+ "passed_sequences": 40,
+ "divergences": []
+}

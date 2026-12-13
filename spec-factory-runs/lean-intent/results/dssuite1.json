@@ -1,0 +1,177 @@
+{
+ "build": "dssuite1",
+ "stack": {
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds": 143
+ },
+ "seed": 1,
+ "run": "1x86272",
+ "sequences": 40,
+ "length": 25,
+ "requests": 989,
+ "passed_sequences": 39,
+ "divergences": [
+  {
+   "sequence": 5,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x86272S5N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tnewVersion\tLi1x86272S5N0\t1\tDesc 1\t1",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x86272S5N1\t2\tDesc 2\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x86272S5N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x86272S5N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVocab\tLi1x86272S5N0\tDEPRECATED",
+     "expected": [
+      "401",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x86272S5N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x86272S5N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x86272S5N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x86272S5N1\t5\tDesc 5\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x86272S5N0\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X86272S5N1\t7\tDesc 7\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x86272S5N0\t3\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X86272S5N1\t8\tDesc 8\t0",
+     "expected": [
+      "409",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "400",
+      "ACTIVE|1:D"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:badRequest\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"The input message is incorrect\",\"issues\":[{\"type\":\"urn:problem-type:belgif:input-validation:invalidInput\",\"detail\":\"Encountered invalid Turtle syntax.\",\"in\":\"body\",\"name\":\"vocabularyFile\",\"location\":\"line 2, column 26\"}]}"
+  }
+ ]
+}
