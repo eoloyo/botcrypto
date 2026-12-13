@@ -25,7 +25,7 @@ The **how** (process) is the 11-step playbook below.
 | 8 | Judge with the hidden suite | per-story / per-criterion report | hidden suite green (offline doubles); real catalogue-be publish verified at step 6 |
 | 9 | Security and robustness | Trivy/Semgrep, SpotBugs, CodeQL, Schemathesis, ZAP | pending |
 | 10 | Human review and approval, by risk | approve inputs + evidence; read the risky 5–10% | pending |
-| 11 | Deploy and keep it regenerable | pinned digests; stable stored data/contracts | pending |
+| 11 | Deploy and keep it regenerable | `11-deploy-regenerable.md`; `../deploy/regenerate.sh` | **DONE (in-lab)** — deterministic rebuild + idempotent deploy; totalCount stable |
 
 ## Layout
 
