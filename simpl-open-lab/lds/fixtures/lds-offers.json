@@ -1,0 +1,84 @@
+[
+  {
+    "assetId": "lds-corpus-europarl-en-fr",
+    "lrType": "CORPUS",
+    "sourceConnectorDspUrl": "http://localhost:18910/protocol",
+    "properties": {
+      "dct:title": {"en": "Europarl parallel corpus EN-FR", "fr": "Corpus parallèle Europarl EN-FR"},
+      "dct:description": {"en": "Sentence-aligned European Parliament proceedings, English-French."},
+      "dcat:keyword": ["parallel corpus", "parliament", "translation memory"],
+      "ms:language": [
+        "http://id.loc.gov/vocabulary/iso639-1/en",
+        "http://id.loc.gov/vocabulary/iso639-1/fr"
+      ],
+      "ms:lrType": "CORPUS",
+      "dcatlds:format": "application/tmx+xml",
+      "ms:mediaType": "application/tmx+xml",
+      "dct:license": "https://creativecommons.org/licenses/by/4.0/",
+      "dct:publisher": "European Parliament"
+    },
+    "policy": {
+      "@type": "Set",
+      "permission": [
+        {
+          "action": "use",
+          "constraint": [
+            {"leftOperand": "https://w3id.org/edc/v0.0.1/ns/consumption", "operator": "eq", "rightOperand": "CONSUMER"}
+          ]
+        }
+      ]
+    },
+    "dataAddress": {"type": "HttpData", "baseUrl": "http://localhost:18910/data/europarl-en-fr.tmx", "method": "GET"}
+  },
+  {
+    "assetId": "lds-corpus-eurlex-de",
+    "lrType": "CORPUS",
+    "sourceConnectorDspUrl": "http://localhost:18910/protocol",
+    "properties": {
+      "dct:title": {"en": "EUR-Lex legal corpus DE"},
+      "dct:description": {"en": "German-language EU legal texts for domain language modelling."},
+      "dcat:keyword": ["legal", "monolingual"],
+      "ms:language": ["http://id.loc.gov/vocabulary/iso639-1/de"],
+      "ms:lrType": "CORPUS",
+      "dcatlds:format": "text/plain",
+      "ms:mediaType": "text/plain",
+      "dct:license": "https://creativecommons.org/licenses/by/4.0/",
+      "dct:publisher": "Publications Office of the EU"
+    },
+    "policy": {
+      "@type": "Set",
+      "permission": [{"action": "use"}]
+    },
+    "dataAddress": {"type": "HttpData", "baseUrl": "http://localhost:18910/data/eurlex-de.txt", "method": "GET"}
+  },
+  {
+    "assetId": "lds-mlmodel-ner-multi",
+    "lrType": "MLMODEL",
+    "sourceConnectorDspUrl": "http://localhost:18910/protocol",
+    "properties": {
+      "dct:title": {"en": "Multilingual NER model"},
+      "dct:description": {"en": "Named-entity recognition model covering 24 EU languages."},
+      "dcat:keyword": ["NER", "transformer"],
+      "ms:language": ["http://id.loc.gov/vocabulary/iso639-1/en"],
+      "ms:lrType": "MLMODEL",
+      "dcatlds:format": "application/zip",
+      "ms:mediaType": "application/zip",
+      "dct:license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "dct:publisher": "LDS model hub",
+      "it6:intendedUse": "token classification",
+      "it6:bias": "under-represents low-resource languages"
+    },
+    "policy": {
+      "@type": "Set",
+      "permission": [
+        {
+          "action": "use",
+          "constraint": [
+            {"leftOperand": "https://w3id.org/edc/v0.0.1/ns/consumption", "operator": "eq", "rightOperand": "CONSUMER"}
+          ]
+        }
+      ]
+    },
+    "dataAddress": {"type": "HttpData", "baseUrl": "http://localhost:18910/data/ner-multi.zip", "method": "GET"}
+  }
+]
