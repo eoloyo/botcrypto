@@ -14,6 +14,11 @@ Steps A–C need no Simpl build (a LanguageDCAT-AP fixture + a mock LDS connecto
 the lab Federated Catalogue if `./06-federated-catalogue.sh` is already up; otherwise it is the
 Step-6 build gate (real SHACL via `validation-be` + real FC publish).
 
+> **Verified run (Step 6, this session):** against a freshly built `catalogue-be` on :8081 (real SHACL
+> + quality scoring, `DataSchema` registered), all three mirrored SDs published — `POST
+> /self-descriptions` → **201**, `status: active`, quality classification **A** — and `totalCount` rose
+> 1 → 4 (control + 3 mirrored). Evidence and the lab-drift workarounds: `spec/06-build-gate.md`.
+
 ## What runs
 
 | Piece | Role |

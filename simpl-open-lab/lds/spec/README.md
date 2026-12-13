@@ -20,9 +20,9 @@ The **how** (process) is the 11-step playbook below.
 | 3 | Decide every gap, and gate | `03-decisions.md`; **human approval gate** | **PASSED** (user decisions recorded) |
 | 4 | Write the acceptance suite (isolated from code) | `../tests/` — 24 visible + 7 hidden, split per MANIFEST | **DONE** |
 | 5 | Write the code, against a finish line | `../lds_bridge.py`, `../lds_broker.py`, fixtures, `../README.md`, `scripts/19-lds-catalogue.sh` | **DONE** (31/31 tests + pilot A–C green) |
-| 6 | Independent build gate | fresh build/start/smoke/ports/visible-suite; SHACL via `validation-be`; real FC publish | **AT GATE** — needs the Simpl stack (`06`) |
-| 7 | Repair loop | feed back failing checks; fix app not tests; fingerprint suite | pending |
-| 8 | Judge with the hidden suite | per-story / per-criterion report | pending |
+| 6 | Independent build gate | `06-build-gate.md` — real SHACL + FC publish on a fresh stack | **PASSED** (3/3 mirrored SDs → 201, class A; totalCount 1→4) |
+| 7 | Repair loop | — | **not needed** (gate passed; offline validator agreed with real SHACL) |
+| 8 | Judge with the hidden suite | per-story / per-criterion report | hidden suite green (offline doubles); real catalogue-be publish verified at step 6 |
 | 9 | Security and robustness | Trivy/Semgrep, SpotBugs, CodeQL, Schemathesis, ZAP | pending |
 | 10 | Human review and approval, by risk | approve inputs + evidence; read the risky 5–10% | pending |
 | 11 | Deploy and keep it regenerable | pinned digests; stable stored data/contracts | pending |
