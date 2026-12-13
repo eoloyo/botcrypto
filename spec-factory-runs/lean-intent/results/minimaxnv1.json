@@ -1,0 +1,4906 @@
+{
+ "build": "minimaxnv1",
+ "stack": {
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds": 181
+ },
+ "seed": 1,
+ "run": "1x87033",
+ "sequences": 40,
+ "length": 25,
+ "requests": 778,
+ "passed_sequences": 14,
+ "divergences": [
+  {
+   "sequence": 0,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S0N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tread\tLi1x87033S0N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S0N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S0N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x87033S0N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S0N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S0N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S0N1\t4\tDesc 4\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S0N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S0N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S0N0\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S0N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S0N1\t6\tDesc 6\t0",
+     "expected": [
+      "400",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "400",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S0N1\t5\tDesc 5\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S0N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S0N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 1,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x87033S1N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S1N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S1N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S1N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S1N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S1N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S1N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVocab\tLi1x87033S1N0\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S1N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S1N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVersion\tLi1x87033S1N1\t2\tDEPRECATED",
+     "expected": [
+      "401",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S1N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S1N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S1N0\t5\tDesc 5\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVocab\tLi1x87033S1N0\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S1N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S1N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S1N1\t6\tDesc 6\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S1N1\t7\tDesc 7\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S1N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S1N0\t2\tDesc 2\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S1N0\t8\tDesc 8\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S1N1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S1N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 2,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S2N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S2N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S2N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S2N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S2N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVocab\tLi1x87033S2N0\tDEPRECATED",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S2N0\t4\tDesc 4\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S2N1",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S2N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x87033S2N1\t6\tDesc 6\t0",
+     "expected": [
+      "403",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S2N1\t7\tDesc 7\t0",
+     "expected": [
+      "400",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "400",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S2N0\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "anonymous\tnewVersion\tLi1x87033S2N1\t8\tDesc 8\t1",
+     "expected": [
+      "401",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "401",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S2N1\t2\tACTIVE",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S2N1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X87033S2N0\t9\tDesc 9\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S2N1\t2\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVersion\tLi1x87033S2N1\t1\tDEPRECATED",
+     "expected": [
+      "401",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S2N1\t3\t  Desc 3 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S2N0",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S2N1\t3\t  Desc 3 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "viewer\tread\tLi1x87033S2N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S2N0\t10\tDesc 10\t0",
+     "expected": [
+      "400",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "400",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S2N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S2N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 3,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x87033S3N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S3N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S3N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S3N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S3N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S3N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S3N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S3N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x87033S3N1\t6\tDesc 6\t1",
+     "expected": [
+      "403",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S3N1\t2\t  Desc 2 \t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S3N1\t2\tACTIVE",
+     "expected": [
+      "404",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "404",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S3N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S3N0\t7\tDesc 7\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S3N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S3N0\t1\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S3N0\t8\tDesc 8\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S3N0\t5\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S3N1\tDEPRECATED",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S3N1\t1\tDEPRECATED",
+     "expected": [
+      "403",
+      "DEPRECATED|1:D"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S3N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:D"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S3N1\t9\tDesc 9\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S3N1\t10\tDesc 10\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S3N1\t2\tACTIVE",
+     "expected": [
+      "403",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S3N0\t11\tDesc 11\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:D,6:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:D,6:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S3N0\t5\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A,6:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A,6:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 4,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S4N1\t1\tDesc 1\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S4N0\t2\tDesc 2\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S4N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S4N0\t4\tDesc 4\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S4N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S4N1\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S4N0\t5\tDesc 5\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S4N1\t7\tDesc 7\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S4N1\t8\tDesc 8\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S4N1\t2\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S4N0\t9\tDesc 9\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S4N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S4N1\t1\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVersion\tLi1x87033S4N0\t2\tDEPRECATED",
+     "expected": [
+      "401",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S4N0\t10\tDesc 10\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X87033S4N0\t11\tDesc 11\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S4N0\t12\tDesc 12\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S4N0\t13\tDesc 13\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVocab\tLi1x87033S4N0\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S4N0\t6\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S4N1\t2\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A,3:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 6,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x87033S6N0\t1\tDesc 1\t0",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S6N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x87033S6N0\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S6N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S6N1\t4\tDesc 4\t0",
+     "expected": [
+      "400",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "400",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S6N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S6N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S6N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S6N0\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S6N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tnewVersion\tLi1x87033S6N0\t6\t  Desc 6 \t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S6N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 7,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S7N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S7N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S7N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S7N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S7N1\t4\tDesc 4\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S7N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S7N1\t2\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A,3:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 9,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x87033S9N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S9N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S9N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S9N0\t5\tDesc 5\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N0\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "norole\tnewVersion\tLi1x87033S9N0\t6\tDesc 6\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N0\t6\t  Desc 6 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S9N1\t7\tDesc 7\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S9N0\t3\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D"
+     ]
+    },
+    {
+     "request": "norole\tpatchVersion\tLi1x87033S9N1\t1\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N0\t8\tDesc 8\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N0\t8\tDesc 8\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N1\t3\tDesc 3\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tread\tLi1x87033S9N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N0\t8\tDesc 8\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S9N0\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S9N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N0\t9\tDesc 9\t0",
+     "expected": [
+      "400",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "400",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S9N1\t1\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N0\t8\tDesc 8\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N1\t10\tDesc 10\t0",
+     "expected": [
+      "400",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "400",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S9N0\t11\tDesc 11\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:D,4:D,5:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:D,4:D,5:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S9N1\t1\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S9N0\t2\tACTIVE",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:A,3:D,4:D,5:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:A,3:D,4:D,5:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 10,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S10N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S10N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S10N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S10N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S10N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tnewVersion\tLi1x87033S10N0\t3\tDesc 3\t1",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S10N0\t4\tDesc 4\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S10N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S10N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S10N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S10N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S10N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "anonymous\tnewVersion\tLi1x87033S10N0\t5\tDesc 5\t1",
+     "expected": [
+      "401",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S10N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 11,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S11N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S11N1\t2\tDesc 2\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S11N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S11N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S11N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 13,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x87033S13N1\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x87033S13N1\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S13N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S13N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S13N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S13N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "anonymous\tread\tLi1x87033S13N1",
+     "expected": [
+      "401",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S13N1\t2\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S13N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S13N1\t2\tACTIVE",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S13N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVersion\tLi1x87033S13N1\t1\tACTIVE",
+     "expected": [
+      "401",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "401",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVocab\tLi1x87033S13N1\tDEPRECATED",
+     "expected": [
+      "403",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S13N1\tDEPRECATED",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S13N1\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S13N0\t2\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S13N1\t7\tDesc 7\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S13N1\tDEPRECATED",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S13N1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S13N1\t3\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:A,4:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A,4:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 14,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S14N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x87033S14N1\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N0\t1\t  Desc 1 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x87033S14N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "norole\tpatchVocab\tLi1x87033S14N0\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S14N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S14N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N1\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N0\t7\tDesc 7\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N0\t7\tDesc 7\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "norole\tnewVersion\tLi1x87033S14N1\t8\tDesc 8\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x87033S14N0\t9\tDesc 9\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N0\t10\tDesc 10\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N1\t11\tDesc 11\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S14N1\t1\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S14N1\t4\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D,4:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D,4:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N1\t12\tDesc 12\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N1\t13\tDesc 13\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:D,6:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:D,6:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N0\t10\t  Desc 10 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S14N1\t14\tDesc 14\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:D,6:D,7:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:D,5:D,6:D,7:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S14N0\t15\tDesc 15\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S14N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:D,3:D,4:D,5:D,6:D,7:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:D,3:D,4:D,5:D,6:D,7:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 15,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S15N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S15N0\t1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S15N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x87033S15N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S15N0\t2\tDesc 2\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S15N0\t2\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S15N0\t1\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S15N0\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S15N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S15N0\t3\tDEPRECATED",
+     "expected": [
+      "403",
+      "DEPRECATED|1:D,2:D,3:A"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S15N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S15N0\t6\tDesc 6\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S15N0\t5\tDesc 5\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S15N0\t7\tDesc 7\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:D,4:D,5:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:D,4:D,5:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S15N0\t2\tDEPRECATED",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:D,4:D,5:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:D,4:D,5:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S15N0\t3\tACTIVE",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:D,3:A,4:D,5:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:A,4:D,5:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 16,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x87033S16N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S16N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S16N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S16N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S16N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S16N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S16N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tread\tLi1x87033S16N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S16N1\t4\tDesc 4\t0",
+     "expected": [
+      "400",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "400",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S16N1",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S16N0\t3\tDesc 3\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S16N0\t3\t  Desc 3 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S16N1\t2\t  Desc 2 \t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S16N0\t3\t  Desc 3 \t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S16N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S16N1\t6\tDesc 6\t1",
+     "expected": [
+      "403",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S16N0\t7\tDesc 7\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S16N0\t7\tDesc 7\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S16N0\t8\tDesc 8\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S16N1\t5\tDesc 5\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S16N1\t9\tDesc 9\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "norole\tnewVersion\tLi1x87033S16N1\t10\tDesc 10\t0",
+     "expected": [
+      "403",
+      "DEPRECATED|1:D,2:D,3:A"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S16N1",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:D,3:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X87033S16N1\t11\tDesc 11\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S16N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A,2:D,3:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 17,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S17N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S17N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S17N0\t2\t  Desc 2 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S17N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S17N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S17N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S17N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 20,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x87033S20N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S20N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S20N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tpatchVersion\tLi1x87033S20N0\t2\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S20N0\t4\tDesc 4\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S20N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S20N0\t5\tDesc 5\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tnewVersion\tLi1x87033S20N0\t6\tDesc 6\t1",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S20N0\t3\t  Desc 3 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S20N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S20N1\t2\tDesc 2\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S20N0\t7\tDesc 7\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S20N1\t2\t  Desc 2 \t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S20N0\t8\tDesc 8\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S20N0\t8\tDesc 8\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S20N0\t2\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S20N1\tDEPRECATED",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S20N1\t9\tDesc 9\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tread\tLi1x87033S20N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S20N0\t10\tDesc 10\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S20N1\t11\tDesc 11\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S20N1\t2\tDEPRECATED",
+     "expected": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S20N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S20N0\t10\tDesc 10\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S20N0\t2\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A,3:D,4:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A,3:D,4:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 22,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S22N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S22N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S22N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVocab\tLi1x87033S22N1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S22N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "norole\tpatchVocab\tLi1x87033S22N1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S22N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S22N0\t2\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S22N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVersion\tLi1x87033S22N0\t2\tDEPRECATED",
+     "expected": [
+      "401",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S22N1\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S22N1\t3\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:A,4:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A,4:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 25,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S25N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S25N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S25N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S25N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S25N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S25N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 28,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S28N0\t1\tDesc 1\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S28N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x87033S28N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S28N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S28N0\t4\t  Desc 4 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S28N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S28N0\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S28N0\t2\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A,3:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 31,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x87033S31N1\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x87033S31N1\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x87033S31N0\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S31N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S31N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x87033S31N0\t6\tDesc 6\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X87033S31N0\t7\tDesc 7\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S31N1\t8\tDesc 8\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tpatchVersion\tLi1x87033S31N1\t1\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S31N0\t9\tDesc 9\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S31N0\t1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S31N0\t2\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S31N0\t1\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S31N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S31N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S31N0\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A,2:D"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S31N0",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A,2:D"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S31N0\t9\t  Desc 9 \t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A,2:D"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S31N0\t2\tACTIVE",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 32,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S32N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S32N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S32N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S32N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S32N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S32N0\t2\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S32N0\t2\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S32N0\t1\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "anonymous\tnewVersion\tLi1x87033S32N0\t4\tDesc 4\t0",
+     "expected": [
+      "401",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S32N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S32N1\t6\tDesc 6\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S32N0\t7\tDesc 7\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S32N1\t5\tDesc 5\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S32N1\t8\tDesc 8\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S32N0\t1\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S32N1\t5\t  Desc 5 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S32N1\t3\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S32N1\t5\tDesc 5\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S32N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:D,3:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 34,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S34N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S34N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S34N1\t2\tDesc 2\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S34N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S34N0\t4\tDesc 4\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S34N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S34N0\t2\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S34N1\t2\tDesc 2\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S34N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "norole\tnewVersion\tLi1x87033S34N0\t6\tDesc 6\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S34N0\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S34N1\t2\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S34N0\t7\tDesc 7\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S34N1\t5\t  Desc 5 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S34N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S34N0\t1\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S34N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 36,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S36N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S36N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x87033S36N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S36N1\t1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S36N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S36N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S36N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S36N1\t1\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S36N0\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S36N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 37,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S37N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x87033S37N1\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S37N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S37N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S37N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S37N1\t4\tDesc 4\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S37N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S37N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S37N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S37N1\t6\tDesc 6\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S37N0\t3\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D,3:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S37N1\tDEPRECATED",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVocab\tLi1x87033S37N0\tACTIVE",
+     "expected": [
+      "401",
+      "ACTIVE|1:D,2:D,3:D"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D,2:D,3:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S37N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S37N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S37N0\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:D,3:D"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:D,3:D"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLI1X87033S37N1\t7\tDesc 7\t1",
+     "expected": [
+      "403",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S37N0\t8\tDesc 8\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:D,4:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S37N0\t3\tACTIVE",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:D,3:A,4:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:D,2:D,3:A,4:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 38,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S38N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S38N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x87033S38N0\t1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tcreate\tLI1X87033S38N0\t3\tDesc 3\t0",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S38N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVocab\tLi1x87033S38N1\tDEPRECATED",
+     "expected": [
+      "401",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S38N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S38N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  },
+  {
+   "sequence": 39,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87033S39N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S39N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S39N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tnewVersion\tLi1x87033S39N1\t3\tDesc 3\t1",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S39N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S39N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVersion\tLi1x87033S39N1\t1\tDEPRECATED",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tread\tLi1x87033S39N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S39N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S39N0\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S39N1\t1\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S39N1\t5\tDesc 5\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x87033S39N0\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S39N1\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x87033S39N1\t6\tDesc 6\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x87033S39N1\t7\tDesc 7\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x87033S39N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D,2:D,3:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X87033S39N0\t8\tDesc 8\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S39N0\t1\tDEPRECATED",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x87033S39N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Vocabulary version is already in status ACTIVE\"}"
+  }
+ ]
+}

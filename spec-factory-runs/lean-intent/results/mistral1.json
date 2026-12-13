@@ -1,0 +1,736 @@
+{
+ "build": "mistral1",
+ "stack": {
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds": 204
+ },
+ "seed": 1,
+ "run": "1x87240",
+ "sequences": 40,
+ "length": 25,
+ "requests": 40,
+ "passed_sequences": 0,
+ "divergences": [
+  {
+   "sequence": 0,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S0N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:16744b83-4074-459b-819b-dbf240ea303e\"}"
+  },
+  {
+   "sequence": 1,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x87240S1N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing required role.\",\"instance\":\"urn:uuid:fb91761c-a0b6-4603-b6a5-82a377a29fc2\"}"
+  },
+  {
+   "sequence": 2,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S2N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:cda29d0b-7c8f-4612-9cc9-130261fda0a8\"}"
+  },
+  {
+   "sequence": 3,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x87240S3N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing required role.\",\"instance\":\"urn:uuid:c23f163a-cd33-4540-851f-e9ed9d4185d5\"}"
+  },
+  {
+   "sequence": 4,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S4N1\t1\tDesc 1\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:f0d00696-a4f0-4107-aaa4-6e7138ee6899\"}"
+  },
+  {
+   "sequence": 5,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S5N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:cffec8d3-124d-4b2e-95e8-8bb35d090806\"}"
+  },
+  {
+   "sequence": 6,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x87240S6N0\t1\tDesc 1\t0",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing required role.\",\"instance\":\"urn:uuid:41aeba00-80a0-4e70-b0c2-d95f515a392c\"}"
+  },
+  {
+   "sequence": 7,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S7N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:c66ec025-75bb-4f4b-9dbb-c560d6743cf0\"}"
+  },
+  {
+   "sequence": 8,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S8N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:96a037bd-1102-4ee0-ac73-bbb74207994e\"}"
+  },
+  {
+   "sequence": 9,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x87240S9N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing required role.\",\"instance\":\"urn:uuid:741b09b3-759c-447e-bb8b-c6899f971c0d\"}"
+  },
+  {
+   "sequence": 10,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S10N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:e4db931f-63f2-421b-82b9-ffb6cdc04f0c\"}"
+  },
+  {
+   "sequence": 11,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S11N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:5419b9b9-fdc2-4b7b-b56f-4a0c65b79977\"}"
+  },
+  {
+   "sequence": 12,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S12N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:c9b9e6c7-c432-4df9-9eb1-c2ed31708cc3\"}"
+  },
+  {
+   "sequence": 13,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x87240S13N1\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing required role.\",\"instance\":\"urn:uuid:e50010cb-9a3c-4190-9b31-03f93a3f76c7\"}"
+  },
+  {
+   "sequence": 14,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S14N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:d987333e-fe5f-4a5c-b9d7-6232707f13da\"}"
+  },
+  {
+   "sequence": 15,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S15N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:a6e3ffe6-06ed-4e4e-b445-f5c225dbd2e2\"}"
+  },
+  {
+   "sequence": 16,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x87240S16N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing required role.\",\"instance\":\"urn:uuid:262d6e81-76f9-48a6-afb2-342fa1ef2754\"}"
+  },
+  {
+   "sequence": 17,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S17N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:f031717d-ce9f-4c80-a9d3-98215a5510f4\"}"
+  },
+  {
+   "sequence": 18,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S18N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:7f26f898-8295-45bb-99c4-841803419024\"}"
+  },
+  {
+   "sequence": 19,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x87240S19N1\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing required role.\",\"instance\":\"urn:uuid:50d9a927-247f-4282-92eb-5668f0600f2c\"}"
+  },
+  {
+   "sequence": 20,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x87240S20N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing required role.\",\"instance\":\"urn:uuid:189313f3-ad95-4e91-a1d4-d56f32538264\"}"
+  },
+  {
+   "sequence": 21,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S21N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:81f56611-56f0-4fd5-95d4-720f316a388f\"}"
+  },
+  {
+   "sequence": 22,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S22N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:367ef67a-cb61-46a2-b61b-e1c81cd5cb3f\"}"
+  },
+  {
+   "sequence": 23,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S23N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:1be01cd1-42ee-42a8-bffa-3467bef67181\"}"
+  },
+  {
+   "sequence": 24,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S24N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:6fab3c34-34ce-4348-8521-7ec17b7caab8\"}"
+  },
+  {
+   "sequence": 25,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S25N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:02c5a065-b7f6-4581-b3b3-31c96d82a1f5\"}"
+  },
+  {
+   "sequence": 26,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S26N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:95cfff16-be7a-4563-acf6-e737b40e60ca\"}"
+  },
+  {
+   "sequence": 27,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S27N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:44ce399d-c837-493a-ae9d-ba80c831b534\"}"
+  },
+  {
+   "sequence": 28,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S28N0\t1\tDesc 1\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:d5cf7c21-3861-4063-b0ff-b5acd28f8f72\"}"
+  },
+  {
+   "sequence": 29,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S29N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:5e4025f6-d1b9-47df-851c-e93b1b7b0156\"}"
+  },
+  {
+   "sequence": 30,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S30N1\t1\tDesc 1\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:d693f152-6419-41f3-85c4-a7764fcd5d15\"}"
+  },
+  {
+   "sequence": 31,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x87240S31N1\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing required role.\",\"instance\":\"urn:uuid:4b191fb4-8431-424f-9dc3-fe9d35d2abd8\"}"
+  },
+  {
+   "sequence": 32,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S32N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:e3d5bf7f-91b4-4cbe-9623-f2197fbdefd1\"}"
+  },
+  {
+   "sequence": 33,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S33N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:15b835e1-becc-4b27-b271-bcd0aac68dba\"}"
+  },
+  {
+   "sequence": 34,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S34N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:a5b50fa1-1062-4c37-9996-d66b2ac373c0\"}"
+  },
+  {
+   "sequence": 35,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x87240S35N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:simpl:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing required role.\",\"instance\":\"urn:uuid:36a48b0a-6e90-4349-b81c-130ec1ea3d56\"}"
+  },
+  {
+   "sequence": 36,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S36N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:ec2ac8b9-9201-452d-adbe-3748ce75ea0b\"}"
+  },
+  {
+   "sequence": 37,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S37N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:302379f9-2cdd-41b1-9fbf-a9fd298a92d5\"}"
+  },
+  {
+   "sequence": 38,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S38N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:e860aa76-7ea2-48fb-9bf1-aaf6a1f0707c\"}"
+  },
+  {
+   "sequence": 39,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x87240S39N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "503",
+      "?GET 503"
+     ]
+    }
+   ],
+   "body": "{\"type\":\"urn:problem-type:belgif:serviceUnavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The vocabulary store is not available. Retry later.\",\"instance\":\"urn:uuid:8d36c747-e9f2-43d9-ab20-06f95ba1fcee\"}"
+  }
+ ]
+}

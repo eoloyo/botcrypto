@@ -48,6 +48,7 @@ class Oracle:
 class Api:
     def __init__(self, base, token_url):
         self.base, self.token_url, self.tokens = base.rstrip("/"), token_url, {}
+        self.list_fallbacks = {}  # status code of a failed GET .../versions -> times read one by one instead
 
     def token(self, user):
         if user == "anonymous":
@@ -82,7 +83,13 @@ class Api:
         while True:
             r = self.send("admin", "GET", f"/vocabularies/{name}/versions", params={"page": page, "pageSize": 100})
             if r.status_code != 200:
-                return f"?GET versions {r.status_code}"
+                # Listing is outside the model: when the version list itself fails, read the versions one by one
+                # (GET .../versions/1, 2, ... until 404) so the rules can still be compared; counted in the result.
+                items = self.versions_one_by_one(name)
+                if items is None:
+                    return f"?GET versions {r.status_code}"
+                self.list_fallbacks[r.status_code] = self.list_fallbacks.get(r.status_code, 0) + 1
+                break
             b = r.json()
             items += b.get("items", [])
             if page >= int(b.get("totalPages") or 1):
@@ -90,6 +97,17 @@ class Api:
             page += 1
         vs = sorted((int(i["version"]), "A" if i.get("status") == "ACTIVE" else "D") for i in items)
         return f"{status}|" + ",".join(f"{n}:{s}" for n, s in vs)
+
+    def versions_one_by_one(self, name):
+        items = []
+        for k in range(1, 200):
+            r = self.send("admin", "GET", f"/vocabularies/{name}/versions/{k}")
+            if r.status_code == 404:
+                return items
+            if r.status_code != 200:
+                return None
+            items.append(r.json())
+        return items
 
 
 def turtle(run, name, cid, valid):
@@ -206,6 +224,8 @@ def main():
         oracle.close()
         results["passed_sequences"] += ok
         print(f"sequence {s}: {'ok' if ok else 'DIVERGED at step ' + str(len(trace))}", flush=True)
+    if api.list_fallbacks:
+        results["version_list_failed"] = {str(k): n for k, n in api.list_fallbacks.items()}
     print(json.dumps({k: v for k, v in results.items() if k != "divergences"}))
     if a.out:
         with open(a.out, "w") as f:

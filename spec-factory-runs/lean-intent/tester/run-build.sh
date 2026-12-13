@@ -33,18 +33,23 @@ cd "$W" || exit 1
 t0=$(date +%s)
 timeout 3000 bash stack.sh up >"$LOG/$RUN-up.log" 2>&1; rc=$?
 echo "stack.sh up exit $rc after $(( $(date +%s) - t0 ))s"
-ok=0
+ok=0; lst=
 for i in $(seq 1 60); do
   code=$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' "$API/health" || true)
   tok=$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' -d grant_type=password -d client_id=vocabulary-tests \
         -d username=ga-admin -d 'password=Password1!' "$TOKEN_URL" || true)
-  [ "$code" = 200 ] && [ "$tok" = 200 ] && { ok=1; break; }
+  if [ "$code" = 200 ] && [ "$tok" = 200 ]; then  # and the store answers: an authenticated list gives 200
+    at=$(curl -s --noproxy '*' -d grant_type=password -d client_id=vocabulary-tests -d username=ga-admin \
+         -d 'password=Password1!' "$TOKEN_URL" | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+    lst=$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' -H "Authorization: Bearer $at" -H 'Accept: application/json' "$API/vocabularies" || true)
+    [ "$lst" = 200 ] && { ok=1; break; }
+  fi
   sleep 5
 done
 if [ $ok = 0 ]; then
   echo "not ready (health $code, token $tok)"
   { docker ps -a; for c in $(docker ps -aq); do echo "--- logs $(docker inspect -f '{{.Name}}' "$c")"; docker logs --tail 40 "$c" 2>&1; done; } >>"$LOG/$RUN-up.log"
-  fail "stack.sh up exit $rc; API /health $code, token endpoint $tok after 5 minutes"
+  fail "stack.sh up exit $rc; API /health $code, token endpoint $tok, GET /vocabularies ${lst:-not tried} after 5 minutes"
   teardown; exit 1
 fi
 NO_PROXY='*' no_proxy='*' python3 -I "$HERE/conformance.py" --sequences "${SEQ:-40}" --length "${LEN:-25}" --seed 1 \
