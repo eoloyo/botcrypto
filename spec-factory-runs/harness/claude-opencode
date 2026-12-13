@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Claude Code driven by a model from the user's OpenCode Go subscription, straight to OpenCode's Anthropic-compatible
+# endpoint (Claude Code is a validated Go client and sends its own session header). The proxy injects the Go key.
+# FACTORY_MODEL is the OpenCode model id (e.g. qwen4-max); FACTORY_EFFORT is passed as --effort.
+M="${FACTORY_MODEL:-qwen4-max}"; E="${FACTORY_EFFORT:-high}"
+exec env -i PATH="$PATH" HOME="$HOME/.cache/ollama-agent/home" TERM=dumb LANG=C.UTF-8 \
+  HTTPS_PROXY="$HTTPS_PROXY" NO_PROXY="localhost,127.0.0.1,::1" no_proxy="localhost,127.0.0.1,::1" \
+  NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt SSL_CERT_FILE=/root/.ccr/ca-bundle.crt JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS" \
+  DOCKER_HOST="${DOCKER_HOST:-unix:///var/run/docker.sock}" GOPATH=/root/go \
+  CLAUDE_CONFIG_DIR="$HOME/.cache/ollama-agent/config-$M" IS_SANDBOX=1 DISABLE_TELEMETRY=1 DISABLE_AUTOUPDATER=1 \
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+  ANTHROPIC_BASE_URL=https://opencode.ai/inference/go/anthropic ANTHROPIC_API_KEY= ANTHROPIC_AUTH_TOKEN=proxy-injected \
+  ANTHROPIC_DEFAULT_HAIKU_MODEL="$M" ANTHROPIC_DEFAULT_SONNET_MODEL="$M" ANTHROPIC_DEFAULT_OPUS_MODEL="$M" \
+  /opt/node22/bin/claude "$@" --effort "$E"

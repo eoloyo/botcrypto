@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""LangChain Deep Agents Code (`dcode`) as a drop-in for `claude -p` in the spec factory (pipeline/run.py),
+driving NVIDIA's Nemotron 3 Ultra with the harness profile LangChain tuned for it.
+
+Takes the Claude Code arguments run.py sends (-p PROMPT, --add-dir, --resume; the rest is ignored), runs
+`dcode -n` headless and prints the JSON fields run.py reads (result, is_error, num_turns, session_id, total_cost_usd).
+
+- Model: nvidia:nvidia/nemotron-3-ultra-550b-a55b (this exact spec switches on the built-in Nemotron 3 Ultra profile).
+- API: LangChain's NVIDIA client sends its async requests with aiohttp, which ignores HTTPS_PROXY, so the agent proxy
+  cannot inject the key. It is pointed (NVIDIA_BASE_URL) at ~/bin/ollama-guard.py --upstream NVIDIA on 127.0.0.1:11437
+  (started here if needed): no 5xx retries (returned as 400, which dcode does not retry), 2 requests at once.
+- Shell: -S all (any command), as Claude Code had. Isolation: a private mount namespace where the other runs, the
+  project folder, this run's tests/ and report/, other agents' transcripts and the orchestrating session's files are
+  empty folders (as in ~/bin/vibe-ollama).
+- Logs: ~/.cache/ollama-agent/dcode-runs/<run>-<time>/ (prompt, output, stderr, the server log dcode keeps).
+"""
+import json, os, re, shlex, socket, subprocess, sys, time
+from pathlib import Path
+
+HOME = Path("/root")
+RUNS = HOME / "src/spec-factory-runs"
+DCODE = Path(os.environ.get("DCODE_BIN", str(HOME / ".local/bin/dcode")))   # DCODE_BIN: a stand-in for tests
+GUARD = HOME / "bin/ollama-guard.py"
+DA_HOME = HOME / ".cache/ollama-agent/da-home"
+OUT_ROOT = HOME / ".cache/ollama-agent/dcode-runs"
+MODEL = "nvidia:nvidia/nemotron-3-ultra-550b-a55b"
+PORT = 11437
+
+args = sys.argv[1:]
+prompt, resume, add_dirs = None, None, []
+i = 0
+while i < len(args):
+    a = args[i]
+    if a == "-p": prompt = args[i + 1]; i += 2
+    elif a == "--resume": resume = args[i + 1]; i += 2
+    elif a == "--add-dir": add_dirs.append(args[i + 1]); i += 2
+    elif a == "--allowedTools":
+        i += 1
+        while i < len(args) and not args[i].startswith("--"): i += 1
+    elif a.startswith("--") and i + 1 < len(args) and not args[i + 1].startswith("--"): i += 2
+    else: i += 1
+if prompt is None:
+    print(json.dumps({"result": "dcode-nvidia: no -p prompt", "is_error": True})); sys.exit(2)
+
+cwd = Path.cwd().resolve()
+run_dir = next((p for p in [cwd, *cwd.parents] if p.parent == RUNS), None)
+out = OUT_ROOT / f"{(run_dir or cwd).name}-{time.strftime('%Y%m%d-%H%M%S')}"
+out.mkdir(parents=True, exist_ok=True)
+(out / "prompt.md").write_text(prompt)
+
+
+def guard_up():
+    try:
+        socket.create_connection(("127.0.0.1", PORT), timeout=2).close(); return True
+    except OSError:
+        return False
+
+
+if not guard_up():
+    subprocess.Popen([sys.executable, str(GUARD), "--upstream", "https://integrate.api.nvidia.com", "--port", str(PORT),
+                      "--allow-nonstream", "--retry-429", "--log", str(RUNS / "nvidia-guard.log")],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    for _ in range(20):
+        time.sleep(0.5)
+        if guard_up(): break
+
+hide = [HOME / "src/simpl-local", HOME / ".claude", Path("/tmp/claude-0")]
+hide += [p for p in (HOME / ".cache/ollama-agent").glob("config-*")]
+if run_dir:
+    hide += [run_dir / d for d in ("tests", "report") if (run_dir / d).exists() and not str(cwd).startswith(str(run_dir / d))]
+mounts = []
+if run_dir:
+    mounts += ["mkdir -p /run/dcode-keep", f"mount --bind {shlex.quote(str(run_dir))} /run/dcode-keep",
+               f"mount -t tmpfs none {shlex.quote(str(RUNS))}", f"mkdir -p {shlex.quote(str(run_dir))}",
+               f"mount --bind /run/dcode-keep {shlex.quote(str(run_dir))}"]
+mounts += [f"mount -t tmpfs none {shlex.quote(str(p))}" for p in hide if p.is_dir()]
+
+cmd = [str(DCODE), "--stdin", "-q", "-S", "all", "-M", MODEL, "--no-tracing", "--no-mcp", "--recursion-limit", "10000",
+       # LangChain's NVIDIA client asks for 1024 output tokens by default: whole files were cut off mid-write
+       "--model-params", json.dumps({"max_completion_tokens": 32768})]
+if resume: cmd += ["-r", resume]
+env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(DA_HOME), "TERM": "dumb", "LANG": "C.UTF-8",
+       "HTTPS_PROXY": os.environ.get("HTTPS_PROXY", ""), "NO_PROXY": "localhost,127.0.0.1,::1",
+       "no_proxy": "localhost,127.0.0.1,::1", "SSL_CERT_FILE": "/root/.ccr/ca-bundle.crt",
+       "REQUESTS_CA_BUNDLE": "/root/.ccr/ca-bundle.crt", "NODE_EXTRA_CA_CERTS": "/root/.ccr/ca-bundle.crt",
+       "JAVA_TOOL_OPTIONS": os.environ.get("JAVA_TOOL_OPTIONS", ""),
+       "DOCKER_HOST": os.environ.get("DOCKER_HOST", "unix:///var/run/docker.sock"), "GOPATH": "/root/go",
+       "NVIDIA_API_KEY": "nvapi-proxy-injected", "NVIDIA_BASE_URL": f"http://127.0.0.1:{PORT}/v1",
+       "LANGSMITH_TRACING": "false", "IS_SANDBOX": "1", "TMPDIR": str(out / "tmp")}
+(out / "tmp").mkdir(exist_ok=True)
+script = " && ".join(mounts + [f"cd {shlex.quote(str(cwd))}", "exec " + " ".join(shlex.quote(x) for x in cmd)])
+(out / "command.sh").write_text(script + "\n")
+t0 = time.time()
+with open(out / "prompt.md") as si, open(out / "dcode-output.txt", "w") as so, open(out / "dcode-stderr.log", "w") as se:
+    rc = subprocess.run(["unshare", "-m", "--propagation", "private", "sh", "-c", script], env=env, stdin=si,
+                        stdout=so, stderr=se).returncode
+text = (out / "dcode-output.txt").read_text()
+err = (out / "dcode-stderr.log").read_text()
+thread = (re.findall(r"Thread: ([0-9a-f-]{20,})", err + text) or [None])[-1]
+for log in re.findall(r"Server log preserved at: (\S+)", err):
+    try: Path(log).replace(out / "server.log")
+    except OSError: pass
+is_error = rc != 0
+print(json.dumps({"result": text[-20000:] if text.strip() else err[-3000:], "is_error": is_error, "num_turns": None,
+                  "session_id": thread, "total_cost_usd": 0, "dcode_exit": rc, "seconds": round(time.time() - t0),
+                  "dcode_log_dir": str(out)}))
+sys.exit(1 if is_error else 0)

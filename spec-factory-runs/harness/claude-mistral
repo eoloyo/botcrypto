@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Claude Code driven by Ollama cloud's mistral-large-4 at low effort (its best setting in our benchmark).
+exec env -i PATH="$PATH" HOME="$HOME/.cache/mistral-agent/home" TERM=dumb LANG=C.UTF-8 \
+  HTTPS_PROXY="$HTTPS_PROXY" NO_PROXY="localhost,127.0.0.1,::1" no_proxy="localhost,127.0.0.1,::1" \
+  NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt SSL_CERT_FILE=/root/.ccr/ca-bundle.crt JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS" \
+  DOCKER_HOST="${DOCKER_HOST:-unix:///var/run/docker.sock}" GOPATH=/root/go MAVEN_OPTS="${MAVEN_OPTS:-}" \
+  CLAUDE_CONFIG_DIR="$HOME/.cache/mistral-agent/config" IS_SANDBOX=1 DISABLE_TELEMETRY=1 DISABLE_AUTOUPDATER=1 \
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+  ANTHROPIC_BASE_URL=https://ollama.com ANTHROPIC_API_KEY= ANTHROPIC_AUTH_TOKEN=proxy-injected \
+  ANTHROPIC_DEFAULT_HAIKU_MODEL=mistral-large-4 ANTHROPIC_DEFAULT_SONNET_MODEL=mistral-large-4 ANTHROPIC_DEFAULT_OPUS_MODEL=mistral-large-4 \
+  /opt/node22/bin/claude "$@" --effort low

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Claude Code driven by a model on NVIDIA's API (OpenAI format), through ~/bin/anthropic-openai-proxy.py on 127.0.0.1:11436.
+# FACTORY_MODEL is only a label (the proxy maps every name to its --model); FACTORY_EFFORT is passed as --effort.
+M="${FACTORY_MODEL:-nemotron-ultra}"; E="${FACTORY_EFFORT:-high}"
+# One translator per NVIDIA model (each maps every name to its own --model), each on its own port and log.
+UP=https://integrate.api.nvidia.com/v1
+case "$M" in
+  minimax*) NVM=minimaxai/minimax-m3.1-flash; PORT=11438; PLOG=/root/src/spec-factory-runs/anthropic-openai-proxy-minimax.log ;;
+  *)        NVM=nvidia/nemotron-3-ultra-550b-a55b; PORT=11436; PLOG=/root/src/spec-factory-runs/anthropic-openai-proxy.log ;;
+esac
+if ! (exec 3<>/dev/tcp/127.0.0.1/$PORT) 2>/dev/null; then
+  setsid nohup python3 /root/bin/anthropic-openai-proxy.py --upstream "$UP" --model "$NVM" --port "$PORT" --log "$PLOG" --retryable > /dev/null 2>&1 < /dev/null &
+  for i in $(seq 20); do (exec 3<>/dev/tcp/127.0.0.1/$PORT) 2>/dev/null && break; sleep 0.5; done
+fi
+exec env -i PATH="$PATH" HOME="$HOME/.cache/ollama-agent/home" TERM=dumb LANG=C.UTF-8 \
+  HTTPS_PROXY="$HTTPS_PROXY" NO_PROXY="localhost,127.0.0.1,::1" no_proxy="localhost,127.0.0.1,::1" \
+  NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt SSL_CERT_FILE=/root/.ccr/ca-bundle.crt JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS" \
+  DOCKER_HOST="${DOCKER_HOST:-unix:///var/run/docker.sock}" GOPATH=/root/go \
+  CLAUDE_CONFIG_DIR="$HOME/.cache/ollama-agent/config-$M" IS_SANDBOX=1 DISABLE_TELEMETRY=1 DISABLE_AUTOUPDATER=1 \
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+  ANTHROPIC_BASE_URL=http://127.0.0.1:$PORT ANTHROPIC_API_KEY= ANTHROPIC_AUTH_TOKEN=proxy-placeholder \
+  ANTHROPIC_DEFAULT_HAIKU_MODEL="$M" ANTHROPIC_DEFAULT_SONNET_MODEL="$M" ANTHROPIC_DEFAULT_OPUS_MODEL="$M" \
+  /opt/node22/bin/claude "$@" --effort "$E"

@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Mistral Vibe as a drop-in for `claude -p` in the spec factory (pipeline/run.py), driven by Ollama cloud.
+
+Takes the Claude Code arguments run.py sends (-p PROMPT, --add-dir, --model, --resume, --effort; the rest is ignored),
+runs `vibe` headless and prints the JSON fields run.py reads (result, is_error, num_turns, session_id, total_cost_usd).
+
+- Model and effort: --model / FACTORY_MODEL, --effort / FACTORY_EFFORT (default medium), sent as Vibe's --thinking.
+- API: through ~/bin/ollama-guard.py on 127.0.0.1:11435 (started here if needed): no 5xx retries, 2 requests at once.
+- Isolation: Vibe's --auto-approve skips its own outside-workdir rule (and headless runs cannot approve anything
+  else), so the agent runs in a private mount namespace where the other runs, the project folder, this run's tests/
+  and report/, the other agents' transcripts and the orchestrating session's files are empty folders.
+  The shell is unrestricted otherwise, as it was for Claude Code (docker, maven caches, /tmp).
+- Logs: Vibe's export.json (tokens, outcome) and session journal in ~/.cache/ollama-agent/vibe-runs/<run>-<time>/.
+"""
+import json, os, shlex, socket, subprocess, sys, time
+from pathlib import Path
+
+HOME = Path("/root")
+RUNS = HOME / "src/spec-factory-runs"
+VIBE = Path(os.environ.get("VIBE_BIN", str(HOME / ".local/bin/vibe")))   # VIBE_BIN: a stand-in for tests
+GUARD = HOME / "bin/ollama-guard.py"
+VIBE_HOME = HOME / ".cache/ollama-agent/vibe-home"
+OUT_ROOT = HOME / ".cache/ollama-agent/vibe-runs"
+
+args = sys.argv[1:]
+prompt, model, effort, resume, add_dirs = None, os.environ.get("FACTORY_MODEL", "mistral-large-4"), \
+    os.environ.get("FACTORY_EFFORT", "medium"), None, []
+i = 0
+while i < len(args):
+    a = args[i]
+    if a == "-p": prompt = args[i + 1]; i += 2
+    elif a == "--model": model = args[i + 1]; i += 2
+    elif a == "--effort": effort = args[i + 1]; i += 2
+    elif a == "--resume": resume = args[i + 1]; i += 2
+    elif a == "--add-dir": add_dirs.append(args[i + 1]); i += 2
+    elif a == "--allowedTools":
+        i += 1
+        while i < len(args) and not args[i].startswith("--"): i += 1
+    elif a.startswith("--") and i + 1 < len(args) and not args[i + 1].startswith("--"): i += 2   # --output-format json, --settings {...}
+    else: i += 1
+if prompt is None:
+    print(json.dumps({"result": "vibe-ollama: no -p prompt", "is_error": True})); sys.exit(2)
+
+cwd = Path.cwd().resolve()
+run_dir = next((p for p in [cwd, *cwd.parents] if p.parent == RUNS), None)
+out = OUT_ROOT / f"{(run_dir or cwd).name}-{time.strftime('%Y%m%d-%H%M%S')}"
+out.mkdir(parents=True, exist_ok=True)
+(out / "prompt.md").write_text(prompt)
+
+
+def guard_up():
+    try:
+        socket.create_connection(("127.0.0.1", 11435), timeout=2).close(); return True
+    except OSError:
+        return False
+
+
+if not guard_up():
+    subprocess.Popen([sys.executable, str(GUARD)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    for _ in range(20):
+        time.sleep(0.5)
+        if guard_up(): break
+
+# Folders that read as empty inside the agent's namespace.
+hide = [HOME / "src/simpl-local", HOME / ".claude", Path("/tmp/claude-0")]
+hide += [p for p in (HOME / ".cache/ollama-agent").glob("config-*")]
+if run_dir:
+    hide += [run_dir / d for d in ("tests", "report") if (run_dir / d).exists() and not str(cwd).startswith(str(run_dir / d))]
+mounts = []
+if run_dir:   # keep only this run under RUNS: park it, cover RUNS, put it back
+    mounts += [f"mkdir -p /run/vibe-keep", f"mount --bind {shlex.quote(str(run_dir))} /run/vibe-keep",
+               f"mount -t tmpfs none {shlex.quote(str(RUNS))}", f"mkdir -p {shlex.quote(str(run_dir))}",
+               f"mount --bind /run/vibe-keep {shlex.quote(str(run_dir))}"]
+mounts += [f"mount -t tmpfs none {shlex.quote(str(p))}" for p in hide if p.is_dir()]
+
+vibe = [str(VIBE), "--prompt-file", str(out / "prompt.md"), "--output", "json", "--auto-approve", "--trust", "--output-dir", str(out)]
+if not resume: vibe += ["--model", model, "--thinking", effort]   # Vibe: new sessions only; a resume keeps the session's own
+for d in add_dirs:
+    if Path(d).resolve() != cwd: vibe += ["--add-dir", d]
+if resume: vibe += ["--resume", resume]
+
+env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(HOME / ".cache/ollama-agent/home"), "TERM": "dumb",
+       "LANG": "C.UTF-8", "HTTPS_PROXY": os.environ.get("HTTPS_PROXY", ""), "NO_PROXY": "localhost,127.0.0.1,::1",
+       "no_proxy": "localhost,127.0.0.1,::1", "NODE_EXTRA_CA_CERTS": "/root/.ccr/ca-bundle.crt",
+       "SSL_CERT_FILE": "/root/.ccr/ca-bundle.crt", "JAVA_TOOL_OPTIONS": os.environ.get("JAVA_TOOL_OPTIONS", ""),
+       "DOCKER_HOST": os.environ.get("DOCKER_HOST", "unix:///var/run/docker.sock"), "GOPATH": "/root/go",
+       "VIBE_HOME": str(VIBE_HOME), "OLLAMA_API_KEY": "proxy-injected", "IS_SANDBOX": "1"}
+script = " && ".join(mounts + [f"cd {shlex.quote(str(cwd))}", "exec " + " ".join(shlex.quote(x) for x in vibe)])
+(out / "command.sh").write_text(script + "\n")
+t0 = time.time()
+with open(out / "vibe-output.json", "w") as so, open(out / "vibe-stderr.log", "w") as se:
+    rc = subprocess.run(["unshare", "-m", "--propagation", "private", "sh", "-c", script], env=env, stdout=so, stderr=se).returncode
+
+exp = {}
+try: exp = json.loads((out / "export.json").read_text())
+except Exception: pass
+text, steps = "", exp.get("steps")
+try:
+    entries = json.loads((out / "vibe-output.json").read_text())
+    msgs = [e for e in entries if e.get("type") == "message" and e.get("role") == "assistant"]
+    if msgs: text = "".join(c.get("text", "") for c in msgs[-1].get("content", []) if c.get("type") == "text")
+except Exception:
+    text = (out / "vibe-stderr.log").read_text()[-3000:]
+is_error = rc != 0 or exp.get("outcome") not in (None, "finished")
+print(json.dumps({"result": text, "is_error": is_error, "num_turns": steps, "session_id": exp.get("session_id"),
+                  "total_cost_usd": 0, "usage": exp.get("usage"), "vibe_outcome": exp.get("outcome"),
+                  "vibe_exit": rc, "seconds": round(time.time() - t0), "vibe_log_dir": str(out)}))
+sys.exit(1 if is_error else 0)

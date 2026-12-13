@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Claude Code on Anthropic's own API through this cloud session's host connection (ANTHROPIC_BASE_URL), in a clean
+# environment: none of the orchestrating session's CLAUDE_CODE_* variables, its own config folder for transcripts.
+# Helper agents are pinned to the same model (Haiku once chose Sonnet and Opus helpers).
+# FACTORY_MODEL is the Claude model id (e.g. claude-haiku-5-5); FACTORY_EFFORT is passed as --effort.
+M="${FACTORY_MODEL:-claude-haiku-5-5}"; E="${FACTORY_EFFORT:-high}"
+exec env -i PATH="$PATH" HOME="$HOME/.cache/ollama-agent/home" TERM=dumb LANG=C.UTF-8 \
+  HTTPS_PROXY="$HTTPS_PROXY" NO_PROXY="localhost,127.0.0.1,::1" no_proxy="localhost,127.0.0.1,::1" \
+  NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt SSL_CERT_FILE=/root/.ccr/ca-bundle.crt JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS" \
+  DOCKER_HOST="${DOCKER_HOST:-unix:///var/run/docker.sock}" GOPATH=/root/go \
+  ANTHROPIC_BASE_URL="$ANTHROPIC_BASE_URL" CLAUDE_CONFIG_DIR="$HOME/.cache/ollama-agent/config-native-$M" \
+  CLAUDE_CODE_SUBAGENT_MODEL="$M" ANTHROPIC_DEFAULT_OPUS_MODEL="$M" ANTHROPIC_DEFAULT_SONNET_MODEL="$M" ANTHROPIC_DEFAULT_HAIKU_MODEL="$M" \
+  IS_SANDBOX=1 DISABLE_TELEMETRY=1 DISABLE_AUTOUPDATER=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+  /opt/node22/bin/claude "$@" --effort "$E"
