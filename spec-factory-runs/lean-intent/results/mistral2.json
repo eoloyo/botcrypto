@@ -3,10 +3,10 @@
  "stack": {
   "started": true,
   "stack_up_exit": 0,
-  "seconds": 150
+  "seconds": 85
  },
  "seed": 1,
- "run": "1x87443",
+ "run": "1x88450",
  "sequences": 40,
  "length": 25,
  "requests": 59,
@@ -17,25 +17,25 @@
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S0N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S0N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S0N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S0N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S0N0/versions/1\",\"name\":\"Li1x87443S0N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:04Z\",\"lastUpdateDate\""
+   "body": "{\"href\":\"/vocabularies/Li1x88450S0N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S0N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S0N0/versions/1\",\"name\":\"Li1x88450S0N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:50Z\",\"lastUpdateDate\""
   },
   {
    "sequence": 1,
    "kind": "state",
    "trace": [
     {
-     "request": "norole\tcreate\tLi1x87443S1N0\t1\tDesc 1\t1",
+     "request": "norole\tcreate\tLi1x88450S1N0\t1\tDesc 1\t1",
      "expected": [
       "403",
       "-"
@@ -46,43 +46,43 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S1N0\t2\tDesc 2\t1",
+     "request": "admin\tcreate\tLi1x88450S1N0\t2\tDesc 2\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S1N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S1N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S1N0/versions/1\",\"name\":\"Li1x87443S1N0\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:04Z\",\"lastUpdateDate\""
+   "body": "{\"href\":\"/vocabularies/Li1x88450S1N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S1N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S1N0/versions/1\",\"name\":\"Li1x88450S1N0\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:51Z\",\"lastUpdateDate\""
   },
   {
    "sequence": 2,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S2N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S2N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S2N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S2N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S2N1/versions/1\",\"name\":\"Li1x87443S2N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:04Z\",\"lastUpdateDate\""
+   "body": "{\"href\":\"/vocabularies/Li1x88450S2N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S2N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S2N1/versions/1\",\"name\":\"Li1x88450S2N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:51Z\",\"lastUpdateDate\""
   },
   {
    "sequence": 3,
    "kind": "state",
    "trace": [
     {
-     "request": "viewer\tcreate\tLi1x87443S3N0\t1\tDesc 1\t1",
+     "request": "viewer\tcreate\tLi1x88450S3N0\t1\tDesc 1\t1",
      "expected": [
       "403",
       "-"
@@ -93,25 +93,25 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S3N1\t2\tDesc 2\t1",
+     "request": "admin\tcreate\tLi1x88450S3N1\t2\tDesc 2\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S3N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S3N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S3N1/versions/1\",\"name\":\"Li1x87443S3N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:05Z\",\"lastUpdateDate\""
+   "body": "{\"href\":\"/vocabularies/Li1x88450S3N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S3N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S3N1/versions/1\",\"name\":\"Li1x88450S3N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:51Z\",\"lastUpdateDate\""
   },
   {
    "sequence": 4,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S4N1\t1\tDesc 1\t0",
+     "request": "admin\tcreate\tLi1x88450S4N1\t1\tDesc 1\t0",
      "expected": [
       "400",
       "-"
@@ -122,7 +122,7 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S4N0\t2\tDesc 2\t0",
+     "request": "admin\tcreate\tLi1x88450S4N0\t2\tDesc 2\t0",
      "expected": [
       "400",
       "-"
@@ -133,43 +133,43 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S4N0\t3\tDesc 3\t1",
+     "request": "admin\tcreate\tLi1x88450S4N0\t3\tDesc 3\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S4N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S4N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S4N0/versions/1\",\"name\":\"Li1x87443S4N0\",\"version\":1,\"description\":\"Desc 3\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:05Z\",\"lastUpdateDate\""
+   "body": "{\"href\":\"/vocabularies/Li1x88450S4N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S4N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S4N0/versions/1\",\"name\":\"Li1x88450S4N0\",\"version\":1,\"description\":\"Desc 3\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:52Z\",\"lastUpdateDate\""
   },
   {
    "sequence": 5,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S5N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S5N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S5N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S5N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S5N0/versions/1\",\"name\":\"Li1x87443S5N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:05Z\",\"lastUpdateDate\""
+   "body": "{\"href\":\"/vocabularies/Li1x88450S5N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S5N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S5N0/versions/1\",\"name\":\"Li1x88450S5N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:52Z\",\"lastUpdateDate\""
   },
   {
    "sequence": 6,
    "kind": "state",
    "trace": [
     {
-     "request": "viewer\tcreate\tLi1x87443S6N0\t1\tDesc 1\t0",
+     "request": "viewer\tcreate\tLi1x88450S6N0\t1\tDesc 1\t0",
      "expected": [
       "403",
       "-"
@@ -180,61 +180,61 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S6N1\t2\tDesc 2\t1",
+     "request": "admin\tcreate\tLi1x88450S6N1\t2\tDesc 2\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S6N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S6N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S6N1/versions/1\",\"name\":\"Li1x87443S6N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:05Z\",\"lastUpdateDate\""
+   "body": "{\"href\":\"/vocabularies/Li1x88450S6N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S6N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S6N1/versions/1\",\"name\":\"Li1x88450S6N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:52Z\",\"lastUpdateDate\""
   },
   {
    "sequence": 7,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S7N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S7N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S7N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S7N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S7N1/versions/1\",\"name\":\"Li1x87443S7N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:05Z\",\"lastUpdateDate\""
+   "body": "{\"href\":\"/vocabularies/Li1x88450S7N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S7N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S7N1/versions/1\",\"name\":\"Li1x88450S7N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:52Z\",\"lastUpdateDate\""
   },
   {
    "sequence": 8,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S8N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S8N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S8N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S8N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S8N1/versions/1\",\"name\":\"Li1x87443S8N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:05Z\",\"lastUpdateDate\""
+   "body": "{\"href\":\"/vocabularies/Li1x88450S8N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S8N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S8N1/versions/1\",\"name\":\"Li1x88450S8N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:52Z\",\"lastUpdateDate\""
   },
   {
    "sequence": 9,
    "kind": "state",
    "trace": [
     {
-     "request": "norole\tcreate\tLi1x87443S9N0\t1\tDesc 1\t1",
+     "request": "norole\tcreate\tLi1x88450S9N0\t1\tDesc 1\t1",
      "expected": [
       "403",
       "-"
@@ -245,79 +245,79 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S9N0\t2\tDesc 2\t1",
+     "request": "admin\tcreate\tLi1x88450S9N0\t2\tDesc 2\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S9N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S9N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S9N0/versions/1\",\"name\":\"Li1x87443S9N0\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:06Z\",\"lastUpdateDate\""
+   "body": "{\"href\":\"/vocabularies/Li1x88450S9N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S9N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S9N0/versions/1\",\"name\":\"Li1x88450S9N0\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:53Z\",\"lastUpdateDate\""
   },
   {
    "sequence": 10,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S10N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S10N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S10N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S10N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S10N0/versions/1\",\"name\":\"Li1x87443S10N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:06Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S10N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S10N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S10N0/versions/1\",\"name\":\"Li1x88450S10N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:53Z\",\"lastUpdateD"
   },
   {
    "sequence": 11,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S11N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S11N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S11N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S11N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S11N1/versions/1\",\"name\":\"Li1x87443S11N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:06Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S11N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S11N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S11N1/versions/1\",\"name\":\"Li1x88450S11N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:53Z\",\"lastUpdateD"
   },
   {
    "sequence": 12,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S12N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S12N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S12N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S12N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S12N0/versions/1\",\"name\":\"Li1x87443S12N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:06Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S12N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S12N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S12N0/versions/1\",\"name\":\"Li1x88450S12N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:53Z\",\"lastUpdateD"
   },
   {
    "sequence": 13,
    "kind": "state",
    "trace": [
     {
-     "request": "viewer\tcreate\tLi1x87443S13N1\t1\tDesc 1\t1",
+     "request": "viewer\tcreate\tLi1x88450S13N1\t1\tDesc 1\t1",
      "expected": [
       "403",
       "-"
@@ -328,7 +328,7 @@
      ]
     },
     {
-     "request": "viewer\tcreate\tLi1x87443S13N1\t2\tDesc 2\t1",
+     "request": "viewer\tcreate\tLi1x88450S13N1\t2\tDesc 2\t1",
      "expected": [
       "403",
       "-"
@@ -339,61 +339,61 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S13N1\t3\tDesc 3\t1",
+     "request": "admin\tcreate\tLi1x88450S13N1\t3\tDesc 3\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S13N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S13N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S13N1/versions/1\",\"name\":\"Li1x87443S13N1\",\"version\":1,\"description\":\"Desc 3\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:06Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S13N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S13N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S13N1/versions/1\",\"name\":\"Li1x88450S13N1\",\"version\":1,\"description\":\"Desc 3\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:53Z\",\"lastUpdateD"
   },
   {
    "sequence": 14,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S14N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S14N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S14N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S14N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S14N0/versions/1\",\"name\":\"Li1x87443S14N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:06Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S14N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S14N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S14N0/versions/1\",\"name\":\"Li1x88450S14N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:53Z\",\"lastUpdateD"
   },
   {
    "sequence": 15,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S15N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S15N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S15N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S15N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S15N0/versions/1\",\"name\":\"Li1x87443S15N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:06Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S15N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S15N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S15N0/versions/1\",\"name\":\"Li1x88450S15N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:54Z\",\"lastUpdateD"
   },
   {
    "sequence": 16,
    "kind": "state",
    "trace": [
     {
-     "request": "norole\tcreate\tLi1x87443S16N0\t1\tDesc 1\t1",
+     "request": "norole\tcreate\tLi1x88450S16N0\t1\tDesc 1\t1",
      "expected": [
       "403",
       "-"
@@ -404,61 +404,61 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S16N1\t2\tDesc 2\t1",
+     "request": "admin\tcreate\tLi1x88450S16N1\t2\tDesc 2\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S16N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S16N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S16N1/versions/1\",\"name\":\"Li1x87443S16N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:06Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S16N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S16N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S16N1/versions/1\",\"name\":\"Li1x88450S16N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:54Z\",\"lastUpdateD"
   },
   {
    "sequence": 17,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S17N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S17N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S17N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S17N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S17N1/versions/1\",\"name\":\"Li1x87443S17N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:07Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S17N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S17N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S17N1/versions/1\",\"name\":\"Li1x88450S17N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:54Z\",\"lastUpdateD"
   },
   {
    "sequence": 18,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S18N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S18N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S18N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S18N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S18N1/versions/1\",\"name\":\"Li1x87443S18N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:07Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S18N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S18N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S18N1/versions/1\",\"name\":\"Li1x88450S18N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:54Z\",\"lastUpdateD"
   },
   {
    "sequence": 19,
    "kind": "state",
    "trace": [
     {
-     "request": "norole\tcreate\tLi1x87443S19N1\t1\tDesc 1\t1",
+     "request": "norole\tcreate\tLi1x88450S19N1\t1\tDesc 1\t1",
      "expected": [
       "403",
       "-"
@@ -469,7 +469,7 @@
      ]
     },
     {
-     "request": "norole\tcreate\tLi1x87443S19N0\t2\tDesc 2\t1",
+     "request": "norole\tcreate\tLi1x88450S19N0\t2\tDesc 2\t1",
      "expected": [
       "403",
       "-"
@@ -480,7 +480,7 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S19N1\t3\tDesc 3\t0",
+     "request": "admin\tcreate\tLi1x88450S19N1\t3\tDesc 3\t0",
      "expected": [
       "400",
       "-"
@@ -491,25 +491,25 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S19N0\t4\tDesc 4\t1",
+     "request": "admin\tcreate\tLi1x88450S19N0\t4\tDesc 4\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S19N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S19N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S19N0/versions/1\",\"name\":\"Li1x87443S19N0\",\"version\":1,\"description\":\"Desc 4\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:07Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S19N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S19N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S19N0/versions/1\",\"name\":\"Li1x88450S19N0\",\"version\":1,\"description\":\"Desc 4\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:54Z\",\"lastUpdateD"
   },
   {
    "sequence": 20,
    "kind": "state",
    "trace": [
     {
-     "request": "viewer\tcreate\tLi1x87443S20N0\t1\tDesc 1\t1",
+     "request": "viewer\tcreate\tLi1x88450S20N0\t1\tDesc 1\t1",
      "expected": [
       "403",
       "-"
@@ -520,151 +520,151 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S20N1\t2\tDesc 2\t1",
+     "request": "admin\tcreate\tLi1x88450S20N1\t2\tDesc 2\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S20N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S20N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S20N1/versions/1\",\"name\":\"Li1x87443S20N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:07Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S20N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S20N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S20N1/versions/1\",\"name\":\"Li1x88450S20N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:55Z\",\"lastUpdateD"
   },
   {
    "sequence": 21,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S21N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S21N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S21N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S21N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S21N1/versions/1\",\"name\":\"Li1x87443S21N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:07Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S21N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S21N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S21N1/versions/1\",\"name\":\"Li1x88450S21N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:55Z\",\"lastUpdateD"
   },
   {
    "sequence": 22,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S22N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S22N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S22N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S22N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S22N1/versions/1\",\"name\":\"Li1x87443S22N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:07Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S22N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S22N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S22N1/versions/1\",\"name\":\"Li1x88450S22N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:55Z\",\"lastUpdateD"
   },
   {
    "sequence": 23,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S23N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S23N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S23N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S23N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S23N1/versions/1\",\"name\":\"Li1x87443S23N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:07Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S23N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S23N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S23N1/versions/1\",\"name\":\"Li1x88450S23N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:55Z\",\"lastUpdateD"
   },
   {
    "sequence": 24,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S24N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S24N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S24N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S24N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S24N0/versions/1\",\"name\":\"Li1x87443S24N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:07Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S24N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S24N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S24N0/versions/1\",\"name\":\"Li1x88450S24N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:55Z\",\"lastUpdateD"
   },
   {
    "sequence": 25,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S25N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S25N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S25N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S25N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S25N1/versions/1\",\"name\":\"Li1x87443S25N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:08Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S25N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S25N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S25N1/versions/1\",\"name\":\"Li1x88450S25N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:55Z\",\"lastUpdateD"
   },
   {
    "sequence": 26,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S26N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S26N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S26N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S26N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S26N1/versions/1\",\"name\":\"Li1x87443S26N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:08Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S26N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S26N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S26N1/versions/1\",\"name\":\"Li1x88450S26N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:55Z\",\"lastUpdateD"
   },
   {
    "sequence": 27,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S27N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S27N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S27N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S27N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S27N1/versions/1\",\"name\":\"Li1x87443S27N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:08Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S27N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S27N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S27N1/versions/1\",\"name\":\"Li1x88450S27N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:56Z\",\"lastUpdateD"
   },
   {
    "sequence": 28,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S28N0\t1\tDesc 1\t0",
+     "request": "admin\tcreate\tLi1x88450S28N0\t1\tDesc 1\t0",
      "expected": [
       "400",
       "-"
@@ -675,43 +675,43 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S28N0\t2\tDesc 2\t1",
+     "request": "admin\tcreate\tLi1x88450S28N0\t2\tDesc 2\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S28N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S28N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S28N0/versions/1\",\"name\":\"Li1x87443S28N0\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:08Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S28N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S28N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S28N0/versions/1\",\"name\":\"Li1x88450S28N0\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:56Z\",\"lastUpdateD"
   },
   {
    "sequence": 29,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S29N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S29N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S29N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S29N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S29N1/versions/1\",\"name\":\"Li1x87443S29N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:08Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S29N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S29N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S29N1/versions/1\",\"name\":\"Li1x88450S29N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:56Z\",\"lastUpdateD"
   },
   {
    "sequence": 30,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S30N1\t1\tDesc 1\t0",
+     "request": "admin\tcreate\tLi1x88450S30N1\t1\tDesc 1\t0",
      "expected": [
       "400",
       "-"
@@ -722,25 +722,25 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S30N0\t2\tDesc 2\t1",
+     "request": "admin\tcreate\tLi1x88450S30N0\t2\tDesc 2\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S30N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S30N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S30N0/versions/1\",\"name\":\"Li1x87443S30N0\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:08Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S30N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S30N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S30N0/versions/1\",\"name\":\"Li1x88450S30N0\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:56Z\",\"lastUpdateD"
   },
   {
    "sequence": 31,
    "kind": "state",
    "trace": [
     {
-     "request": "norole\tcreate\tLi1x87443S31N1\t1\tDesc 1\t1",
+     "request": "norole\tcreate\tLi1x88450S31N1\t1\tDesc 1\t1",
      "expected": [
       "403",
       "-"
@@ -751,7 +751,7 @@
      ]
     },
     {
-     "request": "viewer\tcreate\tLi1x87443S31N1\t2\tDesc 2\t1",
+     "request": "viewer\tcreate\tLi1x88450S31N1\t2\tDesc 2\t1",
      "expected": [
       "403",
       "-"
@@ -762,7 +762,7 @@
      ]
     },
     {
-     "request": "norole\tcreate\tLi1x87443S31N0\t3\tDesc 3\t1",
+     "request": "norole\tcreate\tLi1x88450S31N0\t3\tDesc 3\t1",
      "expected": [
       "403",
       "-"
@@ -773,79 +773,79 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S31N1\t4\tDesc 4\t1",
+     "request": "admin\tcreate\tLi1x88450S31N1\t4\tDesc 4\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S31N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S31N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S31N1/versions/1\",\"name\":\"Li1x87443S31N1\",\"version\":1,\"description\":\"Desc 4\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:08Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S31N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S31N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S31N1/versions/1\",\"name\":\"Li1x88450S31N1\",\"version\":1,\"description\":\"Desc 4\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:56Z\",\"lastUpdateD"
   },
   {
    "sequence": 32,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S32N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S32N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S32N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S32N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S32N1/versions/1\",\"name\":\"Li1x87443S32N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:08Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S32N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S32N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S32N1/versions/1\",\"name\":\"Li1x88450S32N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:56Z\",\"lastUpdateD"
   },
   {
    "sequence": 33,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S33N1\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S33N1\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S33N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S33N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S33N1/versions/1\",\"name\":\"Li1x87443S33N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:09Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S33N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S33N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S33N1/versions/1\",\"name\":\"Li1x88450S33N1\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:57Z\",\"lastUpdateD"
   },
   {
    "sequence": 34,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S34N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S34N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S34N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S34N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S34N0/versions/1\",\"name\":\"Li1x87443S34N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:09Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S34N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S34N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S34N0/versions/1\",\"name\":\"Li1x88450S34N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:57Z\",\"lastUpdateD"
   },
   {
    "sequence": 35,
    "kind": "state",
    "trace": [
     {
-     "request": "viewer\tcreate\tLi1x87443S35N0\t1\tDesc 1\t1",
+     "request": "viewer\tcreate\tLi1x88450S35N0\t1\tDesc 1\t1",
      "expected": [
       "403",
       "-"
@@ -856,90 +856,93 @@
      ]
     },
     {
-     "request": "admin\tcreate\tLi1x87443S35N1\t2\tDesc 2\t1",
+     "request": "admin\tcreate\tLi1x88450S35N1\t2\tDesc 2\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S35N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S35N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S35N1/versions/1\",\"name\":\"Li1x87443S35N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:09Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S35N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S35N1/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S35N1/versions/1\",\"name\":\"Li1x88450S35N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:57Z\",\"lastUpdateD"
   },
   {
    "sequence": 36,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S36N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S36N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S36N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S36N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S36N0/versions/1\",\"name\":\"Li1x87443S36N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:09Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S36N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S36N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S36N0/versions/1\",\"name\":\"Li1x88450S36N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:57Z\",\"lastUpdateD"
   },
   {
    "sequence": 37,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S37N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S37N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S37N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S37N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S37N0/versions/1\",\"name\":\"Li1x87443S37N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:09Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S37N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S37N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S37N0/versions/1\",\"name\":\"Li1x88450S37N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:57Z\",\"lastUpdateD"
   },
   {
    "sequence": 38,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S38N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S38N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S38N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S38N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S38N0/versions/1\",\"name\":\"Li1x87443S38N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:09Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S38N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S38N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S38N0/versions/1\",\"name\":\"Li1x88450S38N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:57Z\",\"lastUpdateD"
   },
   {
    "sequence": 39,
    "kind": "state",
    "trace": [
     {
-     "request": "admin\tcreate\tLi1x87443S39N0\t1\tDesc 1\t1",
+     "request": "admin\tcreate\tLi1x88450S39N0\t1\tDesc 1\t1",
      "expected": [
       "201",
       "ACTIVE|1:A"
      ],
      "got": [
       "201",
-      "?GET versions 404"
+      "ACTIVE|"
      ]
     }
    ],
-   "body": "{\"href\":\"/vocabularies/Li1x87443S39N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x87443S39N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x87443S39N0/versions/1\",\"name\":\"Li1x87443S39N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T18:44:09Z\",\"lastUpdateD"
+   "body": "{\"href\":\"/vocabularies/Li1x88450S39N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x88450S39N0/versions/1\",\"latestVersionHref\":\"/vocabularies/Li1x88450S39N0/versions/1\",\"name\":\"Li1x88450S39N0\",\"version\":1,\"description\":\"Desc 1\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:00:57Z\",\"lastUpdateD"
   }
- ]
+ ],
+ "version_list_failed": {
+  "404": 40
+ }
 }

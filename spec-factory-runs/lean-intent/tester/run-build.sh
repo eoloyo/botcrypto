@@ -30,6 +30,10 @@ teardown() {
 echo "=== $RUN $(date -u +%H:%M)"
 bash "$RESCAN/rescan-prep.sh" "$RUN" 2>&1 | tee "$LOG/$RUN-prep.log"
 cd "$W" || exit 1
+if [ "$RUN" = mistral1 ]; then  # its Fuseki runs as uid 1000 on a new root-owned volume: TDB2 "Permission denied"
+  sed -i 's|^  fuseki: {network_mode: "service:netns"}$|  fuseki: {network_mode: "service:netns", user: "0"}|' docker-compose.override.yml
+  echo "fuseki runs as root (volume fuseki-data is root-owned)" | tee -a "$LOG/$RUN-prep.log"
+fi
 t0=$(date +%s)
 timeout 3000 bash stack.sh up >"$LOG/$RUN-up.log" 2>&1; rc=$?
 echo "stack.sh up exit $rc after $(( $(date +%s) - t0 ))s"

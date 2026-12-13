@@ -1,8 +1,15 @@
 {
  "build": "dsflash2",
  "stack": {
-  "started": false,
-  "reason": "stack.sh up exit 1; API /health 000, token endpoint 000 after 5 minutes",
-  "log_tail": "transferring context: 4.30kB done\n#9 DONE 0.0s\n\n#10 [api-proxy 1/5] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae\n#10 resolve docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae 0.0s done\n#10 CACHED\n\n#11 [api-proxy 2/5] COPY build-ca.pem /tmp/factory-ca.pem\n#11 DONE 0.3s\n\n#12 [backend internal] load metadata for docker.io/library/eclipse-temurin:21-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443\n#12 CANCELED\n\n#13 [api-proxy 3/5] RUN if [ -s /tmp/factory-ca.pem ]; then cp /tmp/factory-ca.pem /usr/local/share/ca-certificates/factory-ca.crt && update-ca-certificates; fi     && apk upgrade --no-cache\n#13 0.181 WARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/APKINDEX.tar.gz: TLS: server certificate not trusted\n#13 0.191 WARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/APKINDEX.tar.gz: TLS: server certificate not trusted\n#13 0.191 ERROR: Not continuing due to stale/unavailable repositories. Use --force-missing-repositories to continue.\n#13 ERROR: process \"/bin/sh -c if [ -s /tmp/factory-ca.pem ]; then cp /tmp/factory-ca.pem /usr/local/share/ca-certificates/factory-ca.crt && update-ca-certificates; fi     && apk upgrade --no-cache\" did not complete successfully: exit code: 99\n\n#14 [store internal] load metadata for docker.io/secoresearch/fuseki:6.2.0@sha256:74833bbf3967f41f5f98ddd6b861abf1a426705056da3bbdb516b8a703342aa9\n#14 CANCELED\n\n#15 [ui internal] load metadata for docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694\n#15 CANCELED\n------\n > [api-proxy 3/5] RUN if [ -s /tmp/factory-ca.pem ]; then cp /tmp/factory-ca.pem /usr/local/share/ca-certificates/factory-ca.crt && update-ca-certificates; fi     && apk upgrade --no-cache:\n0.181 WARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/APKINDEX.tar.gz: TLS: server certificate not trusted\n0.191 WARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/APKINDEX.tar.gz: TLS: server certificate not trusted\n0.191 ERROR: Not continuing due to stale/unavailable repositories. Use --force-missing-repositories to continue.\n------\nDockerfile:3\n\n--------------------\n\n   2 |     COPY build-ca.pem /tmp/factory-ca.pem\n\n   3 | >>> RUN if [ -s /tmp/factory-ca.pem ]; then cp /tmp/factory-ca.pem /usr/local/share/ca-certificates/factory-ca.crt && update-ca-certificates; fi \\\n\n   4 | >>>     && apk upgrade --no-cache\n\n   5 |     COPY nginx.conf /etc/nginx/conf.d/default.conf\n\n--------------------\n\ntarget api-proxy: failed to solve: process \"/bin/sh -c if [ -s /tmp/factory-ca.pem ]; then cp /tmp/factory-ca.pem /usr/local/share/ca-certificates/factory-ca.crt && update-ca-certificates; fi     && apk upgrade --no-cache\" did not complete successfully: exit code: 99\n\nCONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
- }
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds": 177
+ },
+ "seed": 1,
+ "run": "1x89090",
+ "sequences": 40,
+ "length": 25,
+ "requests": 1000,
+ "passed_sequences": 40,
+ "divergences": []
 }
