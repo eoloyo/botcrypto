@@ -687,6 +687,31 @@ using anything; the queue now stops an agent after 30 minutes without activity. 
 month cannot pay for a build. GLM-5.4 joins Gemini 4 Argon (10% of the month in 14 requests) and Claude Haiku 5.5 on OpenCode
 (18% in 13 minutes) as models this plan cannot afford for a whole build.
 
+## Business rules as a proved model: Lean conformance run (13 December 2026)
+
+The core rules (roles, the two statuses, versioning, numbering, the D51 check order; decisions D3, D4, D5, D7, D8, D16,
+D17, D46, D51, D84) were written as a Lean 4 model. Lean's kernel checked the properties, for every state and every
+request: for example, a refused request changes nothing, and versions stay numbered 1..n after any sequence. The model
+was compiled into an oracle, and a tester drove each build and the oracle side by side with 40 random sequences of
+25 requests, comparing the HTTP code and the state read back after each request. Details in `lean-intent/README.md`
+and `lean-intent/results/SUMMARY.md`.
+
+| Result | Builds |
+|---|---|
+| 40/40 | dsflash2, glmflash1, haikucc1, hyflash1, mistralvibe1, qwenflash1, qwengate1, sonnetcc1 |
+| 39/40: a duplicate name in another letter case with invalid content gets 400, D51 says 409 | dsflash1, dsheld1, dssuite1, dsfixds1, dsfixhaiku1, dsfixqwen1 |
+| 14/40: reactivating an older version answers 409 but applies the change | minimaxnv1 |
+| 0/40: no D4 deprecation of the previous version, no duplicate-name check | mistral1 |
+| 0/40: versions cannot be read back | mistral2 |
+| Did not start | mimoflash1, nemotrondeep1 |
+
+The model needed no change, and no divergence was traced to it. The 39/40 bug survives in builds that score 667/668
+on run-14 and 293/293 on dssuite1, because neither suite combines the two failures in one request. The minimaxnv1 bug
+needs the "several ACTIVE versions" state that D4 allows. Writing the model also raised four questions for the spec
+owners about states the decisions allow (two ACTIVE versions after a reactivation; an ACTIVE vocabulary with no
+ACTIVE version; a new ACTIVE version inside a DEPRECATED vocabulary; an identical resubmission refused after
+deprecation).
+
 ## Conclusions
 
 0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a
