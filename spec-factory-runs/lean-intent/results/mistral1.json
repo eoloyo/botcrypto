@@ -1,8 +1,3310 @@
 {
  "build": "mistral1",
  "stack": {
-  "started": false,
-  "reason": "stack.sh up exit 0; API /health 200, token endpoint 200, GET /vocabularies 503 after 5 minutes",
-  "log_tail": " 19:09:00,815 WARN  [org.keycloak.protocol.oidc.endpoints.TokenEndpoint.full-scope-allowed] (executor-thread-4) Client 'vocabulary-tests' in the realm 'simpl' has 'Full scope allowed' switch enabled. This client switch is deprecated and will be removed in the future. Please update your client settings to disable the switch and configure needed roles, which this client application needs, to the client role scope\n2026-12-13 19:09:07,199 WARN  [org.keycloak.protocol.oidc.endpoints.TokenEndpoint.full-scope-allowed] (executor-thread-4) Client 'vocabulary-tests' in the realm 'simpl' has 'Full scope allowed' switch enabled. This client switch is deprecated and will be removed in the future. Please update your client settings to disable the switch and configure needed roles, which this client application needs, to the client role scope\n2026-12-13 19:09:07,249 WARN  [org.keycloak.protocol.oidc.endpoints.TokenEndpoint.full-scope-allowed] (executor-thread-4) Client 'vocabulary-tests' in the realm 'simpl' has 'Full scope allowed' switch enabled. This client switch is deprecated and will be removed in the future. Please update your client settings to disable the switch and configure needed roles, which this client application needs, to the client role scope\n2026-12-13 19:09:13,573 WARN  [org.keycloak.protocol.oidc.endpoints.TokenEndpoint.full-scope-allowed] (executor-thread-4) Client 'vocabulary-tests' in the realm 'simpl' has 'Full scope allowed' switch enabled. This client switch is deprecated and will be removed in the future. Please update your client settings to disable the switch and configure needed roles, which this client application needs, to the client role scope\n2026-12-13 19:09:13,636 WARN  [org.keycloak.protocol.oidc.endpoints.TokenEndpoint.full-scope-allowed] (executor-thread-4) Client 'vocabulary-tests' in the realm 'simpl' has 'Full scope allowed' switch enabled. This client switch is deprecated and will be removed in the future. Please update your client settings to disable the switch and configure needed roles, which this client application needs, to the client role scope\n2026-12-13 19:09:19,945 WARN  [org.keycloak.protocol.oidc.endpoints.TokenEndpoint.full-scope-allowed] (executor-thread-4) Client 'vocabulary-tests' in the realm 'simpl' has 'Full scope allowed' switch enabled. This client switch is deprecated and will be removed in the future. Please update your client settings to disable the switch and configure needed roles, which this client application needs, to the client role scope\n2026-12-13 19:09:20,001 WARN  [org.keycloak.protocol.oidc.endpoints.TokenEndpoint.full-scope-allowed] (executor-thread-4) Client 'vocabulary-tests' in the realm 'simpl' has 'Full scope allowed' switch enabled. This client switch is deprecated and will be removed in the future. Please update your client settings to disable the switch and configure needed roles, which this client application needs, to the client role scope\n--- logs /vm-factory-run14-netns-1\n"
- }
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds": 143
+ },
+ "seed": 1,
+ "run": "1x90810",
+ "sequences": 40,
+ "length": 25,
+ "requests": 274,
+ "passed_sequences": 0,
+ "divergences": [
+  {
+   "sequence": 0,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S0N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tread\tLi1x90810S0N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S0N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S0N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x90810S0N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S0N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S0N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x90810S0N1\t4\tDesc 4\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S0N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S0N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S0N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S0N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S0N1/versions/2\",\"name\":\"Li1x90810S0N1\",\"version\":2,\"description\":\"Desc 5\",\"changelog\":\"Change 5\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:12Z\",\"lastUpdateDate\":\""
+  },
+  {
+   "sequence": 1,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x90810S1N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S1N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S1N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S1N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S1N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x90810S1N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S1N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVocab\tLi1x90810S1N0\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S1N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S1N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S1N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S1N1/versions/2\",\"name\":\"Li1x90810S1N1\",\"version\":2,\"description\":\"Desc 4\",\"changelog\":\"Change 4\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:13Z\",\"lastUpdateDate\":\""
+  },
+  {
+   "sequence": 2,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S2N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S2N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S2N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S2N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S2N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S2N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S2N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S2N1/versions/2\",\"name\":\"Li1x90810S2N1\",\"version\":2,\"description\":\"Desc 3\",\"changelog\":\"Change 3\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:14Z\",\"lastUpdateDate\":\""
+  },
+  {
+   "sequence": 3,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x90810S3N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S3N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S3N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S3N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S3N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S3N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S3N0/versions/2\",\"name\":\"Li1x90810S3N0\",\"version\":2,\"description\":\"Desc 4\",\"changelog\":\"Change 4\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:14Z\",\"lastUpdateDate\":\""
+  },
+  {
+   "sequence": 4,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S4N1\t1\tDesc 1\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S4N0\t2\tDesc 2\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S4N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S4N0\t4\tDesc 4\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,1:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S4N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S4N0/versions/1\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S4N0/versions/1\",\"name\":\"Li1x90810S4N0\",\"version\":1,\"description\":\"Desc 4\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:14Z\",\"lastUpdat"
+  },
+  {
+   "sequence": 5,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S5N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tnewVersion\tLi1x90810S5N0\t1\tDesc 1\t1",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S5N1\t2\tDesc 2\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S5N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S5N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVocab\tLi1x90810S5N0\tDEPRECATED",
+     "expected": [
+      "401",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S5N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S5N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S5N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x90810S5N1\t5\tDesc 5\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S5N0\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A,3:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S5N0/versions/3\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S5N0/versions/3\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S5N0/versions/3\",\"name\":\"Li1x90810S5N0\",\"version\":3,\"description\":\"Desc 6\",\"changelog\":\"Change 6\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:15Z\",\"lastUpdateDate\":\""
+  },
+  {
+   "sequence": 6,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x90810S6N0\t1\tDesc 1\t0",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S6N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x90810S6N0\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S6N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S6N1\t4\tDesc 4\t0",
+     "expected": [
+      "400",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "400",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S6N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S6N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S6N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S6N0\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S6N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S6N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S6N0/versions/2\",\"name\":\"Li1x90810S6N0\",\"version\":2,\"description\":\"Desc 6\",\"changelog\":\"Change 6\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:16Z\",\"lastUpdateDate\":\""
+  },
+  {
+   "sequence": 7,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S7N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S7N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S7N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S7N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S7N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S7N1/versions/2\",\"name\":\"Li1x90810S7N1\",\"version\":2,\"description\":\"Desc 2\",\"changelog\":\"Change 2\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:16Z\",\"lastUpdateDate\":\""
+  },
+  {
+   "sequence": 8,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S8N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x90810S8N1\t1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S8N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x90810S8N0\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S8N1\tDEPRECATED",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S8N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S8N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S8N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S8N1/versions/2\",\"name\":\"Li1x90810S8N1\",\"version\":2,\"description\":\"Desc 3\",\"changelog\":\"Change 3\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:17Z\",\"lastUpdateDate\":\""
+  },
+  {
+   "sequence": 9,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x90810S9N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S9N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S9N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S9N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S9N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S9N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S9N0/versions/2\",\"name\":\"Li1x90810S9N0\",\"version\":2,\"description\":\"Desc 4\",\"changelog\":\"Change 4\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:17Z\",\"lastUpdateDate\":\""
+  },
+  {
+   "sequence": 10,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S10N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S10N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S10N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S10N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S10N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tnewVersion\tLi1x90810S10N0\t3\tDesc 3\t1",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x90810S10N0\t4\tDesc 4\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S10N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S10N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S10N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S10N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S10N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "anonymous\tnewVersion\tLi1x90810S10N0\t5\tDesc 5\t1",
+     "expected": [
+      "401",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S10N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S10N1\t6\tDesc 6\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S10N0\t2\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S10N0\t7\tDesc 7\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:D,3:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S10N0/versions/3\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S10N0/versions/3\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S10N0/versions/3\",\"name\":\"Li1x90810S10N0\",\"version\":3,\"description\":\"Desc 7\",\"changelog\":\"Change 7\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:19Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 11,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S11N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S11N1\t2\tDesc 2\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,1:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S11N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S11N1/versions/1\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S11N1/versions/1\",\"name\":\"Li1x90810S11N1\",\"version\":1,\"description\":\"Desc 2\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:19Z\",\"lastU"
+  },
+  {
+   "sequence": 12,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S12N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S12N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tread\tLi1x90810S12N0",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S12N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tcreate\tLi1x90810S12N1\t2\tDesc 2\t1",
+     "expected": [
+      "401",
+      "-"
+     ],
+     "got": [
+      "401",
+      "-"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x90810S12N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S12N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S12N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S12N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S12N0/versions/2\",\"name\":\"Li1x90810S12N0\",\"version\":2,\"description\":\"Desc 4\",\"changelog\":\"Change 4\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:20Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 13,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x90810S13N1\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x90810S13N1\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S13N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S13N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S13N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S13N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S13N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S13N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S13N1/versions/2\",\"name\":\"Li1x90810S13N1\",\"version\":2,\"description\":\"Desc 5\",\"changelog\":\"Change 5\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:20Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 14,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S14N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x90810S14N1\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S14N0\t1\t  Desc 1 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x90810S14N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "norole\tpatchVocab\tLi1x90810S14N0\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S14N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S14N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S14N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S14N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S14N1/versions/2\",\"name\":\"Li1x90810S14N1\",\"version\":2,\"description\":\"Desc 5\",\"changelog\":\"Change 5\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:20Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 15,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S15N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x90810S15N0\t1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S15N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S15N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S15N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S15N0/versions/2\",\"name\":\"Li1x90810S15N0\",\"version\":2,\"description\":\"Desc 2\",\"changelog\":\"Change 2\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:21Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 16,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x90810S16N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S16N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S16N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S16N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S16N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S16N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S16N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tread\tLi1x90810S16N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S16N1\t4\tDesc 4\t0",
+     "expected": [
+      "400",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "400",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S16N1",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S16N0\t3\tDesc 3\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S16N0\t3\t  Desc 3 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S16N1\t2\t  Desc 2 \t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x90810S16N0\t3\t  Desc 3 \t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S16N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S16N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S16N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S16N1/versions/2\",\"name\":\"Li1x90810S16N1\",\"version\":2,\"description\":\"Desc 5\",\"changelog\":\"Change 5\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:22Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 17,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S17N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S17N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S17N0\t2\t  Desc 2 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S17N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S17N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S17N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S17N1/versions/2\",\"name\":\"Li1x90810S17N1\",\"version\":2,\"description\":\"Desc 3\",\"changelog\":\"Change 3\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:22Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 18,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S18N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tcreate\tLi1x90810S18N0\t2\tDesc 2\t1",
+     "expected": [
+      "401",
+      "-"
+     ],
+     "got": [
+      "401",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S18N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S18N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x90810S18N1\t1\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S18N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S18N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S18N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S18N0\t4\tDesc 4\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,1:A,1:D,1:D"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S18N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S18N0/versions/1\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S18N0/versions/1\",\"name\":\"Li1x90810S18N0\",\"version\":1,\"description\":\"Desc 4\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:22Z\",\"lastU"
+  },
+  {
+   "sequence": 19,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x90810S19N1\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x90810S19N0\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S19N1\t3\tDesc 3\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S19N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S19N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S19N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S19N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tcreate\tLI1X90810S19N1\t6\tDesc 6\t1",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S19N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S19N0\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x90810S19N1\t1\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S19N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:D"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:D"
+     ]
+    },
+    {
+     "request": "anonymous\tcreate\tLI1X90810S19N0\t7\tDesc 7\t1",
+     "expected": [
+      "401",
+      "DEPRECATED|1:D"
+     ],
+     "got": [
+      "401",
+      "DEPRECATED|1:D"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x90810S19N0\t8\tDesc 8\t1",
+     "expected": [
+      "403",
+      "DEPRECATED|1:D"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:D"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x90810S19N0\t9\tDesc 9\t1",
+     "expected": [
+      "403",
+      "DEPRECATED|1:D"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X90810S19N1\t10\tDesc 10\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/LI1X90810S19N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/LI1X90810S19N1/versions/1\",\"latestVersionHref\":\"/v1/vocabularies/LI1X90810S19N1/versions/1\",\"name\":\"LI1X90810S19N1\",\"version\":1,\"description\":\"Desc 10\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:23Z\",\"last"
+  },
+  {
+   "sequence": 20,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x90810S20N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S20N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S20N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tpatchVersion\tLi1x90810S20N0\t2\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S20N0\t4\tDesc 4\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,1:A,1:A,1:A,1:A,1:A,1:A,1:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S20N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S20N0/versions/1\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S20N0/versions/1\",\"name\":\"Li1x90810S20N0\",\"version\":1,\"description\":\"Desc 4\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:24Z\",\"lastU"
+  },
+  {
+   "sequence": 21,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S21N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S21N1\t1\t  Desc 1 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x90810S21N0\t2\tDesc 2\t0",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x90810S21N0\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S21N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S21N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S21N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S21N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S21N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S21N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S21N0/versions/2\",\"name\":\"Li1x90810S21N0\",\"version\":2,\"description\":\"Desc 5\",\"changelog\":\"Change 5\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:24Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 22,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S22N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S22N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S22N1\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S22N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S22N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S22N1/versions/2\",\"name\":\"Li1x90810S22N1\",\"version\":2,\"description\":\"Desc 3\",\"changelog\":\"Change 3\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:24Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 23,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S23N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S23N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S23N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S23N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S23N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X90810S23N1\t3\tDesc 3\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/LI1X90810S23N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/LI1X90810S23N1/versions/1\",\"latestVersionHref\":\"/v1/vocabularies/LI1X90810S23N1/versions/1\",\"name\":\"LI1X90810S23N1\",\"version\":1,\"description\":\"Desc 3\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:25Z\",\"lastU"
+  },
+  {
+   "sequence": 24,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S24N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S24N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S24N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S24N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S24N0/versions/2\",\"name\":\"Li1x90810S24N0\",\"version\":2,\"description\":\"Desc 2\",\"changelog\":\"Change 2\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:25Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 25,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S25N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S25N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S25N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S25N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S25N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S25N0\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S25N1\t1\t  Desc 1 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S25N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S25N0\t2\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S25N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S25N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S25N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S25N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S25N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:D,3:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S25N0/versions/3\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S25N0/versions/3\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S25N0/versions/3\",\"name\":\"Li1x90810S25N0\",\"version\":3,\"description\":\"Desc 5\",\"changelog\":\"Change 5\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:26Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 26,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S26N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S26N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S26N1",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S26N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x90810S26N0\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S26N0",
+     "expected": [
+      "200",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S26N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S26N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X90810S26N1\t4\tDesc 4\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/LI1X90810S26N1/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/LI1X90810S26N1/versions/1\",\"latestVersionHref\":\"/v1/vocabularies/LI1X90810S26N1/versions/1\",\"name\":\"LI1X90810S26N1\",\"version\":1,\"description\":\"Desc 4\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:27Z\",\"lastU"
+  },
+  {
+   "sequence": 27,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S27N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x90810S27N0\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S27N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S27N0\t4\tDesc 4\t0",
+     "expected": [
+      "400",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "400",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S27N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S27N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S27N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S27N1/versions/2\",\"name\":\"Li1x90810S27N1\",\"version\":2,\"description\":\"Desc 5\",\"changelog\":\"Change 5\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:27Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 28,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S28N0\t1\tDesc 1\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S28N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x90810S28N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S28N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S28N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S28N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S28N0/versions/2\",\"name\":\"Li1x90810S28N0\",\"version\":2,\"description\":\"Desc 4\",\"changelog\":\"Change 4\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:27Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 29,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S29N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S29N0\t2\tDesc 2\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S29N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S29N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S29N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S29N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S29N1/versions/2\",\"name\":\"Li1x90810S29N1\",\"version\":2,\"description\":\"Desc 4\",\"changelog\":\"Change 4\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:27Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 30,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S30N1\t1\tDesc 1\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S30N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S30N1\t3\tDesc 3\t0",
+     "expected": [
+      "400",
+      "-"
+     ],
+     "got": [
+      "400",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S30N0\t4\tDesc 4\t0",
+     "expected": [
+      "400",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "400",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S30N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S30N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S30N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S30N0/versions/2\",\"name\":\"Li1x90810S30N0\",\"version\":2,\"description\":\"Desc 5\",\"changelog\":\"Change 5\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:28Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 31,
+   "kind": "code",
+   "trace": [
+    {
+     "request": "norole\tcreate\tLi1x90810S31N1\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x90810S31N1\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x90810S31N0\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S31N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S31N0\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tcreate\tLi1x90810S31N0\t6\tDesc 6\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLI1X90810S31N0\t7\tDesc 7\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/LI1X90810S31N0/versions/1\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/LI1X90810S31N0/versions/1\",\"latestVersionHref\":\"/v1/vocabularies/LI1X90810S31N0/versions/1\",\"name\":\"LI1X90810S31N0\",\"version\":1,\"description\":\"Desc 7\",\"changelog\":\"Initial version.\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:28Z\",\"lastU"
+  },
+  {
+   "sequence": 32,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S32N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S32N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S32N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S32N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S32N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S32N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S32N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S32N0/versions/2\",\"name\":\"Li1x90810S32N0\",\"version\":2,\"description\":\"Desc 3\",\"changelog\":\"Change 3\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:28Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 33,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S33N1\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S33N1\t2\tDesc 2\t0",
+     "expected": [
+      "400",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "400",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x90810S33N0\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S33N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S33N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S33N1/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S33N1/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S33N1/versions/2\",\"name\":\"Li1x90810S33N1\",\"version\":2,\"description\":\"Desc 5\",\"changelog\":\"Change 5\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:28Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 34,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S34N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S34N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S34N1\t2\tDesc 2\t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S34N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S34N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S34N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S34N0/versions/2\",\"name\":\"Li1x90810S34N0\",\"version\":2,\"description\":\"Desc 3\",\"changelog\":\"Change 3\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:29Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 35,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "viewer\tcreate\tLi1x90810S35N0\t1\tDesc 1\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S35N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S35N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S35N1\t2\t  Desc 2 \t1",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S35N0\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S35N1\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S35N1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S35N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A"
+     ]
+    },
+    {
+     "request": "norole\tpatchVersion\tLi1x90810S35N0\t1\tACTIVE",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S35N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S35N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S35N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S35N0/versions/2\",\"name\":\"Li1x90810S35N0\",\"version\":2,\"description\":\"Desc 4\",\"changelog\":\"Change 4\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:29Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 36,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S36N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S36N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tnewVersion\tLi1x90810S36N1\t3\tDesc 3\t1",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x90810S36N1\t1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S36N0\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S36N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S36N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S36N0/versions/2\",\"name\":\"Li1x90810S36N0\",\"version\":2,\"description\":\"Desc 4\",\"changelog\":\"Change 4\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:29Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 37,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S37N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "norole\tcreate\tLi1x90810S37N1\t2\tDesc 2\t1",
+     "expected": [
+      "403",
+      "-"
+     ],
+     "got": [
+      "403",
+      "-"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S37N0\t3\tDesc 3\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S37N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S37N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S37N0/versions/2\",\"name\":\"Li1x90810S37N0\",\"version\":2,\"description\":\"Desc 3\",\"changelog\":\"Change 3\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:29Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 38,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S38N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tcreate\tLi1x90810S38N1\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "viewer\tpatchVersion\tLi1x90810S38N0\t1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "anonymous\tcreate\tLI1X90810S38N0\t3\tDesc 3\t0",
+     "expected": [
+      "401",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S38N1\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "anonymous\tpatchVocab\tLi1x90810S38N1\tDEPRECATED",
+     "expected": [
+      "401",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "401",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S38N1\t4\tDesc 4\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S38N1\t1\tACTIVE",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A,2:A"
+     ]
+    },
+    {
+     "request": "norole\tpatchVocab\tLi1x90810S38N1\tDEPRECATED",
+     "expected": [
+      "403",
+      "ACTIVE|1:A,2:A"
+     ],
+     "got": [
+      "403",
+      "ACTIVE|1:A,2:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S38N1\t2\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVocab\tLi1x90810S38N1\tDEPRECATED",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A,2:D"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S38N1\t4\tDesc 4\t1",
+     "expected": [
+      "409",
+      "DEPRECATED|1:A,2:D"
+     ],
+     "got": [
+      "409",
+      "DEPRECATED|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S38N0\t1\tACTIVE",
+     "expected": [
+      "409",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "409",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tpatchVersion\tLi1x90810S38N0\t1\tDEPRECATED",
+     "expected": [
+      "200",
+      "ACTIVE|1:D"
+     ],
+     "got": [
+      "200",
+      "ACTIVE|1:D"
+     ]
+    },
+    {
+     "request": "norole\tnewVersion\tLi1x90810S38N1\t4\tDesc 4\t1",
+     "expected": [
+      "403",
+      "DEPRECATED|1:A,2:D"
+     ],
+     "got": [
+      "403",
+      "DEPRECATED|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tread\tLi1x90810S38N1",
+     "expected": [
+      "200",
+      "DEPRECATED|1:A,2:D"
+     ],
+     "got": [
+      "200",
+      "DEPRECATED|1:A,2:D"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S38N1\t5\tDesc 5\t1",
+     "expected": [
+      "201",
+      "DEPRECATED|1:D,2:D,3:A"
+     ],
+     "got": [
+      "201",
+      "DEPRECATED|1:A,2:D,3:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S38N1/versions/3\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S38N1/versions/3\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S38N1/versions/3\",\"name\":\"Li1x90810S38N1\",\"version\":3,\"description\":\"Desc 5\",\"changelog\":\"Change 5\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:30Z\",\"lastUpdateDat"
+  },
+  {
+   "sequence": 39,
+   "kind": "state",
+   "trace": [
+    {
+     "request": "admin\tcreate\tLi1x90810S39N0\t1\tDesc 1\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A"
+     ]
+    },
+    {
+     "request": "admin\tnewVersion\tLi1x90810S39N0\t2\tDesc 2\t1",
+     "expected": [
+      "201",
+      "ACTIVE|1:D,2:A"
+     ],
+     "got": [
+      "201",
+      "ACTIVE|1:A,2:A"
+     ]
+    }
+   ],
+   "body": "{\"href\":\"/v1/vocabularies/Li1x90810S39N0/versions/2\",\"contentHref\":\"https://authority.example/vocabulary-manager/content/Li1x90810S39N0/versions/2\",\"latestVersionHref\":\"/v1/vocabularies/Li1x90810S39N0/versions/2\",\"name\":\"Li1x90810S39N0\",\"version\":2,\"description\":\"Desc 2\",\"changelog\":\"Change 2\",\"status\":\"ACTIVE\",\"createdBy\":\"ga-admin@example.com\",\"creationDate\":\"2026-12-13T19:40:31Z\",\"lastUpdateDat"
+  }
+ ]
 }

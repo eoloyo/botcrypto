@@ -1,8 +1,15 @@
 {
  "build": "qwenflash1",
  "stack": {
-  "started": false,
-  "reason": "stack.sh up exit 1; API /health 000, token endpoint 000, GET /vocabularies not tried after 5 minutes",
-  "log_tail": "finition from Dockerfile\n#3 transferring dockerfile: 1.21kB done\n#3 DONE 0.0s\n\n#4 [fuseki internal] load build definition from Dockerfile\n#4 transferring dockerfile: 1.22kB done\n#4 DONE 0.0s\n\n#5 [api-proxy internal] load build definition from Dockerfile\n#5 transferring dockerfile: 706B done\n#5 DONE 0.0s\n\n#6 [fuseki internal] load metadata for docker.io/library/eclipse-temurin:21-jre@sha256:6685f53f44eb3e4878625c6995e05384066e9d400df2eb18fcc7888740492ec7\n#6 ...\n\n#7 [ui] resolve image config for docker-image://docker.io/docker/dockerfile:1.7\n#7 DONE 0.4s\n\n#8 [ui] docker-image://docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e\n#8 resolve docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e 0.0s done\n#8 CACHED\n\n#9 [backend internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320\n#9 DONE 0.5s\n\n#10 [api-proxy internal] load metadata for docker.io/library/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de\n#10 ERROR: unexpected status from HEAD request to https://registry-1.docker.io/v2/library/nginx/manifests/sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de: 429 Too Many Requests\n\n#6 [fuseki internal] load metadata for docker.io/library/eclipse-temurin:21-jre@sha256:6685f53f44eb3e4878625c6995e05384066e9d400df2eb18fcc7888740492ec7\n#6 CANCELED\n\n#11 [ui internal] load metadata for docker.io/library/nginx:1-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae\n#11 DONE 0.0s\n\n#12 [ui internal] load metadata for docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694\n#12 DONE 0.0s\n------\n > [api-proxy internal] load metadata for docker.io/library/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de:\n------\nDockerfile:5\n\n--------------------\n\n   3 |     # (SECURITY-SCAN.md); the derived build installs the egress CA (the sandbox proxies TLS,\n\n   4 |     # BUILD-LOG.md) and upgrades the Alpine packages to the fixed versions.\n\n   5 | >>> FROM nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de\n\n   6 |     COPY certs/egress-ca.pem /usr/local/share/ca-certificates/egress-ca.crt\n\n   7 |     RUN update-ca-certificates \\\n\n--------------------\n\ntarget api-proxy: failed to solve: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de: failed to resolve source metadata for docker.io/library/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de: unexpected status from HEAD request to https://registry-1.docker.io/v2/library/nginx/manifests/sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de: 429 Too Many Requests\n\nCONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
- }
+  "started": true,
+  "stack_up_exit": 0,
+  "seconds": 170
+ },
+ "seed": 1,
+ "run": "1x89599",
+ "sequences": 40,
+ "length": 25,
+ "requests": 1000,
+ "passed_sequences": 40,
+ "divergences": []
 }
