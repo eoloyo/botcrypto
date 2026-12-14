@@ -1,7 +1,8 @@
 # Lessons for the software factory
 
-Two questions came out of the builds:
+Three questions came out of the builds:
 - Why did the Claude Sonnet and Haiku builds not have the defects the others had?
+- What do the agents' transcripts show about how each model worked?
 - What can the factory take from the software processes of the automotive, space and medical industries?
 
 The answers point the same way: the factory should not trust what a code writer says about its own work, and should
@@ -41,7 +42,9 @@ The other builds:
 - **mistral1**'s duplicate check queries a fixed address that never matches. One test that creates the same name twice
   would have caught it.
 
-The decisive habit is proving a claim before making it. Writing better code line by line matters less.
+Proving a claim before making it separates the builds that work from those that don't (gpt-oss and mistral1 ran almost
+nothing). Among the working builds, the transcripts in section 2 show that the difference is how the decisions were read
+and turned into tests, not how many tests were run.
 
 ### Likely reasons (not all proven)
 
@@ -75,7 +78,69 @@ What Sonnet did by habit, the factory can require of every model:
 
 With that in place, a cheap model plus repair already matches Sonnet here.
 
-## 2. What to take from automotive, space and medical software
+## 2. Inside the agents: what the transcripts show
+
+Every build left its full Claude Code transcript, helper agents included. The scripts in `analysis/` measure six
+things in them (`deep.py`, `deep2.py`; `behaviour.py` for the overall counts). These are pattern matches on commands and
+outputs, so the numbers are approximate; the samples below were read by hand.
+
+| Build | Score /668 | Decision-file reads | Test runs | After a failing check: fix code / change test / no edit (%) | Helper agents (share of calls) | Context compactions | Stack runs (ok) | Claims "stack up" or "tests pass" |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet | 664 | **93** | 113 | 24 / 51 / 22 | 2 (22%) | 2 | 27 (26) | yes, backed |
+| Haiku | 651 | **66** | 71 | 47 / 24 / 18 | 6 (44%) | 2 | 25 (25) | yes, backed |
+| DeepSeek V4.1 Flash | 643 | 11 | 102 | 10 / 36 / 50 | 0 | 0 | 30 (29) | no |
+| Qwen3.8 Flash | 577 | 32 | 99 | 35 / 23 / 37 | 5 (42%) | 0 | 36 (28) | stack up |
+| MiMo V2.6 Flash | 609 | 18 | 73 | 10 / 20 / 64 | 0 | 0 | 18 (14) | no |
+| GLM-5.3 Flash | 540 | 25 | 123 | 29 / 29 / 40 | 2 (34%) | 0 | 34 (26) | tests pass |
+| MiniMax M3.1 Flash | 485 | 12 | 178 | 35 / 35 / 29 | 2 (23%) | 0 | 29 (29) | tests pass |
+| Hy4 Flash | 407 | 12 | 37 | 33 / 0 / 67 | 0 | 0 | 19 (10) | no |
+| DeepSeek V4 Pro | 393 | 17 | 29 | 100 / 0 / 0 (5 failures) | 0 | 0 | 15 (15) | tests pass |
+| Mistral Large 4 (high) | 340 | 15 | 144 | 39 / 13 / 45 | 0 | 0 | 47 (30) | no |
+| Mistral Large 4 (low) | 214 | 0 | 8 | (3 failures) | 0 | 0 | **0** | tests pass |
+| gpt-oss 120b | 0 | 2 | **0** | none seen | 0 | 0 | **0** | **stack up, never run** |
+
+**1. Which decisions were read.** Every model came across every decision ID at least once, so "did it see the decision"
+explains nothing. The difference is the reading pattern. Sonnet read the decision file 93 times and Haiku 66 times,
+mostly small targeted reads (grep for one decision, then read its paragraph) at the moment of implementing it. The
+others read it 10 to 32 times, in large dumps near the start. The total volume read is similar (Sonnet about 0.5 MB,
+Qwen 1 MB, DeepSeek Flash 0.27 MB). What the Claude models did was look the rule up again when they needed it.
+Per decision, the failing ones were not read less than the passing ones, in any build.
+
+**2. Checking at the end.** All working builds ran the stack and tests after their last code change, and their last
+check passed. Only the failures stand out: Mistral Large 4 (low) never ran the stack, and gpt-oss ran nothing at all.
+A final check is necessary but does not separate good builds from middling ones.
+
+**3. What happens after a failing test.** DeepSeek V4.1 Flash, MiMo and Hy4 made no edit in the next six steps after half
+to two-thirds of their failures: they reran, looked elsewhere, or moved on. In a sample read by hand, DeepSeek met
+"expected 201 but was 400" in one test and its next edit went to a different test file. Haiku fixed the code after
+nearly half its failures. Sonnet's high "change test" share is mostly not weakening tests: its samples are compile
+fixes in test code and throwaway probe tests (`tests/tmp.test.ts`) written to see what the code actually does.
+
+**4. Helper agents.** Haiku gave 44% of its work to helpers with narrow jobs ("Verify and fix the UI against
+decisions", "Write documentation and store shape tests"). Qwen and GLM used helpers about as much without the same
+result, so delegation alone is not the cause. Haiku's helpers were given checking jobs, not only building jobs.
+
+**5. Context compaction.** Only the Claude builds filled their context and were compacted, twice each. After each
+compaction both re-read the specification at once (7 to 11 spec reads in the next 40 steps). The others ran on larger
+contexts and never compacted, so this cannot be compared directly. It does show the recovery habit: after losing
+detail, go back to the source.
+
+**6. Claims and evidence.** The Claude builds claim a running stack and passing tests, and the transcripts back both
+(26 of 27 and 25 of 25 stack starts succeeded). gpt-oss 120b claims a running stack without ever having started it.
+Mistral Large 4 (low), MiniMax M3.1 Flash, GLM and DeepSeek V4 Pro claim passing tests; their own tests passed, but
+the judge suites did not. A model's own green tests show only that its tests agree with its code, not with the spec.
+
+### What this changes for the factory
+
+- Ask the code writer to look each decision up when it implements it, and to cite it in the test, not only the code.
+  Qwen, GLM and MiniMax cite as many decision IDs in their code as the Claude builds (137 to 170) and still fail more:
+  a citation proves nothing; a failing test when the rule is broken does.
+- After a failing test, require a code fix, a recorded reason, or an explicit "the test is wrong because decision D…".
+  Moving on silently was the commonest reaction in the weaker builds.
+- Give helper agents checking jobs: "verify the UI against the decisions" is the job that separated Haiku from Qwen.
+- Trust no claim of green tests. The judge's own suites and the oracle decide.
+
+## 3. What to take from automotive, space and medical software
 
 These industries assume both the developer and the developer's account of the work can be wrong. Their process makes
 someone other than the author prove the work is right. That is the situation of an AI code writer.
