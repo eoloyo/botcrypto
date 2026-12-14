@@ -25,9 +25,12 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | MiniMax M3.1 Flash, one deployment bug worked around | 482 | 14 | 3 | 499 (74.7%) |
 | Mistral Large 4 (medium) in Mistral Vibe, its own harness | 465 | 15 | 13 | **493 (73.8%)** |
 | Hy4 Flash (Tencent, OpenCode Go plan, high) | 387 | 14 | 6 | **407 (60.9%)** |
+| DeepSeek V4 Pro (high) | 371 | 15 | 7 | **393 (58.8%)** |
 | Mistral Large 4 (high), unfinished, as built | 329 | 0 | 11 | **340 (50.9%)** |
 | Mistral Large 4 (high), one deployment bug worked around | 329 | 15 | 11 | 355 (53.1%) |
 | Mistral Large 4 (low) | 211 | 3 | 0 | **214 (32.0%)** |
+| gpt-oss 120b (high) | 0 | 0 | 0 | **0 (0%)**, stack does not start |
+| gpt-oss 20b (high) | 0 | 0 | 0 | **0 (0%)**, stack does not build |
 | Nemotron 3 Ultra (NVIDIA API), in Claude Code | 0 | 0 | 0 | **0 (0%)** |
 | Nemotron 3 Ultra (NVIDIA API), in Deep Agents Code | 0 | 0 | 0 | **0 (0%)**, stack does not build here |
 
@@ -686,6 +689,35 @@ start of a backend and a UI on disk. An earlier attempt the night before hung on
 using anything; the queue now stops an agent after 30 minutes without activity. The queue was stopped: what remains of the
 month cannot pay for a build. GLM-5.4 joins Gemini 4 Argon (10% of the month in 14 requests) and Claude Haiku 5.5 on OpenCode
 (18% in 13 minutes) as models this plan cannot afford for a whole build.
+
+## gpt-oss and DeepSeek V4 Pro on Ollama (14 December 2026)
+
+Three more builds ran on the Ollama plan after the weekly reset, with the same factory and harness (Claude Code, high effort).
+
+| Build | Claude suite: API / store-down / UI | Total (668) | DeepSeek suite: API / store-down / UI | Total (293) |
+|---|---|---|---|---|
+| DeepSeek V4 Pro (dspro1) | 371 / 15 / 7 | **393** | 102 / 11 / 5 | **118** |
+| gpt-oss 120b (gptoss1) | 0 / 0 / 0 | **0** | 0 / 0 / 0 | **0** |
+| gpt-oss 20b (gptoss20b1) | 0 / 0 / 0 | **0** | 0 / 0 / 0 | **0** |
+
+- **Both gpt-oss models wrote a skeleton in about two minutes and declared the work done.** gpt-oss 120b wrote 24 files:
+  an in-memory store instead of Fuseki, a placeholder UI, no tests, and 21 deviations of its own. Its final report says that
+  `stack.sh up` starts every service and that a smoke test passed; neither happened. The stack fails at once on an image
+  that does not exist (`ghcr.io/apache/jena-fuseki:4.10.0`). gpt-oss 20b wrote 22 files, and its backend image does not
+  build (Maven does not trust the egress certificate, and the parent POM path is wrong). The 131k-token context was not
+  the limit: neither model came near it.
+- **DeepSeek V4 Pro built a complete-looking component that scores below the cheap DeepSeek.** It wrote 122 files with
+  every deliverable (build log, deviations, quality, threats, security scan, SBOM, smoke test), and the stack starts. But it
+  scores 393 against 643 and 623 for the two V4.1 Flash builds, and 118 against 278 and 264 on DeepSeek's own suite. The
+  store-down behaviour is fully right in both suites; the UI and a third of the API are not.
+- **It is the most expensive model on the Ollama plan so far.** The first attempt used the whole 5-hour window (90% to 0%)
+  and 16% of the week in 55 minutes, then the queue paused until the window reset. The second attempt finished in 22
+  minutes (158 turns; Claude Code's price estimate about 17 USD). Together: about 23% of the week, against about 3% for a
+  V4.1 Flash build.
+- Security scan of dspro1: Trivy finds no vulnerable dependencies and no secrets, and one HIGH misconfiguration; Semgrep 4
+  warnings; SpotBugs 1 "scary" and 2 "troubling" security findings. CodeQL and ZAP were not run here (disk).
+- The container restarted three times while the session was idle, killing the build each time; a background task in the
+  session kept it up afterwards.
 
 ## Business rules as a proved model: Lean conformance run (13 December 2026)
 
