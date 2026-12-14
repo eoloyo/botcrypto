@@ -744,6 +744,11 @@ owners about states the decisions allow (two ACTIVE versions after a reactivatio
 ACTIVE version; a new ACTIVE version inside a DEPRECATED vocabulary; an identical resubmission refused after
 deprecation).
 
+## Lessons
+
+Why the Sonnet and Haiku builds avoided these defects, and which practices from automotive, space and medical software
+the factory could adopt: see `LESSONS.md`.
+
 ## Conclusions
 
 0. **Claude Sonnet 5.5 matched Claude's run 14 (664/668)** for about $18 at list price; on a Claude subscription it fills a

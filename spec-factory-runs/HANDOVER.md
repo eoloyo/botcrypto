@@ -91,6 +91,9 @@ Paths in the scripts are those of the build machine (`/root/bin`, `~/src/...`); 
 
 ---
 
+See also `LESSONS.md`: why the Sonnet and Haiku builds avoided the defects others had, and what the factory can take
+from automotive, space and medical software processes.
+
 ## Part 2. Playbook: from a requirement to deployed, working code and tests
 
 The principle (Barry's): **the specs, decisions and tests are the assets; the code is disposable and regenerated.**
