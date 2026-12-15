@@ -11,7 +11,7 @@
   5. judge with both suites (run-14 Claude suite, dssuite1 DeepSeek suite) and a final verification
 
 The writer never sees either judge suite. Usage: gate-run.py <run> [model] [effort]"""
-import json, os, subprocess, sys, time, signal, importlib.util
+import json, os, re, subprocess, sys, time, signal, importlib.util
 from pathlib import Path
 
 RUN = sys.argv[1]; MODEL = sys.argv[2] if len(sys.argv) > 2 else "qwen3.8-flash"; EFFORT = sys.argv[3] if len(sys.argv) > 3 else "high"
@@ -80,7 +80,8 @@ def agent(prompt, label, resume=None):
     """One writer call, guarded by the allowance. Returns the parsed JSON answer (or None if stopped)."""
     settings = {"disableAllHooks": True, "permissions": {"deny": deny_rules()}}
     if HARNESS == "vibe":   # vibe-ollama isolates the run itself (private mount namespace)
-        cmd = [CMD, "-p", prompt, "--add-dir", str(R / "build"), "--model", MODEL, "--effort", EFFORT]
+        pf = R / "logs" / f"{label}.prompt.md"; pf.parent.mkdir(exist_ok=True); pf.write_text(prompt)   # not on the command line:
+        cmd = [CMD, "--prompt-file", str(pf), "--add-dir", str(R / "build"), "--model", MODEL, "--effort", EFFORT]   # an agent's pkill -f matched it
     else: cmd = [CMD, "-p", prompt, "--output-format", "json", "--permission-mode", "acceptEdits",
            "--tools", *TOOLS, "--allowedTools", *TOOLS, "--settings", json.dumps(settings),
            "--add-dir", str(R / "build"), "--model", MODEL, "--max-turns", "600"]
@@ -122,6 +123,12 @@ def session_of(label):
             try:
                 sid = json.loads(f.read_text()).get("session_id")
                 if sid: return sid
+            except Exception: pass
+        outs = sorted(Path.home().glob(f".cache/ollama-agent/vibe-runs/{R.name}-*/vibe-output.json"), key=lambda f: f.stat().st_mtime)
+        for f in reversed(outs):   # no export.json (the agent was killed): the session id of its first message
+            try:
+                m = re.search(r'"sessionId": "([^"]+)"', f.read_text()[:4000])
+                if m: return m[1]
             except Exception: pass
         return None
     cfg = Path.home() / ".cache/ollama-agent" / f"config-{MODEL}" / "projects"

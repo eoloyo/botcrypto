@@ -9,10 +9,13 @@ runs `vibe` headless and prints the JSON fields run.py reads (result, is_error, 
 - Isolation: Vibe's --auto-approve skips its own outside-workdir rule (and headless runs cannot approve anything
   else), so the agent runs in a private mount namespace where the other runs, the project folder, this run's tests/
   and report/, the other agents' transcripts and the orchestrating session's files are empty folders.
+  It also gets its own process namespace: its `pkill -f "stack.sh up"` cannot reach the harness (which happened on
+  15 December: the prompt was on this wrapper's command line, so the agent killed its own wrapper and the harness's
+  checks), and everything it started dies with it.
   The shell is unrestricted otherwise, as it was for Claude Code (docker, maven caches, /tmp).
 - Logs: Vibe's export.json (tokens, outcome) and session journal in ~/.cache/ollama-agent/vibe-runs/<run>-<time>/.
 """
-import json, os, shlex, socket, subprocess, sys, time
+import json, os, shlex, signal, socket, subprocess, sys, time
 from pathlib import Path
 
 HOME = Path("/root")
@@ -29,6 +32,7 @@ i = 0
 while i < len(args):
     a = args[i]
     if a == "-p": prompt = args[i + 1]; i += 2
+    elif a == "--prompt-file": prompt = Path(args[i + 1]).read_text(); i += 2   # keeps the prompt off the command line
     elif a == "--model": model = args[i + 1]; i += 2
     elif a == "--effort": effort = args[i + 1]; i += 2
     elif a == "--resume": resume = args[i + 1]; i += 2
@@ -74,7 +78,7 @@ if run_dir:   # keep only this run under RUNS: park it, cover RUNS, put it back
 mounts += [f"mount -t tmpfs none {shlex.quote(str(p))}" for p in hide if p.is_dir()]
 # The given acceptance suite is read-only for the agent (an oracle it cannot edit); only its reports/ stays writable.
 # The harness's own checks run outside this namespace and are not affected.
-if run_dir and (run_dir / "build/acceptance").is_dir():
+if run_dir and (run_dir / "build/acceptance").is_dir() and os.environ.get("VIBE_ACCEPTANCE_RO", "1") != "0":
     acc = run_dir / "build/acceptance"; q = shlex.quote(str(acc))
     if (acc / "reports").is_dir(): mounts += [f"mount --bind {q}/reports {q}/reports"]
     mounts += [f"mount --rbind {q} {q}", f"mount -o remount,bind,ro {q}"]
@@ -95,7 +99,13 @@ script = " && ".join(mounts + [f"cd {shlex.quote(str(cwd))}", "exec " + " ".join
 (out / "command.sh").write_text(script + "\n")
 t0 = time.time()
 with open(out / "vibe-output.json", "w") as so, open(out / "vibe-stderr.log", "w") as se:
-    rc = subprocess.run(["unshare", "-m", "--propagation", "private", "sh", "-c", script], env=env, stdout=so, stderr=se).returncode
+    def die_with_parent():   # unshare dies with this wrapper; --kill-child then ends the whole namespace
+        import ctypes; ctypes.CDLL("libc.so.6").prctl(1, signal.SIGKILL)   # PR_SET_PDEATHSIG
+    child = subprocess.Popen(["unshare", "-m", "-p", "--fork", "--kill-child", "--mount-proc", "--propagation", "private",
+                              "sh", "-c", script], env=env, stdout=so, stderr=se, preexec_fn=die_with_parent)
+    def stop(sig, frame): child.kill()   # unshare ignores SIGTERM while it waits; SIGKILL ends the namespace (--kill-child)
+    signal.signal(signal.SIGTERM, stop); signal.signal(signal.SIGHUP, stop)
+    rc = child.wait()
 
 exp = {}
 try: exp = json.loads((out / "export.json").read_text())

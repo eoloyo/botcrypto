@@ -121,12 +121,12 @@ to work/) that names the decision id (for example in the test name or a comment 
 "result" "pass" or "fail" from running it. Decisions without "tests" in "affects" may have "result": "n/a" with a note
 saying how the build follows them. Look each decision up in input/decisions when you implement it.
 
-acceptance/ is mounted read-only for you; reports go to acceptance/reports.
-{EDGE}Start-up: the harness starts the stack twice from scratch (`docker compose down -v`, generated .env removed, then
+{RO}{EDGE}Start-up: the harness starts the stack twice from scratch (`docker compose down -v`, generated .env removed, then
 `./stack.sh up`, then down and up again). Both must work on the first try.
 Keep tool output short (tail long logs, summarise reports with a small script), and do not re-read files you have
 already read unless they changed.
 """
+COMMON = COMMON.replace("{RO}", "acceptance/ is mounted read-only for you; reports go to acceptance/reports.\n" if os.environ.get("VIBE_ACCEPTANCE_RO", "1") != "0" else "")
 COMMON = COMMON.replace("{EDGE}", """Server-edge checks (backend and final stages): the harness sends six raw requests to the API port that the HTTP
 server or proxy answers before your application code runs: a query with bad percent-encoding, an encoded slash in the
 path, an unknown method, TRACE, a URL that is too long and a header that is too large. Each must get the status and the
@@ -375,10 +375,11 @@ def main():
             passed, report, res = gate(stage); ss.setdefault("gates", []).append(res); save(s)
             (R / "logs" / f"gate-{stage}-{len(ss['gates'])}.md").write_text(report)
             log(f"{stage}: gate {len(ss['gates'])}: {'PASSED' if passed else 'failed'} {json.dumps(res)}")
-            if stage == "backend": s = st(); s["api_after_backend"] = res.get("api"); save(s)
+            if stage == "backend": s["api_after_backend"] = res.get("api"); save(s)
             if passed or ss.get("rounds", 0) >= REPAIRS.get(stage, 1): break
-            ss["rounds"] = ss.get("rounds", 0) + 1; save(s)
+            ss["rounds"] = ss.get("rounds", 0) + 1; save(s)   # one state object throughout (a reload here lost the count)
             fix = G.HEADLESS + f"The harness checked stage '{stage}' of your build and these checks fail. Fix the build (not the acceptance suite), rerun the checks yourself, and end with a short report.\n\n" + report[-24000:]
+            if not ss.get("session"): ss["session"] = G.session_of(stage); save(s)
             out, stop = G.run_until_done(fix, f"{stage}-fix{ss['rounds']}", resume=ss.get("session"))
             s = st(); ss = s["stages"][stage]; ss["session"] = (out or {}).get("session_id") or ss.get("session"); save(s)
             if stop == "month": log(f"STOP: weekly allowance cap reached during {stage} repair"); s["stopped"] = "cap"; save(s); return judge_all()
