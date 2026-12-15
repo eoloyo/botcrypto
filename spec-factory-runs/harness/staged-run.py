@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""Staged build: the code writer works in small stages with a machine check after each, instead of one huge step 50.
+
+Stages (each a fresh Vibe session; a failing gate resumes that stage's session with the failures):
+  backend      the whole stack and API (UI only a placeholder), against the given acceptance suite (api, store-down)
+  ui-list, ui-create, ui-details, ui-status, ui-external, ui-a11y
+               one UI screen at a time: a checklist from the spec's UI decisions and that screen's acceptance feature
+  final        the whole acceptance suite, the full decision checklist, the deliverables of the brief
+Every gate also checks:
+  - start-up: the stack starts twice from scratch (volumes removed, generated .env removed), health, token, UI;
+  - decision checklist: work/DECISION-TESTS.json maps every testable decision of the stage to own tests (files in work/
+    that name the decision id) and a result.
+The acceptance suite is DeepSeek's dssuite1 (given to the model in build/acceptance/, fingerprinted, token cache fixed);
+Barry's run-14 suite stays held out and judges at the end.
+Restart-safe (staged-state.json). Usage: staged-run.py <run> [model] [effort]"""
+import json, os, re, shutil, subprocess, sys, time, importlib.util, hashlib
+from pathlib import Path
+RUN = sys.argv[1]; MODEL = sys.argv[2] if len(sys.argv) > 2 else "mistral-large-4"; EFFORT = sys.argv[3] if len(sys.argv) > 3 else "medium"
+os.environ["GATE_HARNESS"] = "vibe"
+spec = importlib.util.spec_from_file_location("g", "/root/bin/gate-run.py"); G = importlib.util.module_from_spec(spec)
+_argv = sys.argv; sys.argv = ["g", RUN, MODEL, EFFORT]; spec.loader.exec_module(G); sys.argv = _argv
+R, Q, RUNS = G.R, G.Q, G.RUNS; B = R / "build"; W = B / "work"; A = B / "acceptance"
+H = RUNS / "_held" / RUN; STATE = R / "staged-state.json"; G.LOG = RUNS / f"staged-{RUN}.log"; log = G.log
+SUITE = RUNS / "simpl-open-vocabulary-manager-dssuite1/tests/work"
+DEC = {d["id"]: d for d in json.loads((B / "input/decisions/decisions.json").read_text())}
+def st(): return json.loads(STATE.read_text()) if STATE.exists() else {}
+def save(s): STATE.write_text(json.dumps(s, indent=1))
+
+# ---------------------------------------------------------------- stages
+UI_ONLY = {k for k, d in DEC.items() if "ui" in d.get("affects", []) and not set(d.get("affects", [])) & {"api", "data"}}
+SCREENS = [
+    ("ui-list", "the vocabulary list (route / and /vocabularies) and the app shell",
+     ["D40", "E1", "D16", "D18", "D19", "D20", "D23", "D34", "D50", "D58", "D100", "D115", "D118", "D128", "D159", "D163", "D64", "D72", "D60", "D114", "D123", "D167"],
+     """- the app shell: sign-in by redirect to Keycloak's login page and the authorisation-code exchange (D40), never a
+  username/password form of your own; the header, menu ('Vocabularies', then 'External vocabularies', D210), banner and
+  page controls (D115); the role of the signed-in user decides what is shown (D16, D18);
+- the list columns exactly as D100 and D159, with the latest-version link (D64, D118);
+- the name filter and the date filters (D19, D20): the list refilters as the user types (no button press needed);
+- sorting by clicking a column header, with the sort marker, and a click on the active column reversing it (D23, D50, D128, D163);
+- paging and the empty state (D34);
+- a row action menu on every row, with exactly the actions the role allows (D18, D75)""",
+     [("ui_list.feature", None)]),
+    ("ui-create", "the create-vocabulary form and the new-version form's upload and validation",
+     ["D9", "D10", "D11", "D13", "D14", "D15", "D31", "D32", "D37", "D46", "D47", "D62", "D74", "D76", "D90", "D101", "D109", "D125", "D141", "D161", "D200", "D60", "D72"],
+     """- the form routes (D74), required fields (D141) and the field rules and exact messages (D37);
+- field errors shown under each field before submit (on leaving the field) and on submit (D62, D101), linked to their
+  field for screen readers (aria-describedby) and announced;
+- the file chooser: a visible 'Vocabulary file' control that accepts .ttl, the size limit (D15, D76) and the Turtle
+  syntax check in the browser before upload (D13, D200);
+- the validation report after upload: errors versus warnings, counts, its size limit, deprecated and missing
+  reference texts (D10, D11, D14, D47, D90, D109, D125);
+- the changelog field on creation (D32), the 409 message on a duplicate name (D161), one alert per event (D114)""",
+     [("ui_create.feature", None)]),
+    ("ui-details", "the details and history page, downloads, and the new-version form",
+     ["D5", "D29", "D33", "D35", "D36", "D64", "D113", "D118", "D180", "D208", "D3", "D60", "D72"],
+     """- the details and history page: metadata, the version list newest first, the status of each version (D35, D3, D5);
+- download of a version's content (D29);
+- the new-version form and where it goes after saving (D33, D113, D180);
+- deprecation notices: the warning shown for a deprecated version or one that references deprecated vocabularies (D36, D208);
+- the latest-version link (D64, D118)""",
+     [("ui_details.feature", None)]),
+    ("ui-status", "status changes and role-based behaviour",
+     ["D3", "D4", "D6", "D16", "D18", "D36", "D209", "D114", "D60", "D72"],
+     """- the status change action from the row action menu and the details page, with the confirmation dialog of D209 and
+  the success message (D114);
+- the allowed transitions only (D3, D4, D6);
+- role-based UI: a viewer does not see write actions; a user without a role gets the 'not authorised' message (D16, D18)""",
+     [("ui_status.feature", None)]),
+    ("ui-external", "the External vocabularies screen",
+     ["D210", "D22", "D41", "D30", "D37", "D56", "D13", "D18", "D209"],
+     """- the screen of D210 exactly: route /external-vocabularies, the menu item after 'Vocabularies', the columns, paging
+  in name order, the 'Register external vocabulary +' button for an admin, the form at /external-vocabularies/new,
+  'Remove' with its confirmation, 'Download' per row, the success messages; a viewer sees neither register nor remove""",
+     [("ui_list.feature", "external")]),
+    ("ui-a11y", "accessibility and keyboard use of every page",
+     ["D75", "D60", "D72", "D177", "D123"],
+     """- every page passes an axe check with no violations: labels and accessible names for every control and icon button,
+  landmarks, headings in order, contrast;
+- keyboard: every action reachable with Tab in a sensible order, menus and dialogs usable with Enter/Escape, focus
+  visible and returned after a dialog closes (D75)""",
+     [("ui_a11y.feature", None)]),
+]
+STAGES = ["backend"] + [s[0] for s in SCREENS] + ["final"]
+SCR = {s[0]: s for s in SCREENS}
+
+def stage_decisions(stage):
+    if stage == "backend": return [k for k, d in DEC.items() if k not in UI_ONLY]
+    if stage == "final": return list(DEC)
+    return [k for k in SCR[stage][2] if k in DEC]
+
+COMMON = """
+### How this build is run (this run's harness)
+
+You write the component in stages. After each stage the harness checks your build itself and sends you what fails;
+you then fix it in the same session. The stages are: 1. the stack and the whole API; 2. the UI, one screen at a time
+(list, create form, details and history, status changes, external vocabularies, accessibility); 3. a final check of
+everything. Do only the current stage, and do not break what earlier stages built.
+
+An independent acceptance suite, written by a separate test writer from the same specification, is in acceptance/
+(behave + requests + Playwright; see acceptance/README.md). Run it yourself:
+- the stack must be up: `cd work && ./stack.sh up` (and `./stack.sh store-down-up` for the store-down scenarios);
+- `./check.sh api`, `./check.sh store-down`, `./check.sh ui`, or one UI screen: `./check.sh screen ui_list.feature`
+  (from this folder; it prints the pass count and the failing scenarios with their first error).
+Rules: do not change anything in acceptance/. The specification wins: if a scenario contradicts input/decisions or the
+specs, follow the specification and list the scenario and the decision in BUILD-LOG.md. Treat a failing scenario as a
+missing or wrong feature to implement properly, not as a test to satisfy narrowly.
+
+Decision checklist (the harness refuses to finish a stage without it): keep work/DECISION-TESTS.json, a JSON list with
+one entry per decision of input/decisions/decisions.json, written as you implement:
+  {"id": "D4", "tests": ["backend/src/test/java/.../VersionServiceTest.java", "ui/src/components/__tests__/List.spec.ts"],
+   "result": "pass", "note": "..."}
+Every decision whose "affects" includes "tests" needs at least one of your own test files in "tests" (a path relative
+to work/) that names the decision id (for example in the test name or a comment next to the test that checks it), and
+"result" "pass" or "fail" from running it. Decisions without "tests" in "affects" may have "result": "n/a" with a note
+saying how the build follows them. Look each decision up in input/decisions when you implement it.
+
+Start-up: the harness starts the stack twice from scratch (`docker compose down -v`, generated .env removed, then
+`./stack.sh up`, then down and up again). Both must work on the first try.
+Keep tool output short (tail long logs, summarise reports with a small script), and do not re-read files you have
+already read unless they changed.
+"""
+
+def prompt_backend():
+    text = (G.PIPE / "50-code-writer.md").read_text()
+    i = text.index("## Brief for a fresh agent"); brief = text[i:].split("\n---\n")[1].strip().replace("{RUN}", str(R))
+    return G.HEADLESS + brief + "\n" + COMMON + """
+### This stage: 1, the stack and the whole API
+
+Build everything the brief asks for except the UI screens: the store, Keycloak, the backend with every operation in
+scope and the request rules of the decisions, the proxies, `stack.sh` (up, store-down-up, store-down-down, images),
+smoke.sh, your own backend tests (mvn verify with JaCoCo). For the UI, create the Vue project skeleton (E6, D167) served
+by nginx on the UI port with the route to the API, and a page that signs in through Keycloak (D40); the screens come
+in the next stages. Make `./check.sh api` and `./check.sh store-down` pass. Fill DECISION-TESTS.json for every decision
+that is not about the UI only. Write BUILD-LOG.md as you go. End with a short report: what works, the acceptance pass
+counts, and what is left."""
+
+def prompt_screen(stage):
+    _, what, ids, items, feats = SCR[stage]
+    checks = ", ".join(f"`./check.sh screen {f}" + (f" {n}" if n else "") + "`" for f, n in feats)
+    return G.HEADLESS + "The current directory holds your build of the vocabulary-manager component (work/), written from the specification in input/, and its build log (work/BUILD-LOG.md). " + COMMON + f"""
+### This stage: the UI screen for {what}
+
+Implement this screen completely, as the decisions say. Read each of these decisions in input/decisions before you
+implement it: {', '.join(ids)}. The checklist for this screen:
+{items}
+
+Check it with {checks} (the stack up), add your own UI tests for it (vitest component tests, run in the UI build),
+and add or update the entries of these decisions in work/DECISION-TESTS.json. Do not break the API or the screens of
+earlier stages: run `./check.sh api` once at the end. Add a short section on this screen to BUILD-LOG.md. End with a
+short report: the screen's pass count and anything left failing with the reason."""
+
+def prompt_final():
+    return G.HEADLESS + "The current directory holds your build of the vocabulary-manager component (work/), written from the specification in input/. " + COMMON + """
+### This stage: the final check
+
+All stages are done. Run the whole acceptance suite (`./check.sh api`, `./check.sh store-down`, `./check.sh ui`), fix
+what fails, and complete what the brief's finish line asks for: smoke.sh, mvn verify with JaCoCo, the Trivy scan and
+SECURITY-SCAN.md, TRACEABILITY.md, REUSE.md, QUALITY.md, DEVIATIONS.md, BUILD-LOG.md. Complete DECISION-TESTS.json for
+every decision. Leave the stack running. End with the final report the brief asks for."""
+
+# ---------------------------------------------------------------- set-up
+CHECK_SH = r"""#!/usr/bin/env bash
+# ./check.sh api | store-down | ui | screen <feature file> [name filter]   (the stack must be up)
+cd "$(dirname "$0")/acceptance" || exit 2
+mode="${1:-api}"
+case "$mode" in
+  screen) f="$2"; rep="reports/screen-${f%.feature}.json"; rm -f "$rep"
+          args=(features/"$f" --tags=@ui -f json -o "$rep"); [ -n "${3:-}" ] && args+=(-n "$3")
+          .venv/bin/behave "${args[@]}" >/dev/null 2>&1; python3 ../summary.py "$rep";;
+  *) ./run.sh "$mode" >/dev/null 2>&1; python3 ../summary.py "reports/$mode.json";;
+esac
+"""
+SUMMARY_PY = r'''import json, sys
+p = sys.argv[1]
+try: data = json.load(open(p))
+except Exception as e: print(f"no report {p}: {e}"); sys.exit(0)
+ok = bad = 0; fails = []
+for f in data:
+    for el in f.get("elements", []):
+        if el.get("type") == "background": continue
+        steps = el.get("steps", []); failed = [s for s in steps if s.get("result", {}).get("status") not in ("passed",)]
+        if el.get("status") == "passed": ok += 1; continue
+        bad += 1; s = failed[0] if failed else {}
+        msg = s.get("result", {}).get("error_message") or s.get("result", {}).get("status") or el.get("status")
+        if isinstance(msg, list): msg = " ".join(msg)
+        fails.append(f"- {f['name']} / {el['name']}\n    step: {s.get('keyword','')}{s.get('name','')}\n    error: {str(msg).strip()[:400]}")
+print(f"{p}: {ok} passed, {bad} not passed")
+print("\n".join(fails[:60]))
+if len(fails) > 60: print(f"... and {len(fails) - 60} more")
+'''
+def fingerprint():
+    return subprocess.run(r"find features load run.sh -type f -exec sha256sum {} \; | sort -k2", shell=True, cwd=A, capture_output=True, text=True).stdout
+
+def setup():
+    s = st()
+    if s.get("setup"): return
+    if A.exists(): shutil.rmtree(A)
+    shutil.copytree(SUITE, A, ignore=shutil.ignore_patterns(".venv", "reports", "__pycache__", "COVERAGE.md"))
+    (A / "reports").mkdir()
+    ef = A / "features/environment.py"; t = ef.read_text(); old = '    context.tokens.pop("short", None)\n'
+    assert t.count(old) == 1   # the suite caches tokens for the whole run; tokens live 300 s (renew them every 240 s)
+    ef.write_text(t.replace(old, old + '    if time.time() - getattr(context, "tokens_at", 0) > 240:\n'
+                            '        context.tokens.clear(); context.tokens_at = time.time()\n'))
+    subprocess.run(f"python3 -m venv .venv && .venv/bin/pip install -q --upgrade pip && .venv/bin/pip install -q playwright==1.63.0 -r requirements.txt",
+                   shell=True, cwd=A, check=True, timeout=1200)
+    (B / "check.sh").write_text(CHECK_SH); (B / "check.sh").chmod(0o755); (B / "summary.py").write_text(SUMMARY_PY)
+    H.mkdir(parents=True, exist_ok=True); (H / "acceptance-suite.sha256").write_text(fingerprint())
+    s["setup"] = True; save(s); log("set-up done: acceptance suite in build/acceptance (fingerprinted), check.sh")
+
+# ---------------------------------------------------------------- checks
+ENV = {**os.environ, "PLAYWRIGHT_BROWSERS_PATH": "/opt/pw-browsers"}
+def sh(cmd, cwd, t=1800):
+    try: r = subprocess.run(cmd, shell=True, cwd=cwd, env=ENV, capture_output=True, text=True, timeout=t); return r.returncode, (r.stdout + r.stderr)[-1500:]
+    except subprocess.TimeoutExpired: return -9, "timeout"
+def http(url, token=None, data=None):
+    import urllib.request
+    try:
+        req = urllib.request.Request(url, data=data, headers={"Authorization": f"Bearer {token}"} if token else {})
+        h = urllib.request.build_opener(urllib.request.ProxyHandler({})); r = h.open(req, timeout=20); return r.status, r.read()
+    except Exception as e: return getattr(e, "code", -1), str(e).encode()
+def token():
+    import urllib.parse
+    c, b = http("http://localhost:8193/realms/simpl/protocol/openid-connect/token", data=urllib.parse.urlencode(
+        {"grant_type": "password", "client_id": "vocabulary-tests", "username": "ga-admin", "password": "Password1!"}).encode())
+    try: return json.loads(b)["access_token"]
+    except Exception: return None
+def probe():
+    t = token(); a = http("http://localhost:8196/v1/vocabularies", t)[0] if t else None
+    return {"token": bool(t), "api_list": a, "ui": http("http://localhost:4433/")[0]}
+def startup_check():
+    """Two starts from scratch. Returns (ok, evidence)."""
+    ev = []; ok = True
+    for n in (1, 2):
+        Q.stack_down()
+        if n == 1:
+            for f in W.glob(".env*"):
+                if f.is_file(): f.unlink()
+        rc, out = sh("bash stack.sh up", W)
+        time.sleep(5); p = probe()
+        good = rc == 0 and p["token"] and p["api_list"] == 200 and p["ui"] == 200
+        ev.append(f"start {n} from scratch: stack.sh up exit {rc}, token {p['token']}, GET /v1/vocabularies {p['api_list']}, UI {p['ui']}"
+                  + ("" if good else f"\n    output: {out[-700:]}"))
+        ok &= good
+    rc, out = sh("bash stack.sh store-down-up", W, 600); sd = http("http://localhost:8199/v1/vocabularies", token())[0]
+    ev.append(f"store-down backend: stack.sh store-down-up exit {rc}, GET on 8199 -> {sd}" + ("" if rc == 0 else f"\n    output: {out[-400:]}"))
+    ok &= rc == 0
+    return ok, ev
+def suite(mode, feat=None, name=None):
+    if mode == "screen":
+        rc, out = sh(f"bash check.sh screen {feat} {name or ''}", B, 2400); rep = A / f"reports/screen-{feat[:-8]}.json"
+    else:
+        rc, out = sh(f"bash check.sh {mode}", B, 3600); rep = A / f"reports/{mode}.json"
+    shutil.copy(rep, H / f"{STAGE}-{rep.name}") if rep.exists() else None
+    m = re.search(r"(\d+) passed, (\d+) not passed", out); p, f = (int(m[1]), int(m[2])) if m else (0, 0)
+    return p, f, out
+def checklist(stage):
+    """Missing or unsupported decision entries for the stage."""
+    p = W / "DECISION-TESTS.json"
+    try: entries = {e["id"]: e for e in json.loads(p.read_text()) if isinstance(e, dict) and "id" in e}
+    except Exception as e: return [f"work/DECISION-TESTS.json missing or not valid JSON ({e})"], 0
+    bad = []
+    for k in stage_decisions(stage):
+        d = DEC[k]
+        if d.get("status") == "withdrawn": continue
+        e = entries.get(k)
+        if not e: bad.append(f"{k}: no entry"); continue
+        if "tests" not in d.get("affects", []):
+            if not e.get("result"): bad.append(f"{k}: no result")
+            continue
+        refs = [t for t in e.get("tests") or [] if isinstance(t, str)]
+        good = []
+        for t in refs:
+            f = W / t.split("::")[0].split("#")[0]
+            try:
+                if f.is_file() and re.search(rf"\b{re.escape(k)}\b", f.read_text(errors="ignore")): good.append(t)
+            except Exception: pass
+        if not good: bad.append(f"{k}: no test file in work/ that names {k}" + (f" (listed: {', '.join(refs[:3])})" if refs else ""))
+        elif e.get("result") not in ("pass", "fail"): bad.append(f"{k}: result must be pass or fail")
+    return bad, len(stage_decisions(stage))
+
+def gate(stage):
+    """Run the stage's checks. Returns (passed, report text, numbers)."""
+    global STAGE; STAGE = stage
+    with Q.docker_lock():
+        ok_start, ev = startup_check()
+        res = {"startup": ok_start}; parts = ["Start-up check (two starts from scratch):"] + [f"- {e}" for e in ev]
+        if stage in ("backend", "final"):
+            modes = ["api", "store-down"] + (["ui"] if stage == "final" else [])
+            for m in modes:
+                p, f, out = suite(m); res[m] = (p, f); parts.append(f"\nAcceptance {m}:\n{out[-6000:]}")
+            api_ok = res["api"][1] <= max(3, int(0.03 * sum(res["api"]))) and res["store-down"][1] == 0
+            ui_ok = stage != "final" or res["ui"][1] <= 3
+        else:
+            fails = 0
+            for f, n in SCR[stage][4]:
+                p, fl, out = suite("screen", f, n); res[f + (f" ({n})" if n else "")] = (p, fl); fails += fl
+                parts.append(f"\nAcceptance screen {f}{' ' + n if n else ''}:\n{out[-6000:]}")
+            p, f, out = suite("api"); res["api"] = (p, f)
+            base = st().get("api_after_backend") or (p, f)
+            api_ok = p >= base[0] - 2; ui_ok = fails == 0
+            parts.append(f"\nAPI regression check: {p} passed (after the backend stage: {base[0]})" + ("" if api_ok else f"\n{out[-3000:]}"))
+        bad, n = checklist(stage); res["checklist_missing"] = len(bad); res["checklist_size"] = n
+        parts.append(f"\nDecision checklist for this stage ({n} decisions): " + ("complete" if not bad else f"{len(bad)} problems:\n" + "\n".join(f"- {b}" for b in bad[:80])))
+    passed = ok_start and api_ok and ui_ok and not bad
+    return passed, "\n".join(parts), res
+
+# ---------------------------------------------------------------- main
+REPAIRS = {"backend": 2, "final": 1}
+def main():
+    log(f"staged run {RUN}: model {MODEL}, effort {EFFORT}, usage {G.usage()}")
+    setup()
+    for stage in STAGES:
+        s = st(); ss = s.setdefault("stages", {}).setdefault(stage, {}); save(s)
+        if ss.get("done"): continue
+        G.MAX_AGENT_S = (4 if stage in ("backend", "final") else 2) * 3600
+        if not ss.get("agent_done"):
+            if ss.get("started"):
+                p = G.HEADLESS + f"Your session was interrupted (a machine restart or a harness restart); the stack may be down. Continue the current stage ({stage}) where you stopped and finish it as asked."
+                lab = f"{stage}-resume{ss.get('resumes', 0) + 1}"; ss["resumes"] = ss.get("resumes", 0) + 1; sid = ss.get("session")
+            else:
+                p = prompt_backend() if stage == "backend" else prompt_final() if stage == "final" else prompt_screen(stage)
+                lab, sid = stage, None
+            ss["started"] = True; save(s)
+            log(f"{stage}: agent ({lab})")
+            out, stop = G.run_until_done(p, lab, resume=sid)
+            s = st(); ss = s["stages"][stage]; ss["session"] = (out or {}).get("session_id") or G.session_of(lab) or sid
+            if stop == "month": log(f"STOP: weekly allowance cap reached during {stage}"); s["stopped"] = "cap"; save(s); return judge_all()
+            ss["agent_done"] = True; ss["rounds"] = 0; save(s)
+        while True:
+            s = st(); ss = s["stages"][stage]
+            passed, report, res = gate(stage); ss.setdefault("gates", []).append(res); save(s)
+            (R / "logs" / f"gate-{stage}-{len(ss['gates'])}.md").write_text(report)
+            log(f"{stage}: gate {len(ss['gates'])}: {'PASSED' if passed else 'failed'} {json.dumps(res)}")
+            if stage == "backend": s = st(); s["api_after_backend"] = res.get("api"); save(s)
+            if passed or ss.get("rounds", 0) >= REPAIRS.get(stage, 1): break
+            ss["rounds"] = ss.get("rounds", 0) + 1; save(s)
+            fix = G.HEADLESS + f"The harness checked stage '{stage}' of your build and these checks fail. Fix the build (not the acceptance suite), rerun the checks yourself, and end with a short report.\n\n" + report[-24000:]
+            out, stop = G.run_until_done(fix, f"{stage}-fix{ss['rounds']}", resume=ss.get("session"))
+            s = st(); ss = s["stages"][stage]; ss["session"] = (out or {}).get("session_id") or ss.get("session"); save(s)
+            if stop == "month": log(f"STOP: weekly allowance cap reached during {stage} repair"); s["stopped"] = "cap"; save(s); return judge_all()
+        s = st(); s["stages"][stage]["done"] = True; save(s); log(f"{stage}: done")
+    judge_all()
+
+def judge_all():
+    same = fingerprint() == (H / "acceptance-suite.sha256").read_text(); log(f"acceptance suite unchanged: {same}")
+    s = st()
+    if s.get("judged"): return
+    with Q.docker_lock():
+        Q.stack_down(); w = R / "tests/work"
+        if not (w / "run.sh").exists():
+            shutil.copytree(Q.JUDGE, w, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".venv", "reports"))
+            (w / ".venv").unlink(missing_ok=True); (w / ".venv").symlink_to(Q.JUDGE / ".venv")
+        log("judging with the held-out run-14 suite: stack up, API, store-down")
+        r = Q.factory("run", "vocabulary-manager", RUN, "--only", "stack,suite,store_down", timeout=7000)
+        if r.returncode: log(f"orchestrator steps returned {r.returncode}: {r.stdout[-500:]} {r.stderr[-500:]}")
+        log("UI suite"); subprocess.run(["bash", "run.sh", "ui"], cwd=w, env=ENV, capture_output=True, timeout=5400)
+        out = {k: Q.count(w / f"reports/{k}.json") for k in ("api", "store-down", "ui")}; out["suite_unchanged"] = same
+        (R / "judge-results.json").write_text(json.dumps(out, indent=1)); log(f"RESULT run-14 (held out): {json.dumps(out)}")
+        Q.stack_down()
+    subprocess.run(["python3", "/root/bin/rejudge.py", "dssuite1", RUN], cwd=RUNS, env={**ENV, "TOKEN_REFRESH": "1"}, stdout=open(G.LOG, "a"), stderr=subprocess.STDOUT)
+    s = st(); s["judged"] = True; save(s); log("done")
+
+STAGE = "setup"
+if __name__ == "__main__":
+    main()

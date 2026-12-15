@@ -1,0 +1,20 @@
+# Vibe through the local Ollama guard (127.0.0.1:11435 -> ollama.com; the agent proxy injects the key)
+active_model = "mistral-large-4"
+
+[[providers]]
+name = "ollama"
+api_base = "http://127.0.0.1:11435/v1"
+api_key_env_var = "OLLAMA_API_KEY"
+backend = "generic"
+
+[[models]]
+name = "mistral-large-4"
+provider = "ollama"
+alias = "mistral-large-4"
+temperature = 1.0
+input_price = 0.0
+output_price = 0.0
+thinking = "medium"
+thinking_levels = ["low", "medium", "high"]
+max_context_length = 262144
+auto_compact_threshold = 200000

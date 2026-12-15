@@ -61,6 +61,8 @@ code and tests, with the lessons that cost us time. Results and evidence are in 
 | `gate-run.py`, `verify-build.py` | The gated harness: the writer works, a verifier checks deployment, edge rules, API rules, UI, own tests and claims, and failing checks go back to the writer for a repair round. |
 | `acc-run.py` | Repair against a given acceptance suite: copies a suite into the build, the writer runs and fixes, the suite's fingerprint is checked afterwards, then both judges run. |
 | `rejudge.py` | Re-judges a run with the second (DeepSeek) suite. |
+| `staged-run.py` | Staged build: stack and API first, then one UI screen at a time, a gate after each (two clean starts, the given acceptance suite, a decision → test checklist), then the held-out judge. |
+| `vibe-config.toml` | Vibe's provider config (copy to `~/.cache/ollama-agent/vibe-home/config.toml`; Vibe from `uv tool install mistral-vibe`). |
 | `failure-list.py`, `dsfix-run.sh`, `dsheld-run.sh` | Repair from the judge's failure list, and the held-out repair. |
 | `sec-scan.py`, `spotbugs-scan.py`, `codeql-scan.py`, `dyn-scan.py`, `sec-rescan.py` | Security scans: Trivy + Semgrep; SpotBugs + FindSecBugs via Maven; CodeQL; Schemathesis + ZAP against the running stack; a rescan over all runs. |
 | `ollama-guard.py`, `disk-guard.sh`, `factory-supervisor.sh`, `suite-queue.py` | Allowance guard, disk guard, supervisor, queue for suite writing. |
