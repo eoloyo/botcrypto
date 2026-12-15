@@ -16,6 +16,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | DeepSeek V4.1 Flash, then repaired by Qwen3.8 Flash (OpenCode Go), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
 | DeepSeek V4.1 Flash, then repaired by DeepSeek V4.1 Flash itself (Ollama), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
 | DeepSeek V4.1 Flash (high effort) | 568 | 15 | 60 | **643 (96.3%)** |
+| DeepSeek V4.1 Flash (high) in the OpenCode CLI instead of Claude Code | 572 | 15 | 45 | **632 (94.6%)** |
 | MiMo V2.6 Flash (high) | 556 | 15 | 38 | **609 (91.2%)** |
 | Qwen3.8 Flash (OpenCode Go plan, high), as built | 576 | 0 | 1 | **577 (86.4%)** |
 | Qwen3.8 Flash, one deployment bug worked around | 576 | 15 | 1 | 592 (88.6%) |
@@ -718,6 +719,46 @@ Three more builds ran on the Ollama plan after the weekly reset, with the same f
   warnings; SpotBugs 1 "scary" and 2 "troubling" security findings. CodeQL and ZAP were not run here (disk).
 - The container restarted three times while the session was idle, killing the build each time; a background task in the
   session kept it up afterwards.
+
+## The same model in two harnesses: DeepSeek V4.1 Flash in OpenCode (14 December 2026)
+
+The factory's code writer step normally runs in Claude Code. This build (dsoc1) ran the same model, effort, prompt and
+factory in the OpenCode CLI instead (`opencode run`, version 1.19.5), billed to the Ollama plan through the same guard.
+A wrapper (`ocli-ollama`) stands in for `claude -p` and isolates the agent the same way as the Vibe run: it cannot see the
+judge suites, other builds or the factory's own sources. Only the harness differs from dsflash1 and dsflash2.
+
+| Same model (DeepSeek V4.1 Flash, high) | Claude suite: API / store-down / UI | Total (668) | DeepSeek suite: API / store-down / UI | Total (293) |
+|---|---|---|---|---|
+| Claude Code, first build (dsflash1) | 568 / 15 / 60 | **643** | 225 / 11 / 42 | **278** |
+| Claude Code, second build (dsflash2) | 573 / 15 / 35 | **623** | 232 / 11 / 21 | **264** |
+| OpenCode (dsoc1), as judged | 572 / 15 / 45 | **632** | 177 / 11 / 9 | **197** |
+| OpenCode (dsoc1), DeepSeek suite with tokens renewed (see below) | | | 209 / 11 / 13 | **233** |
+
+- **On the main suite the harness makes no measurable difference.** The two Claude Code builds already differ by 20
+  points; the OpenCode build falls between them.
+- **DeepSeek's suite has a defect that only a slow build triggers.** It fetches each login token once and reuses it for
+  the whole run, and every build sets a 300-second token lifespan. This build's API run took 6 minutes (168 s of scenario
+  time for dsflash1, 361 s here, mostly four scenarios that each waited 60 s), so later scenarios failed with "the bearer
+  token is invalid". No other build was affected. Re-run with the suite copy renewing its tokens every 4 minutes
+  (`TOKEN_REFRESH=1 rejudge.py`), the 401s are gone and the score is 233. The first score is kept above.
+- **The remaining gap is real defects in this build.** The 5 MB upload times out at the proxy after 60 s and its upload
+  slot is never released, so later uploads are refused with "too many uploads in progress" (most of the 23 API scenarios
+  that dsflash1 passes and this build fails). After the store-down tests, the UI tests still found the store reported as
+  unavailable. One error comes back as `application/problem+json` where `application/json` was expected. The main suite
+  runs on a fresh stack, so it hardly sees the first two.
+- **Same model, same habits.** From OpenCode's event stream (converted with `analysis/opencode2cc.py` so the same scripts
+  count it): 466 tool calls, nearly all shell commands; 17 reads of the decision file (dsflash1 11, dsflash2 10), in large
+  chunks near the start; 49 stack starts, 45 successful; no helper agents; no compaction. After a failing check it fixed
+  code in 25%, changed a test in 42% and made no edit in 33% (dsflash1: 10 / 36 / 50). Its final report claims what it
+  ran and lists what it left out (no load test, no accessibility run).
+- **OpenCode returned an error code at the end of the first attempt** although the model had finished normally (last step
+  "stop", no error event, empty stderr). The queue counted that as a failure and ran a second attempt, so the build took
+  about 80 minutes. It used about 2% of the Ollama week.
+- Security scan: Trivy finds no vulnerable dependencies and no secrets, and 3 HIGH misconfigurations; Semgrep 6 warnings
+  and 1 error; SpotBugs 1 "scary" and 3 "troubling" security findings.
+
+One build per harness is too few to call a winner. It does show that, for this model, the harness is not where the
+points go: the same weaknesses (timeouts and recovery after failure) appear in both.
 
 ## Business rules as a proved model: Lean conformance run (13 December 2026)
 

@@ -12,11 +12,20 @@ def sh(cmd, cwd, t, e=None):
     try: r = subprocess.run(cmd, cwd=cwd, env=e or env, capture_output=True, text=True, timeout=t); return r.returncode, (r.stdout + r.stderr)[-800:]
     except subprocess.TimeoutExpired: return -9, "timeout"
 for run in RUNS_:
-    R = q.rdir(run); out_file = R / f"judge-{SUITE}.json"
+    # TOKEN_REFRESH=1: the build's suite copy renews cached tokens every 240 s (the suite caches them for the
+    # whole run, so a build whose API run passes the realms' 300 s token lifespan fails with 401s)
+    TR = os.environ.get("TOKEN_REFRESH") == "1"
+    R = q.rdir(run); out_file = R / f"judge-{SUITE}{'-tokenrefresh' if TR else ''}.json"
     if out_file.exists(): log(f"{run}: already judged with {SUITE}"); continue
     w = R / f"tests-{SUITE}/work"; shutil.rmtree(w, ignore_errors=True)
     shutil.copytree(S, w, symlinks=True, ignore=shutil.ignore_patterns(".venv", "reports", "__pycache__"))
     (w / ".venv").symlink_to(S / ".venv")
+    if TR:
+        ef = w / "features/environment.py"; t = ef.read_text()
+        old = '    context.tokens.pop("short", None)\n'
+        assert t.count(old) == 1
+        ef.write_text(t.replace(old, old + '    if time.time() - getattr(context, "tokens_at", 0) > 240:\n'
+                                '        context.tokens.clear(); context.tokens_at = time.time()\n'))
     b = R / "build/work"; notes = {}
     with q.docker_lock():
         q.stack_down(); log(f"{run}: stack up")

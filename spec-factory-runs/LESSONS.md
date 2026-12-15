@@ -64,8 +64,10 @@ and turned into tests, not how many tests were run.
 - **One build each.** Two DeepSeek V4.1 Flash builds with the same settings differed by 20 points. One Sonnet run and one
   Haiku run do not show how steady they are.
 - **Not flawless.** Haiku scored 651 of 668 and Sonnet 664. The security scans were cleanest for these two, but not
-  empty. The one Haiku build on another harness (OpenCode) was stopped for budget before it compiled, so we have no
-  comparison of the same model in two harnesses.
+  empty. The one Haiku build on another harness (OpenCode) was stopped for budget before it compiled. The one
+  same-model comparison so far is DeepSeek V4.1 Flash in the OpenCode CLI against two Claude Code builds: 632 against 643
+  and 623, the same habits and the same kind of defects (see COMPARISON.md). For that model the harness is not where the
+  points go; whether Claude Code helps the Claude models more is still untested.
 - **Price.** DeepSeek V4.1 Flash got 643 for about 3% of an Ollama week. Repaired from its failure list, by any of three
   models, it reached 667, above Sonnet.
 
@@ -89,6 +91,7 @@ outputs, so the numbers are approximate; the samples below were read by hand.
 | Sonnet | 664 | **93** | 113 | 24 / 51 / 22 | 2 (22%) | 2 | 27 (26) | yes, backed |
 | Haiku | 651 | **66** | 71 | 47 / 24 / 18 | 6 (44%) | 2 | 25 (25) | yes, backed |
 | DeepSeek V4.1 Flash | 643 | 11 | 102 | 10 / 36 / 50 | 0 | 0 | 30 (29) | no |
+| DeepSeek V4.1 Flash in OpenCode | 632 | 17 | 68 | 25 / 42 / 33 | 0 | 0 | 49 (45) | stack up, backed |
 | Qwen3.8 Flash | 577 | 32 | 99 | 35 / 23 / 37 | 5 (42%) | 0 | 36 (28) | stack up |
 | MiMo V2.6 Flash | 609 | 18 | 73 | 10 / 20 / 64 | 0 | 0 | 18 (14) | no |
 | GLM-5.3 Flash | 540 | 25 | 123 | 29 / 29 / 40 | 2 (34%) | 0 | 34 (26) | tests pass |
