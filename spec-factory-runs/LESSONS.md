@@ -248,5 +248,14 @@ A linter here means a fast, deterministic check of the source, run by the gate a
 | No suppressions: `nosemgrep`, `@SuppressWarnings`, `eslint-disable`, skipped or deleted tests | grep in the gate; any suppression needs an entry in DEVIATIONS.md | Models silencing a check instead of fixing it (they changed tests after 36-42% of failing checks) |
 
 Linters do not prove behaviour, and the suites stay the judge. They are cheap, they run in seconds, and they turn a
-defect found once into one that cannot come back. Semgrep, hadolint and Trivy are not installed in the current
-container (the security scans ran in an earlier one); ESLint is.
+defect found once into one that cannot come back.
+
+Implemented on 15 December in the staged runner (`harness/staged-lint.py`, `harness/lint/semgrep-vm.yaml`), for the
+next build: the upload-slot rule (D92), the problem+json rule (D158), CSRF and open API paths as warnings, hadolint
+(root user, unpinned base image), the compose rules (backend health check on the liveness probe, D152; no privileged
+container or Docker socket) and the silenced-check search. Not yet: ArchUnit and ESLint `jsx-a11y`, which need the
+build's own project files. A first try on Mistral's build in progress found a real D152 error (its health check uses
+`/actuator/health`, which depends on the store) and one false positive (a helper that takes the slot for callers that
+release it in `finally`), which the rule now allows. The same day the runner gained a plan stage (work/PLAN.md with a
+Proof line for each of the 149 stage-1 decisions that need tests, checked before any code) and, on a failed start, the
+last log lines of the failing containers.

@@ -15,6 +15,12 @@ Every gate also checks:
     header too large), each with the status and problem+json body the decisions ask for. They turn the scenarios most
     earlier builds failed into a factory check. A few run-14 scenarios test the same answers, so builds run with these
     checks are not strictly comparable with earlier builds on those scenarios.
+  - lint (every stage; STAGED_LINT=0 turns it off): staged-lint.py, Semgrep rules from defects seen before (D92, D158),
+    hadolint, the compose file (D152), and no silenced checks or skipped tests unless DEVIATIONS.md justifies them;
+  - plan (STAGED_PLAN=0 turns it off): stage 0 writes work/PLAN.md (files, order, risks, and a Proof line per stage-1
+    decision that needs tests) before any code; backend and final check it is still complete;
+  - diagnostics (STAGED_DIAGNOSTICS=0): a failed start adds the failing containers' last log lines and health output.
+Features are decided at a run's first launch and kept in staged-state.json; a run set up before them has none.
 The agent sees acceptance/ read-only (vibe-ollama mounts it so; only acceptance/reports is writable).
 The acceptance suite is DeepSeek's dssuite1 (given to the model in build/acceptance/, fingerprinted, token cache fixed);
 Barry's run-14 suite stays held out and judges at the end.
@@ -29,9 +35,21 @@ R, Q, RUNS = G.R, G.Q, G.RUNS; B = R / "build"; W = B / "work"; A = B / "accepta
 H = RUNS / "_held" / RUN; STATE = R / "staged-state.json"; G.LOG = RUNS / f"staged-{RUN}.log"; log = G.log
 SUITE = RUNS / "simpl-open-vocabulary-manager-dssuite1/tests/work"
 DEC = {d["id"]: d for d in json.loads((B / "input/decisions/decisions.json").read_text())}
-EDGE_PROBES = os.environ.get("STAGED_EDGE_PROBES", "1") != "0"
 def st(): return json.loads(STATE.read_text()) if STATE.exists() else {}
 def save(s): STATE.write_text(json.dumps(s, indent=1))
+def _features():
+    """Which checks this run uses, decided at its first launch and kept in its state, so a restart keeps its rules.
+    A run set up before features existed (mistralstaged1) has none of them."""
+    s = st()
+    if "features" not in s:
+        on = lambda k: os.environ.get(k, "1") != "0"
+        s["features"] = {"acceptance_ro": on("VIBE_ACCEPTANCE_RO"), "edge_probes": on("STAGED_EDGE_PROBES"), "lint": on("STAGED_LINT"),
+                         "plan": on("STAGED_PLAN"), "diagnostics": on("STAGED_DIAGNOSTICS")}
+        if s.get("setup"): s["features"] = {k: False for k in s["features"]}
+        save(s)
+    return s["features"]
+F = _features()
+EDGE_PROBES = F["edge_probes"]; os.environ["VIBE_ACCEPTANCE_RO"] = "1" if F["acceptance_ro"] else "0"   # read by vibe-ollama
 
 # ---------------------------------------------------------------- stages
 UI_ONLY = {k for k, d in DEC.items() if "ui" in d.get("affects", []) and not set(d.get("affects", [])) & {"api", "data"}}
@@ -87,11 +105,11 @@ SCREENS = [
   visible and returned after a dialog closes (D75)""",
      [("ui_a11y.feature", None)]),
 ]
-STAGES = ["backend"] + [s[0] for s in SCREENS] + ["final"]
+STAGES = (["plan"] if F["plan"] else []) + ["backend"] + [s[0] for s in SCREENS] + ["final"]
 SCR = {s[0]: s for s in SCREENS}
 
 def stage_decisions(stage):
-    if stage == "backend": return [k for k, d in DEC.items() if k not in UI_ONLY]
+    if stage in ("plan", "backend"): return [k for k, d in DEC.items() if k not in UI_ONLY]
     if stage == "final": return list(DEC)
     return [k for k in SCR[stage][2] if k in DEC]
 
@@ -121,22 +139,49 @@ to work/) that names the decision id (for example in the test name or a comment 
 "result" "pass" or "fail" from running it. Decisions without "tests" in "affects" may have "result": "n/a" with a note
 saying how the build follows them. Look each decision up in input/decisions when you implement it.
 
-{RO}{EDGE}Start-up: the harness starts the stack twice from scratch (`docker compose down -v`, generated .env removed, then
+{RO}{LINT}{PLAN}{EDGE}Start-up: the harness starts the stack twice from scratch (`docker compose down -v`, generated .env removed, then
 `./stack.sh up`, then down and up again). Both must work on the first try.
 Keep tool output short (tail long logs, summarise reports with a small script), and do not re-read files you have
 already read unless they changed.
 """
 COMMON = COMMON.replace("{RO}", "acceptance/ is mounted read-only for you; reports go to acceptance/reports.\n" if os.environ.get("VIBE_ACCEPTANCE_RO", "1") != "0" else "")
+COMMON = COMMON.replace("{LINT}", """Lint (every stage): `./check.sh lint` runs fast checks of your source. Each finding names the decision and the fix:
+an upload slot released in a finally block (D92), problem+json on every error path (D158), the backend health check
+on the liveness probe (D152), no root user or unpinned base image in a Dockerfile, no privileged container or Docker
+socket mount, and no silenced checks or skipped tests (nosemgrep, eslint-disable, @Disabled, it.skip, broad
+@SuppressWarnings) unless DEVIATIONS.md names the file and says why. Errors fail the stage.
+""" if F["lint"] else "")
+COMMON = COMMON.replace("{PLAN}", """Plan: work/PLAN.md is the plan for this build. When the work departs from it, update PLAN.md in the same change.
+""" if F["plan"] else "")
 COMMON = COMMON.replace("{EDGE}", """Server-edge checks (backend and final stages): the harness sends six raw requests to the API port that the HTTP
 server or proxy answers before your application code runs: a query with bad percent-encoding, an encoded slash in the
 path, an unknown method, TRACE, a URL that is too long and a header that is too large. Each must get the status and the
 problem+json body that decisions D67, D158, D166 and D178 ask for. Framework defaults do not do this; configure them.
 """ if EDGE_PROBES else "")
 
+PLAN_SECTIONS = ["## Files that change", "## Order of work", "## Risks", "## Proof"]
+def prompt_plan():
+    text = (G.PIPE / "50-code-writer.md").read_text()
+    i = text.index("## Brief for a fresh agent"); brief = text[i:].split("\n---\n")[1].strip().replace("{RUN}", str(R))
+    return G.HEADLESS + brief + "\n" + COMMON + f"""
+### This stage: 0, the plan (no code yet)
+Read input/ (the specs and input/decisions/decisions.json) and write work/PLAN.md, the plan for stage 1 (the stack and
+the whole API; the UI comes later, screen by screen). Write no code in this stage. PLAN.md has exactly these sections:
+{chr(10).join("- " + h for h in PLAN_SECTIONS)}
+"Files that change": every file you will create, one line each with its purpose. "Order of work": numbered steps, the
+stack first. "Risks": what is most likely to go wrong (server limits and error formats before the application runs,
+timeouts and recovery when the store goes down, concurrency limits) and how you will check it. "Proof": one line per
+decision of stage 1 whose "affects" includes "tests": the decision id, the test file that will prove it, and what that
+test checks, for example "D92: backend/src/test/java/.../UploadLimitTest.java: a fifth upload gets 503, and a failed
+upload frees its slot". The harness checks that every such decision is in Proof. The bar: a developer who never saw
+this conversation could build stage 1 from PLAN.md alone. End with a short report.
+"""
+
 def prompt_backend():
     text = (G.PIPE / "50-code-writer.md").read_text()
     i = text.index("## Brief for a fresh agent"); brief = text[i:].split("\n---\n")[1].strip().replace("{RUN}", str(R))
-    return G.HEADLESS + brief + "\n" + COMMON + """
+    plan = "work/PLAN.md is your plan for this stage (written in stage 0): follow it. " if F["plan"] else ""
+    return G.HEADLESS + brief + "\n" + COMMON + plan + """
 ### This stage: 1, the stack and the whole API
 
 Build everything the brief asks for except the UI screens: the store, Keycloak, the backend with every operation in
@@ -174,6 +219,7 @@ every decision. Leave the stack running. End with the final report the brief ask
 # ---------------------------------------------------------------- set-up
 CHECK_SH = r"""#!/usr/bin/env bash
 # ./check.sh api | store-down | ui | screen <feature file> [name filter]   (the stack must be up)
+if [ "${1:-}" = lint ]; then cd "$(dirname "$0")" && exec python3 lint.py work lint/semgrep-vm.yaml; fi
 cd "$(dirname "$0")/acceptance" || exit 2
 mode="${1:-api}"
 case "$mode" in
@@ -217,6 +263,9 @@ def setup():
     subprocess.run(f"python3 -m venv .venv && .venv/bin/pip install -q --upgrade pip && .venv/bin/pip install -q playwright==1.63.0 -r requirements.txt",
                    shell=True, cwd=A, check=True, timeout=1200)
     (B / "check.sh").write_text(CHECK_SH); (B / "check.sh").chmod(0o755); (B / "summary.py").write_text(SUMMARY_PY)
+    if F["lint"]:   # the agent's copy; the gate runs the harness's own copy
+        shutil.copy("/root/bin/staged-lint.py", B / "lint.py"); (B / "lint").mkdir(exist_ok=True)
+        shutil.copy("/root/bin/lint/semgrep-vm.yaml", B / "lint/semgrep-vm.yaml")
     H.mkdir(parents=True, exist_ok=True); (H / "acceptance-suite.sha256").write_text(fingerprint())
     s["setup"] = True; save(s); log("set-up done: acceptance suite in build/acceptance (fingerprinted), check.sh")
 
@@ -240,6 +289,33 @@ def token():
 def probe():
     t = token(); a = http("http://localhost:8196/v1/vocabularies", t)[0] if t else None
     return {"token": bool(t), "api_list": a, "ui": http("http://localhost:4433/")[0]}
+def container_logs():
+    """The end of the log of every container that is not running and healthy: the cause, not just the symptom."""
+    r = subprocess.run(["docker", "ps", "-a", "--filter", "label=com.docker.compose.project=vm-factory-run14", "--format", "{{.Names}}\t{{.Status}}"],
+                       capture_output=True, text=True); out = ""
+    for line in r.stdout.splitlines():
+        name, status = (line.split("\t") + [""])[:2]
+        if "healthy" in status and "unhealthy" not in status: continue
+        if status.startswith("Up") and "health" not in status: continue
+        lg = subprocess.run(["docker", "logs", "--tail", "40", name], capture_output=True, text=True)
+        hc = subprocess.run(["docker", "inspect", "--format", "{{if .State.Health}}{{range .State.Health.Log}}{{.Output}}{{end}}{{end}}", name], capture_output=True, text=True)
+        out += f"\n    container {name} ({status}), last log lines:\n      " + "\n      ".join((lg.stdout + lg.stderr).strip().splitlines()[-40:])
+        if hc.stdout.strip(): out += f"\n    its health check said: {hc.stdout.strip()[-400:]}"
+    return out
+def lint():
+    """The harness's own copy of the lint check. Returns (errors, text)."""
+    rc, out = sh(f"python3 /root/bin/staged-lint.py {W} /root/bin/lint/semgrep-vm.yaml", B, 900)
+    m = re.search(r"lint: (\d+) errors", out); return (int(m[1]) if m else 1), out
+def plan_check():
+    """PLAN.md has the four sections, and its Proof section names every stage-1 decision that needs tests."""
+    p = W / "PLAN.md"
+    if not p.exists(): return ["work/PLAN.md is missing"]
+    t = p.read_text(errors="ignore"); bad = [f"section '{h}' is missing" for h in PLAN_SECTIONS if h not in t]
+    proof = t.split("## Proof", 1)[1] if "## Proof" in t else ""
+    need = [k for k in stage_decisions("plan") if "tests" in DEC[k].get("affects", []) and DEC[k].get("status") != "withdrawn"]
+    miss = [k for k in need if not re.search(rf"\b{re.escape(k)}\b", proof)]
+    if miss: bad.append(f"{len(miss)} of {len(need)} stage-1 decisions that need tests are not in Proof: {', '.join(miss[:60])}")
+    return bad
 def startup_check():
     """Two starts from scratch. Returns (ok, evidence)."""
     ev = []; ok = True
@@ -252,7 +328,7 @@ def startup_check():
         time.sleep(5); p = probe()
         good = rc == 0 and p["token"] and p["api_list"] == 200 and p["ui"] == 200
         ev.append(f"start {n} from scratch: stack.sh up exit {rc}, token {p['token']}, GET /v1/vocabularies {p['api_list']}, UI {p['ui']}"
-                  + ("" if good else f"\n    output: {out[-700:]}"))
+                  + ("" if good else f"\n    output: {out[-700:]}" + (container_logs() if F["diagnostics"] else "")))
         ok &= good
     rc, out = sh("bash stack.sh store-down-up", W, 600); sd = http("http://localhost:8199/v1/vocabularies", token())[0]
     ev.append(f"store-down backend: stack.sh store-down-up exit {rc}, GET on 8199 -> {sd}" + ("" if rc == 0 else f"\n    output: {out[-400:]}"))
@@ -321,6 +397,9 @@ def checklist(stage):
 def gate(stage):
     """Run the stage's checks. Returns (passed, report text, numbers)."""
     global STAGE; STAGE = stage
+    if stage == "plan":
+        bad = plan_check(); res = {"plan_problems": len(bad)}
+        return not bad, "Plan check (work/PLAN.md): " + ("complete" if not bad else "\n" + "\n".join(f"- {b}" for b in bad)), res
     with Q.docker_lock():
         ok_start, ev = startup_check()
         res = {"startup": ok_start}; parts = ["Start-up check (two starts from scratch):"] + [f"- {e}" for e in ev]
@@ -343,26 +422,33 @@ def gate(stage):
             base = st().get("api_after_backend") or (p, f)
             api_ok = p >= base[0] - 2; ui_ok = fails == 0
             parts.append(f"\nAPI regression check: {p} passed (after the backend stage: {base[0]})" + ("" if api_ok else f"\n{out[-3000:]}"))
+        lint_ok = True
+        if F["lint"]:
+            le, lout = lint(); res["lint_errors"] = le; lint_ok = le == 0
+            parts.append(f"\nLint (./check.sh lint):\n{lout[-6000:]}")
+        if F["plan"] and stage in ("backend", "final"):
+            pb = plan_check(); res["plan_problems"] = len(pb); lint_ok &= not pb
+            parts.append("\nPlan (work/PLAN.md, kept in step with the build): " + ("complete" if not pb else "\n" + "\n".join(f"- {b}" for b in pb)))
         bad, n = checklist(stage); res["checklist_missing"] = len(bad); res["checklist_size"] = n
         parts.append(f"\nDecision checklist for this stage ({n} decisions): " + ("complete" if not bad else f"{len(bad)} problems:\n" + "\n".join(f"- {b}" for b in bad[:80])))
-    passed = ok_start and api_ok and ui_ok and not bad
+    passed = ok_start and api_ok and ui_ok and lint_ok and not bad
     return passed, "\n".join(parts), res
 
 # ---------------------------------------------------------------- main
-REPAIRS = {"backend": 2, "final": 1}
+REPAIRS = {"plan": 1, "backend": 2, "final": 1}
 def main():
     log(f"staged run {RUN}: model {MODEL}, effort {EFFORT}, usage {G.usage()}")
     setup()
     for stage in STAGES:
         s = st(); ss = s.setdefault("stages", {}).setdefault(stage, {}); save(s)
         if ss.get("done"): continue
-        G.MAX_AGENT_S = (4 if stage in ("backend", "final") else 2) * 3600
+        G.MAX_AGENT_S = {"plan": 1, "backend": 4, "final": 4}.get(stage, 2) * 3600
         if not ss.get("agent_done"):
             if ss.get("started"):
                 p = G.HEADLESS + f"Your session was interrupted (a machine restart or a harness restart); the stack may be down. Continue the current stage ({stage}) where you stopped and finish it as asked."
                 lab = f"{stage}-resume{ss.get('resumes', 0) + 1}"; ss["resumes"] = ss.get("resumes", 0) + 1; sid = ss.get("session")
             else:
-                p = prompt_backend() if stage == "backend" else prompt_final() if stage == "final" else prompt_screen(stage)
+                p = {"plan": prompt_plan, "backend": prompt_backend, "final": prompt_final}.get(stage, lambda: prompt_screen(stage))()
                 lab, sid = stage, None
             ss["started"] = True; save(s)
             log(f"{stage}: agent ({lab})")
@@ -376,6 +462,7 @@ def main():
             (R / "logs" / f"gate-{stage}-{len(ss['gates'])}.md").write_text(report)
             log(f"{stage}: gate {len(ss['gates'])}: {'PASSED' if passed else 'failed'} {json.dumps(res)}")
             if stage == "backend": s["api_after_backend"] = res.get("api"); save(s)
+            if stage == "plan" and not passed and ss.get("rounds", 0) >= REPAIRS["plan"]: log("plan: incomplete after the repair; going on with it")
             if passed or ss.get("rounds", 0) >= REPAIRS.get(stage, 1): break
             ss["rounds"] = ss.get("rounds", 0) + 1; save(s)   # one state object throughout (a reload here lost the count)
             fix = G.HEADLESS + f"The harness checked stage '{stage}' of your build and these checks fail. Fix the build (not the acceptance suite), rerun the checks yourself, and end with a short report.\n\n" + report[-24000:]

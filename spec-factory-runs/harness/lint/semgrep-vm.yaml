@@ -1,0 +1,72 @@
+# Lint rules for the staged build (staged-lint.py). Each rule comes from a defect seen in earlier builds.
+# ERROR fails the gate; WARNING is reported only. Messages are written for the agent: decision, cause, fix.
+rules:
+  - id: vm-upload-slot-release
+    languages: [java]
+    severity: ERROR
+    message: >-
+      D92: an upload slot is taken here, but this method has no finally block that releases it. If the request
+      fails or times out (for example a 504 at the proxy), the slot stays taken and later uploads get 503 'Too many
+      uploads in progress'. Release it in a finally block (try { ... } finally { $S.release(); }) right after the
+      acquire succeeds.
+    patterns:
+      - pattern-either:
+          - pattern: $S.tryAcquire(...)
+          - pattern: $S.acquire(...)
+      - pattern-inside: |
+          $RET $M(...) { ... }
+      - pattern-not-inside: |
+          $RET $M(...) { ... try { ... } finally { ... $S.release(...); ... } ... }
+      - pattern-not-inside: |
+          $RET $M(...) { ... try { ... } finally { ... $S.release(); ... } ... }
+      - metavariable-regex:   # not a helper that only takes the slot (acquireSlot...): its callers must release it
+          metavariable: $M
+          regex: ^(?![A-Za-z_]*(?i:acquire|reserve|obtain|claim))
+  - id: vm-error-content-type
+    languages: [java]
+    severity: ERROR
+    message: >-
+      D158, D122: every error answer of the backend is application/problem+json. This error path writes
+      application/json. Use MediaType.APPLICATION_PROBLEM_JSON (or "application/problem+json").
+    patterns:
+      - pattern-either:
+          - pattern: MediaType.APPLICATION_JSON
+          - pattern: MediaType.APPLICATION_JSON_VALUE
+          - pattern: '"application/json"'
+          - pattern: '"application/json;charset=UTF-8"'
+      - pattern-either:
+          - pattern-inside: |
+              @ExceptionHandler(...)
+              $R $M(...) { ... }
+          - pattern-inside: |
+              @RestControllerAdvice
+              class $C { ... }
+          - pattern-inside: |
+              @ControllerAdvice
+              class $C { ... }
+          - pattern-inside: |
+              class $C implements AuthenticationEntryPoint { ... }
+          - pattern-inside: |
+              class $C implements AccessDeniedHandler { ... }
+          - pattern-inside: |
+              class $C implements ErrorController { ... }
+  - id: vm-csrf-disabled
+    languages: [java]
+    severity: WARNING
+    message: >-
+      CSRF protection is disabled. That is acceptable only if every API request is authenticated by a bearer token
+      and no cookie session exists; say so in DEVIATIONS.md.
+    pattern-either:
+      - pattern: $X.csrf().disable()
+      - pattern: $X.csrf($C -> $C.disable())
+      - pattern: $X.csrf(AbstractHttpConfigurer::disable)
+  - id: vm-permit-all-api
+    languages: [java]
+    severity: WARNING
+    message: >-
+      D16, D17: an API path is open without a token. Only the paths the decisions name may be public.
+    patterns:
+      - pattern: $X.requestMatchers($P, ...).permitAll()
+      - metavariable-regex:
+          metavariable: $P
+          regex: ^"/(v1/(\*\*|vocabularies|external)|\*\*)
