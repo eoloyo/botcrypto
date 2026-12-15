@@ -9,7 +9,13 @@ Stages (each a fresh Vibe session; a failing gate resumes that stage's session w
 Every gate also checks:
   - start-up: the stack starts twice from scratch (volumes removed, generated .env removed), health, token, UI;
   - decision checklist: work/DECISION-TESTS.json maps every testable decision of the stage to own tests (files in work/
-    that name the decision id) and a result.
+    that name the decision id) and a result;
+  - backend and final also: server-edge checks (STAGED_EDGE_PROBES=0 turns them off): six raw requests that the HTTP
+    server or proxy answers before the application runs (bad encoding, encoded slash, unknown method, TRACE, URL and
+    header too large), each with the status and problem+json body the decisions ask for. They turn the scenarios most
+    earlier builds failed into a factory check. A few run-14 scenarios test the same answers, so builds run with these
+    checks are not strictly comparable with earlier builds on those scenarios.
+The agent sees acceptance/ read-only (vibe-ollama mounts it so; only acceptance/reports is writable).
 The acceptance suite is DeepSeek's dssuite1 (given to the model in build/acceptance/, fingerprinted, token cache fixed);
 Barry's run-14 suite stays held out and judges at the end.
 Restart-safe (staged-state.json). Usage: staged-run.py <run> [model] [effort]"""
@@ -23,6 +29,7 @@ R, Q, RUNS = G.R, G.Q, G.RUNS; B = R / "build"; W = B / "work"; A = B / "accepta
 H = RUNS / "_held" / RUN; STATE = R / "staged-state.json"; G.LOG = RUNS / f"staged-{RUN}.log"; log = G.log
 SUITE = RUNS / "simpl-open-vocabulary-manager-dssuite1/tests/work"
 DEC = {d["id"]: d for d in json.loads((B / "input/decisions/decisions.json").read_text())}
+EDGE_PROBES = os.environ.get("STAGED_EDGE_PROBES", "1") != "0"
 def st(): return json.loads(STATE.read_text()) if STATE.exists() else {}
 def save(s): STATE.write_text(json.dumps(s, indent=1))
 
@@ -114,11 +121,17 @@ to work/) that names the decision id (for example in the test name or a comment 
 "result" "pass" or "fail" from running it. Decisions without "tests" in "affects" may have "result": "n/a" with a note
 saying how the build follows them. Look each decision up in input/decisions when you implement it.
 
-Start-up: the harness starts the stack twice from scratch (`docker compose down -v`, generated .env removed, then
+acceptance/ is mounted read-only for you; reports go to acceptance/reports.
+{EDGE}Start-up: the harness starts the stack twice from scratch (`docker compose down -v`, generated .env removed, then
 `./stack.sh up`, then down and up again). Both must work on the first try.
 Keep tool output short (tail long logs, summarise reports with a small script), and do not re-read files you have
 already read unless they changed.
 """
+COMMON = COMMON.replace("{EDGE}", """Server-edge checks (backend and final stages): the harness sends six raw requests to the API port that the HTTP
+server or proxy answers before your application code runs: a query with bad percent-encoding, an encoded slash in the
+path, an unknown method, TRACE, a URL that is too long and a header that is too large. Each must get the status and the
+problem+json body that decisions D67, D158, D166 and D178 ask for. Framework defaults do not do this; configure them.
+""" if EDGE_PROBES else "")
 
 def prompt_backend():
     text = (G.PIPE / "50-code-writer.md").read_text()
@@ -245,6 +258,33 @@ def startup_check():
     ev.append(f"store-down backend: stack.sh store-down-up exit {rc}, GET on 8199 -> {sd}" + ("" if rc == 0 else f"\n    output: {out[-400:]}"))
     ok &= rc == 0
     return ok, ev
+def raw(method, path, headers=None, port=8196):
+    """One raw request (the path is sent as written). Returns (status, content type, Allow header)."""
+    import http.client
+    try:
+        c = http.client.HTTPConnection("localhost", port, timeout=20); c.putrequest(method, path, skip_accept_encoding=True)
+        for k, v in (headers or {}).items(): c.putheader(k, v)
+        c.endheaders(); r = c.getresponse(); r.read()
+        return r.status, (r.getheader("Content-Type") or "").split(";")[0].strip(), r.getheader("Allow")
+    except Exception as e: return -1, type(e).__name__, None
+def edge_probes():
+    """Answers the HTTP server or proxy gives before the application runs. These failed in most earlier builds
+    (COMPARISON.md, 'The hardest scenarios'). Returns a list of (ok, line)."""
+    t = token(); auth = {"Authorization": f"Bearer {t}"} if t else {}; P = "application/problem+json"
+    cases = [  # (label, decisions, method, path, headers, expected status, needs Allow)
+        ("query with bad percent-encoding", "D158", "GET", "/v1/vocabularies?q=%zz", auth, 400, False),
+        ("encoded slash in the path, no token", "D67", "GET", "/v1/vocabularies/a%2Fb", {}, 400, False),
+        ("unknown method QUERY", "D67", "QUERY", "/v1/vocabularies", auth, 405, False),
+        ("TRACE on a declared path", "D166, D178", "TRACE", "/v1/vocabularies", auth, 405, True),
+        ("URL of 100 000 characters", "D158, D178", "GET", "/v1/vocabularies?q=" + "a" * 100000, auth, 414, False),
+        ("header of 100 000 bytes", "D158, D178", "GET", "/v1/vocabularies", {**auth, "X-Big": "a" * 100000}, 431, False)]
+    out = []
+    for label, dec, m, path, h, want, allow in cases:
+        s, ct, al = raw(m, path, h)
+        ok = s == want and ct == P and (al is not None or not allow)
+        out.append((ok, f"{label} ({dec}): expected {want} {P}{' with Allow' if allow else ''}; got {s} {ct or 'no content type'}"
+                         + (f", Allow {al}" if allow else "")))
+    return out
 def suite(mode, feat=None, name=None):
     if mode == "screen":
         rc, out = sh(f"bash check.sh screen {feat} {name or ''}", B, 2400); rep = A / f"reports/screen-{feat[:-8]}.json"
@@ -290,6 +330,10 @@ def gate(stage):
                 p, f, out = suite(m); res[m] = (p, f); parts.append(f"\nAcceptance {m}:\n{out[-6000:]}")
             api_ok = res["api"][1] <= max(3, int(0.03 * sum(res["api"]))) and res["store-down"][1] == 0
             ui_ok = stage != "final" or res["ui"][1] <= 3
+            if EDGE_PROBES:
+                ep = edge_probes(); res["edge_probes_failed"] = sum(not ok for ok, _ in ep); api_ok &= res["edge_probes_failed"] == 0
+                parts.append("\nServer-edge checks (answers given before the application runs; see decisions D67, D158, D166, D178):\n"
+                             + "\n".join(f"- {'ok' if ok else 'FAIL'}: {line}" for ok, line in ep))
         else:
             fails = 0
             for f, n in SCR[stage][4]:

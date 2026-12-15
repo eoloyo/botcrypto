@@ -72,6 +72,12 @@ if run_dir:   # keep only this run under RUNS: park it, cover RUNS, put it back
                f"mount -t tmpfs none {shlex.quote(str(RUNS))}", f"mkdir -p {shlex.quote(str(run_dir))}",
                f"mount --bind /run/vibe-keep {shlex.quote(str(run_dir))}"]
 mounts += [f"mount -t tmpfs none {shlex.quote(str(p))}" for p in hide if p.is_dir()]
+# The given acceptance suite is read-only for the agent (an oracle it cannot edit); only its reports/ stays writable.
+# The harness's own checks run outside this namespace and are not affected.
+if run_dir and (run_dir / "build/acceptance").is_dir():
+    acc = run_dir / "build/acceptance"; q = shlex.quote(str(acc))
+    if (acc / "reports").is_dir(): mounts += [f"mount --bind {q}/reports {q}/reports"]
+    mounts += [f"mount --rbind {q} {q}", f"mount -o remount,bind,ro {q}"]
 
 vibe = [str(VIBE), "--prompt-file", str(out / "prompt.md"), "--output", "json", "--auto-approve", "--trust", "--output-dir", str(out)]
 if not resume: vibe += ["--model", model, "--thinking", effort]   # Vibe: new sessions only; a resume keeps the session's own

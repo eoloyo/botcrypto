@@ -4,6 +4,7 @@ Three questions came out of the builds:
 - Why did the Claude Sonnet and Haiku builds not have the defects the others had?
 - What do the agents' transcripts show about how each model worked?
 - What can the factory take from the software processes of the automotive, space and medical industries?
+- How does this factory compare with "AI-native SDLC" practice as described for frontier teams?
 
 The answers point the same way: the factory should not trust what a code writer says about its own work, and should
 prove each critical rule independently.
@@ -184,3 +185,26 @@ people review the spec, the hazards and the release decision.
 
 Items 1, 2 and 4 can be tried on the Vocabulary Manager with what this repository already has: the judge suites,
 `security-rescan/`, and `lean-intent/` (the model, the oracle and the conformance tester).
+
+## 4. Compared with the "AI-native SDLC" (Eldan Abdrashim, 11 December 2026)
+
+The article ([eldan.ai/writing/ai-native-sdlc](https://eldan.ai/writing/ai-native-sdlc)) argues that code generation is
+no longer the slow part: planning, checking, review and release are. It gathers practice from talks by Anthropic,
+OpenAI, Uber, Robinhood, Cognition, AWS and others. It has no data of its own, and several of its figures (people catch
+about 14% of dangerous commands they approve; spend about 70% of tokens on verification) are given without a method.
+
+| Article's rule | In this factory |
+|---|---|
+| A test oracle the agent cannot edit (failing test first; a hook blocks edits to tests) | The run-14 suite is never shown to the code writer and judges every build. A suite given to the model is fingerprinted, and since 15 December also mounted read-only for Vibe agents (`vibe-ollama`), so a change is prevented, not only detected. |
+| Turn every repeated correction into a deterministic check, not another paragraph of instructions | The staged runner's decision → test checklist and two starts from scratch. Since 15 December also six server-edge probes (bad encoding, encoded slash, unknown method, TRACE, URL and header too large: the answers most builds got wrong, see COMPARISON.md "The hardest scenarios"). DeepSeek's suite checked only TRACE of these. |
+| "Green checks lie": tests pass on unmaintainable or unsafe code | Seen here: builds that pass most scenarios still leak an upload slot after a timeout, fail to recover after the store goes down, and carry Semgrep, SpotBugs and Trivy findings. The security scans and the Lean oracle are the checks beyond the suites. |
+| Fresh-context review: the authoring session never reviews its own work | Not yet. Step 70 ignores the model's own report, but no second model reviews the diff. A cheap reviewer (an Ollama model with a short REVIEW.md: bugs, security, the stage's decisions) after each stage would add it. |
+| Spend most of the effort on verification | Partly measurable: the transcript analysis counts stack starts, test runs and what follows a failing check (section 2). The share of tokens spent on checking against writing is not counted yet. |
+| Thin instructions; long instruction files hurt newer models | Untested here. The step-50 brief is long and the staged prompts add to it. A shorter brief with the same checks would be a fair experiment. |
+| Scorecards, not impressions | COMPARISON.md: the same two judge suites, security scans and transcript counts for every build. |
+| Regenerate rather than patch tangled work | Mixed evidence: repairing against a suite took Mistral from 499 to 567. But after a failing check, the DeepSeek builds changed a test in 36-42% of cases where they could have fixed the code (section 2), which is why the oracle has to be out of reach. |
+
+Not relevant to a single-build factory: merge queues, PR volume, review levels by risk for a team, and team roles.
+
+A caveat for the comparison: a few run-14 scenarios test the same answers as the server-edge probes. A build gated with
+the probes is not strictly comparable with earlier builds on those scenarios (about 7 of 668), and the report says so.
