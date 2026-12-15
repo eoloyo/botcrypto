@@ -5,6 +5,7 @@ Three questions came out of the builds:
 - What do the agents' transcripts show about how each model worked?
 - What can the factory take from the software processes of the automotive, space and medical industries?
 - How does this factory compare with "AI-native SDLC" practice as described for frontier teams?
+- What else do that article's written sources (Anthropic, OpenAI, AWS) suggest, and where do linters fit?
 
 The answers point the same way: the factory should not trust what a code writer says about its own work, and should
 prove each critical rule independently.
@@ -208,3 +209,44 @@ Not relevant to a single-build factory: merge queues, PR volume, review levels b
 
 A caveat for the comparison: a few run-14 scenarios test the same answers as the server-edge probes. A build gated with
 the probes is not strictly comparable with earlier builds on those scenarios (about 7 of 668), and the report says so.
+
+## 5. From the article's sources, and where linters fit
+
+The article cites nine sources. Five are conference videos and one is a post on X, which were not read. The three
+written ones were:
+- Anthropic, "The AI-native SDLC playbook" (Louis Claxton, August 2026). Its Test and Deploy sections were read only as
+  a summary, so details from them are approximate.
+- OpenAI, "Harness engineering: leveraging Codex in an agent-first world" (Ryan Lopopolo, February 2026). It reports no
+  defect or pass rates, and its "about a tenth of the time" is the team's own estimate.
+- AWS, "AI-Driven Development Life Cycle" (Raja SP, July 2025). A short announcement of the method.
+
+| Idea | Source | For this factory |
+|---|---|---|
+| Check messages written as instructions to the agent | OpenAI: custom lint errors "inject remediation instructions into agent context" | Gate reports say what failed, not how to fix it. A failing check should name the decision and the usual fix (for example the server setting behind a 431). The start-up check should add the last lines of the failing container's log. |
+| A plan before code, with a Proof section, kept in step with the code | Anthropic: plan.md lists the files that change, the order, the risks and the test that proves each item; a departure updates the plan in the same commit | A plan reviewed by the harness (or a second model) before the backend stage. DECISION-TESTS.json is already the Proof half. |
+| Contradictions raised before engineering | Anthropic: the spec writer must list where it "cannot satisfy contradicting policies"; AWS: the AI asks clarifying questions and builds only after people validate | A required list of contradictions and open questions at steps 10-30, answered before step 50. Here they surfaced late: suite against decisions, D178's withdrawn check, the Lean questions Q1-Q4. |
+| Evals for the factory itself | Anthropic: 20-50 real tasks with expected outcomes, re-run on every change to instructions, skills or hooks; a change that lowers the pass rate is reviewed; every incident becomes an eval | A small fixed set of decisions and scenarios to try a changed step-50 brief or runner in minutes instead of a six-hour build. |
+| A verifier in a fresh context; agents review each other until all reviewers agree | Anthropic, OpenAI | The fresh-context review in section 4. |
+| The agent can observe the running app | OpenAI: one bootable app per worktree, browser control, and its own logs, metrics and traces to query | One command that collects the backend's errors and slow requests. It targets the defects the suites miss: an upload slot never released, the store not recovering. |
+| Short instructions; a rule that must hold is a hook, not text | OpenAI: AGENTS.md about 100 lines, a table of contents into docs/; Anthropic: CLAUDE.md under a page, "a skill is a control, though an advisory one" | The read-only acceptance mount replaces a sentence of the prompt. The same applies to other "do not" sentences in the brief. |
+| Prefer small code that can be read in full over opaque dependencies | OpenAI rewrote a small concurrency library as its own fully tested helper | Supports the dependency allowlist (section 3). |
+| Not taken: weak merge gates | OpenAI re-runs flaky tests instead of blocking, and calls this safe only at very high throughput | The opposite of what these builds show. |
+
+### Linters
+
+A linter here means a fast, deterministic check of the source, run by the gate and available to the agent as
+`./check.sh lint`. Each rule comes from a defect seen in these builds, and its message names the decision and the fix.
+
+| Rule | Tool | Defect it would have caught |
+|---|---|---|
+| A semaphore or upload slot taken without a release in `finally` | Semgrep custom rule (Java) | dsoc1: the upload slot never freed after a 504 |
+| Error answers use `application/problem+json`, never `application/json` | Semgrep rule on exception handlers and error writers | dsoc1, and the server-edge answers in most builds |
+| No `csrf().disable()`, no `permitAll()` on API paths, no unbounded regular expressions | Semgrep (several already fire in the security scans, but only as reports) | CodeQL and Semgrep findings across builds |
+| Layer rules: controllers do not call the store directly; one place builds error answers | ArchUnit test in the backend | Duplicate error formats, logic spread over controllers |
+| Images pinned by digest and on the allowlist; containers not run as root; health checks present | A small compose check, hadolint for Dockerfiles, `trivy config` | Invented images and digests, Trivy HIGH misconfigurations |
+| Accessible names and keyboard order in the UI | ESLint with `jsx-a11y` (or the Vue equivalent), TypeScript strict | The accessibility stage's failures |
+| No suppressions: `nosemgrep`, `@SuppressWarnings`, `eslint-disable`, skipped or deleted tests | grep in the gate; any suppression needs an entry in DEVIATIONS.md | Models silencing a check instead of fixing it (they changed tests after 36-42% of failing checks) |
+
+Linters do not prove behaviour, and the suites stay the judge. They are cheap, they run in seconds, and they turn a
+defect found once into one that cannot come back. Semgrep, hadolint and Trivy are not installed in the current
+container (the security scans ran in an earlier one); ESLint is.
