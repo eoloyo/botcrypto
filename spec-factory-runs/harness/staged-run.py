@@ -404,9 +404,16 @@ def checklist(stage):
         elif e.get("result") not in ("pass", "fail"): bad.append(f"{k}: result must be pass or fail")
     return bad, len(stage_decisions(stage))
 
+def docker_up():
+    """Stop the run if Docker is down. On 16 December a container restart left dockerd stopped; the agent started its own
+    inside its sandbox (gone when the agent ends) and every gate failed for that reason, not because of the build."""
+    if subprocess.run(["docker", "info"], capture_output=True).returncode:
+        log("STOP: Docker is not running (start dockerd, then relaunch; the run resumes)"); sys.exit(3)
+
 def gate(stage):
     """Run the stage's checks. Returns (passed, report text, numbers)."""
     global STAGE; STAGE = stage
+    docker_up()
     if stage == "plan":
         bad = plan_check(); res = {"plan_problems": len(bad)}
         return not bad, "Plan check (work/PLAN.md): " + ("complete" if not bad else "\n" + "\n".join(f"- {b}" for b in bad)), res
@@ -448,6 +455,7 @@ def gate(stage):
 REPAIRS = {"plan": 1, "backend": 2, "final": 1}
 def main():
     log(f"staged run {RUN}: model {MODEL}, effort {EFFORT}, usage {G.usage()}")
+    docker_up()
     setup()
     for stage in STAGES:
         s = st(); ss = s.setdefault("stages", {}).setdefault(stage, {}); save(s)
