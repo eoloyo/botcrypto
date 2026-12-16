@@ -271,8 +271,8 @@ def setup():
 
 # ---------------------------------------------------------------- checks
 ENV = {**os.environ, "PLAYWRIGHT_BROWSERS_PATH": "/opt/pw-browsers"}
-def sh(cmd, cwd, t=1800):
-    try: r = subprocess.run(cmd, shell=True, cwd=cwd, env=ENV, capture_output=True, text=True, timeout=t); return r.returncode, (r.stdout + r.stderr)[-1500:]
+def sh(cmd, cwd, t=1800, keep=1500):
+    try: r = subprocess.run(cmd, shell=True, cwd=cwd, env=ENV, capture_output=True, text=True, timeout=t); return r.returncode, (r.stdout + r.stderr)[-keep:]
     except subprocess.TimeoutExpired: return -9, "timeout"
 def http(url, token=None, data=None):
     import urllib.request
@@ -304,7 +304,7 @@ def container_logs():
     return out
 def lint():
     """The harness's own copy of the lint check. Returns (errors, text)."""
-    rc, out = sh(f"python3 /root/bin/staged-lint.py {W} /root/bin/lint/semgrep-vm.yaml", B, 900)
+    rc, out = sh(f"python3 /root/bin/staged-lint.py {W} /root/bin/lint/semgrep-vm.yaml", B, 900, 60000)
     m = re.search(r"lint: (\d+) errors", out); return (int(m[1]) if m else 1), out
 def plan_check():
     """PLAN.md has the four sections, and its Proof section names every stage-1 decision that needs tests."""
@@ -363,11 +363,12 @@ def edge_probes():
     return out
 def suite(mode, feat=None, name=None):
     if mode == "screen":
-        rc, out = sh(f"bash check.sh screen {feat} {name or ''}", B, 2400); rep = A / f"reports/screen-{feat[:-8]}.json"
+        rc, out = sh(f"bash check.sh screen {feat} {name or ''}", B, 2400, 60000); rep = A / f"reports/screen-{feat[:-8]}.json"
     else:
-        rc, out = sh(f"bash check.sh {mode}", B, 3600); rep = A / f"reports/{mode}.json"
+        rc, out = sh(f"bash check.sh {mode}", B, 3600, 60000); rep = A / f"reports/{mode}.json"
     shutil.copy(rep, H / f"{STAGE}-{rep.name}") if rep.exists() else None
-    m = re.search(r"(\d+) passed, (\d+) not passed", out); p, f = (int(m[1]), int(m[2])) if m else (0, 0)
+    c = Q.count(rep) if rep.exists() else None   # from the report itself: the printed count line can be cut off
+    p, f = (c["passed"], c["failed"] + c["other"]) if c else (0, 10**6)   # no report: count as failing
     return p, f, out
 def checklist(stage):
     """Missing or unsupported decision entries for the stage."""
@@ -406,7 +407,7 @@ def gate(stage):
         if stage in ("backend", "final"):
             modes = ["api", "store-down"] + (["ui"] if stage == "final" else [])
             for m in modes:
-                p, f, out = suite(m); res[m] = (p, f); parts.append(f"\nAcceptance {m}:\n{out[-6000:]}")
+                p, f, out = suite(m); res[m] = (p, f); parts.append(f"\nAcceptance {m}:\n{out[:8000]}")
             api_ok = res["api"][1] <= max(3, int(0.03 * sum(res["api"]))) and res["store-down"][1] == 0
             ui_ok = stage != "final" or res["ui"][1] <= 3
             if EDGE_PROBES:
@@ -417,7 +418,7 @@ def gate(stage):
             fails = 0
             for f, n in SCR[stage][4]:
                 p, fl, out = suite("screen", f, n); res[f + (f" ({n})" if n else "")] = (p, fl); fails += fl
-                parts.append(f"\nAcceptance screen {f}{' ' + n if n else ''}:\n{out[-6000:]}")
+                parts.append(f"\nAcceptance screen {f}{' ' + n if n else ''}:\n{out[:8000]}")
             p, f, out = suite("api"); res["api"] = (p, f)
             base = st().get("api_after_backend") or (p, f)
             api_ok = p >= base[0] - 2; ui_ok = fails == 0
