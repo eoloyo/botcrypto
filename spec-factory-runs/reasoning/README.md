@@ -7,6 +7,6 @@ What the code-writer models thought, wrote and did, one JSON record per model an
   Deep Agents). Vibe itself does not keep the reasoning; Ollama streams it and the guard records it.
 - `claude-code/<model>/<session>.jsonl.gz`: models run in Claude Code's harness (thinking blocks, text, tool calls).
 
-Status (16 December 2026): the traces are saved hourly in the run container only; nothing is pushed here yet.
-Pushing them to this public repo awaits the owner's decision. Saved by `save-reasoning.py`. Redacted before saving: tokens (JWT, bearer),
+Saved by `harness/save-reasoning.py` and pushed hourly by `harness/reasoning-saver.sh` while a run is going
+(from 16 December 2026, with the owner's OK). Redacted before saving: tokens (JWT, bearer),
 e-mail addresses, private keys and secret-looking values. Read with `zcat` or `harness/trace-view.py`.
