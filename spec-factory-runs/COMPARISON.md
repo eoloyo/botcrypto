@@ -25,6 +25,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | MiniMax M3.1 Flash (NVIDIA API, high), as built | 482 | 0 | 3 | **485 (72.6%)** |
 | MiniMax M3.1 Flash, one deployment bug worked around | 482 | 14 | 3 | 499 (74.7%) |
 | Mistral Large 4 (medium) in Mistral Vibe, its own harness | 465 | 15 | 13 | **493 (73.8%)** |
+| Mistral Large 4 (medium) in Vibe, staged build with DeepSeek's suite given, stopped at the allowance cap after 2 of 5 screens (see below) | 435 | 12 | 47 | **494 (74.0%)** |
 | Hy4 Flash (Tencent, OpenCode Go plan, high) | 387 | 14 | 6 | **407 (60.9%)** |
 | DeepSeek V4 Pro (high) | 371 | 15 | 7 | **393 (58.8%)** |
 | Mistral Large 4 (high), unfinished, as built | 329 | 0 | 11 | **340 (50.9%)** |
@@ -142,6 +143,7 @@ suite expects more often than the other models do.
 | Mistral Large 4 (low) | about 4 h (3 sittings) | 879 | 142 M | 189 k | not measured separately |
 | Mistral Large 4 (high) | 9.6 h (3 sittings), stopped unfinished | 857 | 201 M | 254 k | about 39% |
 | Mistral Large 4 (medium), Vibe | about 4 h (70 min, then a disk-full stop, then 2.8 h); 102 min of model time | 527 answers | 62 M (61.6 M from cache) in the finishing session | 89 k (finishing session) | about 17% |
+| Mistral Large 4 (medium), Vibe, staged | about 16.5 h of agent time over 17 h (stopped at the 75% cap during the third screen) | not reported by Vibe | 212 M (208 M from cache), all sessions incl. 4 M in voided agents | 424 k | about 50 points of the week (25% to 75%; the meter is shared, but this run was its main use) |
 | Nemotron 3 Ultra, Claude Code | 52 min (1 sitting) | 137 | 20 M | 135 k | none (NVIDIA API) |
 | Qwen3.8 Flash (OpenCode Go) | 145 min (3 sittings: stopped early once, then waited for the 5-hour window) | 873 | 193 M (191 M from cache) | 968 k | about 13% of the OpenCode month (estimated from token prices) |
 | MiniMax M3.1 Flash (NVIDIA API) | about 17.6 h (2 sittings), mostly waiting for NVIDIA's free tier | 1,186 | 292 M (cache not reported) | 981 k | none (NVIDIA API) |
@@ -588,6 +590,65 @@ Claude's suite, which neither model ever saw, stays the held-out judge.
   completely and gains much less elsewhere.
 - Mistral's last sitting was cut by a machine restart and resumed in the same Vibe session. Between the 5-hour window reset
   and that restart the runner did not resume (no log line); the cause was not found.
+
+## A staged build: Mistral in small steps with the suite given (15-16 December 2026)
+
+Mistral was the weakest model that still produced a working stack, so it got the improvements proposed for it:
+- DeepSeek's suite (293 scenarios) in the build from the start;
+- the work split into stages: backend and API first, then one UI screen at a time;
+- a decision checklist per stage (decision, test, result);
+- a start-up check in every gate (start the stack twice from scratch).
+
+The gate after each stage runs:
+- the start-up check;
+- the stage's part of the suite;
+- the API part again, to catch regressions;
+- the checklist.
+
+A failed gate goes back to the model as a repair: 2 rounds for the backend, 1 per screen.
+The runner is `harness/staged-run.py`. The run's own cap was 75% of the Ollama week.
+
+| Stage | Result | Gates |
+|---|---|---|
+| Backend and API | done after 2 repairs; gate failed | gate 3: API 205 of 296 (DeepSeek's suite), store-down 11, checklist 131 of 191 missing |
+| List screen | **passed** | 6 of 6 screen scenarios; API 211; checklist complete after the repair |
+| Create screen | **passed** | 19 of 19; API 220 |
+| Details screen | stopped at the 75% cap after 30 min | |
+| Status and accessibility screens, final stage | not built | |
+
+| Build | Claude suite (668), held out | DeepSeek suite (293), given to the model |
+|---|---|---|
+| Mistral Vibe, one step | 493: API 465, store-down 15, UI 13 | 197 |
+| Mistral Vibe, gated, then repaired against DeepSeek's suite | 567: API 536, store-down 15, UI 16 | 251 |
+| **Mistral Vibe, staged, stopped after 2 of 5 screens** | **494: API 435, store-down 12, UI 47** | **270: API 220, store-down 10, UI 40** |
+
+- **The UI is three times better.** 47 of Claude's 71 UI scenarios pass, against 13 to 16 for every earlier Mistral build,
+  with only two of the five screens built. For this model, building one screen at a time with its scenarios in hand works.
+- **The API is worse than the repaired build:** 435 against 536. The backend stage used both its repairs and moved on with
+  91 of DeepSeek's API scenarios still failing. The earlier repaired build spent its whole budget on the API.
+- **The total is about the same as the one-step build** (494 against 493), for about three times the tokens. The staged run is not
+  finished: the last three screens would need roughly another 25 to 30 points of the week, more than any cap we use allows.
+- **DeepSeek's suite is not a judge here.** The model had it, so 270 measures how well it followed the tests it was given.
+  The suite was unchanged at the end (fingerprint checked), so the gains are in the application.
+
+The harness had bugs. All were fixed during the run, and the results they spoiled were voided.
+- **Mistral killed its own wrapper.**
+  - It ran `pkill -f "stack.sh up"` and `pkill -f "docker compose"`. The prompt was in the wrapper's command line, so
+    the wrapper died too.
+  - The harness then started repair agents while the first agent was still running, up to 4 at once.
+  - Fix: the agent runs in its own PID namespace and reads its prompt from a file. The first 3 gates were voided.
+- **The gates counted 0 passed.** The runner kept only the last 1500 characters of the suite output and missed the count
+  line. Fix: count from the report file.
+- **A warm-up 401 was reported as a failed start.** Right after "healthy", the API refused a valid token for about 7 s.
+  Fix: the start-up probe retries for 90 s and records the wait.
+- **A repair resumed the wrong session:** the backend's, after the screen agent was stopped at its time limit.
+  Fix: take the newest session Vibe wrote to.
+- **A leftover container with the stack's name, outside the compose project, blocked both starts of one gate.**
+  Fix: remove such containers before each start. That gate and its repair were voided.
+- A container restart interrupted one backend repair, which was then resumed.
+
+None of the new runner features were on for this run: read-only suite, server-edge probes, lint, plan stage and
+container logs. They apply from the next build.
 
 ## Security scans of the builds (11-12 December 2026)
 
