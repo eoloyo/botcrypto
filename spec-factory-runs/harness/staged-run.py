@@ -327,6 +327,9 @@ def startup_check():
     ev = []; ok = True
     for n in (1, 2):
         Q.stack_down()
+        # A container with the stack's name but outside the compose project (left by an agent stopped mid-start) blocked
+        # both starts of ui-create gate 1 with a name conflict: remove anything named like the stack first.
+        subprocess.run("docker ps -aq --filter name=^vm-factory-run14- | xargs -r docker rm -f", shell=True, capture_output=True, timeout=120)
         if n == 1:
             for f in W.glob(".env*"):
                 if f.is_file(): f.unlink()
