@@ -645,7 +645,7 @@ def main():
                 # A new session per repair: the old one carried hours of context into every turn (212 M input tokens by
                 # the 75% stop). The handover is work/NOTES.md, the stage's task and the failures.
                 fix = (first_prompt(stage) + "\n\n### This session: a repair\nAn earlier session built this stage; the harness "
-                       "checked it and the checks below fail. Read work/NOTES.md and the end of work/BUILD-LOG.md first, then fix "
+                       "checked it and the checks below fail. Read work/NOTES.md (if there is one) and the end of work/BUILD-LOG.md first, then fix "
                        "the build (not the acceptance suite), rerun the failing checks yourself, update NOTES.md and end with a "
                        "short report.\n\n" + report[:60000])
                 out, stop = G.run_until_done(fix, f"{stage}-fix{ss['rounds']}")

@@ -18,3 +18,33 @@ thinking = "medium"
 thinking_levels = ["low", "medium", "high"]
 max_context_length = 262144
 auto_compact_threshold = 200000
+
+# Tuned profiles (16 Dec 2026), chosen with the run's model argument; the plain "mistral-large-4" above is unchanged.
+# Model card (Hugging Face): temperature 1.0, top_p 0.95, high effort for agents; Vibe's own default for Large 4:
+# context 1 048 576 (Ollama serves the same), conversation summarised at 400 000 (ours above: 262 144 / 200 000).
+[[models]]
+name = "mistral-large-4"
+provider = "ollama"
+alias = "mistral-large-4-tuned"
+temperature = 1.0
+top_p = 0.95
+input_price = 0.0
+output_price = 0.0
+thinking = "high"
+thinking_levels = ["low", "medium", "high"]
+max_context_length = 1048576
+auto_compact_threshold = 400000
+
+# The same with Devstral 2's sampling (Mistral's announcement: temperature 0.2), to test whether it helps Large 4.
+[[models]]
+name = "mistral-large-4"
+provider = "ollama"
+alias = "mistral-large-4-t02"
+temperature = 0.2
+top_p = 0.95
+input_price = 0.0
+output_price = 0.0
+thinking = "high"
+thinking_levels = ["low", "medium", "high"]
+max_context_length = 1048576
+auto_compact_threshold = 400000
