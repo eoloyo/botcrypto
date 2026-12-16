@@ -287,8 +287,14 @@ def token():
     try: return json.loads(b)["access_token"]
     except Exception: return None
 def probe():
-    t = token(); a = http("http://localhost:8196/v1/vocabularies", t)[0] if t else None
-    return {"token": bool(t), "api_list": a, "ui": http("http://localhost:4433/")[0]}
+    # Right after "healthy" the API can still answer 401 to a valid token for a few seconds (mistralstaged1, gate 3):
+    # retry for up to 90 s and record the wait, so a short warm-up is not reported as a failed start.
+    t0 = time.time(); a = None
+    while True:
+        t = token(); a = http("http://localhost:8196/v1/vocabularies", t)[0] if t else None
+        if a == 200 or time.time() - t0 > 90: break
+        time.sleep(5)
+    return {"token": bool(t), "api_list": a, "api_wait_s": round(time.time() - t0), "ui": http("http://localhost:4433/")[0]}
 def container_logs():
     """The end of the log of every container that is not running and healthy: the cause, not just the symptom."""
     r = subprocess.run(["docker", "ps", "-a", "--filter", "label=com.docker.compose.project=vm-factory-run14", "--format", "{{.Names}}\t{{.Status}}"],
@@ -327,7 +333,7 @@ def startup_check():
         rc, out = sh("bash stack.sh up", W)
         time.sleep(5); p = probe()
         good = rc == 0 and p["token"] and p["api_list"] == 200 and p["ui"] == 200
-        ev.append(f"start {n} from scratch: stack.sh up exit {rc}, token {p['token']}, GET /v1/vocabularies {p['api_list']}, UI {p['ui']}"
+        ev.append(f"start {n} from scratch: stack.sh up exit {rc}, token {p['token']}, GET /v1/vocabularies {p['api_list']} after {p['api_wait_s']} s, UI {p['ui']}"
                   + ("" if good else f"\n    output: {out[-700:]}" + (container_logs() if F["diagnostics"] else "")))
         ok &= good
     rc, out = sh("bash stack.sh store-down-up", W, 600); sd = http("http://localhost:8199/v1/vocabularies", token())[0]
