@@ -610,7 +610,7 @@ The runner is `harness/staged-run.py`. The run's own cap was 75% of the Ollama w
 
 | Stage | Result | Gates |
 |---|---|---|
-| Backend and API | done after 2 repairs; gate failed | gate 3: API 205 of 296 (DeepSeek's suite), store-down 11, checklist 131 of 191 missing |
+| Backend and API | done after 2 repairs; gate failed | gate 3: API 205 of 239 (DeepSeek's suite; the runner said 296, see below), store-down 11, checklist 131 of 191 missing |
 | List screen | **passed** | 6 of 6 screen scenarios; API 211; checklist complete after the repair |
 | Create screen | **passed** | 19 of 19; API 220 |
 | Details screen | stopped at the 75% cap after 30 min | |
@@ -625,7 +625,7 @@ The runner is `harness/staged-run.py`. The run's own cap was 75% of the Ollama w
 - **The UI is three times better.** 47 of Claude's 71 UI scenarios pass, against 13 to 16 for every earlier Mistral build,
   with only two of the six screens built. For this model, building one screen at a time with its scenarios in hand works.
 - **The API is worse than the repaired build:** 435 against 536. The backend stage used both its repairs and moved on with
-  91 of DeepSeek's API scenarios still failing. The earlier repaired build spent its whole budget on the API.
+  34 of DeepSeek's 239 API scenarios still failing. The earlier repaired build spent its whole budget on the API.
 - **The total is about the same as the one-step build** (494 against 493), for about three times the tokens. The staged run is not
   finished: the last four screens would need roughly another 25 to 30 points of the week, more than any cap we use allows.
 - **DeepSeek's suite is not a judge here.** The model had it, so 270 measures how well it followed the tests it was given.
@@ -639,7 +639,7 @@ the model had worked about 18.6 hours.
 | Stage | Model working time | Result |
 |---|---|---|
 | Backend: first build | 1.9 h | |
-| Backend: repairs | about 4.8 h (one repair hit the 4 h limit) | gate failed: API 205 of 296 |
+| Backend: repairs | about 4.8 h (one repair hit the 4 h limit) | gate failed: API 205 of 239 |
 | List screen | 4.0 h (build and repair each hit the 2 h limit) | passed |
 | Create screen | 3.4 h | passed |
 | Details screen | 1.6 h (split by the 75% stop) | passed, 8 of 8 |
@@ -673,8 +673,35 @@ The harness had bugs. All were fixed during the run, and the results they spoile
   Fix: remove such containers before each start. That gate and its repair were voided.
 - A container restart interrupted one backend repair, which was then resumed.
 
+- **The API count included 57 scenarios the API run never runs** (found on 16 December, after the run).
+  - The API report also lists the UI and store-down scenarios (and 2 marked work in progress), as skipped, and the
+    runner counted them as failing.
+    The gates said 205 of 296 and later 220 of 296; the real figures were 205 of 239 and 220 of 239.
+  - Worse, the failure list sent to Mistral showed at most 60 entries, and many of those slots were skipped UI
+    scenarios, so the real failures were partly hidden from it.
+  - The backend gate's limit (3% failing) could not be met with the wrong count. With the right one it would still
+    have failed (34 failing).
+  - Fixed for the next runs (count_ran). The scores of this run are pass counts and are not affected.
+
 None of the new runner features were on for this run: read-only suite, server-edge probes, lint, plan stage and
 container logs. They apply from the next build.
+
+### Changes prepared for the next staged run (16 December)
+
+The aim is a cheaper model closer to Sonnet and Haiku. This run showed where the time and the points went: the screens
+improved once each had its own stage, but the API was built in one stage and stayed at 205-220 of 239. All changes
+are switched on for new runs and off for mistralstaged1, so a restart of this run keeps its rules.
+
+| Change | Why |
+|---|---|
+| **The API in six slices**, as was done for the screens: the stack with health, roles and error rules; create; list and search; versions; external vocabularies; store down. Each slice is checked against its own feature files and the decisions its scenarios are tagged with, plus an API regression check. The old backend gate then checks the whole API | One screen per stage lifted the UI from 13-16 to 47 of Claude's 71; the single API stage left 34 scenarios failing |
+| **Every failure in full**: the request steps, the failing check and the whole error, for every failing scenario (it was the first 400 characters of the error, at most 60 scenarios) | DeepSeek reached 667 when its repair got the exact failure list |
+| **Only scenarios that ran are counted** | See the counting bug above |
+| **More, shorter repairs**: 3 of 30 minutes per API slice, 4 for the whole API, 2 for the final stage. A first build gets 1.5 h per slice (it was 4 h for the API and 2 h per screen) | Most of the 18.6 hours were sessions that ran to their limit. A short session resends less context each turn |
+| **Each repair is a new session**, with the stage's task, the failures and work/NOTES.md, a handover the model keeps under 80 lines | A resumed session carries its whole history into every turn: 212 M input tokens by the 75% stop |
+
+The read-only suite, server-edge probes, lint, the plan stage and container logs (above) are also on.
+The next run can start after the Ollama week resets on 21 December.
 
 ## Security scans of the builds (11-12 December 2026)
 

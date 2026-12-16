@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Staged build: the code writer works in small stages with a machine check after each, instead of one huge step 50.
 
-Stages (each a fresh Vibe session; a failing gate resumes that stage's session with the failures):
-  backend      the whole stack and API (UI only a placeholder), against the given acceptance suite (api, store-down)
+Stages (each a fresh Vibe session; a failing gate resumes that stage's session with the failures, or with
+fresh_repairs starts a new session from work/NOTES.md):
+  backend-core, backend-create, backend-list, backend-versions, backend-external, backend-store-down (backend_slices)
+               the API one group of operations at a time, each against its own feature files, with an API regression check
+  backend      the whole stack and API (UI only a placeholder), against the given acceptance suite (api, store-down);
+               with backend_slices only the check of the whole API and its repairs
   ui-list, ui-create, ui-details, ui-status, ui-external, ui-a11y
                one UI screen at a time: a checklist from the spec's UI decisions and that screen's acceptance feature
   final        the whole acceptance suite, the full decision checklist, the deliverables of the brief
@@ -20,6 +24,10 @@ Every gate also checks:
   - plan (STAGED_PLAN=0 turns it off): stage 0 writes work/PLAN.md (files, order, risks, and a Proof line per stage-1
     decision that needs tests) before any code; backend and final check it is still complete;
   - diagnostics (STAGED_DIAGNOSTICS=0): a failed start adds the failing containers' last log lines and health output.
+  - count_ran: scenarios excluded by tag are not counted (the API run counted 55 UI and store-down scenarios as failing);
+  - full_failures: every failing scenario with its request steps, the failing check and the whole error;
+  - short_repairs: more repairs of 30 minutes (3 per backend slice, 4 for the whole API, 2 for final);
+  - fresh_repairs: each repair is a new session with the stage's task, the failures and work/NOTES.md as handover.
 Features are decided at a run's first launch and kept in staged-state.json; a run set up before them has none.
 The agent sees acceptance/ read-only (vibe-ollama mounts it so; only acceptance/reports is writable).
 The acceptance suite is DeepSeek's dssuite1 (given to the model in build/acceptance/, fingerprinted, token cache fixed);
@@ -44,11 +52,16 @@ def _features():
     if "features" not in s:
         on = lambda k: os.environ.get(k, "1") != "0"
         s["features"] = {"acceptance_ro": on("VIBE_ACCEPTANCE_RO"), "edge_probes": on("STAGED_EDGE_PROBES"), "lint": on("STAGED_LINT"),
-                         "plan": on("STAGED_PLAN"), "diagnostics": on("STAGED_DIAGNOSTICS")}
+                         "plan": on("STAGED_PLAN"), "diagnostics": on("STAGED_DIAGNOSTICS"),
+                         # from 16 Dec (after mistralstaged1): see SLICES, count(), main()
+                         "count_ran": on("STAGED_COUNT_RAN"), "backend_slices": on("STAGED_BACKEND_SLICES"),
+                         "short_repairs": on("STAGED_SHORT_REPAIRS"), "fresh_repairs": on("STAGED_FRESH_REPAIRS"),
+                         "full_failures": on("STAGED_FULL_FAILURES")}
         if s.get("setup"): s["features"] = {k: False for k in s["features"]}
         save(s)
     return s["features"]
 F = _features()
+for _k in ("count_ran", "backend_slices", "short_repairs", "fresh_repairs", "full_failures"): F.setdefault(_k, False)   # older runs: off
 EDGE_PROBES = F["edge_probes"]; os.environ["VIBE_ACCEPTANCE_RO"] = "1" if F["acceptance_ro"] else "0"   # read by vibe-ollama
 
 # ---------------------------------------------------------------- stages
@@ -105,10 +118,40 @@ SCREENS = [
   visible and returned after a dialog closes (D75)""",
      [("ui_a11y.feature", None)]),
 ]
-STAGES = (["plan"] if F["plan"] else []) + ["backend"] + [s[0] for s in SCREENS] + ["final"]
+# Backend slices (feature backend_slices). In mistralstaged1 the whole API was one stage: it used both repairs and moved
+# on with 36 API scenarios failing, while one screen per stage worked. The API is now built the same way: one group of
+# endpoints per stage, each with its own feature files, then the old backend gate over the whole API ("backend").
+# The decisions of a slice are the ones its scenarios are tagged with.
+SLICES = [
+    ("backend-core", "the stack and the rules every operation shares: health, sign-in and roles, content negotiation, error responses",
+     ["health.feature", "access.feature", "errors.feature"],
+     """- the whole stack: the store, Keycloak, the backend, the proxies, `stack.sh` (up, store-down-up, store-down-down,
+  images), smoke.sh; for the UI only the Vue project skeleton (E6, D167) served by nginx on the UI port with the route
+  to the API, and a page that signs in through Keycloak (D40);
+- health and readiness; authentication, roles and the problem+json answers for every refusal; content negotiation;
+- the error format of every error path, including the answers the HTTP server or proxy gives before your code runs"""),
+    ("backend-create", "creating a vocabulary: the upload, the Turtle checks and the validation report",
+     ["create.feature"], "- every scenario of create.feature: the upload rules, the limits, the validation report, the stored result"),
+    ("backend-list", "listing and searching vocabularies", ["list.feature", "search.feature"],
+     "- the list (filters, sort, paging, the fields of each entry) and search"),
+    ("backend-versions", "versions, status changes and downloads", ["versions.feature"],
+     "- new versions, the allowed status changes, the version history, downloads of a version's content"),
+    ("backend-external", "external vocabularies", ["external.feature"],
+     "- registering, listing, downloading and removing external vocabularies, and how references to them are checked"),
+    ("backend-store-down", "behaviour while the store is down", ["store_down.feature"],
+     "- the answers, timeouts and recovery when the store is unreachable (`./stack.sh store-down-up`, then `./check.sh store-down`)"),
+] if F["backend_slices"] else []
+SLC = {x[0]: x for x in SLICES}
+def slice_decisions(stage):
+    ids = set()
+    for f in SLC[stage][2]:
+        ids |= set(re.findall(r"@(D\d+|E\d+)\b", (A / "features" / f).read_text()))
+    return sorted((k for k in ids if k in DEC and k not in UI_ONLY), key=lambda k: (k[0], int(k[1:])))
+STAGES = (["plan"] if F["plan"] else []) + [x[0] for x in SLICES] + ["backend"] + [s[0] for s in SCREENS] + ["final"]
 SCR = {s[0]: s for s in SCREENS}
 
 def stage_decisions(stage):
+    if stage in SLC: return slice_decisions(stage)
     if stage in ("plan", "backend"): return [k for k, d in DEC.items() if k not in UI_ONLY]
     if stage == "final": return list(DEC)
     return [k for k in SCR[stage][2] if k in DEC]
@@ -117,7 +160,7 @@ COMMON = """
 ### How this build is run (this run's harness)
 
 You write the component in stages. After each stage the harness checks your build itself and sends you what fails;
-you then fix it in the same session. The stages are: 1. the stack and the whole API; 2. the UI, one screen at a time
+you then fix it. The stages are: 1. the stack and the whole API{SLICED}; 2. the UI, one screen at a time
 (list, create form, details and history, status changes, external vocabularies, accessibility); 3. a final check of
 everything. Do only the current stage, and do not break what earlier stages built.
 
@@ -139,11 +182,12 @@ to work/) that names the decision id (for example in the test name or a comment 
 "result" "pass" or "fail" from running it. Decisions without "tests" in "affects" may have "result": "n/a" with a note
 saying how the build follows them. Look each decision up in input/decisions when you implement it.
 
-{RO}{LINT}{PLAN}{EDGE}Start-up: the harness starts the stack twice from scratch (`docker compose down -v`, generated .env removed, then
+{RO}{LINT}{PLAN}{EDGE}{NOTES}Start-up: the harness starts the stack twice from scratch (`docker compose down -v`, generated .env removed, then
 `./stack.sh up`, then down and up again). Both must work on the first try.
 Keep tool output short (tail long logs, summarise reports with a small script), and do not re-read files you have
 already read unless they changed.
 """
+COMMON = COMMON.replace("{SLICED}", ", one group of operations at a time (shared rules and the stack, create, list and search, versions, external vocabularies, store down), then a check of the whole API" if F["backend_slices"] else "")
 COMMON = COMMON.replace("{RO}", "acceptance/ is mounted read-only for you; reports go to acceptance/reports.\n" if os.environ.get("VIBE_ACCEPTANCE_RO", "1") != "0" else "")
 COMMON = COMMON.replace("{LINT}", """Lint (every stage): `./check.sh lint` runs fast checks of your source. Each finding names the decision and the fix:
 an upload slot released in a finally block (D92), problem+json on every error path (D158), the backend health check
@@ -153,6 +197,10 @@ socket mount, and no silenced checks or skipped tests (nosemgrep, eslint-disable
 """ if F["lint"] else "")
 COMMON = COMMON.replace("{PLAN}", """Plan: work/PLAN.md is the plan for this build. When the work departs from it, update PLAN.md in the same change.
 """ if F["plan"] else "")
+COMMON = COMMON.replace("{NOTES}", """Handover: a session can end at any time and the next one starts without your memory of it. Keep work/NOTES.md
+current (under 80 lines): the stage, what works, what is left with the failing scenarios, and anything you learned that
+the next session must know (commands, traps, where things are). Update it before you end and whenever you finish a piece.
+""" if F["fresh_repairs"] else "")
 COMMON = COMMON.replace("{EDGE}", """Server-edge checks (backend and final stages): the harness sends six raw requests to the API port that the HTTP
 server or proxy answers before your application code runs: a query with bad percent-encoding, an encoded slash in the
 path, an unknown method, TRACE, a URL that is too long and a header that is too large. Each must get the status and the
@@ -192,6 +240,34 @@ in the next stages. Make `./check.sh api` and `./check.sh store-down` pass. Fill
 that is not about the UI only. Write BUILD-LOG.md as you go. End with a short report: what works, the acceptance pass
 counts, and what is left."""
 
+def prompt_slice(stage):
+    _, what, feats, items = SLC[stage]; first = stage == SLICES[0][0]
+    plan = "work/PLAN.md is your plan (written in stage 0): follow it. " if F["plan"] else ""
+    head = (G.HEADLESS + brief_text() + "\n") if first else (G.HEADLESS + "The current directory holds your build of the vocabulary-manager component (work/), written from the specification in input/, and its build log (work/BUILD-LOG.md). ")
+    checks = ", ".join(f"`./check.sh feature {f}`" for f in feats if f != "store_down.feature") or "`./check.sh store-down`"
+    return head + COMMON + plan + f"""
+### This stage: the API for {what}
+
+Build this part of the API completely, as the decisions say. Read each of these decisions in input/decisions before you
+implement it (they are the ones this part's scenarios check): {', '.join(slice_decisions(stage))}. The checklist:
+{items}
+
+Check it with {checks} (the stack up; it prints the pass count and every failing scenario with its steps and error).
+Write your own backend tests for it (mvn verify with JaCoCo) and add or update the entries of these decisions in
+work/DECISION-TESTS.json. {"" if first else "Do not break the parts built before: run `./check.sh api` once at the end. "}Write BUILD-LOG.md as you
+go. End with a short report: what works, the pass count, and what is left."""
+
+def brief_text():
+    text = (G.PIPE / "50-code-writer.md").read_text()
+    i = text.index("## Brief for a fresh agent"); return text[i:].split("\n---\n")[1].strip().replace("{RUN}", str(R))
+
+def prompt_backend_whole():
+    return G.HEADLESS + "The current directory holds your build of the vocabulary-manager component (work/), written from the specification in input/. " + COMMON + """
+### This stage: the whole API
+
+Every group of operations has been built. The harness now checks the whole API together. Fix what fails below,
+complete DECISION-TESTS.json for every decision that is not about the UI only, and end with a short report."""
+
 def prompt_screen(stage):
     _, what, ids, items, feats = SCR[stage]
     checks = ", ".join(f"`./check.sh screen {f}" + (f" {n}" if n else "") + "`" for f, n in feats)
@@ -218,11 +294,18 @@ every decision. Leave the stack running. End with the final report the brief ask
 
 # ---------------------------------------------------------------- set-up
 CHECK_SH = r"""#!/usr/bin/env bash
-# ./check.sh api | store-down | ui | screen <feature file> [name filter]   (the stack must be up)
+# ./check.sh api | store-down | ui | feature <API feature file> | screen <feature file> [name filter]   (the stack must be up)
 if [ "${1:-}" = lint ]; then cd "$(dirname "$0")" && exec python3 lint.py work lint/semgrep-vm.yaml; fi
 cd "$(dirname "$0")/acceptance" || exit 2
 mode="${1:-api}"
 case "$mode" in
+  feature) f="$2"; rep="reports/feature-${f%.feature}.json"; rm -f "$rep"
+          API_URL="${API_URL:-http://localhost:8196/v1}" TOKEN_URL="${TOKEN_URL:-http://localhost:8193/realms/simpl/protocol/openid-connect/token}" \
+          TOKEN_CLIENT="${TOKEN_CLIENT:-vocabulary-tests}" TOKEN_CLIENT_NOAUD="${TOKEN_CLIENT_NOAUD:-vocabulary-tests-noaud}" \
+          TOKEN_CLIENT_SHORT="${TOKEN_CLIENT_SHORT:-vocabulary-tests-short}" \
+          TOKEN_URL_OTHER="${TOKEN_URL_OTHER:-http://localhost:8193/realms/simpl-other/protocol/openid-connect/token}" \
+          .venv/bin/behave features/"$f" --tags='~@ui' --tags='~@wip' --tags='~@store_down' -f json -o "$rep" >/dev/null 2>&1
+          python3 ../summary.py "$rep";;
   screen) f="$2"; rep="reports/screen-${f%.feature}.json"; rm -f "$rep"
           args=(features/"$f" --tags=@ui -f json -o "$rep"); [ -n "${3:-}" ] && args+=(-n "$3")
           .venv/bin/behave "${args[@]}" >/dev/null 2>&1; python3 ../summary.py "$rep";;
@@ -247,6 +330,35 @@ print(f"{p}: {ok} passed, {bad} not passed")
 print("\n".join(fails[:60]))
 if len(fails) > 60: print(f"... and {len(fails) - 60} more")
 '''
+# full_failures: scenarios that did not run (excluded by tag) are not counted, and each failure shows its steps (the
+# request and the expected answer) and the whole error (the actual answer), not just the first 400 characters.
+SUMMARY_FULL_PY = r'''import json, sys
+p = sys.argv[1]
+try: data = json.load(open(p))
+except Exception as e: print(f"no report {p}: {e}"); sys.exit(0)
+ok = bad = 0; fails = []
+for f in data:
+    for el in f.get("elements", []):
+        if el.get("type") == "background" or el.get("status") == "skipped": continue
+        steps = el.get("steps", [])
+        if el.get("status") == "passed": ok += 1; continue
+        bad += 1; lines = []; then = False
+        for s in steps:
+            r = s.get("result", {}); stt = r.get("status", "not run")
+            then |= s.get("keyword", "").strip() == "Then"
+            if then and stt == "passed": continue   # the request and the failing check; passed checks left out
+            mark = {"passed": "  ok ", "failed": "  FAIL"}.get(stt, "  -- ")
+            lines.append(f"{mark} {s.get('keyword','').strip()} {s.get('name','')}")
+            for row in (s.get("table") or {}).get("rows", [])[:8]: lines.append("        | " + " | ".join(row) + " |")
+            if s.get("text"): lines.append("        " + str(s["text"])[:300].replace("\n", "\n        "))
+            if stt not in ("passed",):
+                msg = r.get("error_message") or stt
+                if isinstance(msg, list): msg = " ".join(msg)
+                lines.append("        error: " + str(msg).strip()[:1500].replace("\n", "\n        ")); break
+        fails.append(f"- {f['name']} / {el['name']} ({el.get('location','')})\n" + "\n".join(lines))
+print(f"{p}: {ok} passed, {bad} not passed (scenarios excluded by tag are not counted)")
+print("\n".join(fails))
+'''
 def fingerprint():
     return subprocess.run(r"find features load run.sh -type f -exec sha256sum {} \; | sort -k2", shell=True, cwd=A, capture_output=True, text=True).stdout
 
@@ -262,7 +374,7 @@ def setup():
                             '        context.tokens.clear(); context.tokens_at = time.time()\n'))
     subprocess.run(f"python3 -m venv .venv && .venv/bin/pip install -q --upgrade pip && .venv/bin/pip install -q playwright==1.63.0 -r requirements.txt",
                    shell=True, cwd=A, check=True, timeout=1200)
-    (B / "check.sh").write_text(CHECK_SH); (B / "check.sh").chmod(0o755); (B / "summary.py").write_text(SUMMARY_PY)
+    (B / "check.sh").write_text(CHECK_SH); (B / "check.sh").chmod(0o755); (B / "summary.py").write_text(SUMMARY_FULL_PY if F["full_failures"] else SUMMARY_PY)
     if F["lint"]:   # the agent's copy; the gate runs the harness's own copy
         shutil.copy("/root/bin/staged-lint.py", B / "lint.py"); (B / "lint").mkdir(exist_ok=True)
         shutil.copy("/root/bin/lint/semgrep-vm.yaml", B / "lint/semgrep-vm.yaml")
@@ -370,13 +482,28 @@ def edge_probes():
         out.append((ok, f"{label} ({dec}): expected {want} {P}{' with Allow' if allow else ''}; got {s} {ct or 'no content type'}"
                          + (f", Allow {al}" if allow else "")))
     return out
+def count(rep):
+    """Q.count, but with count_ran the scenarios excluded by tag (status skipped) are left out. In mistralstaged1 the
+    API run counted the 55 UI and store-down scenarios it never runs as failing: 220 of 296 was 220 of 239, and the
+    backend gate's limit (3% of 296 failing) could not be met."""
+    if not F["count_ran"]: return Q.count(rep)
+    try: data = json.loads(rep.read_text() or "[]")
+    except Exception: return None
+    res = {"passed": 0, "failed": 0, "other": 0, "skipped": 0}
+    for f in data:
+        for e in f.get("elements", []):
+            if e.get("type") == "background": continue
+            k = e.get("status"); res[k if k in ("passed", "failed", "skipped") else "other"] += 1
+    return res
 def suite(mode, feat=None, name=None):
-    if mode == "screen":
+    if mode == "feature":
+        rc, out = sh(f"bash check.sh feature {feat}", B, 2400, 60000); rep = A / f"reports/feature-{feat[:-8]}.json"
+    elif mode == "screen":
         rc, out = sh(f"bash check.sh screen {feat} {name or ''}", B, 2400, 60000); rep = A / f"reports/screen-{feat[:-8]}.json"
     else:
         rc, out = sh(f"bash check.sh {mode}", B, 3600, 60000); rep = A / f"reports/{mode}.json"
     shutil.copy(rep, H / f"{STAGE}-{rep.name}") if rep.exists() else None
-    c = Q.count(rep) if rep.exists() else None   # from the report itself: the printed count line can be cut off
+    c = count(rep) if rep.exists() else None   # from the report itself: the printed count line can be cut off
     p, f = (c["passed"], c["failed"] + c["other"]) if c else (0, 10**6)   # no report: count as failing
     return p, f, out
 def checklist(stage):
@@ -410,6 +537,7 @@ def docker_up():
     if subprocess.run(["docker", "info"], capture_output=True).returncode:
         log("STOP: Docker is not running (start dockerd, then relaunch; the run resumes)"); sys.exit(3)
 
+OUTMAX = 30000 if F["full_failures"] else 8000
 def gate(stage):
     """Run the stage's checks. Returns (passed, report text, numbers)."""
     global STAGE; STAGE = stage
@@ -420,10 +548,27 @@ def gate(stage):
     with Q.docker_lock():
         ok_start, ev = startup_check()
         res = {"startup": ok_start}; parts = ["Start-up check (two starts from scratch):"] + [f"- {e}" for e in ev]
-        if stage in ("backend", "final"):
+        if stage in SLC:
+            fails = 0; feats = SLC[stage][2]
+            for f in feats:
+                if f == "store_down.feature": p, fl, out = suite("store-down"); res["store-down"] = (p, fl)
+                else: p, fl, out = suite("feature", f); res[f] = (p, fl)
+                fails += fl; parts.append(f"\nAcceptance {f}:\n{out[:OUTMAX]}")
+            ran = sum(sum(v) for k, v in res.items() if k in feats or k == "store-down")
+            ui_ok = fails <= max(1, int(0.03 * ran))
+            if stage != SLICES[0][0]:
+                p, f, out = suite("api"); res["api"] = (p, f); prev = st().get("api_best") or (0, 0)
+                api_ok = p >= prev[0] - 2
+                parts.append(f"\nAPI regression check: {p} passed (best so far: {prev[0]})" + ("" if api_ok else f"\n{out[:OUTMAX]}"))
+            else: api_ok = True
+            if EDGE_PROBES and stage == SLICES[0][0]:
+                ep = edge_probes(); res["edge_probes_failed"] = sum(not ok for ok, _ in ep); api_ok &= res["edge_probes_failed"] == 0
+                parts.append("\nServer-edge checks (answers given before the application runs; see decisions D67, D158, D166, D178):\n"
+                             + "\n".join(f"- {'ok' if ok else 'FAIL'}: {line}" for ok, line in ep))
+        elif stage in ("backend", "final"):
             modes = ["api", "store-down"] + (["ui"] if stage == "final" else [])
             for m in modes:
-                p, f, out = suite(m); res[m] = (p, f); parts.append(f"\nAcceptance {m}:\n{out[:8000]}")
+                p, f, out = suite(m); res[m] = (p, f); parts.append(f"\nAcceptance {m}:\n{out[:OUTMAX]}")
             api_ok = res["api"][1] <= max(3, int(0.03 * sum(res["api"]))) and res["store-down"][1] == 0
             ui_ok = stage != "final" or res["ui"][1] <= 3
             if EDGE_PROBES:
@@ -434,7 +579,7 @@ def gate(stage):
             fails = 0
             for f, n in SCR[stage][4]:
                 p, fl, out = suite("screen", f, n); res[f + (f" ({n})" if n else "")] = (p, fl); fails += fl
-                parts.append(f"\nAcceptance screen {f}{' ' + n if n else ''}:\n{out[:8000]}")
+                parts.append(f"\nAcceptance screen {f}{' ' + n if n else ''}:\n{out[:OUTMAX]}")
             p, f, out = suite("api"); res["api"] = (p, f)
             base = st().get("api_after_backend") or (p, f)
             api_ok = p >= base[0] - 2; ui_ok = fails == 0
@@ -453,6 +598,17 @@ def gate(stage):
 
 # ---------------------------------------------------------------- main
 REPAIRS = {"plan": 1, "backend": 2, "final": 1}
+if F["short_repairs"]:   # more, shorter repairs: a short session resends a small context, and a stuck one ends sooner
+    REPAIRS.update({"backend": 4, "final": 2, **{x[0]: 3 for x in SLICES}})
+def agent_hours(stage, repair):
+    if F["short_repairs"] and repair: return 0.5
+    if stage in SLC: return 1.5
+    if stage == "backend" and SLICES: return 1
+    return {"plan": 1, "backend": 4, "final": 4}.get(stage, 2)
+def first_prompt(stage):
+    if stage in SLC: return prompt_slice(stage)
+    if stage == "backend" and SLICES: return prompt_backend_whole()
+    return {"plan": prompt_plan, "backend": prompt_backend, "final": prompt_final}.get(stage, lambda: prompt_screen(stage))()
 def main():
     log(f"staged run {RUN}: model {MODEL}, effort {EFFORT}, usage {G.usage()}")
     docker_up()
@@ -460,13 +616,13 @@ def main():
     for stage in STAGES:
         s = st(); ss = s.setdefault("stages", {}).setdefault(stage, {}); save(s)
         if ss.get("done"): continue
-        G.MAX_AGENT_S = {"plan": 1, "backend": 4, "final": 4}.get(stage, 2) * 3600
+        G.MAX_AGENT_S = agent_hours(stage, False) * 3600
         if not ss.get("agent_done"):
             if ss.get("started"):
                 p = G.HEADLESS + f"Your session was interrupted (a machine restart or a harness restart); the stack may be down. Continue the current stage ({stage}) where you stopped and finish it as asked."
                 lab = f"{stage}-resume{ss.get('resumes', 0) + 1}"; ss["resumes"] = ss.get("resumes", 0) + 1; sid = ss.get("session")
             else:
-                p = {"plan": prompt_plan, "backend": prompt_backend, "final": prompt_final}.get(stage, lambda: prompt_screen(stage))()
+                p = first_prompt(stage)
                 lab, sid = stage, None
             ss["started"] = True; save(s)
             log(f"{stage}: agent ({lab})")
@@ -480,13 +636,25 @@ def main():
             (R / "logs" / f"gate-{stage}-{len(ss['gates'])}.md").write_text(report)
             log(f"{stage}: gate {len(ss['gates'])}: {'PASSED' if passed else 'failed'} {json.dumps(res)}")
             if stage == "backend": s["api_after_backend"] = res.get("api"); save(s)
+            if res.get("api") and res["api"][0] > (s.get("api_best") or (0, 0))[0]: s["api_best"] = res["api"]; save(s)
             if stage == "plan" and not passed and ss.get("rounds", 0) >= REPAIRS["plan"]: log("plan: incomplete after the repair; going on with it")
             if passed or ss.get("rounds", 0) >= REPAIRS.get(stage, 1): break
             ss["rounds"] = ss.get("rounds", 0) + 1; save(s)   # one state object throughout (a reload here lost the count)
-            fix = G.HEADLESS + f"The harness checked stage '{stage}' of your build and these checks fail. Fix the build (not the acceptance suite), rerun the checks yourself, and end with a short report.\n\n" + report[-24000:]
-            if not ss.get("session"): ss["session"] = G.session_of(stage); save(s)
-            out, stop = G.run_until_done(fix, f"{stage}-fix{ss['rounds']}", resume=ss.get("session"))
-            s = st(); ss = s["stages"][stage]; ss["session"] = (out or {}).get("session_id") or ss.get("session"); save(s)
+            G.MAX_AGENT_S = agent_hours(stage, True) * 3600
+            if F["fresh_repairs"]:
+                # A new session per repair: the old one carried hours of context into every turn (212 M input tokens by
+                # the 75% stop). The handover is work/NOTES.md, the stage's task and the failures.
+                fix = (first_prompt(stage) + "\n\n### This session: a repair\nAn earlier session built this stage; the harness "
+                       "checked it and the checks below fail. Read work/NOTES.md and the end of work/BUILD-LOG.md first, then fix "
+                       "the build (not the acceptance suite), rerun the failing checks yourself, update NOTES.md and end with a "
+                       "short report.\n\n" + report[:60000])
+                out, stop = G.run_until_done(fix, f"{stage}-fix{ss['rounds']}")
+                s = st(); ss = s["stages"][stage]; ss.setdefault("repair_sessions", []).append((out or {}).get("session_id") or G.session_of(f"{stage}-fix{ss['rounds']}")); save(s)
+            else:
+                fix = G.HEADLESS + f"The harness checked stage '{stage}' of your build and these checks fail. Fix the build (not the acceptance suite), rerun the checks yourself, and end with a short report.\n\n" + report[-24000:]
+                if not ss.get("session"): ss["session"] = G.session_of(stage); save(s)
+                out, stop = G.run_until_done(fix, f"{stage}-fix{ss['rounds']}", resume=ss.get("session"))
+                s = st(); ss = s["stages"][stage]; ss["session"] = (out or {}).get("session_id") or ss.get("session"); save(s)
             if stop == "month": log(f"STOP: weekly allowance cap reached during {stage} repair"); s["stopped"] = "cap"; save(s); return judge_all()
         s = st(); s["stages"][stage]["done"] = True; save(s); log(f"{stage}: done")
     judge_all()
