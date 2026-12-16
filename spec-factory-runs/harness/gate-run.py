@@ -118,6 +118,11 @@ def session_of(label):
         if sid: return sid
     except Exception: pass
     if HARNESS == "vibe":
+        # Newest session Vibe wrote to: called right after the agent ends, this is that agent's session. A killed agent
+        # leaves no export.json or vibe-output.json, and the older runs' files then gave an earlier stage's session.
+        uni = Path.home() / ".cache/ollama-agent/vibe-home/logs/session/unified"
+        dirs = sorted((d for d in uni.glob("*") if d.is_dir()), key=lambda d: d.stat().st_mtime) if uni.exists() else []
+        if dirs: return dirs[-1].name
         runs = sorted(Path.home().glob(f".cache/ollama-agent/vibe-runs/{R.name}-*/export.json"), key=lambda f: f.stat().st_mtime)
         for f in reversed(runs):
             try:
