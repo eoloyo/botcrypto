@@ -40,10 +40,12 @@ QUEUE = [("mistral1", "mistral-large-4", "low"), ("dsflash1", "deepseek-v4.1-fla
          ("minimaxm4go1", "minimax-m4", "high", "/root/bin/claude-opencode"),
          ("qwen4maxgo1", "qwen4-max", "high", "/root/bin/claude-opencode"),
          ("gptoss1", "gpt-oss:120b", "high"), ("gptoss20b1", "gpt-oss:20b", "high"),
-         ("dspro1", "deepseek-v4-pro:0813", "high")]
+         ("dspro1", "deepseek-v4-pro:0813", "high"),
+         # 17 Dec (user): the new DeepSeek V4.1 Flash snapshot of 14 Dec, same settings as dsflash1, after the weekly reset
+         ("dsflash1214", "deepseek-v4.1-flash:1214", "high")]
 OPENCODE_MONTH_CAP, OPENCODE_RUN_MAX = 95.0, 20.0
 CLAUDE = "/root/bin/claude-ollama"
-NOT_BEFORE = {"mistralvibe1": "2026-12-07T00:05:00Z"}   # after the weekly allowance reset
+NOT_BEFORE = {"mistralvibe1": "2026-12-07T00:05:00Z", "dsflash1214": "2026-12-21T00:05:00Z"}   # after the weekly allowance reset
 MAX_ATTEMPTS, MAX_HOURS, FLOOR, WEEKLY_FLOOR = 10, 16, 2.0, 5.0   # weekly floor 5% left = the user's 95% cap (12 Dec)
 MAX_HOURS_FREE = 48   # NVIDIA runs cost no allowance: the slow free tier gets three times as long
 def log(msg): print(time.strftime("%Y-%m-%d %H:%M:%S"), msg, flush=True)
