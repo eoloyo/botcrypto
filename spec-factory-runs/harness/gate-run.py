@@ -60,7 +60,7 @@ def usage():
         try:
             b = json.loads(subprocess.run(["python3", "/home/user/botcrypto/tools/ollama/ask.py", "--balance"], capture_output=True, text=True, timeout=60).stdout)
             sess, week = float(b["session_pct"]), float(b["weekly_pct"])   # percent remaining
-            return {"rolling": (100 - sess, "ok" if sess >= 10 else "low"), "weekly": (100 - week, "ok" if week >= 5 else "low"),
+            return {"rolling": (100 - sess, "ok" if sess >= 10 else "low"), "weekly": (100 - week, "ok" if week >= min(5, 100 - cap()) else "low"),
                     "monthly": (100 - week, "ok")}
         except Exception:
             return None

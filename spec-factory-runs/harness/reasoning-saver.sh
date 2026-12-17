@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Personal-data patterns are read from /root/bin/private-patterns.txt (local, never committed).
 # Every hour: copy the models' reasoning into the repo (redacted, compressed), commit and push it if it changed.
 cd /home/user/botcrypto/spec-factory-runs || exit 1
 while true; do

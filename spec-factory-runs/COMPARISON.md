@@ -22,10 +22,11 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | Qwen3.8 Flash, one deployment bug worked around | 576 | 15 | 1 | 592 (88.6%) |
 | GLM-5.3-Flash (high), as built | 540 | 0 | 0 | **540 (80.8%)** |
 | GLM-5.3-Flash, two deployment bugs worked around | 540 | 15 | 20 | 575 (86.1%) |
+| Mistral Large 4 (medium) in Vibe, staged build with DeepSeek's suite given, all 6 screens, final stage stopped at the 99% allowance cap (see below) | 456 | 12 | 56 | **524 (78.4%)** |
 | MiniMax M3.1 Flash (NVIDIA API, high), as built | 482 | 0 | 3 | **485 (72.6%)** |
 | MiniMax M3.1 Flash, one deployment bug worked around | 482 | 14 | 3 | 499 (74.7%) |
 | Mistral Large 4 (medium) in Mistral Vibe, its own harness | 465 | 15 | 13 | **493 (73.8%)** |
-| Mistral Large 4 (medium) in Vibe, staged build with DeepSeek's suite given, stopped at the allowance cap after 2 of 6 screens (see below) | 435 | 12 | 47 | **494 (74.0%)** |
+| Mistral Large 4 (medium) in Vibe, staged build with DeepSeek's suite given, at the 75% allowance stop after 2 of 6 screens (see below) | 435 | 12 | 47 | **494 (74.0%)** |
 | Hy4 Flash (Tencent, OpenCode Go plan, high) | 387 | 14 | 6 | **407 (60.9%)** |
 | DeepSeek V4 Pro (high) | 371 | 15 | 7 | **393 (58.8%)** |
 | Mistral Large 4 (high), unfinished, as built | 329 | 0 | 11 | **340 (50.9%)** |
@@ -143,7 +144,7 @@ suite expects more often than the other models do.
 | Mistral Large 4 (low) | about 4 h (3 sittings) | 879 | 142 M | 189 k | not measured separately |
 | Mistral Large 4 (high) | 9.6 h (3 sittings), stopped unfinished | 857 | 201 M | 254 k | about 39% |
 | Mistral Large 4 (medium), Vibe | about 4 h (70 min, then a disk-full stop, then 2.8 h); 102 min of model time | 527 answers | 62 M (61.6 M from cache) in the finishing session | 89 k (finishing session) | about 17% |
-| Mistral Large 4 (medium), Vibe, staged | about 16.5 h of agent time over 17 h at the 75% stop; about 18.6 h over 24 h by 21:40 Belgian time (20:40 UTC) on 16 Dec, resumed to 95% (see the staged section) | not reported by Vibe | 212 M (208 M from cache), all sessions incl. 4 M in voided agents | 424 k | about 50 points of the week (25% to 75%; the meter is shared, but this run was its main use) |
+| Mistral Large 4 (medium), Vibe, staged | about 16.5 h of agent time over 17 h at the 75% stop; about 20.6 h of agent time over 27.7 h at the end (99% cap, 01:03 Belgian time on 17 Dec; see the staged section) | not reported by Vibe | 212 M (208 M from cache), all sessions incl. 4 M in voided agents | 424 k | about 50 points of the week at the 75% stop (25% to 75%), about 74 points at the end (25% to 99%); the meter is shared, but this run was its main use |
 | Nemotron 3 Ultra, Claude Code | 52 min (1 sitting) | 137 | 20 M | 135 k | none (NVIDIA API) |
 | Qwen3.8 Flash (OpenCode Go) | 145 min (3 sittings: stopped early once, then waited for the 5-hour window) | 873 | 193 M (191 M from cache) | 968 k | about 13% of the OpenCode month (estimated from token prices) |
 | MiniMax M3.1 Flash (NVIDIA API) | about 17.6 h (2 sittings), mostly waiting for NVIDIA's free tier | 1,186 | 292 M (cache not reported) | 981 k | none (NVIDIA API) |
@@ -591,7 +592,7 @@ Claude's suite, which neither model ever saw, stays the held-out judge.
 - Mistral's last sitting was cut by a machine restart and resumed in the same Vibe session. Between the 5-hour window reset
   and that restart the runner did not resume (no log line); the cause was not found.
 
-## A staged build: Mistral in small steps with the suite given (15-16 December 2026)
+## A staged build: Mistral in small steps with the suite given (15-17 December 2026)
 
 Mistral was the weakest model that still produced a working stack, so it got the improvements proposed for it:
 - DeepSeek's suite (293 scenarios) in the build from the start;
@@ -606,21 +607,36 @@ The gate after each stage runs:
 - the checklist.
 
 A failed gate goes back to the model as a repair: 2 rounds for the backend, 1 per screen.
-The runner is `harness/staged-run.py`. The run's own cap was 75% of the Ollama week.
+The runner is `harness/staged-run.py`. The run's own cap was 75% of the Ollama week; it was then resumed, first to 95%
+and then, on request, to 99%. It ended at the 99% cap during the final stage, on 17 December at 01:03 Belgian time (00:03 UTC).
 
 | Stage | Result | Gates |
 |---|---|---|
 | Backend and API | done after 2 repairs; gate failed | gate 3: API 205 of 239 (DeepSeek's suite; the runner said 296, see below), store-down 11, checklist 131 of 191 missing |
 | List screen | **passed** | 6 of 6 screen scenarios; API 211; checklist complete after the repair |
 | Create screen | **passed** | 19 of 19; API 220 |
-| Details screen | stopped at the 75% cap after 30 min | |
-| Status, external-vocabularies and accessibility screens, final stage | not built at the 75% stop | |
+| Details screen | **passed** (after the resume) | 8 of 8 |
+| Status screen | **passed** | 8 of 8 |
+| External-vocabularies screen | **passed** after 1 repair | 1 of 1; checklist complete after the repair |
+| Accessibility screen | **passed** after 1 repair | 4 of 4; API 220 of 239 at every screen gate |
+| Final stage (whole suite, fix what fails) | stopped at the 99% cap after 3.4 h, before its gate | judged as it stood |
 
 | Build | Claude suite (668), held out | DeepSeek suite (293), given to the model |
 |---|---|---|
 | Mistral Vibe, one step | 493: API 465, store-down 15, UI 13 | 197 |
 | Mistral Vibe, gated, then repaired against DeepSeek's suite | 567: API 536, store-down 15, UI 16 | 251 |
-| **Mistral Vibe, staged, stopped after 2 of 6 screens** | **494: API 435, store-down 12, UI 47** | **270: API 220, store-down 10, UI 40** |
+| Mistral Vibe, staged, at the 75% stop after 2 of 6 screens | 494: API 435, store-down 12, UI 47 | 270: API 220, store-down 10, UI 40 |
+| **Mistral Vibe, staged, at the end (all 6 screens, 99% cap)** | **524: API 456, store-down 12, UI 56** | **283: API 228 (8 failing), store-down 10, UI 45** |
+
+**At the end (17 December):** 524 of 668 (78.4%) on Claude's held-out suite, 30 more than at the 75% stop: API +21, UI +9.
+- It is the best Mistral build that did not get a repair against a failure list, but still 43 below the repaired one
+  (567) and far from Claude's 664. The API is still the gap: 126 of 582 API scenarios fail.
+- The UI reached 56 of 71, against 13 to 16 for every other Mistral build.
+- On DeepSeek's suite, which the model had, only 8 API scenarios and 1 store-down scenario still fail. So most of the
+  126 API failures on Claude's suite are things DeepSeek's suite does not test: the given suite was learned, not the spec.
+- Cost: about 74 points of the Ollama week and 20.6 hours of model time for 524. Sonnet and Haiku built 664 and 651 in one step.
+
+At the 75% stop:
 
 - **The UI is three times better.** 47 of Claude's 71 UI scenarios pass, against 13 to 16 for every earlier Mistral build,
   with only two of the six screens built. For this model, building one screen at a time with its scenarios in hand works.
@@ -631,10 +647,10 @@ The runner is `harness/staged-run.py`. The run's own cap was 75% of the Ollama w
 - **DeepSeek's suite is not a judge here.** The model had it, so 270 measures how well it followed the tests it was given.
   The suite was unchanged at the end (fingerprint checked), so the gains are in the application.
 
-### Working time (resumed to the 95% cap; status at 21:40 Belgian time (20:40 UTC) on 16 December)
+### Working time (final)
 
-The run started on 15 December at 21:35 Belgian time (20:35 UTC). After 24 hours on the clock,
-the model had worked about 18.6 hours.
+The run started on 15 December at 21:35 Belgian time (20:35 UTC) and ended with the judging on 17 December
+at 01:17 Belgian time (00:17 UTC). Over 27.7 hours on the clock, the model worked about 20.6 hours.
 
 | Stage | Model working time | Result |
 |---|---|---|
@@ -646,13 +662,15 @@ the model had worked about 18.6 hours.
 | Status screen | 0.3 h | passed, 8 of 8 |
 | External-vocabularies screen | 0.2 h | passed after 1 repair |
 | Accessibility screen | 0.9 h | passed after 1 repair, 4 of 4 |
-| Final stage | 1.4 h so far | running |
-| **Total** | **about 18.6 h** | |
+| Final stage | 3.4 h (2.9 h, the wrong stop at 95%, then 0.5 h to the 99% cap) | stopped at the cap, not gated |
+| **Total** | **about 20.6 h** | |
 
-The other 5.4 hours on the clock went to:
+The other 7.1 hours on the clock went to (approximate):
 - gate checks: about 25 at 4 to 8 minutes each, about 2.5 h in total (each starts the stack twice, runs store-down, the suite and the checklist);
 - the judging run at the 75% stop, then the wait for the resume: about 2 h;
-- gates lost to Docker failures on the afternoon of 16 December: about 1 h.
+- gates lost to Docker failures on the afternoon of 16 December: about 1 h;
+- the wrong stop at 95% (below) until the restart: about 1.4 h;
+- the final judging: about 0.25 h.
 
 The first build of each stage ran to its time limit, except on the later screens, which took 15 minutes to 1 hour each
 because Mistral was adding to code that already worked. The one-step builds took 4 to 10 hours.
@@ -682,6 +700,16 @@ The harness had bugs. All were fixed during the run, and the results they spoile
   - The backend gate's limit (3% failing) could not be met with the wrong count. With the right one it would still
     have failed (34 failing).
   - Fixed for the next runs (count_ran). The scores of this run are pass counts and are not affected.
+
+- **Voided gates on the afternoon of 16 December.** The container restarted at 15:28 UTC and Docker was not running
+  after it; the gates that ran then failed for that reason only. Then Docker's image store was damaged. Both were
+  environment faults; those gates were voided and run again.
+- **The final stage stopped at 95% instead of 99%** (16 December, 23:11 Belgian time / 22:11 UTC). Besides the cap file,
+  the harness had a fixed rule that pauses an agent when 5% of the week is left, and waits for the weekly reset.
+  Fix: that rule now follows the cap. The runner was restarted at 00:33 Belgian time (23:33 UTC) and the final stage
+  went on in the same Mistral session.
+- **The DeepSeek-suite judging was skipped at the end:** the 75% result had been copied instead of moved, and the judge
+  skips a build that already has a result. The old file was removed (a copy is kept as -cap75) and the build judged again.
 
 None of the new runner features were on for this run: read-only suite, server-edge probes, lint, plan stage and
 container logs. They apply from the next build.
