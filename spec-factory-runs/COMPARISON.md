@@ -27,6 +27,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | MiniMax M3.1 Flash, one deployment bug worked around | 482 | 14 | 3 | 499 (74.7%) |
 | Mistral Large 4 (medium) in Mistral Vibe, its own harness | 465 | 15 | 13 | **493 (73.8%)** |
 | Mistral Large 4 (medium) in Vibe, staged build with DeepSeek's suite given, at the 75% allowance stop after 2 of 6 screens (see below) | 435 | 12 | 47 | **494 (74.0%)** |
+| Mistral 5 Flash (high) in Vibe, Mistral's own API, one step (18 Dec 2026; see below) | 388 | 15 | 7 | **410 (61.4%)** |
 | Hy4 Flash (Tencent, OpenCode Go plan, high) | 387 | 14 | 6 | **407 (60.9%)** |
 | DeepSeek V4 Pro (high) | 371 | 15 | 7 | **393 (58.8%)** |
 | Mistral Large 4 (high), unfinished, as built | 329 | 0 | 11 | **340 (50.9%)** |
@@ -145,6 +146,7 @@ suite expects more often than the other models do.
 | Mistral Large 4 (high) | 9.6 h (3 sittings), stopped unfinished | 857 | 201 M | 254 k | about 39% |
 | Mistral Large 4 (medium), Vibe | about 4 h (70 min, then a disk-full stop, then 2.8 h); 102 min of model time | 527 answers | 62 M (61.6 M from cache) in the finishing session | 89 k (finishing session) | about 17% |
 | Mistral Large 4 (medium), Vibe, staged | about 16.5 h of agent time over 17 h at the 75% stop; about 20.6 h of agent time over 27.7 h at the end (99% cap, 01:03 Belgian time on 17 Dec; see the staged section) | not reported by Vibe | 212 M (208 M from cache), all sessions incl. 4 M in voided agents | 424 k | about 50 points of the week at the 75% stop (25% to 75%), about 74 points at the end (25% to 99%); the meter is shared, but this run was its main use |
+| Mistral 5 Flash (high), Vibe, Mistral's API | 101 min (1 sitting) | not reported by Vibe | 107 M (106 M from cache), main session and 5 helper agents | 747 k | none (Mistral API plan, billed to the user's key; tokens counted from Vibe's session journals) |
 | Nemotron 3 Ultra, Claude Code | 52 min (1 sitting) | 137 | 20 M | 135 k | none (NVIDIA API) |
 | Qwen3.8 Flash (OpenCode Go) | 145 min (3 sittings: stopped early once, then waited for the 5-hour window) | 873 | 193 M (191 M from cache) | 968 k | about 13% of the OpenCode month (estimated from token prices) |
 | MiniMax M3.1 Flash (NVIDIA API) | about 17.6 h (2 sittings), mostly waiting for NVIDIA's free tier | 1,186 | 292 M (cache not reported) | 981 k | none (NVIDIA API) |
@@ -250,6 +252,7 @@ Every build was then re-judged with it (no allowance used).
 | GLM-5.3-Flash | 540 (80.8%) | 219 (74.7%): 219 / 0 / 0 |
 | MiniMax M3.1 Flash | 485 (72.6%) | 208 (71.0%): 197 / 11 / 0 (UI run hung, see below) |
 | Mistral Large 4, Vibe | 493 (73.8%) | 197 (67.2%): 182 / 11 / 4 |
+| Mistral 5 Flash, Vibe, API | 410 (61.4%) | 168 (57.3%): 151 / 11 / 6 |
 | Hy4 Flash | 407 (60.9%) | 185 (63.1%): 172 / 11 / 2 |
 | Mistral Large 4 high | 340 (50.9%) | 163 (55.6%): 159 / 0 / 4 |
 | Mistral Large 4 low | 214 (32.0%) | 53 (18.1%): 47 / 6 / 0 |
@@ -520,6 +523,22 @@ Lesson: the earlier lesson holds, and it cuts both ways. A check written from th
 pays off quickly: one 22-minute round took the build from 551 to 622, above the original 577 and near DeepSeek's 643.
 A check that never signs in leaves a whole UI broken. The judges should stay held out: the verifier should grow from
 the spec, not from judge failures, and that last condition was only partly met here.
+
+## Mistral 5 Flash on Mistral's own API (18 December 2026)
+
+Mistral 5 Flash was not on Ollama yet, so it ran in Vibe straight against Mistral's API with the user's key, at high
+reasoning effort, temperature 1.0 and no top_p (the API refuses top_p for this model). It was a one-step build like the
+others, with the run-14 suite held out. It finished in 101 minutes, much faster than Mistral Large 4 (4 to 10 hours).
+
+- Score: **410 (61.4%)** on run-14, 168 on DeepSeek's suite. That is below Mistral Large 4 in Vibe (493) and close to Hy4 Flash.
+- Store-down is complete (15/15), so the stack deploys and degrades correctly.
+- Most failures share one cause: the API answers 503 `serviceUnavailable` on healthy requests (318 such answers in the
+  API report, 100 in the UI report). 28 of the 64 UI failures are a test setup step ("a vocabulary exists") refused with
+  503. The build replaced Resilience4j with its own `SimpleCircuitBreaker` (D103, recorded in DEVIATIONS.md); the log
+  notes a bug where store 4xx answers counted as breaker failures. The breaker most likely still opens on ordinary
+  traffic. A single repair there could recover a large share of the 258 failures; this was not tried.
+- Use: 107.8 M tokens, 106 M of them cached input, 1.1 M new input, 0.75 M output. Mistral reports only per-minute
+  limits and has no usage endpoint, so the count comes from Vibe's session journals. No rate-limit or quota refusals.
 
 ## The same repair loop on Mistral in Vibe (11 December 2026)
 
