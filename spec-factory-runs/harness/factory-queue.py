@@ -44,6 +44,9 @@ QUEUE = [("mistral1", "mistral-large-4", "low"), ("dsflash1", "deepseek-v4.1-fla
          # 17 Dec (user): the new DeepSeek V4.1 Flash snapshot of 14 Dec, same settings as dsflash1, after the weekly reset
          ("dsflash1214", "deepseek-v4.1-flash:1214", "high")]
 OPENCODE_MONTH_CAP, OPENCODE_RUN_MAX = 95.0, 20.0
+# runs added at run time (e.g. by mistral5-check.py --register), as [run, model, effort, agent command?]
+_EXTRA = Path.home() / "src/spec-factory-runs/queue-extra.json"
+if _EXTRA.exists(): QUEUE += [tuple(e) for e in json.loads(_EXTRA.read_text())]
 CLAUDE = "/root/bin/claude-ollama"
 NOT_BEFORE = {"mistralvibe1": "2026-12-07T00:05:00Z", "dsflash1214": "2026-12-21T00:05:00Z"}   # after the weekly allowance reset
 MAX_ATTEMPTS, MAX_HOURS, FLOOR, WEEKLY_FLOOR = 10, 16, 2.0, 5.0   # weekly floor 5% left = the user's 95% cap (12 Dec)

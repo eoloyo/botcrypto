@@ -3,7 +3,8 @@
 #  1. dsflash1214: the new DeepSeek V4.1 Flash snapshot (14 Dec) in Claude Code, like dsflash1; judged with run-14 by the queue,
 #     then with DeepSeek's suite (dssuite1, token refresh);
 #  2. mistralfix1: light staged run from mistralstaged1's build, tuned Vibe profile (temperature 1.0, top_p 0.95);
-#  3. mistralfix2: the same with temperature 0.2 (the Devstral setting).
+#  3. mistralfix2: the same with temperature 0.2 (the Devstral setting), or, if Mistral 5 Flash is on Ollama cloud by then,
+#     a one-step build of Mistral 5 Flash in Vibe (mistral5flash1) instead (user, 18 Dec).
 # The two Mistral runs share what is left of the week up to the 95% cap: fix1 may use half of it, fix2 the rest.
 # Log: ~/src/spec-factory-runs/monday-runs.log. Safe to restart: finished parts are skipped.
 cd /root/src/spec-factory-runs || exit 1
@@ -30,6 +31,17 @@ if ! finished $F1; then
   log "mistralfix1: ended ($?), week used $(used)%"
 fi
 echo 95 > /root/bin/gate-cap-vibe
-log "mistralfix2 (temperature 0.2): staged run, week used $(used)%, cap 95%"
-STAGED_PLAN=0 python3 /root/bin/staged-run.py mistralfix2 mistral-large-4-t02 high >> /root/src/spec-factory-runs/staged-mistralfix2.out 2>&1
-log "mistralfix2: ended ($?), week used $(used)%"
+# user, 18 Dec: if Mistral 5 Flash is on Ollama cloud by now, a one-step build of it in Vibe replaces mistralfix2
+if [ -f simpl-open-vocabulary-manager-mistral5flash1/RUN.json ] || python3 /root/bin/mistral5-check.py --ollama-only --register >> /root/src/spec-factory-runs/monday-runs.log 2>&1; then
+  log "mistral5flash1 (Mistral 5 Flash, one step in Vibe, replaces mistralfix2): queue, week used $(used)%"
+  python3 /root/bin/factory-queue.py --only mistral5flash1 >> /root/src/spec-factory-runs/queue.log 2>&1
+  log "mistral5flash1: queue ended ($?), week used $(used)%"
+  if [ -f simpl-open-vocabulary-manager-mistral5flash1/judge-results.json ] && [ ! -f simpl-open-vocabulary-manager-mistral5flash1/judge-dssuite1-tokenrefresh.json ]; then
+    TOKEN_REFRESH=1 python3 /root/bin/rejudge.py dssuite1 mistral5flash1 >> /root/src/spec-factory-runs/monday-runs.log 2>&1
+    log "mistral5flash1: dssuite1 judged"
+  fi
+else
+  log "mistralfix2 (temperature 0.2): staged run, week used $(used)%, cap 95%"
+  STAGED_PLAN=0 python3 /root/bin/staged-run.py mistralfix2 mistral-large-4-t02 high >> /root/src/spec-factory-runs/staged-mistralfix2.out 2>&1
+  log "mistralfix2: ended ($?), week used $(used)%"
+fi
