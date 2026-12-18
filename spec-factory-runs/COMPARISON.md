@@ -15,6 +15,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | DeepSeek V4.1 Flash, then repaired by Claude Haiku 5.5 from the judge's failure list (see below) | 581 | 15 | 71 | **667 (99.9%)** |
 | DeepSeek V4.1 Flash, then repaired by Qwen3.8 Flash (OpenCode Go), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
 | DeepSeek V4.1 Flash, then repaired by DeepSeek V4.1 Flash itself (Ollama), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
+| Mistral 5 Flash, then repaired by itself from DeepSeek's suite failures, run-14 held out (mistral5fix1, 18 Dec; see below) | 573 | 15 | 59 | **647 (96.9%)** |
 | DeepSeek V4.1 Flash (high effort) | 568 | 15 | 60 | **643 (96.3%)** |
 | DeepSeek V4.1 Flash (high) in the OpenCode CLI instead of Claude Code | 572 | 15 | 45 | **632 (94.6%)** |
 | MiMo V2.6 Flash (high) | 556 | 15 | 38 | **609 (91.2%)** |
@@ -148,6 +149,7 @@ suite expects more often than the other models do.
 | Mistral Large 4 (medium), Vibe | about 4 h (70 min, then a disk-full stop, then 2.8 h); 102 min of model time | 527 answers | 62 M (61.6 M from cache) in the finishing session | 89 k (finishing session) | about 17% |
 | Mistral Large 4 (medium), Vibe, staged | about 16.5 h of agent time over 17 h at the 75% stop; about 20.6 h of agent time over 27.7 h at the end (99% cap, 01:03 Belgian time on 17 Dec; see the staged section) | not reported by Vibe | 212 M (208 M from cache), all sessions incl. 4 M in voided agents | 424 k | about 50 points of the week at the 75% stop (25% to 75%), about 74 points at the end (25% to 99%); the meter is shared, but this run was its main use |
 | Mistral Large 4 (high, tuned), Vibe, Mistral's API, light staged repair (mistralfix1) | about 5.6 h of run time (10:12-10:22 and 12:15-17:39 UTC; 2 h lost to a container restart in between) | not reported by Vibe | 68.1 M (66.7 M from cache) | 525 k | none (Mistral API plan) |
+| Mistral 5 Flash held-out repair (mistral5fix1), Vibe, Mistral's API | 46 min (1 sitting), 279 turns | 279 | 54.3 M (53.9 M from cache) | 237 k | none (Mistral API plan) |
 | Mistral 5 Flash (high), Vibe, Mistral's API | 101 min (1 sitting) | not reported by Vibe | 107 M (106 M from cache), main session and 5 helper agents | 747 k | none (Mistral API plan, billed to the user's key; tokens counted from Vibe's session journals) |
 | Nemotron 3 Ultra, Claude Code | 52 min (1 sitting) | 137 | 20 M | 135 k | none (NVIDIA API) |
 | Qwen3.8 Flash (OpenCode Go) | 145 min (3 sittings: stopped early once, then waited for the 5-hour window) | 873 | 193 M (191 M from cache) | 968 k | about 13% of the OpenCode month (estimated from token prices) |
@@ -255,6 +257,7 @@ Every build was then re-judged with it (no allowance used).
 | MiniMax M3.1 Flash | 485 (72.6%) | 208 (71.0%): 197 / 11 / 0 (UI run hung, see below) |
 | Mistral Large 4, Vibe | 493 (73.8%) | 197 (67.2%): 182 / 11 / 4 |
 | Mistral Large 4 tuned, light staged repair (mistralfix1) | 609 (91.2%) | **293 (100%)**: 237 / 11 / 45 (suite given to the writer) |
+| Mistral 5 Flash, held-out repair | 647 (96.9%) | 273 (93.2%): 233 / 11 / 29 (its failures drove the repair) |
 | Mistral 5 Flash, Vibe, API | 410 (61.4%) | 168 (57.3%): 151 / 11 / 6 |
 | Hy4 Flash | 407 (60.9%) | 185 (63.1%): 172 / 11 / 2 |
 | Mistral Large 4 high | 340 (50.9%) | 163 (55.6%): 159 / 0 / 4 |
@@ -561,6 +564,28 @@ others, with the run-14 suite held out. It finished in 101 minutes, much faster 
   traffic. A single repair there could recover a large share of the 258 failures; this was not tried.
 - Use: 107.8 M tokens, 106 M of them cached input, 1.1 M new input, 0.75 M output. Mistral reports only per-minute
   limits and has no usage endpoint, so the count comes from Vibe's session journals. No rate-limit or quota refusals.
+
+### Held-out repair of the Mistral 5 Flash build (18 December 2026)
+
+Like DeepSeek's held-out repair (dsheld1): Mistral 5 Flash, in Vibe on Mistral's API at high effort, got a copy of its
+own build and the list of the 127 scenarios of DeepSeek's suite that failed against it (`JUDGE-FAILURES.md`), with one
+hint: many failures are 503 answers while the store is up, so check the circuit breaker and what counts as a store
+failure. It never saw the run-14 suite, which then judged the result.
+
+| Mistral 5 Flash build | run-14 (held out) | DeepSeek's suite (drove the repair) |
+|---|---|---|
+| one step, as built | 410 (61.4%) | 168 |
+| after the held-out repair | **647 (96.9%)** (API 573, store-down 15, UI 59) | 273 |
+
+- **+237 on the held-out suite in 46 minutes** (279 turns, 54 M tokens, 98% cached). The 503 answers are gone from both
+  judge reports (318 in the API report and 100 in the UI report before, 0 after): the breaker counted ordinary store
+  answers as failures and opened on normal traffic. The other changes were UI texts and messages from the list.
+- Unlike DeepSeek's held-out repair (+5), the gain is large because one root cause hid most of the build: the code
+  behind the breaker was mostly right.
+- It left two failures on purpose and said why: quoting in Content-Disposition and the S1 location, where the
+  decisions (D29, D70, D140, D181) ask for plain quotes and the suite's error messages ask for backslash escapes.
+- Caveat: the hint about the breaker came from our analysis of the run-14 reports; DeepSeek's list shows the same
+  503s (104 of its 127 failures mention them), so the model could have found it from its own list.
 
 ## The same repair loop on Mistral in Vibe (11 December 2026)
 
