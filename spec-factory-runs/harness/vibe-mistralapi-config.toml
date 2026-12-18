@@ -61,3 +61,16 @@ thinking = "high"
 thinking_levels = ["low", "medium", "high"]
 max_context_length = 262144
 auto_compact_threshold = 200000
+
+# Mistral 5 Nano (user, 18 Dec), set up like Mistral 5 Flash: temperature 1.0, no top_p, high reasoning.
+[[models]]
+name = "mistral-5-nano"
+provider = "mistral"
+alias = "mistral-5-nano"
+temperature = 1.0
+input_price = 0.0
+output_price = 0.0
+thinking = "high"
+thinking_levels = ["low", "medium", "high"]
+max_context_length = 1048576
+auto_compact_threshold = 400000

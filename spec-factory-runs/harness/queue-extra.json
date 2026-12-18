@@ -10,5 +10,11 @@
   "mistral-medium-3.5",
   "high",
   "/root/bin/vibe-mistralapi"
+ ],
+ [
+  "nanoapi1",
+  "mistral-5-nano",
+  "high",
+  "/root/bin/vibe-mistralapi"
  ]
 ]
