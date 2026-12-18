@@ -4,7 +4,8 @@
 #  2. mistral5fix1: Mistral 5 Flash repairs its build (circuit breaker) - moved before 3 by the user;
 #  3. mistralfix2: Large 4, temperature 0.2, staged like 1;
 #  4. mediumapi1: Mistral Medium 3.5, one-step build;
-#  5. nanoapi1: Mistral 5 Nano, one-step build (user, 18 Dec).
+#  5. nanoapi1: Mistral 5 Nano, one-step build (user, 18 Dec);
+#  6. nanofix1: held-out repair of the Nano build (user, 18 Dec).
 # All in Vibe on Mistral's API (vibe-mistralapi). mistral-api-monitor.py stops them on a 429/402 or a cap.
 # monday-runs.sh waits while this runs (one factory stack at a time). Safe to restart: finished steps are skipped.
 cd /root/src/spec-factory-runs || exit 1
@@ -25,4 +26,5 @@ bash /root/bin/m5fix-mistralapi-runs.sh
 staged mistralfix2 mistral-large-4-t02
 bash /root/bin/medium-mistralapi-runs.sh
 bash /root/bin/nano-mistralapi-runs.sh
+bash /root/bin/nanofix-mistralapi-runs.sh
 log "all done"
