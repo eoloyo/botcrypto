@@ -12,10 +12,10 @@ docker info >/dev/null 2>&1 || { log "STOP: Docker is not running"; exit 3; }
 if [ ! -d $R ]; then
   mkdir -p $R/logs && cp -a $A/RUN.json $R/ && cp -a $A/build $R/
   python3 /root/bin/failure-list.py $A/tests-dssuite1/work/reports > $W/JUDGE-FAILURES.md
-  log "mistral5fix1: prepared from mistral5api1 ($(sed -n 3p $W/JUDGE-FAILURES.md))"
+  log "mistral5fix1: prepared from mistral5api1 ($(sed -n 2p $W/JUDGE-FAILURES.md))"
 fi
 if [ ! -s $L/fix-agent.json ]; then
-  N=$(sed -n 3p $W/JUDGE-FAILURES.md | grep -o '^[0-9]*')
+  N=$(sed -n 2p $W/JUDGE-FAILURES.md | grep -o '^[0-9]*')
   cat > $L/fix-prompt.md <<P
 You run headless as one step of an automated pipeline. Nobody can answer questions: decide and finish the task.
 The current directory holds a finished build of the vocabulary-manager component (backend, UI, stack.sh, compose.yaml), written from the specification in ../input.
