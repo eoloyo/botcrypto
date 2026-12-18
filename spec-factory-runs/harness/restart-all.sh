@@ -16,5 +16,6 @@ if [ -z "$stopped" ]; then
   up '^bash /root/bin/mistralapi-runs.sh' || grep -q 'all done' /root/src/spec-factory-runs/mistralapi-runs.log || { start bash /root/bin/mistralapi-runs.sh; sleep 2; }   # runs fix1, m5fix, fix2, medium in turn
   up /root/bin/nano-mistralapi-runs.sh || [ -f /root/src/spec-factory-runs/simpl-open-vocabulary-manager-nanoapi1/judge-dssuite1-tokenrefresh.json ] || { start bash /root/bin/nano-mistralapi-runs.sh; sleep 2; }   # waits for the sequence
   up /root/bin/nanofix-mistralapi-runs.sh || [ -f /root/src/spec-factory-runs/simpl-open-vocabulary-manager-nanofix1/judge-dssuite1-tokenrefresh.json ] || grep -q 'nanofix1: no DeepSeek' /root/src/spec-factory-runs/mistralapi-runs.log || { start bash /root/bin/nanofix-mistralapi-runs.sh; sleep 2; }   # waits for the Nano build
+  up /root/bin/m5dyn-mistralapi-runs.sh || grep -q 'mistral5fix1: dynamic security scan done' /root/src/spec-factory-runs/mistralapi-runs.log || { start bash /root/bin/m5dyn-mistralapi-runs.sh; sleep 2; }   # waits for all Mistral runs
 else echo "Mistral runs not restarted: the usage monitor stopped them ($stopped)"; fi
 up /root/bin/monday-runs.sh || { [ -f /root/src/spec-factory-runs/simpl-open-vocabulary-manager-dsflash1214/judge-dssuite1-tokenrefresh.json ] || start bash /root/bin/monday-runs.sh; }

@@ -853,6 +853,7 @@ CodeQL 2.27.6 (security-extended suites for Java and JavaScript/TypeScript) ran 
 |---|---|---|---|---|---|
 | Claude Sonnet 5.5 | 664 | 0 / 0 | 0 / 4 | 0 / 0 | 0 / 1 |
 | Claude Haiku 5.5 | 651 | 0 / 0 | 0 / 4 | 0 / 0 | 0 / 1 |
+| Mistral 5 Flash, held-out repair (18 Dec; same CodeQL version, run here) | 647 | 0 / 0 | pending (queued after the Mistral runs) | | |
 | DeepSeek V4.1 Flash and its five repaired or reused copies | 643-667 | 1 / 0 | 5 / 24 | 0 / 0 | 0 / 0 |
 | DeepSeek V4.1 Flash, second run | 623 | 1 / 2 | 0 / 0 | 0 / 0 | 0 / 0 |
 | Qwen3.8 Flash, gated and repaired | 642 | 1 / 4 | **12** / 25 | **1** / 0 | **1** / 1 |
@@ -867,6 +868,22 @@ CodeQL 2.27.6 (security-extended suites for Java and JavaScript/TypeScript) ran 
 | Nemotron 3 Ultra, Deep Agents Code | 0 | 1 / 0 | stack did not start here | | |
 
 No build has a critical CodeQL finding.
+
+**Mistral 5 Flash (18 December 2026), before and after its held-out repair.** Scanned here with the same versions
+(Trivy 0.69.3, Semgrep 1.189, CodeQL 2.27.6 on 77 Java and 83 TypeScript files, SpotBugs with FindSecBugs 1.14.0).
+The tools had been lost from the container's cache, so the scans in the judging step failed; they were reinstalled.
+
+| Mistral 5 Flash | Dependencies (high/critical) | Secrets | Dockerfile | Semgrep | CodeQL | FindSecBugs (scary / troubling / concern) |
+|---|---|---|---|---|---|---|
+| one step (410) | 0 | 0 | 2 HIGH: runs as root | 1 error (root), 3 warnings | 0 | 1 / 3 / 30 |
+| after repair (647) | 0 | 0 | 2 HIGH: runs as root | 1 error (root), 3 warnings | 0 | 1 / 3 / 33 |
+
+- The repair changed nothing for security: the three extra FindSecBugs notes are new endpoints flagged for review.
+- The "scary" one is an `X-Correlation-Id` request header copied unchecked into the response and the log context
+  (TraceFilter). Tomcat refuses line breaks in header values; log entries can still be forged. Others are false
+  positives: "predictable random" is retry jitter, "XSS" is the JSON problem body.
+- Images: backend 2 HIGH and UI 9 HIGH, all in base-image OS packages (`login`/`passwd` on Ubuntu, `busybox` on
+  Alpine), fixed by a rebuild on current base images. Keycloak 1 HIGH; Fuseki (fixed by the specification) 6 critical and 55 high.
 
 - **The only ZAP High alerts are in the two Qwen builds:** Qwen pinned nginx 1.29.8, which has 26 known CVEs (4 high).
 - **Server errors on bad input:**
