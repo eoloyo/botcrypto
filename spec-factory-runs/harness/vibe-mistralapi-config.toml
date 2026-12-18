@@ -47,3 +47,17 @@ thinking = "high"
 thinking_levels = ["low", "medium", "high"]
 max_context_length = 1048576
 auto_compact_threshold = 400000
+
+# Mistral Medium 3.5 (2604): the model Vibe itself uses on Mistral's API (mistral-vibe-cli-latest is an alias of it).
+# Vibe's defaults for it: temperature 1.0, no top_p. High reasoning, like the Mistral 5 Flash build.
+[[models]]
+name = "mistral-medium-2604"
+provider = "mistral"
+alias = "mistral-medium-3.5"
+temperature = 1.0
+input_price = 0.0
+output_price = 0.0
+thinking = "high"
+thinking_levels = ["low", "medium", "high"]
+max_context_length = 262144
+auto_compact_threshold = 200000

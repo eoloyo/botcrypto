@@ -1,0 +1,14 @@
+[
+ [
+  "mistral5api1",
+  "mistral-5-flash",
+  "high",
+  "/root/bin/vibe-mistralapi"
+ ],
+ [
+  "mediumapi1",
+  "mistral-medium-3.5",
+  "high",
+  "/root/bin/vibe-mistralapi"
+ ]
+]
