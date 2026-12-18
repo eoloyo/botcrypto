@@ -482,6 +482,10 @@ def edge_probes():
         out.append((ok, f"{label} ({dec}): expected {want} {P}{' with Allow' if allow else ''}; got {s} {ct or 'no content type'}"
                          + (f", Allow {al}" if allow else "")))
     return out
+# Scenarios that cannot pass against any build: defects in DeepSeek's suite itself, verified by reading the step code.
+# versions.feature:134 and :181 use 'I submit a new version request to "{path}" with', whose function lacks the path
+# argument (steps.py:777, TypeError before any request). They are left out of the gate counts, like tag-excluded ones.
+SUITE_BUGS = {"features/versions.feature:134", "features/versions.feature:181"}
 def count(rep):
     """Q.count, but with count_ran the scenarios excluded by tag (status skipped) are left out. In mistralstaged1 the
     API run counted the 55 UI and store-down scenarios it never runs as failing: 220 of 296 was 220 of 239, and the
@@ -493,6 +497,7 @@ def count(rep):
     for f in data:
         for e in f.get("elements", []):
             if e.get("type") == "background": continue
+            if e.get("location") in SUITE_BUGS: res["skipped"] += 1; continue
             k = e.get("status"); res[k if k in ("passed", "failed", "skipped") else "other"] += 1
     return res
 def suite(mode, feat=None, name=None):
