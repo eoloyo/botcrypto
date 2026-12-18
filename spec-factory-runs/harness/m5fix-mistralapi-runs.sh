@@ -7,7 +7,7 @@
 S=/root/src/spec-factory-runs; A=$S/simpl-open-vocabulary-manager-mistral5api1; R=$S/simpl-open-vocabulary-manager-mistral5fix1
 W=$R/build/work; L=$R/logs
 log() { echo "$(date -u '+%F %T') UTC $*" >> $S/mistralapi-runs.log; }
-while pgrep -f '/root/bin/mistralapi-runs.sh' >/dev/null; do sleep 300; done
+[ -n "$NOWAIT" ] || while pgrep -f '/root/bin/mistralapi-runs.sh' >/dev/null; do sleep 300; done
 docker info >/dev/null 2>&1 || { log "STOP: Docker is not running"; exit 3; }
 if [ ! -d $R ]; then
   mkdir -p $R/logs && cp -a $A/RUN.json $R/ && cp -a $A/build $R/

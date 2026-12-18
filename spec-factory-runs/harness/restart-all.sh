@@ -13,8 +13,6 @@ up /root/bin/ollama-guard.py || start python3 /root/bin/ollama-guard.py
 up /root/bin/mistral-api-monitor.py || start python3 /root/bin/mistral-api-monitor.py
 stopped=$(python3 -c "import json;print(json.load(open('/root/src/spec-factory-runs/mistral-api-usage.json')).get('stopped') or '')" 2>/dev/null)
 if [ -z "$stopped" ]; then
-  up '^bash /root/bin/mistralapi-runs.sh' || { grep -q 'all done' /root/src/spec-factory-runs/mistralapi-runs.log || start bash /root/bin/mistralapi-runs.sh; sleep 2; }
-  up /root/bin/m5fix-mistralapi-runs.sh || { [ -f /root/src/spec-factory-runs/simpl-open-vocabulary-manager-mistral5fix1/judge-dssuite1-tokenrefresh.json ] || start bash /root/bin/m5fix-mistralapi-runs.sh; sleep 2; }
-  up /root/bin/medium-mistralapi-runs.sh || { [ -f /root/src/spec-factory-runs/simpl-open-vocabulary-manager-mediumapi1/judge-dssuite1-tokenrefresh.json ] || start bash /root/bin/medium-mistralapi-runs.sh; sleep 2; }
+  up '^bash /root/bin/mistralapi-runs.sh' || grep -q 'all done' /root/src/spec-factory-runs/mistralapi-runs.log || { start bash /root/bin/mistralapi-runs.sh; sleep 2; }   # runs fix1, m5fix, fix2, medium in turn
 else echo "Mistral runs not restarted: the usage monitor stopped them ($stopped)"; fi
 up /root/bin/monday-runs.sh || { [ -f /root/src/spec-factory-runs/simpl-open-vocabulary-manager-dsflash1214/judge-dssuite1-tokenrefresh.json ] || start bash /root/bin/monday-runs.sh; }
