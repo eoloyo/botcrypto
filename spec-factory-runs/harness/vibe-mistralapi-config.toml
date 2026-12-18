@@ -19,3 +19,31 @@ thinking = "high"
 thinking_levels = ["low", "medium", "high"]
 max_context_length = 1048576
 auto_compact_threshold = 400000
+
+# Mistral Large 4 on Mistral's API (user, 18 Dec: Mistral runs use the Mistral subscription, not Ollama).
+# Same tuned profiles as the Ollama route (vibe-home): model card sampling, and the Devstral temperature 0.2.
+[[models]]
+name = "mistral-large-4"
+provider = "mistral"
+alias = "mistral-large-4-tuned"
+temperature = 1.0
+top_p = 0.95
+input_price = 0.0
+output_price = 0.0
+thinking = "high"
+thinking_levels = ["low", "medium", "high"]
+max_context_length = 1048576
+auto_compact_threshold = 400000
+
+[[models]]
+name = "mistral-large-4"
+provider = "mistral"
+alias = "mistral-large-4-t02"
+temperature = 0.2
+top_p = 0.95
+input_price = 0.0
+output_price = 0.0
+thinking = "high"
+thinking_levels = ["low", "medium", "high"]
+max_context_length = 1048576
+auto_compact_threshold = 400000

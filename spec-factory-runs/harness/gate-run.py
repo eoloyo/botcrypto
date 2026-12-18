@@ -18,7 +18,9 @@ RUN = sys.argv[1]; MODEL = sys.argv[2] if len(sys.argv) > 2 else "qwen3.8-flash"
 RUNS = Path("/root/src/spec-factory-runs"); R = RUNS / f"simpl-open-vocabulary-manager-{RUN}"
 PROJ = Path("/root/src/simpl-local/simpl-spec-factory"); PIPE = Path("/root/src/spec-factory/pipeline")
 HARNESS = os.environ.get("GATE_HARNESS", "claude")   # claude: Claude Code on OpenCode Go; vibe: Mistral Vibe on Ollama cloud
-CMD = "/root/bin/vibe-ollama" if HARNESS == "vibe" else "/root/bin/claude-opencode"
+CMD = os.environ.get("GATE_VIBE_CMD", "/root/bin/vibe-ollama") if HARNESS == "vibe" else "/root/bin/claude-opencode"
+MISTRAL_API = "mistralapi" in CMD   # Vibe on Mistral's own API (user's subscription): no Ollama meter; mistral-api-monitor.py stops on 429/402
+VIBE_HOME_NAME = "vibe-home-mistralapi" if MISTRAL_API else "vibe-home"
 ROUNDS = int(os.environ.get("GATE_ROUNDS", "3")); MAX_AGENT_S = 4 * 3600
 # the "monthly" figure is OpenCode's month used; for Vibe it is the Ollama week used (stop for good at 85% used)
 MONTH_CAP = 85 if HARNESS == "vibe" else 70
@@ -56,6 +58,7 @@ def save(s): STATE.write_text(json.dumps(s, indent=1))
 
 
 def usage():
+    if MISTRAL_API: return {"rolling": (0, "ok"), "weekly": (0, "ok"), "monthly": (0, "ok")}
     if HARNESS == "vibe":
         try:
             b = json.loads(subprocess.run(["python3", "/home/user/botcrypto/tools/ollama/ask.py", "--balance"], capture_output=True, text=True, timeout=60).stdout)
@@ -120,7 +123,7 @@ def session_of(label):
     if HARNESS == "vibe":
         # Newest session Vibe wrote to: called right after the agent ends, this is that agent's session. A killed agent
         # leaves no export.json or vibe-output.json, and the older runs' files then gave an earlier stage's session.
-        uni = Path.home() / ".cache/ollama-agent/vibe-home/logs/session/unified"
+        uni = Path.home() / ".cache/ollama-agent" / VIBE_HOME_NAME / "logs/session/unified"
         dirs = sorted((d for d in uni.glob("*") if d.is_dir()), key=lambda d: d.stat().st_mtime) if uni.exists() else []
         if dirs: return dirs[-1].name
         runs = sorted(Path.home().glob(f".cache/ollama-agent/vibe-runs/{R.name}-*/export.json"), key=lambda f: f.stat().st_mtime)
