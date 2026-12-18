@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Look for Mistral 5 Flash on the routes this session has: Ollama cloud, OpenCode Go, NVIDIA API.
+"""Look for Mistral 5 Flash on the routes this session has: Ollama cloud, OpenCode Go, NVIDIA API, and Mistral's own API
+(the user's key, saved 18 Dec as a network secret; listing models is free, using them is billed: report only).
 Prints JSON {route: [model ids]}. Exit 0 if found anywhere, 1 if not. With --ollama-only, looks at Ollama cloud only.
 With --register on an Ollama find: adds a Vibe profile (alias = the Ollama tag) and the queue entry mistral5flash1."""
 import json, re, subprocess, sys
@@ -14,6 +15,7 @@ found = {"ollama": ids("https://ollama.com/api/tags", "models", "name")}
 if "--ollama-only" not in sys.argv:
     found["opencode-go"] = ids("https://opencode.ai/inference/go/v1/models", "data", "id")
     found["nvidia"] = ids("https://integrate.api.nvidia.com/v1/models", "data", "id")
+    found["mistral-api"] = ids("https://api.mistral.ai/v1/models", "data", "id")   # the user's own key (pay per use): report only
 print(json.dumps(found))
 if "--register" in sys.argv and found["ollama"]:
     tag = found["ollama"][0]
