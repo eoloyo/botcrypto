@@ -161,7 +161,8 @@ def write_step(run, model, effort, command=None):
     env = {"FACTORY_MODEL": model, "FACTORY_EFFORT": effort}
     # runs on another provider do not use the Ollama allowance: no floors for them
     # OpenCode Go: the 5-hour and weekly windows act as the session floor (wait for the reset), the month as the weekly floor
-    bal = (lambda: (None, None)) if command and "nvidia" in command else native_balance if command and "claude-native" in command else opencode_balance if command and "opencode" in command else balance
+    # Mistral's own API (vibe-mistralapi, the user's monthly plan, 18 Dec): not on the Ollama meter either
+    bal = (lambda: (None, None)) if command and ("nvidia" in command or "mistralapi" in command) else native_balance if command and "claude-native" in command else opencode_balance if command and "opencode" in command else balance
     cap = MAX_HOURS_FREE if command and "nvidia" in command else MAX_HOURS
     t0 = time.time(); attempt = 0; adopted = False
     oc = bool(command and "opencode" in command); m0 = bal()[1] if oc else None

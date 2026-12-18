@@ -1,0 +1,21 @@
+# Vibe on Mistral's own API (the user's key, saved 18 Dec 2026 as a network secret; the proxy injects it)
+active_model = "mistral-5-flash"
+
+[[providers]]
+name = "mistral"
+api_base = "https://api.mistral.ai/v1"
+api_key_env_var = "MISTRAL_API_KEY"
+backend = "mistral"
+
+# Mistral 5 Flash preview (17 Dec 2026). The API refuses top_p ("controlled by reasoning_effort"); high reasoning
+[[models]]
+name = "mistral-5-flash"
+provider = "mistral"
+alias = "mistral-5-flash"
+temperature = 1.0
+input_price = 0.0
+output_price = 0.0
+thinking = "high"
+thinking_levels = ["low", "medium", "high"]
+max_context_length = 1048576
+auto_compact_threshold = 400000
