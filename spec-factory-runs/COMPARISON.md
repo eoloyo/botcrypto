@@ -16,6 +16,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | DeepSeek V4.1 Flash, then repaired by Qwen3.8 Flash (OpenCode Go), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
 | DeepSeek V4.1 Flash, then repaired by DeepSeek V4.1 Flash itself (Ollama), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
 | Mistral 5 Flash, then repaired by itself from DeepSeek's suite failures, run-14 held out (mistral5fix1, 18 Dec; see below) | 573 | 15 | 59 | **647 (96.9%)** |
+| Mistral 5 Nano, then repaired by itself from DeepSeek's suite failures without a hint, run-14 held out (nanofix1, 19 Dec; see below) | 555 | 15 | 66 | **636 (95.2%)** |
 | DeepSeek V4.1 Flash (high effort) | 568 | 15 | 60 | **643 (96.3%)** |
 | DeepSeek V4.1 Flash (high) in the OpenCode CLI instead of Claude Code | 572 | 15 | 45 | **632 (94.6%)** |
 | MiMo V2.6 Flash (high) | 556 | 15 | 38 | **609 (91.2%)** |
@@ -155,6 +156,7 @@ suite expects more often than the other models do.
 | Mistral Large 4 (high, temperature 0.2), Vibe, Mistral's API, light staged repair (mistralfix2) | 4.7 h of run time (18:44-23:26 UTC), then judging | not reported by Vibe | 61.8 M (60.4 M from cache) | 425 k | none (Mistral API plan) |
 | Mistral Medium 3.5 (high), Vibe, Mistral's API | 12 min (1 sitting), stopped itself | not reported by Vibe | 8.3 M (8.1 M from cache) | 83 k | none (Mistral API plan) |
 | Mistral 5 Nano (high), Vibe, Mistral's API | 48 min (1 sitting) | not reported by Vibe | about 76 M (76 M from cache) | 462 k | none (Mistral API plan) |
+| Mistral 5 Nano held-out repair (nanofix1), Vibe, Mistral's API | 23 min (1 sitting), 170 turns | 170 | 42.2 M (42.0 M from cache) | 185 k | none (Mistral API plan) |
 | Mistral 5 Flash held-out repair (mistral5fix1), Vibe, Mistral's API | 46 min (1 sitting), 279 turns | 279 | 54.3 M (53.9 M from cache) | 237 k | none (Mistral API plan) |
 | Mistral 5 Flash (high), Vibe, Mistral's API | 101 min (1 sitting) | not reported by Vibe | 107 M (106 M from cache), main session and 5 helper agents | 747 k | none (Mistral API plan, billed to the user's key; tokens counted from Vibe's session journals) |
 | Nemotron 3 Ultra, Claude Code | 52 min (1 sitting) | 137 | 20 M | 135 k | none (NVIDIA API) |
@@ -267,6 +269,7 @@ Every build was then re-judged with it (no allowance used).
 | Mistral Medium 3.5, Vibe, API | 0 (0%) | 0 (0%): stack does not start |
 | Mistral 5 Nano, Vibe, API | 588 (88.0%) | 239 (81.6%): 208 / 11 / 20 |
 | Mistral 5 Flash, held-out repair | 647 (96.9%) | 273 (93.2%): 233 / 11 / 29 (its failures drove the repair) |
+| Mistral 5 Nano, held-out repair | 636 (95.2%) | 282 (96.2%): 233 / 11 / 38 (its failures drove the repair) |
 | Mistral 5 Flash, Vibe, API | 410 (61.4%) | 168 (57.3%): 151 / 11 / 6 |
 | Hy4 Flash | 407 (60.9%) | 185 (63.1%): 172 / 11 / 2 |
 | Mistral Large 4 high | 340 (50.9%) | 163 (55.6%): 159 / 0 / 4 |
@@ -604,7 +607,18 @@ effort (temperature 1.0, context 1 M, summarised at 400 000), the same prompt as
   Judge scans: dependencies 0, secrets 0, Dockerfile 0, Semgrep 4 warnings (in its load-test script), CodeQL 7 high
   (Java), FindSecBugs scary / troubling / concern 1 / 11 / 31. Images: backend 2 HIGH, Fuseki 2, UI 9 (busybox),
   Keycloak 1.
-- A held-out repair from its 56 DeepSeek-suite failures, without a hint, started at 01:07 UTC (nanofix1).
+- A held-out repair from its 56 DeepSeek-suite failures, without a hint: 636, see below.
+
+### Held-out repair of the Mistral 5 Nano build (19 December 2026)
+
+The same as mistral5fix1, but without a hint: Mistral 5 Nano, in Vibe on Mistral's API at high effort, got a copy of its
+own build and the list of its 56 failures on DeepSeek's suite. Run-14 stayed held out.
+
+- Score: **636 (95.2%)** on run-14 (API 555, store-down 15, UI 66), up 48 from 588. DeepSeek's suite: 282, up from 239.
+- 23 minutes, 170 turns, 42.2 M tokens (almost all from cache), 185 k output. Build plus repair: 71 minutes and about
+  118 M tokens for 636, against Mistral 5 Flash's 147 minutes and 161 M for 647 (with a hint).
+- Left: 32 failures, mostly 27 API scenarios (three 503s on a slow store, statement locations of some SHACL results, a
+  missing 406), and 5 screens.
 
 ## Mistral 5 Flash on Mistral's own API (18 December 2026)
 
