@@ -50,6 +50,25 @@ cwd = Path.cwd().resolve()
 run_dir = next((p for p in [cwd, *cwd.parents] if p.parent == RUNS), None)
 out = OUT_ROOT / f"{(run_dir or cwd).name}-{time.strftime('%Y%m%d-%H%M%S')}"
 out.mkdir(parents=True, exist_ok=True)
+# User, 19 Dec 2026: a note on this sandbox's two proxy quirks and its warm caches, appended to every prompt from then
+# on (SANDBOX_NOTES=0 turns it off). It is about the machine, not the specification. It keeps containers away from the
+# egress proxy: builds happen on the host, whose tools already trust it.
+SANDBOX_NOTES = """
+
+### Sandbox notes (about this machine, not the specification)
+1. Outbound HTTPS from this machine goes through an inspecting proxy. Tools on the host already trust it and have warm
+   caches: mvn (/opt/maven/bin, ~/.m2), node and npm (/opt/node22/bin, ~/.npm), curl, trivy (databases in
+   ~/.cache/trivy; do not download them again). Containers do not trust the proxy and must not be given it or its
+   certificate. So build the backend jar and the UI bundle on the host (in stack.sh, before the compose build) and copy
+   the results into the runtime images; do not download packages inside a Dockerfile (no mvn, npm, apk add or apt-get
+   there). Base images listed by `docker images` are already pulled; choose current ones, pinned by digest.
+2. The Docker daemon passes HTTP_PROXY and HTTPS_PROXY (http://127.0.0.1:<port>) into every container, and that address
+   does not exist inside a container. Health checks and scripts that run inside a container and call another service
+   must unset those variables (env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy) or list the service names
+   in NO_PROXY.
+"""
+if os.environ.get("SANDBOX_NOTES", "1") != "0" and "### Sandbox notes" not in prompt:
+    prompt += SANDBOX_NOTES
 (out / "prompt.md").write_text(prompt)
 
 
