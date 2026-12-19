@@ -5,6 +5,7 @@
 # mistral-api-monitor.py stops it on a 429/402 or a cap. Safe to restart.
 cd /root/src/spec-factory-runs || exit 1
 log() { echo "$(date -u '+%F %T') UTC $*" >> /root/src/spec-factory-runs/mistralapi-runs.log; }
+while pgrep -f '/root/bin/fix2judge.sh' >/dev/null; do sleep 120; done   # mistralfix2 re-judge first, even with NOWAIT
 [ -n "$NOWAIT" ] || while pgrep -f '/root/bin/mistralapi-runs.sh|/root/bin/m5fix-mistralapi-runs.sh|/root/bin/medium-mistralapi-runs.sh' >/dev/null; do sleep 300; done
 docker info >/dev/null 2>&1 || { log "STOP: Docker is not running"; exit 3; }
 if [ ! -f simpl-open-vocabulary-manager-nanoapi1/judge-results.json ]; then

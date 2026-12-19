@@ -24,6 +24,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | Qwen3.8 Flash, one deployment bug worked around | 576 | 15 | 1 | 592 (88.6%) |
 | GLM-5.3-Flash (high), as built | 540 | 0 | 0 | **540 (80.8%)** |
 | GLM-5.3-Flash, two deployment bugs worked around | 540 | 15 | 20 | 575 (86.1%) |
+| Mistral Large 4 (high) at temperature 0.2 in Vibe on Mistral's API, the same light staged repair as mistralfix1 (mistralfix2, 18 Dec; DeepSeek's suite given, see below) | 463 | 13 | 56 | **532 (79.6%)** |
 | Mistral Large 4 (medium) in Vibe, staged build with DeepSeek's suite given, all 6 screens, final stage stopped at the 99% allowance cap (see below) | 456 | 12 | 56 | **524 (78.4%)** |
 | MiniMax M3.1 Flash (NVIDIA API, high), as built | 482 | 0 | 3 | **485 (72.6%)** |
 | MiniMax M3.1 Flash, one deployment bug worked around | 482 | 14 | 3 | 499 (74.7%) |
@@ -38,6 +39,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | gpt-oss 120b (high) | 0 | 0 | 0 | **0 (0%)**, stack does not start |
 | gpt-oss 20b (high) | 0 | 0 | 0 | **0 (0%)**, stack does not build |
 | Nemotron 3 Ultra (NVIDIA API), in Claude Code | 0 | 0 | 0 | **0 (0%)** |
+| Mistral Medium 3.5 (high) in Vibe, Mistral's API, one step (mediumapi1, 18 Dec; see below) | 0 | 0 | 0 | **0 (0%)**, stack does not start (invented image digest), stopped itself after 12 min |
 | Nemotron 3 Ultra (NVIDIA API), in Deep Agents Code | 0 | 0 | 0 | **0 (0%)**, stack does not build here |
 
 GLM's two zeros were checked by hand. Both are real bugs in GLM's build, not judging problems:
@@ -149,6 +151,8 @@ suite expects more often than the other models do.
 | Mistral Large 4 (medium), Vibe | about 4 h (70 min, then a disk-full stop, then 2.8 h); 102 min of model time | 527 answers | 62 M (61.6 M from cache) in the finishing session | 89 k (finishing session) | about 17% |
 | Mistral Large 4 (medium), Vibe, staged | about 16.5 h of agent time over 17 h at the 75% stop; about 20.6 h of agent time over 27.7 h at the end (99% cap, 01:03 Belgian time on 17 Dec; see the staged section) | not reported by Vibe | 212 M (208 M from cache), all sessions incl. 4 M in voided agents | 424 k | about 50 points of the week at the 75% stop (25% to 75%), about 74 points at the end (25% to 99%); the meter is shared, but this run was its main use |
 | Mistral Large 4 (high, tuned), Vibe, Mistral's API, light staged repair (mistralfix1) | about 5.6 h of run time (10:12-10:22 and 12:15-17:39 UTC; 2 h lost to a container restart in between) | not reported by Vibe | 68.1 M (66.7 M from cache) | 525 k | none (Mistral API plan) |
+| Mistral Large 4 (high, temperature 0.2), Vibe, Mistral's API, light staged repair (mistralfix2) | 4.7 h of run time (18:44-23:26 UTC), then judging | not reported by Vibe | 61.8 M (60.4 M from cache) | 425 k | none (Mistral API plan) |
+| Mistral Medium 3.5 (high), Vibe, Mistral's API | 12 min (1 sitting), stopped itself | not reported by Vibe | 8.3 M (8.1 M from cache) | 83 k | none (Mistral API plan) |
 | Mistral 5 Flash held-out repair (mistral5fix1), Vibe, Mistral's API | 46 min (1 sitting), 279 turns | 279 | 54.3 M (53.9 M from cache) | 237 k | none (Mistral API plan) |
 | Mistral 5 Flash (high), Vibe, Mistral's API | 101 min (1 sitting) | not reported by Vibe | 107 M (106 M from cache), main session and 5 helper agents | 747 k | none (Mistral API plan, billed to the user's key; tokens counted from Vibe's session journals) |
 | Nemotron 3 Ultra, Claude Code | 52 min (1 sitting) | 137 | 20 M | 135 k | none (NVIDIA API) |
@@ -257,6 +261,8 @@ Every build was then re-judged with it (no allowance used).
 | MiniMax M3.1 Flash | 485 (72.6%) | 208 (71.0%): 197 / 11 / 0 (UI run hung, see below) |
 | Mistral Large 4, Vibe | 493 (73.8%) | 197 (67.2%): 182 / 11 / 4 |
 | Mistral Large 4 tuned, light staged repair (mistralfix1) | 609 (91.2%) | **293 (100%)**: 237 / 11 / 45 (suite given to the writer) |
+| Mistral Large 4 at temperature 0.2, light staged repair (mistralfix2) | 532 (79.6%) | **293 (100%)**: 237 / 11 / 45 (suite given to the writer) |
+| Mistral Medium 3.5, Vibe, API | 0 (0%) | 0 (0%): stack does not start |
 | Mistral 5 Flash, held-out repair | 647 (96.9%) | 273 (93.2%): 233 / 11 / 29 (its failures drove the repair) |
 | Mistral 5 Flash, Vibe, API | 410 (61.4%) | 168 (57.3%): 151 / 11 / 6 |
 | Hy4 Flash | 407 (60.9%) | 185 (63.1%): 172 / 11 / 2 |
@@ -548,6 +554,37 @@ Mistral's own API instead of Ollama. DeepSeek's suite was given, as in the stage
   repairs went to them before that. Every build scored on DeepSeek's suite misses these two alike.
 - Not comparable with one-step builds: it repairs an earlier build and saw DeepSeek's suite. The comparison it answers is
   with the staged build it started from (524): same model, given suite, plus a tuned profile and a short second pass.
+
+## Mistral Large 4 at temperature 0.2: the same light repair (18-19 December 2026)
+
+`mistralfix2` is `mistralfix1` again with one change: temperature 0.2 instead of the model card's 1.0 (top_p 0.95,
+high effort, same start `mistralstaged1` (524), same 14 stages, same suite given, run-14 held out).
+
+- Score: **532 (79.6%)** on run-14 (API 463, store-down 13, UI 56), against 609 at temperature 1.0. DeepSeek's suite:
+  all 293, the same as at 1.0. So the given suite could not tell the two apart; the held-out one could.
+- Faster: 4.7 h against 5.6 h. Repairs: backend core 2, create 2, list 1, versions 1, external 1, whole backend 1 (test
+  notes); store-down, the six screens and the final stage passed at the first check.
+- Why 77 fewer: 90 of the 136 failures are one bug it kept from the staged build. The security filter writes its 401 and
+  403 problems with a hand-made JSON writer that quotes every value, so `status` is the string `"401"`, not a number.
+  DeepSeek's suite checks only the HTTP status, so no gate saw it. At temperature 1.0 Large 4 had rewritten that filter
+  (moving it to one shared problem writer that keeps numbers as numbers) while fixing other checks; at 0.2 it changed only what the failing checks pointed
+  at. The rest: a few 500s on odd input, three schemaViolation details, five screen elements.
+- Lesson: a low temperature made the repairs narrower and quicker, not better. A light repair only fixes what its gate
+  shows; a bug the given suite does not check stays unless the model happens to rewrite that code. Run-14 staying held
+  out is what showed it.
+- The container restarted at 23:27 UTC, a minute into judging; the judging was run again after Medium 3.5
+  (`fix2judge.sh`). Same suite, same result files.
+
+## Mistral Medium 3.5 on Mistral's API (18 December 2026)
+
+Mistral Medium 3.5 (`mistral-medium-2604`, Vibe's default model) built in one step in Vibe on Mistral's API at high
+effort (temperature 1.0, context 262 144, summarised at 200 000), the same prompt as the other one-step builds.
+
+- It stopped itself after 12 minutes and 8.3 M tokens, with a final report that says "60-70% complete" and "Requires 6-8
+  weeks to complete all finish line requirements". No UI Dockerfile, in-memory stores, no own tests.
+- The stack does not start: the Keycloak database image is pinned to an invented digest
+  (`sha256:5e85a6d0d95b5b5b5b5b...`, too short), so Docker refuses it. Score **0** on both suites.
+- Like gpt-oss: a model that gives up early is worse than a slower one that keeps going. Not repaired (not requested).
 
 ## Mistral 5 Flash on Mistral's own API (18 December 2026)
 
