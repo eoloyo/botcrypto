@@ -449,6 +449,13 @@ Bar (mandatory in the release gate): every story traced, at least 95% of decisio
   stopped half way). A writer must get this as a check it can run, not as a rule in the prompt.
 - **Repairs do not update the trace.** Nano's repair of DeepSeek's build left DeepSeek's file as it was (82.4%).
 
+**From 19 December (afternoon) the check is in the writer's definition of done.** Both writer wrappers (`vibe-mistralapi`
+for Mistral, `claude-ollama` for the Ollama models in Claude Code) append `harness/trace-note.md` to the prompt of every
+code build: run `trace-check.py` on your own build and make it print PASS before finishing; do not change the checker.
+The staged runner adds it to the final stage only. Builds from nanomedfix1 on (nanomedfix1, nanostaged1, Monday's
+dsflash1214) have it, so their traceability is not comparable with the earlier builds, and dsflash1214 against dsflash1
+measures the new DeepSeek snapshot and the note together.
+
 ## Self-verification: can a build check itself without a judge? (8 December 2026)
 
 `verify-build.py` checks a build against what can be observed, never against what the code writer says about itself.

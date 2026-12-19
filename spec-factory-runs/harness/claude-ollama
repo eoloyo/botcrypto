@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # Claude Code driven by an Ollama cloud model: FACTORY_MODEL (e.g. glm-5.3-flash), FACTORY_EFFORT (default high).
 M="${FACTORY_MODEL:?set FACTORY_MODEL}"; E="${FACTORY_EFFORT:-high}"
+# User, 19 Dec 2026: the traceability check is part of the definition of done for code builds (TRACE_NOTE=0 turns it off).
+EXTRA=()
+R="$PWD"; while [ "$R" != "/" ] && [ "$(dirname "$R")" != /root/src/spec-factory-runs ]; do R="$(dirname "$R")"; done
+[ "$R" = "/" ] && [ -n "$TRACE_RUN" ] && R=/root/src/spec-factory-runs/simpl-open-vocabulary-manager-$TRACE_RUN
+if [ "${TRACE_NOTE:-1}" != 0 ] && [ "$R" != "/" ] && [ -f "$R/build/input/decisions/decisions.json" ] && [[ "$(basename "$R")" != *suite* ]]; then
+  EXTRA=(--append-system-prompt "$(sed -e "s#{WORK}#$R/build/work#" -e "s#{INPUT}#$R/build/input#" /root/bin/trace-note.md)")
+fi
 exec env -i PATH="$PATH" HOME="$HOME/.cache/ollama-agent/home" TERM=dumb LANG=C.UTF-8 \
   HTTPS_PROXY="$HTTPS_PROXY" NO_PROXY="localhost,127.0.0.1,::1" no_proxy="localhost,127.0.0.1,::1" \
   NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt SSL_CERT_FILE=/root/.ccr/ca-bundle.crt JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS" \
@@ -9,4 +16,4 @@ exec env -i PATH="$PATH" HOME="$HOME/.cache/ollama-agent/home" TERM=dumb LANG=C.
   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
   ANTHROPIC_BASE_URL=https://ollama.com ANTHROPIC_API_KEY= ANTHROPIC_AUTH_TOKEN=proxy-injected \
   ANTHROPIC_DEFAULT_HAIKU_MODEL="$M" ANTHROPIC_DEFAULT_SONNET_MODEL="$M" ANTHROPIC_DEFAULT_OPUS_MODEL="$M" \
-  /opt/node22/bin/claude "$@" --effort "$E"
+  /opt/node22/bin/claude "$@" "${EXTRA[@]}" --effort "$E"

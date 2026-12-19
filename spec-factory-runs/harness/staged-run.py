@@ -611,6 +611,7 @@ def agent_hours(stage, repair):
     if stage == "backend" and SLICES: return 1
     return {"plan": 1, "backend": 4, "final": 4}.get(stage, 2)
 def first_prompt(stage):
+    os.environ["TRACE_NOTE"] = "1" if stage == "final" else "0"   # traceability check in the definition of done: final stage only
     if stage in SLC: return prompt_slice(stage)
     if stage == "backend" and SLICES: return prompt_backend_whole()
     return {"plan": prompt_plan, "backend": prompt_backend, "final": prompt_final}.get(stage, lambda: prompt_screen(stage))()
@@ -681,6 +682,7 @@ def judge_all():
         (R / "judge-results.json").write_text(json.dumps(out, indent=1)); log(f"RESULT run-14 (held out): {json.dumps(out)}")
         Q.stack_down()
     subprocess.run(["python3", "/root/bin/rejudge.py", "dssuite1", RUN], cwd=RUNS, env={**ENV, "TOKEN_REFRESH": "1"}, stdout=open(G.LOG, "a"), stderr=subprocess.STDOUT)
+    t = subprocess.run(["python3", "/root/bin/trace-check.py", RUN], capture_output=True, text=True, timeout=600); log(f"traceability: {t.stdout.strip()[-400:]}")
     s = st(); s["judged"] = True; save(s); log("done")
 
 STAGE = "setup"

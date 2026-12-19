@@ -69,6 +69,12 @@ SANDBOX_NOTES = """
 """
 if os.environ.get("SANDBOX_NOTES", "1") != "0" and "### Sandbox notes" not in prompt:
     prompt += SANDBOX_NOTES
+# User, 19 Dec 2026: the traceability check is part of the definition of done for code builds (not for suite writing;
+# the staged runner turns it on for its final stage only, TRACE_NOTE=0 otherwise).
+_w = (run_dir / "build/work") if run_dir else None
+if (os.environ.get("TRACE_NOTE", "1") != "0" and _w and (run_dir / "build/input/decisions/decisions.json").exists()
+        and "suite" not in run_dir.name and "### Definition of done: traceability" not in prompt):
+    prompt += Path("/root/bin/trace-note.md").read_text().replace("{WORK}", str(_w)).replace("{INPUT}", str(run_dir / "build/input"))
 (out / "prompt.md").write_text(prompt)
 
 

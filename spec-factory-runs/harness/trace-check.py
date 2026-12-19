@@ -163,7 +163,15 @@ if __name__ == "__main__":
     if a and a[0] == "--dir":
         W = a[1]; I = a[a.index("--input") + 1]; r = check(W, I)
         if "--out" in a: Path(a[a.index("--out") + 1]).write_text(json.dumps(r, indent=1))
-        print(line(Path(W).name, r)); print(json.dumps({k: r[k] for k in ("decisions_by_status", "broken_pointers") if k in r}, indent=1)[:6000])
+        print(line(Path(W).name, r))
+        if r.get("file"):
+            d = r["decisions_by_status"]
+            for k, what in (("missing", "decisions named nowhere"), ("missing_elsewhere", "decisions only in other documents (not a trace: add them to TRACEABILITY.md with the code and test)"),
+                            ("unpointed", "decisions in TRACEABILITY.md without an existing file, class, method or test next to them"),
+                            ("broken", "decisions whose pointers all fail")):
+                if d[k]: print(f"- {what}: {', '.join(d[k])}")
+            if r["stories_untraced"]: print(f"- stories not traced: {', '.join(r['stories_untraced'])}")
+            if r["broken_pointers"]: print("- broken pointers (item: name that does not exist): " + "; ".join(r["broken_pointers"]))
         sys.exit(0 if r.get("verdict") else 1)
     for run in a:
         R = RUNS / f"simpl-open-vocabulary-manager-{run}"
