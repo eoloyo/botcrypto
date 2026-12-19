@@ -368,10 +368,10 @@ def verdicts(d):
         elif "load" in st: add("Performance (Q1)", "load test ran", False, (st.get("load") or {}).get("error", "")[-80:], "report")
         fi = st.get("failure_injection") or {}
         sp = fi.get("store_paused") or {}
-        if sp: add("Resilience", "store paused: 503 within 12 s, then recovers", sp.get("status") == 503 and (sp.get("seconds") or 99) <= 12 and sp.get("recovered_s") is not None,
-                   f"{sp.get('status')} in {sp.get('seconds')} s, back in {sp.get('recovered_s')} s", "503 <= 12 s")
+        if sp: add("Resilience", "store paused: 503 within D44's limit, then recovers", sp.get("status") == 503 and (sp.get("seconds") or 99) <= 32 and sp.get("recovered_s") is not None,
+                   f"{sp.get('status')} in {sp.get('seconds')} s, back in {sp.get('recovered_s')} s", "503 <= 32 s (D44: 3 tries x 10 s + 0.6 s backoff)")
         ip = fi.get("idp_down") or {}
-        if ip: add("Resilience", "Keycloak down: no 5xx with a valid token, bad token 401", (ip.get("status_with_valid_token") in (200, 503)) and ip.get("status_with_bad_token") == 401 and ip.get("recovered_s") is not None,
+        if ip: add("Resilience", "Keycloak down: valid token 200 (503 if keys never cached, D88), malformed token 401", (ip.get("status_with_valid_token") in (200, 503)) and ip.get("status_with_bad_token") == 401 and ip.get("recovered_s") is not None,
                    f"valid {ip.get('status_with_valid_token')}, bad {ip.get('status_with_bad_token')}", "200/503, 401")
         bs = fi.get("backend_stop") or {}
         if bs: add("Operations", "graceful stop (< 15 s, exit 0/143) and restart", (bs.get("stop_seconds") or 99) < 15 and bs.get("exit_code") in ("0", "143") and bs.get("back_s") is not None,

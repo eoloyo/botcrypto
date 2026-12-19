@@ -416,6 +416,43 @@ the shell; "other shell" is mostly reading files with grep, sed and cat. Wall ti
 - Docker and the stack take 12-21% of calls for every writer: not a difference between good and weak builds.
 - The two fastest runs, MiMo (2 h) and Hy4 (under 1 h), checked their UI least and scored lowest on it.
 
+## Release gate: would we deploy it? (19 December 2026, interim)
+
+Passing the suites is not the same as being ready for production. `harness/release-gate.py` runs, outside the writer's
+reach, the checks a release board would ask for, and gives READY only when all mandatory checks pass. Interim scorecard
+in `gate/SCORECARD.md`, per build in `gate/<run>.md`. DeepSeek's stack part runs in a second slot this afternoon.
+
+| Check | Sonnet 5.5 (sonnetcc1) | DeepSeek Flash (dsflash1) | Mistral 5 Nano (nanofuzz1) |
+|---|---|---|---|
+| Suites: run-14 / DeepSeek's | 664 / 278 | 643 / 278 | 635 / 281 |
+| Fuzzing: operations with a 5xx; seeded 240 s run | 0; 25,775 cases, no issue | 5; pending | 0; 28,276 cases, no issue |
+| CodeQL high; Trivy high or critical in dependencies | 0; 0 | 1; 0 | 1; 0 |
+| Images pinned by digest; SBOM | yes; yes | yes; yes | yes; yes |
+| Decisions confirmed by tool (bar 95%) | 76.9% | 82.4% | 96.8% |
+| Mutation testing: deliberate bugs caught by its own tests (bar 60%) | **81.7%** of 1,259 | 60.7% of 1,345 | 43.8% of 980 |
+| Design load Q1 (20 reads + 1 write per second, 100 vocabularies x 5 versions, 5 min) | **all 11 targets met, 0 failures** | pending | 0 of 11; ~90% failures |
+| Store frozen: 503, then recovery | 503 in 30.6 s, back at once | pending | 503 in 0.6 s (breaker already open) |
+| Identity server down: valid token / malformed token | 200 / 401 | pending | 503 / 503 |
+| Backup and restore, data intact | yes | pending | yes |
+| Two backends behind the UI proxy (D102) | yes | pending | no: fixed host port 8196 |
+| **Verdict** | NOT READY (traceability only) | NOT READY | NOT READY (17 checks) |
+
+- **The gate finds what the suites cannot.** Nano's build passes 635 of 668 scenarios, but under the design load its store
+  was killed by its own container's 2 GB memory limit after about a minute (kernel log, 14:36 UTC) and about 90% of
+  requests failed from then on. Its later checks ran on a damaged stack, so its 503 with a valid token may come from the
+  store rather than from its key handling. The suites never put this much data under load for this long.
+- **Sonnet is one paperwork fix from READY.** It met every runtime check, including the exact store timeout of D44: three
+  tries of 10 s plus 0.6 s of backoff is 30.6 s, which is what it took.
+- **The gate itself had to be checked against the spec.** My first bar for the frozen store was 12 s; the spec (D44)
+  allows 30.6 s, so the bar would have failed the one build that followed the spec exactly. Fixed to 32 s. The check
+  for the identity server was labelled "no 5xx" while the spec (D88) allows 503 when the keys were never cached; the
+  label was wrong, not the logic. Every bar should cite its decision.
+- **Mutation testing separates the tests.** All three builds report green tests. Inserting 1,000-1,300 small deliberate
+  bugs shows Sonnet's tests catch 82% of them, DeepSeek's 61%, Nano's 44%.
+- **The archive was incomplete.** DeepSeek's archived copy lacked its vendored Fuseki distribution (`fuseki/dist`, left
+  out of the 6 December archive to save space), so its stack did not start. Restored from the Apache archive with the
+  SHA-512 DeepSeek recorded. An archive of a build must keep everything `stack.sh up` needs.
+
 ## Traceability, checked by tool after every build (19 December 2026)
 
 Every build must say, in TRACEABILITY.md, where each story and each of the 221 live decisions is implemented and tested.
