@@ -16,6 +16,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | DeepSeek V4.1 Flash, then repaired by Qwen3.8 Flash (OpenCode Go), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
 | DeepSeek V4.1 Flash, then repaired by DeepSeek V4.1 Flash itself (Ollama), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
 | Mistral 5 Flash, then repaired by itself from DeepSeek's suite failures, run-14 held out (mistral5fix1, 18 Dec; see below) | 573 | 15 | 59 | **647 (96.9%)** |
+| Mistral 5 Nano, second repair round on nanofix1's 13 DeepSeek-suite failures, with the sandbox notes (nanofix2, 19 Dec; see below) | 556 | 15 | 68 | **639 (95.7%)** |
 | Mistral 5 Nano, then repaired by itself from DeepSeek's suite failures without a hint, run-14 held out (nanofix1, 19 Dec; see below) | 555 | 15 | 66 | **636 (95.2%)** |
 | Mistral 5 Nano, held-out repair, then repaired by itself from its API fuzzing findings (nanofuzz1, 19 Dec; see below) | 552 | 15 | 68 | **635 (95.1%)** |
 | DeepSeek V4.1 Flash (high effort) | 568 | 15 | 60 | **643 (96.3%)** |
@@ -160,6 +161,7 @@ suite expects more often than the other models do.
 | Mistral 5 Nano (high), Vibe, Mistral's API | 48 min (1 sitting) | not reported by Vibe | about 76 M (76 M from cache) | 462 k | none (Mistral API plan) |
 | Mistral 5 Nano held-out repair (nanofix1), Vibe, Mistral's API | 23 min (1 sitting), 170 turns | 170 | 42.2 M (42.0 M from cache) | 185 k | none (Mistral API plan) |
 | Mistral 5 Nano, second one-step build (nanoapi2), Vibe, Mistral's API | 1 h 50 min (1 sitting), 777 turns | 777 | 160 M (159 M from cache) | 596 k | none (Mistral API plan) |
+| Mistral 5 Nano second repair round (nanofix2), Vibe, Mistral's API | 35 min (1 sitting), 229 turns | 229 | 52.3 M (51.8 M from cache) | 179 k | none (Mistral API plan) |
 | Mistral 5 Nano fuzz repair (nanofuzz1), Vibe, Mistral's API | 17 min (1 sitting), 99 turns | 99 | 12.6 M (12.5 M from cache) | 66 k | none (Mistral API plan) |
 | Mistral 5 Flash held-out repair (mistral5fix1), Vibe, Mistral's API | 46 min (1 sitting), 279 turns | 279 | 54.3 M (53.9 M from cache) | 237 k | none (Mistral API plan) |
 | Mistral 5 Flash (high), Vibe, Mistral's API | 101 min (1 sitting) | not reported by Vibe | 107 M (106 M from cache), main session and 5 helper agents | 747 k | none (Mistral API plan, billed to the user's key; tokens counted from Vibe's session journals) |
@@ -640,7 +642,15 @@ findings only (server errors and answers outside the contract), no suite failure
 - Operations that answer odd requests with a 5xx: **13 of 20 to 0**. Schemathesis findings 22 to 14 (the rest are
   contract mismatches). CodeQL high 4 to 1.
 - Run-14 unchanged: **635** against 636 (the repair broke nothing, and fixed nothing the suites check). So robustness is a
-  separate axis from the suites: a repair from fuzz findings is cheap and should follow every build.
+  separate axis from the suites: a repair from fuzz findings is cheap and should follow every build. DeepSeek's suite: 281 (nanofix1 282).
+
+**Second repair round (nanofix2).** nanofix1 again, with its 13 remaining DeepSeek-suite failures and, for the first time,
+the two sandbox notes in the prompt (host tools have warm caches and trust the proxy; containers get a proxy address that
+does not exist inside them). 35 minutes, 229 turns, 52 M tokens. Run-14 **639** (556 / 15 / 68) against 636; DeepSeek's suite
+**285** (236 / 11 / 38) against 282. Its diagnosis was real and found with tools: dmesg showed the store's JVM killed by
+the container's 2 GB memory limit under the suite's load, and the circuit breaker re-opened after its third probe
+whatever the outcome, so one burst degraded the API for good. It fixed both (store 4 GB, breaker closes after 3 good
+probes per D103, with a new test) and refused one scenario that contradicts decision D90, saying so in the build log.
 
 ## Mistral 5 Flash on Mistral's own API (18 December 2026)
 
