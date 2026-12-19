@@ -13,6 +13,14 @@ while pgrep -f mistralapi-runs.sh >/dev/null; do sleep 300; done   # one factory
 until [ "$(date -u +%s)" -ge "$(date -u -d 2026-12-21T00:05:00Z +%s)" ]; do sleep 300; done
 while pgrep -f mistralapi-runs.sh >/dev/null; do sleep 300; done
 docker info >/dev/null 2>&1 || { log "STOP: Docker is not running"; exit 3; }
+# User, 19 Dec: Ollama may not serve the newest DeepSeek V4.1 Flash until 7 Jan: check the 1214 snapshot is really served
+# before the run; if not, wait and check again hourly (never fall back to the bare name, which is the 17 Oct build).
+if [ ! -f simpl-open-vocabulary-manager-dsflash1214/judge-results.json ]; then
+  until python3 /root/bin/check-ds1214.py >> /root/src/spec-factory-runs/monday-runs.log 2>&1; do
+    log "dsflash1214: the 14 Dec snapshot is not served yet; not starting, checking again in 1 h"; sleep 3600
+  done
+  log "dsflash1214: the 14 Dec snapshot is served (checks above)"
+fi
 if [ ! -f simpl-open-vocabulary-manager-dsflash1214/judge-dssuite1-tokenrefresh.json ]; then
   log "dsflash1214: queue (week used $(used)%)"
   python3 /root/bin/factory-queue.py --only dsflash1214 >> /root/src/spec-factory-runs/queue.log 2>&1
