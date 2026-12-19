@@ -443,8 +443,10 @@ def startup_check():
         # both starts of ui-create gate 1 with a name conflict: remove anything named like the stack first.
         subprocess.run("docker ps -aq --filter name=^vm-factory-run14- | xargs -r docker rm -f", shell=True, capture_output=True, timeout=120)
         if n == 1:
+            # only the generated .env: a template (.env.example, .sample, .template, .dist) is source and stays
+            # (deleting it broke nanostaged1's three backend-core gates, 19 Dec: its stack.sh copies .env.example)
             for f in W.glob(".env*"):
-                if f.is_file(): f.unlink()
+                if f.is_file() and not re.search(r"\.(example|sample|template|dist|tmpl)$", f.name): f.unlink()
         rc, out = sh("bash stack.sh up", W)
         time.sleep(5); p = probe()
         good = rc == 0 and p["token"] and p["api_list"] == 200 and p["ui"] == 200

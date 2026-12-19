@@ -62,6 +62,7 @@ Keep this file up to date: add an entry for every change to the factory, the jud
 | 18 Dec | Mistral's own API (Vibe) instead of Ollama for Mistral models | The user's Mistral subscription; newer models (Mistral 5) |
 | 19 Dec | Sandbox notes on the two proxy quirks added to every prompt; warm caches (Maven, npm, Trivy) | Builds lost time rediscovering the same proxy problems and downloading the same packages |
 | 19 Dec | Traceability check in the writer's definition of done (Vibe, Claude Code wrapper, staged final stage): run `trace-check.py` until PASS | Builds should meet the traceability bar themselves, not only be judged on it |
+| 19 Dec | The staged gate's start from scratch deletes only the generated `.env`, not templates such as `.env.example` | Our gate deleted every `.env*` file, including the template Nano's `stack.sh` copies, so all three backend-core gates of nanostaged1 failed start-up through no fault of the build (about an hour lost; the stage was restarted with its repair count reset) |
 | 19 Dec | OpenHands and Freehand wrappers on Mistral's API, with an adapter for Mistral's response format | Compare the same model in other harnesses: is the harness or the model the limit? |
 
 ## 5. Running unattended
