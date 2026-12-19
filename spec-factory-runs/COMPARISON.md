@@ -739,7 +739,8 @@ locations, two missing imports in the UI). The judge gave **452** (API 424, stor
 container's 2 GB memory limit (not by the machine: 14 GB were free), and the API answered 503 from then on. Following the
 sandbox notes, Nano had also rebuilt DeepSeek's stack: host-side builds, runtime-only Dockerfiles and its own Fuseki 6.2.0
 image, the image whose heap overruns its container under load (nanofix2 diagnosed exactly this in Nano's own build an
-hour earlier). It verified each fix by hand, scenario by scenario, never under the suite's load. Lesson: a repair agent
+hour earlier). DeepSeek's suite fell the same way: **176** of 293 (157 / 11 / 8) against 278, with the store killed
+again at 14:57 UTC. It verified each fix by hand, scenario by scenario, never under the suite's load. Lesson: a repair agent
 must not rebuild infrastructure it was not asked to touch, and a repair needs a regression run of the whole suite (or a
 load run) before it counts, not only the failing scenarios.
 
