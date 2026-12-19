@@ -924,7 +924,9 @@ CodeQL 2.27.6 (security-extended suites for Java and JavaScript/TypeScript) ran 
 |---|---|---|---|---|---|
 | Claude Sonnet 5.5 | 664 | 0 / 0 | 0 / 4 | 0 / 0 | 0 / 1 |
 | Claude Haiku 5.5 | 651 | 0 / 0 | 0 / 4 | 0 / 0 | 0 / 1 |
-| Mistral 5 Flash, held-out repair (18 Dec; same CodeQL version, run here) | 647 | 0 / 0 | pending (queued after the Mistral runs) | | |
+| Mistral 5 Flash, held-out repair (18 Dec; same CodeQL version, run here) | 647 | 0 / 0 | **15** / 37 | 0 / 0 | 0 / 0 |
+| Mistral 5 Nano, held-out repair (19 Dec) | 636 | 4 / 0 | **13** / 22 | 0 / 0 | 0 / 1 |
+| Mistral 5 Nano (19 Dec) | 588 | 7 / 0 | **13** / 34 | 0 / 0 | 0 / 1 |
 | DeepSeek V4.1 Flash and its five repaired or reused copies | 643-667 | 1 / 0 | 5 / 24 | 0 / 0 | 0 / 0 |
 | DeepSeek V4.1 Flash, second run | 623 | 1 / 2 | 0 / 0 | 0 / 0 | 0 / 0 |
 | Qwen3.8 Flash, gated and repaired | 642 | 1 / 4 | **12** / 25 | **1** / 0 | **1** / 1 |
@@ -937,6 +939,15 @@ CodeQL 2.27.6 (security-extended suites for Java and JavaScript/TypeScript) ran 
 | Mistral Large 4 high | 340 | 0 / 1 | 0 / 19 | 0 / 0 | 0 / 1 |
 | Mistral Large 4 low | 214 | 4 / 0 | 5 / 35 | 0 / 0 | 0 / 1 |
 | Nemotron 3 Ultra, Deep Agents Code | 0 | 1 / 0 | stack did not start here | | |
+
+**Mistral 5 Flash and Nano, dynamic scans (19 December 2026).** Run here after the Mistral runs, with Schemathesis
+4.35.3 and ZAP stable (both reinstalled: the container had lost them, so the judge's own dynamic step had come back
+empty for these builds). All three answer some odd requests with 500: on 15 (Flash) and 13 (Nano, before and after its
+repair) of the 20 operations, including `GET /health` with an undeclared Content-Type. That is more than any other
+build (Qwen gated 12, Large 4 repaired 8). The held-out suites send only well-formed requests, so neither repair touched
+this. ZAP: no High or Medium on the API; on the UI one Medium for Nano (CSP without a fallback directive). Nano's CodeQL
+findings are tainted arithmetic on paging parameters (6, then 3 after the repair) and one polynomial ReDoS in its
+syntax validator.
 
 No build has a critical CodeQL finding.
 
