@@ -74,4 +74,5 @@ Keep this file up to date: add an entry for every change to the factory, the jud
 | 18 Dec | Idempotent restart script (`restart-all.sh`) and an hourly keeper; a keep-awake loop | Container restarts and idle stops cost hours doing nothing |
 | 18 Dec | Daily model availability checks; Monday's DeepSeek run checks that Ollama serves the exact 1214 snapshot | Ollama may serve an older version under the same name; a run on the wrong model is wasted |
 | 19 Dec | Stall detection also watches the OpenHands and Freehand runs | The monitor was blind to the new harnesses |
+| 19 Dec | A second cloud session writes the three other-harness builds (`factory-queue.py` with `WRITE_ONLY=1`, kit in `parallel/`) and pushes each build back; this session judges them (`judge-only.py`, `harness3-mistralapi-runs.sh`) | One machine runs one stack at a time (the spec fixes the ports), so builds queued behind each other for hours; a second container has its own Docker. The held-out run-14 suite stays in the judging session |
 | 19 Dec | `restart-all.sh` waits up to 120 s more for Docker | After a restart Docker needed a second start; the runs stopped saying Docker was not running |

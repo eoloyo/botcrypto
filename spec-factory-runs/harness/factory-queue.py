@@ -266,7 +266,7 @@ def main():
         nb = NOT_BEFORE.get(run)
         if nb and time.time() < time.mktime(time.strptime(nb, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone:
             log(f"queue finished for now: {run} does not start before {nb}"); return
-        if st.get(run, {}).get("judged"): continue
+        if st.get(run, {}).get("judged") or (os.environ.get("WRITE_ONLY") == "1" and st.get(run, {}).get("written")): continue
         if not rdir(run).exists():
             log(f"{run}: preparing ({model})")
             with docker_lock():
@@ -277,6 +277,8 @@ def main():
             d.setdefault("steps", {}).setdefault("write", {})["write_tests"] = {"model": "not run: the run-14 suite (written by Claude) is the judge", "is_error": False}
             p.write_text(json.dumps(d, indent=1))
         how = write_step(run, model, effort, command)
+        if os.environ.get("WRITE_ONLY") == "1":   # parallel session (user, 19 Dec): write here, judge in the main session
+            st = state(); st[run] = {"written": True, "write_ended": how}; save(st); log(f"{run}: written ({how}); WRITE_ONLY: not judged here"); continue
         if how != "done": log(f"{run}: build not finished ({how}); judging it as it stands")
         with docker_lock():
             pause_other_agents(run, signal.SIGSTOP)
