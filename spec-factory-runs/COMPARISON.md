@@ -602,6 +602,36 @@ What it shows:
 - Forced, agreement tracks how much the model really knows. Scattered answers mean it's guessing.
 - The catch: self-consistency catches random errors, not systematic ones. A model that is confidently wrong agrees with itself 8/8. Only a check against the outside world (the verifier above, or a judge suite) catches that.
 
+### Mutation testing of each decision's linked code, all builds (19 December 2026)
+
+PIT puts small bugs in the Java code each decision's trace points at; the build's own unit tests must catch them.
+A decision is backed when its tests catch at least 60% of the bugs in its code. Bar (release gate, mandatory): at least
+80% of decisions with Java code behind them backed, and at least 60% of all bugs in decision-linked code caught.
+Decisions without Java code (configuration, documents, front-end, scripts) do not count either way.
+
+| Build | Whole backend: bugs caught | Decisions with Java code | Backed | Bugs caught in decision code | Verdict |
+|---|---|---|---|---|---|
+| Claude Sonnet 5.5 (sonnetcc1) | 81.2% of 1,259 | 109 | **98 (89.9%)** | **80.6%** | **pass** |
+| Mistral 5 Flash (mistral5api1) | 71.6% of 1,033 | 156 | 114 (73.1%) | 71.2% | fail |
+| Mistral 5 Flash repaired (mistral5fix1) | 70.4% of 1,073 | 156 | 112 (71.8%) | 69.9% | fail |
+| DeepSeek V4.1 Flash (dsflash1) | 60.7% of 1,345 | 121 | 87 (71.9%) | 63.1% | fail |
+| Nano repairing DeepSeek (nanodsfix1) | 60.7% of 1,431 | 121 | 84 (69.4%) | 63.1% | fail |
+| Mistral 5 Nano (nanoapi1) | 45.4% of 900 | 125 | 49 (39.2%) | 44.9% | fail |
+| Nano repairs (nanofix1, nanofix2, nanofuzz1) | 43-45% of ~980 | 125 | 49-52 (39-42%) | 44-45% | fail |
+| Mistral 5 Nano, second build (nanoapi2) | 44.8% of 997 | 85 | 27 (31.8%) | 44.9% | fail |
+| Nano finishing Medium (nanomedfix1) | 0% of 550 (no tests) | 137 | 0 | 0% | fail |
+| Mistral Large 4 repairs (mistralfix1) and staged (mistralstaged1) | 55.4% of 1,174; 14.2% of 1,015 | no TRACEABILITY.md | - | - | fail |
+| Mistral Large 4 at temperature 0.2 (mistralfix2) | not measurable: a test fails before any bug is put in | - | - | - | fail |
+| Mistral Medium 3.5 (mediumapi1, unfinished) | does not compile | - | - | - | fail |
+
+- **Only Sonnet passes.** Its decisions are traced less often (half of them have no Java code a trace points at), but
+  where they are, its tests check the code: 90% of its decisions catch most bugs.
+- **Mistral 5 Flash has the most decisions backed (112-114)** because it traces almost every decision to code, but a
+  quarter of those decisions' code is tested weakly. The repair did not add tests that catch more.
+- **Nano's tests run but check little.** Every Nano build catches 43-45% of bugs, whatever the repair; the passing
+  tests the evidence check counts (68.8% of decisions) mostly do not assert what the decision says.
+- **nanomedfix1 confirms what the evidence check showed:** a perfect trace with no tests catches nothing.
+
 ## A gated harness: verification in the loop (9 December 2026)
 
 Qwen3.8 Flash wrote the build again (`qwengate1`) in a harness with two changes, run by `gate-run.py`:
