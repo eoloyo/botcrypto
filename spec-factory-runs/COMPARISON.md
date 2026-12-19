@@ -20,6 +20,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | DeepSeek V4.1 Flash (high) in the OpenCode CLI instead of Claude Code | 572 | 15 | 45 | **632 (94.6%)** |
 | MiMo V2.6 Flash (high) | 556 | 15 | 38 | **609 (91.2%)** |
 | Mistral Large 4 (high, tuned profile) in Vibe on Mistral's API, light staged repair of the staged build (mistralfix1, 18 Dec; DeepSeek's suite given, see below) | 538 | 15 | 56 | **609 (91.2%)** |
+| Mistral 5 Nano (high) in Vibe, Mistral's own API, one step (nanoapi1, 19 Dec; see below) | 522 | 15 | 51 | **588 (88.0%)** |
 | Qwen3.8 Flash (OpenCode Go plan, high), as built | 576 | 0 | 1 | **577 (86.4%)** |
 | Qwen3.8 Flash, one deployment bug worked around | 576 | 15 | 1 | 592 (88.6%) |
 | GLM-5.3-Flash (high), as built | 540 | 0 | 0 | **540 (80.8%)** |
@@ -153,6 +154,7 @@ suite expects more often than the other models do.
 | Mistral Large 4 (high, tuned), Vibe, Mistral's API, light staged repair (mistralfix1) | about 5.6 h of run time (10:12-10:22 and 12:15-17:39 UTC; 2 h lost to a container restart in between) | not reported by Vibe | 68.1 M (66.7 M from cache) | 525 k | none (Mistral API plan) |
 | Mistral Large 4 (high, temperature 0.2), Vibe, Mistral's API, light staged repair (mistralfix2) | 4.7 h of run time (18:44-23:26 UTC), then judging | not reported by Vibe | 61.8 M (60.4 M from cache) | 425 k | none (Mistral API plan) |
 | Mistral Medium 3.5 (high), Vibe, Mistral's API | 12 min (1 sitting), stopped itself | not reported by Vibe | 8.3 M (8.1 M from cache) | 83 k | none (Mistral API plan) |
+| Mistral 5 Nano (high), Vibe, Mistral's API | 48 min (1 sitting) | not reported by Vibe | about 76 M (76 M from cache) | 462 k | none (Mistral API plan) |
 | Mistral 5 Flash held-out repair (mistral5fix1), Vibe, Mistral's API | 46 min (1 sitting), 279 turns | 279 | 54.3 M (53.9 M from cache) | 237 k | none (Mistral API plan) |
 | Mistral 5 Flash (high), Vibe, Mistral's API | 101 min (1 sitting) | not reported by Vibe | 107 M (106 M from cache), main session and 5 helper agents | 747 k | none (Mistral API plan, billed to the user's key; tokens counted from Vibe's session journals) |
 | Nemotron 3 Ultra, Claude Code | 52 min (1 sitting) | 137 | 20 M | 135 k | none (NVIDIA API) |
@@ -263,6 +265,7 @@ Every build was then re-judged with it (no allowance used).
 | Mistral Large 4 tuned, light staged repair (mistralfix1) | 609 (91.2%) | **293 (100%)**: 237 / 11 / 45 (suite given to the writer) |
 | Mistral Large 4 at temperature 0.2, light staged repair (mistralfix2) | 532 (79.6%) | **293 (100%)**: 237 / 11 / 45 (suite given to the writer) |
 | Mistral Medium 3.5, Vibe, API | 0 (0%) | 0 (0%): stack does not start |
+| Mistral 5 Nano, Vibe, API | 588 (88.0%) | 239 (81.6%): 208 / 11 / 20 |
 | Mistral 5 Flash, held-out repair | 647 (96.9%) | 273 (93.2%): 233 / 11 / 29 (its failures drove the repair) |
 | Mistral 5 Flash, Vibe, API | 410 (61.4%) | 168 (57.3%): 151 / 11 / 6 |
 | Hy4 Flash | 407 (60.9%) | 185 (63.1%): 172 / 11 / 2 |
@@ -585,6 +588,23 @@ effort (temperature 1.0, context 262 144, summarised at 200 000), the same promp
 - The stack does not start: the Keycloak database image is pinned to an invented digest
   (`sha256:5e85a6d0d95b5b5b5b5b...`, too short), so Docker refuses it. Score **0** on both suites.
 - Like gpt-oss: a model that gives up early is worse than a slower one that keeps going. Not repaired (not requested).
+
+## Mistral 5 Nano on Mistral's API (19 December 2026)
+
+Mistral 5 Nano (95 B parameters, 7 B active; fits one H100 in FP8) built in one step in Vibe on Mistral's API at high
+effort (temperature 1.0, context 1 M, summarised at 400 000), the same prompt as the other one-step builds.
+
+- Score: **588 (88.0%)** on run-14 (API 522, store-down 15, UI 51). DeepSeek's suite: 239 (81.6%). The best one-step
+  Mistral build by far: Mistral 5 Flash (about 4 times larger) scored 410, Large 4 at most 493, Medium 3.5 0. Among
+  all one-step builds it sits between MiMo V2.6 Flash (609) and Qwen3.8 Flash (577).
+- 48 minutes, about 76 M tokens (almost all from cache), 462 k output. Its own tests: 157 backend tests (JaCoCo line
+  82%, branch 66%) and 82 UI tests. It reports about 8 fix rounds of its own.
+- It is the first build that did not ship the stock Fuseki image: it built its own, which took the store image from
+  6 CRITICAL and 55 HIGH (stock image) to 2 HIGH. Its own scan: 149 HIGH and 8 CRITICAL before, 13 HIGH after.
+  Judge scans: dependencies 0, secrets 0, Dockerfile 0, Semgrep 4 warnings (in its load-test script), CodeQL 7 high
+  (Java), FindSecBugs scary / troubling / concern 1 / 11 / 31. Images: backend 2 HIGH, Fuseki 2, UI 9 (busybox),
+  Keycloak 1.
+- A held-out repair from its 56 DeepSeek-suite failures, without a hint, started at 01:07 UTC (nanofix1).
 
 ## Mistral 5 Flash on Mistral's own API (18 December 2026)
 
