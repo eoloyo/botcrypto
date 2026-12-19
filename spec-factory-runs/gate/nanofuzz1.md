@@ -1,6 +1,6 @@
 # Release gate: nanofuzz1
 
-**NOT READY** for production: 17 mandatory checks fail
+**NOT READY** for production: 19 mandatory checks fail
 
 | Area | Check | Result | Needed | Pass |
 |---|---|---|---|---|
@@ -15,9 +15,11 @@
 | Supply chain | images signed | no | signed (not built yet) | NO (info) |
 | Traceability | every story traced | 35/35 | all | yes |
 | Traceability | criteria traced one by one | 0 criteria missing; 25 stories traced as a whole | all, per criterion | NO (info) |
-| Traceability | decisions confirmed (pointer exists) | 214/221 (96.8%), 145 with a test | >= 95% | yes |
-| Traceability | broken pointers | 0/660 | <= 2% | yes |
+| Traceability | decisions confirmed (pointer exists) | 214/221 (96.8%), 152 with a test | >= 95% | yes |
+| Traceability | decisions backed by a real test that passed | 152/221 (68.8%); tests passed 707, failed 0 | >= 80% | NO |
+| Traceability | broken or stub pointers | 0/660 | <= 2% | yes |
 | Code quality | mutation score (PIT, unit tests) | 43.8 | >= 60% | NO |
+| Code quality | decisions whose linked code survives mutation (PIT) | 49/125 mutable decisions (39.2%) catch >= 60% of their mutants; decision-linked code 402/907 (44.3%); 96 not mutable | >= 80% of mutable decisions, and >= 60% of decision-linked mutants | NO |
 | Performance (Q1, seed 100 x 5) | getVocabularies | p95 610.0 ms, 682 errors | p95 <= 300 ms, no errors | NO |
 | Performance (Q1, seed 100 x 5) | getVocabulary | p95 610.0 ms, 646 errors | p95 <= 300 ms, no errors | NO |
 | Performance (Q1, seed 100 x 5) | getVocabularyVersions | p95 610.0 ms, 675 errors | p95 <= 300 ms, no errors | NO |

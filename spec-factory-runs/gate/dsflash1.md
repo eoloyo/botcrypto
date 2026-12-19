@@ -1,6 +1,6 @@
 # Release gate: dsflash1
 
-**NOT READY** for production: 7 mandatory checks fail
+**NOT READY** for production: 9 mandatory checks fail
 
 | Area | Check | Result | Needed | Pass |
 |---|---|---|---|---|
@@ -15,9 +15,11 @@
 | Supply chain | images signed | no | signed (not built yet) | NO (info) |
 | Traceability | every story traced | 35/35 | all | yes |
 | Traceability | criteria traced one by one | 0 criteria missing; 3 stories traced as a whole | all, per criterion | NO (info) |
-| Traceability | decisions confirmed (pointer exists) | 182/221 (82.4%), 142 with a test | >= 95% | NO |
-| Traceability | broken pointers | 0/632 | <= 2% | yes |
+| Traceability | decisions confirmed (pointer exists) | 182/221 (82.4%), 139 with a test | >= 95% | NO |
+| Traceability | decisions backed by a real test that passed | 139/221 (62.9%); tests passed 435, failed 0 | >= 80% | NO |
+| Traceability | broken or stub pointers | 0/632 | <= 2% | yes |
 | Code quality | mutation score (PIT, unit tests) | 60.7 | >= 60% | yes |
+| Code quality | decisions whose linked code survives mutation (PIT) | 87/121 mutable decisions (71.9%) catch >= 60% of their mutants; decision-linked code 656/1039 (63.1%); 100 not mutable | >= 80% of mutable decisions, and >= 60% of decision-linked mutants | NO |
 | Performance (Q1, seed 100 x 5) | getVocabularies | p95 84.0 ms, 0 errors | p95 <= 300 ms, no errors | yes |
 | Performance (Q1, seed 100 x 5) | getVocabulary | p95 43.0 ms, 0 errors | p95 <= 300 ms, no errors | yes |
 | Performance (Q1, seed 100 x 5) | getVocabularyVersions | p95 76.0 ms, 0 errors | p95 <= 300 ms, no errors | yes |

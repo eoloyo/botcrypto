@@ -431,6 +431,7 @@ in `gate/SCORECARD.md`, per build in `gate/<run>.md`.
 | Images pinned by digest; SBOM | yes; yes | yes; yes | yes; yes |
 | Decisions confirmed by tool (bar 95%) | 76.9% | 82.4% | 96.8% |
 | Mutation testing: deliberate bugs caught by its own tests (bar 60%) | **81.7%** of 1,259 | 60.7% of 1,345 | 43.8% of 980 |
+| Mutation testing of each decision's linked code: mutable decisions whose tests catch >= 60% (bar 80%); caught in decision-linked code (bar 60%) | **89.9%** (98 of 109); 80.6% | 71.9% (87 of 121); 63.1% | 39.2% (49 of 125); 44.3% |
 | Design load Q1 (20 reads + 1 write per second, 100 vocabularies x 5 versions, 5 min) | **all 11 targets met, 0 failures** | 10 of 11, 0 failures; 5 MB versions over D71's 30 s | 0 of 11; ~90% failures |
 | Store frozen: 503, then recovery | 503 in 30.6 s, back at once | 503 in 30.6 s, back at once | 503 in 0.6 s (breaker already open) |
 | Identity server down: valid token / malformed token | 200 / 401 | 200 / **503** (a malformed token needs no keys: 401) | 503 / 503 |
@@ -456,6 +457,13 @@ in `gate/SCORECARD.md`, per build in `gate/<run>.md`.
   label was wrong, not the logic. Every bar should cite its decision.
 - **Mutation testing separates the tests.** All three builds report green tests. Inserting 1,000-1,300 small deliberate
   bugs shows Sonnet's tests catch 82% of them, DeepSeek's 61%, Nano's 44%.
+- **Mutation testing per decision (added 19 Dec, evening).** The evidence check shows a test that names a decision
+  passed; it does not show the test checks anything. Now PIT puts small bugs only in the code each decision's trace
+  points at, and the build's own tests must catch them. A decision with no Java code behind it (configuration,
+  documents, front-end, scripts: 100-112 of 221) is "not mutable" and counts neither way. Sonnet passes (90% of its
+  mutable decisions are well tested), DeepSeek misses the bar by 8 points (34 decisions whose tests miss most bugs),
+  Nano's tests catch fewer than half. The ranking matches the whole-code score, but now each weak decision is named in
+  `judge-mutation.json` ("weak_decisions"), so a repair knows where to add tests. It runs in every judge and in the gate.
 - **The archive was incomplete.** DeepSeek's archived copy lacked its vendored Fuseki distribution (`fuseki/dist`, left
   out of the 6 December archive to save space), so its stack did not start. Restored from the Apache archive with the
   SHA-512 DeepSeek recorded. An archive of a build must keep everything `stack.sh up` needs.

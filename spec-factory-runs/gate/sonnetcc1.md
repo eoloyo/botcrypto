@@ -1,6 +1,6 @@
 # Release gate: sonnetcc1
 
-**NOT READY** for production: 1 mandatory checks fail
+**NOT READY** for production: 2 mandatory checks fail
 
 | Area | Check | Result | Needed | Pass |
 |---|---|---|---|---|
@@ -16,8 +16,10 @@
 | Traceability | every story traced | 35/35 | all | yes |
 | Traceability | criteria traced one by one | 0 criteria missing; 35 stories traced as a whole | all, per criterion | NO (info) |
 | Traceability | decisions confirmed (pointer exists) | 170/221 (76.9%), 102 with a test | >= 95% | NO |
-| Traceability | broken pointers | 1/298 | <= 2% | yes |
-| Code quality | mutation score (PIT, unit tests) | 81.7 | >= 60% | yes |
+| Traceability | decisions backed by a real test that passed | 102/221 (46.2%); tests passed 453, failed 0 | >= 80% | NO |
+| Traceability | broken or stub pointers | 1/298 | <= 2% | yes |
+| Code quality | mutation score (PIT, unit tests) | 81.2 | >= 60% | yes |
+| Code quality | decisions whose linked code survives mutation (PIT) | 98/109 mutable decisions (89.9%) catch >= 60% of their mutants; decision-linked code 937/1163 (80.6%); 112 not mutable | >= 80% of mutable decisions, and >= 60% of decision-linked mutants | yes |
 | Performance (Q1, seed 100 x 5) | getVocabularies | p95 67.0 ms, 0 errors | p95 <= 300 ms, no errors | yes |
 | Performance (Q1, seed 100 x 5) | getVocabulary | p95 36.0 ms, 0 errors | p95 <= 300 ms, no errors | yes |
 | Performance (Q1, seed 100 x 5) | getVocabularyVersions | p95 53.0 ms, 0 errors | p95 <= 300 ms, no errors | yes |
