@@ -17,11 +17,13 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | DeepSeek V4.1 Flash, then repaired by DeepSeek V4.1 Flash itself (Ollama), same failure list | 581 | 15 | 71 | **667 (99.9%)** |
 | Mistral 5 Flash, then repaired by itself from DeepSeek's suite failures, run-14 held out (mistral5fix1, 18 Dec; see below) | 573 | 15 | 59 | **647 (96.9%)** |
 | Mistral 5 Nano, then repaired by itself from DeepSeek's suite failures without a hint, run-14 held out (nanofix1, 19 Dec; see below) | 555 | 15 | 66 | **636 (95.2%)** |
+| Mistral 5 Nano, held-out repair, then repaired by itself from its API fuzzing findings (nanofuzz1, 19 Dec; see below) | 552 | 15 | 68 | **635 (95.1%)** |
 | DeepSeek V4.1 Flash (high effort) | 568 | 15 | 60 | **643 (96.3%)** |
 | DeepSeek V4.1 Flash (high) in the OpenCode CLI instead of Claude Code | 572 | 15 | 45 | **632 (94.6%)** |
 | MiMo V2.6 Flash (high) | 556 | 15 | 38 | **609 (91.2%)** |
 | Mistral Large 4 (high, tuned profile) in Vibe on Mistral's API, light staged repair of the staged build (mistralfix1, 18 Dec; DeepSeek's suite given, see below) | 538 | 15 | 56 | **609 (91.2%)** |
 | Mistral 5 Nano (high) in Vibe, Mistral's own API, one step (nanoapi1, 19 Dec; see below) | 522 | 15 | 51 | **588 (88.0%)** |
+| Mistral 5 Nano (high), the same one-step build again (nanoapi2, 19 Dec; see below) | 546 | 15 | 44 | **605 (90.6%)** |
 | Qwen3.8 Flash (OpenCode Go plan, high), as built | 576 | 0 | 1 | **577 (86.4%)** |
 | Qwen3.8 Flash, one deployment bug worked around | 576 | 15 | 1 | 592 (88.6%) |
 | GLM-5.3-Flash (high), as built | 540 | 0 | 0 | **540 (80.8%)** |
@@ -157,6 +159,8 @@ suite expects more often than the other models do.
 | Mistral Medium 3.5 (high), Vibe, Mistral's API | 12 min (1 sitting), stopped itself | not reported by Vibe | 8.3 M (8.1 M from cache) | 83 k | none (Mistral API plan) |
 | Mistral 5 Nano (high), Vibe, Mistral's API | 48 min (1 sitting) | not reported by Vibe | about 76 M (76 M from cache) | 462 k | none (Mistral API plan) |
 | Mistral 5 Nano held-out repair (nanofix1), Vibe, Mistral's API | 23 min (1 sitting), 170 turns | 170 | 42.2 M (42.0 M from cache) | 185 k | none (Mistral API plan) |
+| Mistral 5 Nano, second one-step build (nanoapi2), Vibe, Mistral's API | 1 h 50 min (1 sitting), 777 turns | 777 | 160 M (159 M from cache) | 596 k | none (Mistral API plan) |
+| Mistral 5 Nano fuzz repair (nanofuzz1), Vibe, Mistral's API | 17 min (1 sitting), 99 turns | 99 | 12.6 M (12.5 M from cache) | 66 k | none (Mistral API plan) |
 | Mistral 5 Flash held-out repair (mistral5fix1), Vibe, Mistral's API | 46 min (1 sitting), 279 turns | 279 | 54.3 M (53.9 M from cache) | 237 k | none (Mistral API plan) |
 | Mistral 5 Flash (high), Vibe, Mistral's API | 101 min (1 sitting) | not reported by Vibe | 107 M (106 M from cache), main session and 5 helper agents | 747 k | none (Mistral API plan, billed to the user's key; tokens counted from Vibe's session journals) |
 | Nemotron 3 Ultra, Claude Code | 52 min (1 sitting) | 137 | 20 M | 135 k | none (NVIDIA API) |
@@ -268,6 +272,7 @@ Every build was then re-judged with it (no allowance used).
 | Mistral Large 4 at temperature 0.2, light staged repair (mistralfix2) | 532 (79.6%) | **293 (100%)**: 237 / 11 / 45 (suite given to the writer) |
 | Mistral Medium 3.5, Vibe, API | 0 (0%) | 0 (0%): stack does not start |
 | Mistral 5 Nano, Vibe, API | 588 (88.0%) | 239 (81.6%): 208 / 11 / 20 |
+| Mistral 5 Nano, second one-step build | 605 (90.6%) | 252 (86.0%): 220 / 11 / 21 |
 | Mistral 5 Flash, held-out repair | 647 (96.9%) | 273 (93.2%): 233 / 11 / 29 (its failures drove the repair) |
 | Mistral 5 Nano, held-out repair | 636 (95.2%) | 282 (96.2%): 233 / 11 / 38 (its failures drove the repair) |
 | Mistral 5 Flash, Vibe, API | 410 (61.4%) | 168 (57.3%): 151 / 11 / 6 |
@@ -620,6 +625,23 @@ own build and the list of its 56 failures on DeepSeek's suite. Run-14 stayed hel
 - Left: 32 failures, mostly 27 API scenarios (three 503s on a slow store, statement locations of some SHACL results, a
   missing 406), and 5 screens.
 
+### Mistral 5 Nano, the same build twice, and a repair from the fuzz findings (19 December 2026)
+
+**Second one-step build (nanoapi2).** The same model, prompt and settings as nanoapi1: **605 (90.6%)** on run-14
+(API 546, store-down 15, UI 44) against 588; DeepSeek's suite 252 against 239. It took 1 h 50 min and 777 turns against
+48 min and 380 turns, at about the same seconds per turn: it chose to measure and fix more (the 5 MB upload limit, which
+Fuseki parses quadratically, so it stores large content in chunks; the store's 4 GB default heap inside a 2 GB
+container; rebuilding its images until they scanned clean). Better API (546 against 522), weaker screens (44 against
+51). Like DeepSeek's two builds (643 and 623), one run is not enough to rank a model: the screens move most.
+
+**Repair from the fuzz findings (nanofuzz1).** Nano got its repaired build (nanofix1, 636) and the 22 Schemathesis
+findings only (server errors and answers outside the contract), no suite failures. 17 minutes, 99 turns, 12.6 M tokens.
+
+- Operations that answer odd requests with a 5xx: **13 of 20 to 0**. Schemathesis findings 22 to 14 (the rest are
+  contract mismatches). CodeQL high 4 to 1.
+- Run-14 unchanged: **635** against 636 (the repair broke nothing, and fixed nothing the suites check). So robustness is a
+  separate axis from the suites: a repair from fuzz findings is cheap and should follow every build.
+
 ## Mistral 5 Flash on Mistral's own API (18 December 2026)
 
 Mistral 5 Flash was not on Ollama yet, so it ran in Vibe straight against Mistral's API with the user's key, at high
@@ -927,6 +949,8 @@ CodeQL 2.27.6 (security-extended suites for Java and JavaScript/TypeScript) ran 
 | Mistral 5 Flash, held-out repair (18 Dec; same CodeQL version, run here) | 647 | 0 / 0 | **15** / 37 | 0 / 0 | 0 / 0 |
 | Mistral 5 Nano, held-out repair (19 Dec) | 636 | 4 / 0 | **13** / 22 | 0 / 0 | 0 / 1 |
 | Mistral 5 Nano (19 Dec) | 588 | 7 / 0 | **13** / 34 | 0 / 0 | 0 / 1 |
+| Mistral 5 Nano, held-out repair, then fuzz repair (19 Dec) | 635 | 1 / 0 | **0** / 14 | 0 / 0 | 0 / 1 |
+| Mistral 5 Nano, second one-step build (19 Dec) | 605 | 3 / 2 | **10** / 26 | 0 / 0 | 0 / 1 |
 | DeepSeek V4.1 Flash and its five repaired or reused copies | 643-667 | 1 / 0 | 5 / 24 | 0 / 0 | 0 / 0 |
 | DeepSeek V4.1 Flash, second run | 623 | 1 / 2 | 0 / 0 | 0 / 0 | 0 / 0 |
 | Qwen3.8 Flash, gated and repaired | 642 | 1 / 4 | **12** / 25 | **1** / 0 | **1** / 1 |
