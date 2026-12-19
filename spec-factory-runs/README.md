@@ -1,7 +1,7 @@
 # Spec-factory model comparison: run outputs
 
 Step 50 (code writer) of the spec factory for simpl-open vocabulary-manager, run on different models and judged with
-the Claude-written run-14 suite (582 API + 15 database-down + 71 UI scenarios). Results and discussion: COMPARISON.md. For a new session: HANDOVER.md (what was done, where it is, and a playbook from requirements to deployed code and tests). Lessons for the factory (why the Claude builds avoided the defects, and practices from automotive, space and medical software): LESSONS.md.
+the Claude-written run-14 suite (582 API + 15 database-down + 71 UI scenarios). Results and discussion: COMPARISON.md. For a new session: HANDOVER.md (what was done, where it is, and a playbook from requirements to deployed code and tests). Lessons for the factory (why the Claude builds avoided the defects, and practices from automotive, space and medical software): LESSONS.md; every change to the factory and why: [IMPROVEMENTS.md](IMPROVEMENTS.md).
 
 - runs/: one folder per run: build/work (the code each model wrote, its documents), tests/work/reports (judge reports),
   judge-results.json, RUN.json, logs/. Left out: node_modules, target, dist, virtualenvs, downloaded binaries (>1 MB,

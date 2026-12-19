@@ -683,6 +683,9 @@ def judge_all():
         Q.stack_down()
     subprocess.run(["python3", "/root/bin/rejudge.py", "dssuite1", RUN], cwd=RUNS, env={**ENV, "TOKEN_REFRESH": "1"}, stdout=open(G.LOG, "a"), stderr=subprocess.STDOUT)
     t = subprocess.run(["python3", "/root/bin/trace-check.py", "--run-tests", RUN], capture_output=True, text=True, timeout=600); log(f"traceability: {t.stdout.strip()[-400:]}")
+    try:   # mutation testing of each decision's linked code (user, 19 Dec)
+        m = subprocess.run(["python3", "/root/bin/decision-mutation.py", RUN], capture_output=True, text=True, timeout=3700); log(f"decision mutation: {m.stdout.strip()[-400:]}")
+    except subprocess.TimeoutExpired: log("decision mutation: timed out")
     s = st(); s["judged"] = True; save(s); log("done")
 
 STAGE = "setup"

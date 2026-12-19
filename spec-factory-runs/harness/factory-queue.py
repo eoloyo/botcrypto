@@ -246,6 +246,13 @@ def judge(run):
     log(f"{run}: traceability: {t.stdout.strip()[-400:]} {t.stderr.strip()[-300:]}")
     tj = jread_safe(R / "judge-trace.json")
     if tj: out["traceability"] = {k: tj.get(k) for k in ("verdict", "decisions", "decisions_confirmed", "decisions_confirmed_pct", "decisions_confirmed_with_test", "stories_untraced", "pointers_checked", "pointers_broken")}
+    # mutation testing of each decision's linked code (user, 19 Dec): the build's own tests must catch bugs put in that code
+    try:
+        m = subprocess.run([sys.executable, "/root/bin/decision-mutation.py", run], capture_output=True, text=True, timeout=3700)
+        log(f"{run}: decision mutation: {m.stdout.strip()[-400:]} {m.stderr.strip()[-300:]}")
+    except subprocess.TimeoutExpired: log(f"{run}: decision mutation: timed out")
+    mj = jread_safe(R / "judge-mutation.json")
+    if mj: out["decision_mutation"] = {k: mj.get(k) for k in ("verdict", "decisions_mutable", "decisions_mutation_backed", "decisions_backed_pct", "decision_code_score_pct")} | {"pit_score_pct": (mj.get("pit") or {}).get("score_pct")}
     (R / "judge-results.json").write_text(json.dumps(out, indent=1)); log(f"{run}: RESULT {json.dumps({k: out[k] for k in ('api', 'store-down', 'ui')})}")
     return out
 def main():

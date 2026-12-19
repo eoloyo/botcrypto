@@ -179,33 +179,15 @@ PIT = """<plugin><groupId>org.pitest</groupId><artifactId>pitest-maven</artifact
 <excludedTestClasses><param>*IT</param><param>*IntegrationTest</param><param>*Testcontainers*</param><param>*ApplicationTests</param><param>*E2E*</param></excludedTestClasses>
 <timeoutConstant>8000</timeoutConstant><failWhenNoMutations>false</failWhenNoMutations></configuration></plugin>"""
 def mutation(run):
-    d = load(run); W = rdir(run) / "build/work"
-    pom = next((p for p in [W / "backend/pom.xml", W / "pom.xml"] + sorted(W.glob("*/pom.xml")) if p.exists()), None)
-    if not pom: d["mutation"] = {"error": "no pom.xml"}; save(run, d); return
-    # copy the whole work tree: some tests read the build's docs (SHACL shapes, the contract) by relative path
-    top = OUT / f"mut-{run}"; shutil.rmtree(top, ignore_errors=True)
-    shutil.copytree(W, top, ignore=shutil.ignore_patterns("target", "node_modules", ".git", "dist", "*.tar", "*.tgz"))
-    tmp = top / pom.parent.relative_to(W)
-    p = tmp / "pom.xml"; t = p.read_text()
-    if "<plugins>" in t: t = t.replace("<plugins>", "<plugins>" + PIT, 1)
-    else: t = t.replace("</build>", f"<plugins>{PIT}</plugins></build>", 1) if "</build>" in t else t.replace("</project>", f"<build><plugins>{PIT}</plugins></build></project>")
-    # PIT's JUnit 5 plugin needs a junit-platform-launcher aligned with the build's JUnit (version from the Spring Boot BOM)
-    dep = "<dependency><groupId>org.junit.platform</groupId><artifactId>junit-platform-launcher</artifactId><scope>test</scope></dependency>"
-    dm = re.search(r"<dependencyManagement>.*?</dependencyManagement>", t, re.S); start = dm.end() if dm else 0
-    i = t.find("<dependencies>", start)
-    if "junit-platform-launcher" not in t and i != -1: t = t[:i] + "<dependencies>" + dep + t[i + len("<dependencies>"):]
-    p.write_text(t); log(f"{run}: mutation testing (PIT) started")
-    t0 = time.time()
-    rc, out = sh(["mvn", "-q", "-B", "-Dmaven.repo.local=/root/.cache/ollama-agent/home/.m2/repository", "-DskipITs",
-                  "-Dsurefire.failIfNoSpecifiedTests=false", "test-compile", "org.pitest:pitest-maven:mutationCoverage"], cwd=tmp, timeout=3000, env=os.environ.copy())
-    xml = tmp / "target/pit-reports/mutations.xml"; m = {"seconds": round(time.time() - t0), "rc": rc}
-    if xml.exists():
-        x = xml.read_text(); st = re.findall(r"status='(\w+)'", x) or re.findall(r'status="(\w+)"', x)
-        killed = sum(1 for v in st if v in ("KILLED", "TIMED_OUT", "MEMORY_ERROR")); cov = sum(1 for v in st if v != "NO_COVERAGE")
-        m.update({"mutants": len(st), "killed": killed, "no_coverage": len(st) - cov,
-                  "score_pct": round(100 * killed / len(st), 1) if st else None, "test_strength_pct": round(100 * killed / cov, 1) if cov else None})
-    else: m["error"] = out[-1500:]
-    d["mutation"] = m; save(run, d); shutil.rmtree(top, ignore_errors=True); log(f"{run}: mutation done {m if 'error' not in m else m['error'][-300:]}")
+    """PIT once (decision-mutation.py): the unit tests' overall score, and each decision's linked code (user, 19 Dec)."""
+    d = load(run); R = rdir(run)
+    args = ["python3", "/root/bin/decision-mutation.py"] + (["--rescore"] if (R / "judge-mutants.json").exists() else []) + [run]
+    log(f"{run}: mutation testing (PIT, per decision) started")
+    rc, out = sh(args, timeout=3700, env=os.environ.copy())
+    mj = jread(R / "judge-mutation.json") or {}
+    d["mutation"] = mj.get("pit") or {"error": out[-1500:]}
+    d["decision_mutation"] = {k: v for k, v in mj.items() if k not in ("pit", "per_decision")}
+    save(run, d); log(f"{run}: mutation done: {out.strip()[-400:]}")
 
 # ---------------------------------------------------------------- stack part
 def docker_lock():
@@ -358,6 +340,11 @@ def verdicts(d):
     add("Traceability", "broken or stub pointers", (tc.get("pointers_broken_pct") or 0) <= 2,
         f"{tc.get('pointers_broken')}/{tc.get('pointers_checked')}", "<= 2%")
     if m: add("Code quality", "mutation score (PIT, unit tests)", (m.get("score_pct") or 0) >= 60, m.get("score_pct", m.get("error", "")[:60] if m.get("error") else None), ">= 60%")
+    dm = d.get("decision_mutation") or {}
+    if dm: add("Code quality", "decisions whose linked code survives mutation (PIT)", bool(dm.get("verdict")),
+               f"{dm.get('decisions_mutation_backed')}/{dm.get('decisions_mutable')} mutable decisions ({dm.get('decisions_backed_pct')}%) catch >= 60% of their mutants; "
+               f"decision-linked code {dm.get('decision_code_killed')}/{dm.get('decision_code_mutants')} ({dm.get('decision_code_score_pct')}%); {dm.get('decisions_not_mutable')} not mutable",
+               ">= 80% of mutable decisions, and >= 60% of decision-linked mutants")
     if st.get("error"): add("Stack", "stack starts", False, st["error"][:80], "starts")
     lr = ((st.get("load") or {}).get("report") or {})
     if st:

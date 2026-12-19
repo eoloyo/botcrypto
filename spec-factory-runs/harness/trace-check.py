@@ -251,9 +251,10 @@ def check(W, INPUT):
                 tests = [f for f in src if is_test(f.name) or "test" in f.parts]
                 tested = any(T.test_ok(f.name, results) for f in tests)
                 real = any(T.evidence(str(f.relative_to(W))) == "ok" for f in src)
-                return {"status": "confirmed" if real else "stub", "in_code": True, "with_test": tested}
+                return {"status": "confirmed" if real else "stub", "in_code": True, "with_test": tested,
+                        "links": [[str(f.relative_to(W)), None] for f in src if f not in tests and T.evidence(str(f.relative_to(W))) == "ok"]}
             return {"status": "missing_elsewhere" if re.search(pat, others) else "missing"}
-        ok, bad, stubs, test = [], [], [], False
+        ok, bad, stubs, test, links = [], [], [], False, []
         for l in ls:
             for p in pointers(l):
                 v = T.resolve(p)
@@ -263,6 +264,10 @@ def check(W, INPUT):
                 e = T.evidence(p)
                 if e == "stub": stubs.append(p); continue
                 ok.append(p)
+                if not is_test(p):   # the code the decision points at (for mutation testing of each decision's code)
+                    kind, fs, meth = T.files_for(p)
+                    if kind == "path" and len(fs) > 3: fs = []   # a whole folder is not this decision's code
+                    links += [[str(f.relative_to(W)), meth] for f in fs if not (is_test(f.name) or "test" in f.relative_to(W).parts)]
                 if is_test(p) and T.test_ok(p, results): test = True
         if not test:   # a real test that passed and names the decision in its own code also backs it
             pat = rf"(?<![\w-]){re.escape(i)}(?![\w-])"
@@ -271,7 +276,7 @@ def check(W, INPUT):
         bad = sorted(set(bad)); broken_all.extend((i, b) for b in bad)
         stubs = sorted(set(stubs)); stub_all.extend((i, b) for b in stubs)
         st = "confirmed" if ok else ("stub" if stubs else ("broken" if bad else "unpointed"))
-        return {"status": st, "with_test": test, **({"broken": bad} if bad else {}), **({"stubs": stubs} if stubs else {})}
+        return {"status": st, "with_test": test, "links": [list(x) for x in sorted({tuple(x) for x in links}, key=str)], **({"broken": bad} if bad else {}), **({"stubs": stubs} if stubs else {})}
     dres = {i: judge_item(i) for i in dids}
     sres = {s: judge_item(s) for s in acs}
     def count(res, st): return sorted(k for k, v in res.items() if v["status"] == st)
@@ -291,6 +296,7 @@ def check(W, INPUT):
     r["pointers_stub"] = len(set(b for _, b in stub_all))
     bpct = 100 * (r["pointers_broken"] + r["pointers_stub"]) / max(1, checked_all); r["pointers_broken_pct"] = round(bpct, 1)
     tpct = 100 * r["decisions_confirmed_with_test"] / max(1, len(dids)); r["decisions_tested_pct"] = round(tpct, 1)
+    r["decision_links"] = {k: v.get("links", []) for k, v in dres.items() if v.get("links")}
     r["verdict"] = not untraced_st and pct >= 95 and tpct >= 80 and bpct <= 2
     r["needs"] = ("every story traced; >= 95% of decisions confirmed by an existing, substantive file, class, method or script "
                   "(not a stub); >= 80% of decisions backed by a real test (annotation and assertions) that passed in a test run "
