@@ -85,8 +85,8 @@ def score(W, links, ms):
                   "score_pct": round(100 * k / len(hit), 1)}
     return res
 
-def evaluate(run, R, tr, s, ms):
-    W = R / "build/work"; links = tr.get("decision_links") or {}
+def evaluate(run, W, tr, s, ms):
+    links = tr.get("decision_links") or {}
     per = score(W, links, ms)
     backed = sorted(d for d, v in per.items() if v["score_pct"] >= PER_DECISION_BAR)
     # pooled: every mutant inside any decision's linked code, counted once
@@ -122,7 +122,24 @@ def line(run, r):
             f"mutation-backed {r['decisions_mutation_backed']} ({r['decisions_backed_pct']}%); decision-linked code {r['decision_code_killed']}/{r['decision_code_mutants']} "
             f"({r['decision_code_score_pct']}%) -> {'PASS' if r['verdict'] else 'FAIL'}")
 
+def writer(a):
+    """Writer mode (in the writer's definition of done): --dir WORK --input INPUT. Exit 1 on FAIL, with the weak decisions."""
+    import importlib.util
+    W = Path(a[a.index("--dir") + 1]).resolve(); I = Path(a[a.index("--input") + 1]).resolve()
+    sp = importlib.util.spec_from_file_location("tc", "/root/bin/trace-check.py"); tc = importlib.util.module_from_spec(sp); sp.loader.exec_module(tc)
+    tr = tc.check(W, I)
+    if not tr.get("decision_links"): print("no decision is traced to code yet: run trace-check.py first -> FAIL"); return 1
+    s, ms = run_pit(W, WORK / ("writer-" + W.parent.parent.name)); shutil.rmtree(WORK / ("writer-" + W.parent.parent.name), ignore_errors=True)
+    r = evaluate(W.name, W, tr, s, ms); print(line(W.parent.parent.name, r))
+    if r["weak_decisions"]:
+        print("- decisions whose tests miss most of the bugs put in their code (decision: share caught, of N bugs): " + "; ".join(r["weak_decisions"]))
+        print("  Strengthen the tests of these decisions: assert the exact results, status codes and error bodies the decision "
+              "requires, including edge cases, so a small change in that code makes a test fail.")
+    if s.get("error"): print("- PIT output: " + s["error"][-800:])
+    return 0 if r["verdict"] else 1
+
 def main(a):
+    if "--dir" in a: sys.exit(writer(a))
     rescore = "--rescore" in a; a = [x for x in a if x != "--rescore"]
     for run in a:
         R = RUNS / f"simpl-open-vocabulary-manager-{run}"
@@ -137,7 +154,7 @@ def main(a):
                 log(f"{run}: PIT started"); s, ms = run_pit(R / "build/work", WORK / run)
                 shutil.rmtree(WORK / run, ignore_errors=True)
                 mp.write_text(json.dumps({"pit": s, "mutants": ms}))
-            r = evaluate(run, R, tr, s, ms); (R / "judge-mutation.json").write_text(json.dumps(r, indent=1))
+            r = evaluate(run, R / "build/work", tr, s, ms); (R / "judge-mutation.json").write_text(json.dumps(r, indent=1))
             print(line(run, r), flush=True)
         except Exception as e: print(f"{run}: error {e}", flush=True)
 
