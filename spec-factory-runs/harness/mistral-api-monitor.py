@@ -22,7 +22,7 @@ def last_usage(d):
     return best
 def stop(reason):
     log(f"STOP: {reason}")
-    for pat in ("mistral5api-run.sh", "factory-queue.py --only mistral5api", "pipeline/run.py vocabulary-manager mistral5api", "vibe-mistralapi", "mistralapi-runs.sh", "staged-run.py mistralfix"):
+    for pat in ("mistral5api-run.sh", "factory-queue.py --only mistral5api", "pipeline/run.py vocabulary-manager mistral5api", "vibe-mistralapi", "mistralapi-runs.sh", "staged-run.py mistralfix", "factory-queue.py --only nano", "pipeline/run.py vocabulary-manager nano", "staged-run.py nano", "nanosuite-queue.py"):
         subprocess.run(["pkill", "-f", pat])
 state = json.loads(OUT.read_text()) if OUT.exists() else {"sessions": {}, "days": {}, "weeks": {}, "months": {}, "errors": 0, "stopped": None}
 seen_err = set(state.get("seen_err", []))
