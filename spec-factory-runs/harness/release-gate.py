@@ -166,9 +166,10 @@ def static(run):
     s["traceability"] = t
     # the confirmed check (pointers must exist), the same tool that runs after every judged build
     sp = iu.spec_from_file_location("tc", "/root/bin/trace-check.py"); tc = iu.module_from_spec(sp); sp.loader.exec_module(tc)
+    tc.RUN_TESTS = True; tc.OUTDIR = Path(f"/tmp/trace-check-tests/{run}")
     tj = tc.check(W, R / "build/input"); (R / "judge-trace.json").write_text(json.dumps(tj, indent=1, ensure_ascii=False))
     s["trace"] = {k: tj.get(k) for k in ("verdict", "decisions", "decisions_confirmed", "decisions_confirmed_pct", "decisions_confirmed_with_test",
-                                         "decisions_confirmed_in_code_only", "stories_untraced", "pointers_checked", "pointers_broken", "pointers_broken_pct", "broken_pointers")}
+                                         "decisions_confirmed_in_code_only", "decisions_tested_pct", "pointers_stub", "test_results", "stories_untraced", "pointers_checked", "pointers_broken", "pointers_broken_pct", "broken_pointers")}
     d["static"] = s; d["static_at"] = f"{dt.datetime.now(dt.timezone.utc):%F %T} UTC"; save(run, d); log(f"{run}: static done {json.dumps(s)[:400]}")
 
 # ---------------------------------------------------------------- mutation testing (PIT) on the host, time-boxed
@@ -352,7 +353,9 @@ def verdicts(d):
     tc = s.get("trace") or {}
     add("Traceability", "decisions confirmed (pointer exists)", (tc.get("decisions_confirmed_pct") or 0) >= 95,
         f"{tc.get('decisions_confirmed')}/{tc.get('decisions')} ({tc.get('decisions_confirmed_pct')}%), {tc.get('decisions_confirmed_with_test')} with a test", ">= 95%")
-    add("Traceability", "broken pointers", (tc.get("pointers_broken_pct") or 0) <= 2,
+    add("Traceability", "decisions backed by a real test that passed", (tc.get("decisions_tested_pct") or 0) >= 80,
+        f"{tc.get('decisions_confirmed_with_test')}/{tc.get('decisions')} ({tc.get('decisions_tested_pct')}%); tests passed {(tc.get('test_results') or {}).get('passed')}, failed {(tc.get('test_results') or {}).get('failed')}", ">= 80%")
+    add("Traceability", "broken or stub pointers", (tc.get("pointers_broken_pct") or 0) <= 2,
         f"{tc.get('pointers_broken')}/{tc.get('pointers_checked')}", "<= 2%")
     if m: add("Code quality", "mutation score (PIT, unit tests)", (m.get("score_pct") or 0) >= 60, m.get("score_pct", m.get("error", "")[:60] if m.get("error") else None), ">= 60%")
     if st.get("error"): add("Stack", "stack starts", False, st["error"][:80], "starts")

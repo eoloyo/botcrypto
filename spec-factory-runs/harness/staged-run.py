@@ -682,7 +682,7 @@ def judge_all():
         (R / "judge-results.json").write_text(json.dumps(out, indent=1)); log(f"RESULT run-14 (held out): {json.dumps(out)}")
         Q.stack_down()
     subprocess.run(["python3", "/root/bin/rejudge.py", "dssuite1", RUN], cwd=RUNS, env={**ENV, "TOKEN_REFRESH": "1"}, stdout=open(G.LOG, "a"), stderr=subprocess.STDOUT)
-    t = subprocess.run(["python3", "/root/bin/trace-check.py", RUN], capture_output=True, text=True, timeout=600); log(f"traceability: {t.stdout.strip()[-400:]}")
+    t = subprocess.run(["python3", "/root/bin/trace-check.py", "--run-tests", RUN], capture_output=True, text=True, timeout=600); log(f"traceability: {t.stdout.strip()[-400:]}")
     s = st(); s["judged"] = True; save(s); log("done")
 
 STAGE = "setup"

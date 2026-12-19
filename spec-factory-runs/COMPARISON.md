@@ -510,6 +510,37 @@ The staged runner adds it to the final stage only. Builds from nanomedfix1 on (n
 dsflash1214) have it, so their traceability is not comparable with the earlier builds, and dsflash1214 against dsflash1
 measures the new DeepSeek snapshot and the note together.
 
+**From 19 December (evening): evidence, not pointers.** After nanomedfix1 the user asked for an 80% test bar and for
+proof that the code really exists. The check now counts a decision only with evidence it verifies itself:
+- **confirmed**: the file, class, method, function or script named for it exists **and holds real logic**. A method whose
+  body is empty, a TODO, or a "not implemented" throw counts as a stub, not as evidence;
+- **tested**: a real test (test annotation and assertions in its file) that names the decision or is named next to it,
+  **and that passed** in a test run of the build made by the check itself (backend `mvn test`, the UI's vitest or jest).
+
+Bar: every story traced, at least 95% of the decisions confirmed, **at least 80% backed by a passing test**, at most 2%
+broken or stub pointers. The judge, the release gate and the writer's prompt use the same check with the same test run.
+
+| Build | Confirmed | Backed by a passing test | Stub pointers | Own tests run: passed / failed | Verdict |
+|---|---|---|---|---|---|
+| Mistral 5 Flash (mistral5api1, mistral5fix1) | 219 (99.1%) | **168 (76.0%)** | 0 | 1,142 / 0 | fail |
+| Mistral 5 Nano (nanoapi1, nanofix1, nanofix2, nanofuzz1) | 214 (96.8%) | 152 (68.8%) | 0 | 695-722 / 0 | fail |
+| DeepSeek V4.1 Flash (dsflash1) | 182 (82.4%) | 139 (62.9%) | 0 | 435 / 0 | fail |
+| Nano repairing DeepSeek (nanodsfix1) | 182 (82.4%) | 142 (64.3%) | 0 | 546 / 0 | fail |
+| Claude Sonnet 5.5 (sonnetcc1) | 170 (76.9%) | 102 (46.2%) | 0 | 453 / 0 | fail |
+| Nano, second build (nanoapi2) | 114 (51.6%) | 28 (12.7%) | 0 | 615 / 0 | fail |
+| Nano finishing Medium (nanomedfix1), gamed the old check | **221 (100%)** | **0 (0%)** | 0 | 0 / 0 (no tests) | **fail** |
+| Medium 3.5 (mediumapi1, unfinished) | 10 (4.5%) | 0 | 0 | 0 / 0 | fail |
+
+- **The build that gamed the pointer check fails the evidence check outright**: every pointer real, no test at all.
+- **No build reaches 80% today.** Every build's own tests pass (0 failures anywhere); what is missing is the link from
+  a decision to the test that proves it. Sonnet has the strongest tests by mutation score (82% of inserted bugs caught)
+  and one of the weakest links (46%): it tests a lot without saying which decision a test covers.
+- **The stub detector found no stubs** in any of the 12 builds. It was checked on known cases first (an empty body, a
+  TODO body and an "unsupported operation" throw are caught; real Java and TypeScript functions pass).
+- **What it still cannot prove** is that a passing test checks what the decision says: a test named "D54" that asserts
+  something unrelated passes. Mutation testing on the code a decision points to (does the linked test catch a bug
+  inserted there?) would close most of that gap, at about 2-20 minutes of CPU per build.
+
 ## Self-verification: can a build check itself without a judge? (8 December 2026)
 
 `verify-build.py` checks a build against what can be observed, never against what the code writer says about itself.

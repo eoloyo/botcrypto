@@ -242,7 +242,7 @@ def judge(run):
     try: out["write_code"] = json.loads((R / "RUN.json").read_text())["steps"]["write"]["write_code"]
     except Exception: pass
     # traceability, checked by tool on every judged build (user, 19 Dec): stories, decisions, and that the pointers exist
-    t = subprocess.run([sys.executable, "/root/bin/trace-check.py", run], capture_output=True, text=True, timeout=600)
+    t = subprocess.run([sys.executable, "/root/bin/trace-check.py", "--run-tests", run], capture_output=True, text=True, timeout=600)
     log(f"{run}: traceability: {t.stdout.strip()[-400:]} {t.stderr.strip()[-300:]}")
     tj = jread_safe(R / "judge-trace.json")
     if tj: out["traceability"] = {k: tj.get(k) for k in ("verdict", "decisions", "decisions_confirmed", "decisions_confirmed_pct", "decisions_confirmed_with_test", "stories_untraced", "pointers_checked", "pointers_broken")}
