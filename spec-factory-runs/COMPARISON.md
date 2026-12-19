@@ -20,6 +20,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | Mistral 5 Nano, then repaired by itself from DeepSeek's suite failures without a hint, run-14 held out (nanofix1, 19 Dec; see below) | 555 | 15 | 66 | **636 (95.2%)** |
 | Mistral 5 Nano, held-out repair, then repaired by itself from its API fuzzing findings (nanofuzz1, 19 Dec; see below) | 552 | 15 | 68 | **635 (95.1%)** |
 | DeepSeek V4.1 Flash (high effort) | 568 | 15 | 60 | **643 (96.3%)** |
+| DeepSeek V4.1 Flash, then repaired by Mistral 5 Nano from the same failure list (nanodsfix1, 19 Dec; see below) | 424 | 15 | 13 | **452 (67.7%)** |
 | DeepSeek V4.1 Flash (high) in the OpenCode CLI instead of Claude Code | 572 | 15 | 45 | **632 (94.6%)** |
 | MiMo V2.6 Flash (high) | 556 | 15 | 38 | **609 (91.2%)** |
 | Mistral Large 4 (high, tuned profile) in Vibe on Mistral's API, light staged repair of the staged build (mistralfix1, 18 Dec; DeepSeek's suite given, see below) | 538 | 15 | 56 | **609 (91.2%)** |
@@ -692,6 +693,18 @@ does not exist inside them). 35 minutes, 229 turns, 52 M tokens. Run-14 **639** 
 the container's 2 GB memory limit under the suite's load, and the circuit breaker re-opened after its third probe
 whatever the outcome, so one burst degraded the API for good. It fixed both (store 4 GB, breaker closes after 3 good
 probes per D103, with a new test) and refused one scenario that contradicts decision D90, saying so in the build log.
+
+**Nano repairs DeepSeek's build (nanodsfix1).** The same task Haiku, Qwen and DeepSeek itself each solved to 667: DeepSeek's
+build (643) and its 25 run-14 failures, same prompt. Nano took 35 minutes, 204 turns and 52 M tokens and reported all 25
+fixed, with plausible causes (multipart fields read as query parameters, TRACE, 431, 414, encoded slashes, blank-node
+locations, two missing imports in the UI). The judge gave **452** (API 424, store-down 15, UI 13): far worse than before.
+151 of the 158 API failures are a 503. The kernel log shows why: at 14:01 UTC the store's JVM was killed by its own
+container's 2 GB memory limit (not by the machine: 14 GB were free), and the API answered 503 from then on. Following the
+sandbox notes, Nano had also rebuilt DeepSeek's stack: host-side builds, runtime-only Dockerfiles and its own Fuseki 6.2.0
+image, the image whose heap overruns its container under load (nanofix2 diagnosed exactly this in Nano's own build an
+hour earlier). It verified each fix by hand, scenario by scenario, never under the suite's load. Lesson: a repair agent
+must not rebuild infrastructure it was not asked to touch, and a repair needs a regression run of the whole suite (or a
+load run) before it counts, not only the failing scenarios.
 
 ## Mistral 5 Flash on Mistral's own API (18 December 2026)
 
