@@ -35,4 +35,4 @@
 | Operations | data survives a restart of store and backend | None -> 100 | equal | NO |
 | Operations | backup and restore round trip (Q3) | backup 0, restore 0, 100 -> 100 | same count | yes |
 | Operations | two backends behind the UI proxy (D102) | 1 running, 20/20 OK | 2, 20/20 | NO |
-| Differential | answers that differ from the majority of builds | 0 of 12742 | review | - (info) |
+| Differential | answers that differ from the majority of builds | 0 of 11821 | review | - (info) |

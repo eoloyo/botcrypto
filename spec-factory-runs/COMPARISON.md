@@ -416,31 +416,37 @@ the shell; "other shell" is mostly reading files with grep, sed and cat. Wall ti
 - Docker and the stack take 12-21% of calls for every writer: not a difference between good and weak builds.
 - The two fastest runs, MiMo (2 h) and Hy4 (under 1 h), checked their UI least and scored lowest on it.
 
-## Release gate: would we deploy it? (19 December 2026, interim)
+## Release gate: would we deploy it? (19 December 2026)
 
 Passing the suites is not the same as being ready for production. `harness/release-gate.py` runs, outside the writer's
 reach, the checks a release board would ask for, and gives READY only when all mandatory checks pass. Interim scorecard
-in `gate/SCORECARD.md`, per build in `gate/<run>.md`. DeepSeek's stack part runs in a second slot this afternoon.
+in `gate/SCORECARD.md`, per build in `gate/<run>.md`.
 
 | Check | Sonnet 5.5 (sonnetcc1) | DeepSeek Flash (dsflash1) | Mistral 5 Nano (nanofuzz1) |
 |---|---|---|---|
 | Suites: run-14 / DeepSeek's | 664 / 278 | 643 / 278 | 635 / 281 |
-| Fuzzing: operations with a 5xx; seeded 240 s run | 0; 25,775 cases, no issue | 5; pending | 0; 28,276 cases, no issue |
+| Fuzzing: operations with a 5xx; seeded 240 s run | 0; 25,775 cases, no issue | 5; 19 distinct failures | 0; 28,276 cases, no issue |
 | CodeQL high; Trivy high or critical in dependencies | 0; 0 | 1; 0 | 1; 0 |
 | Images pinned by digest; SBOM | yes; yes | yes; yes | yes; yes |
 | Decisions confirmed by tool (bar 95%) | 76.9% | 82.4% | 96.8% |
 | Mutation testing: deliberate bugs caught by its own tests (bar 60%) | **81.7%** of 1,259 | 60.7% of 1,345 | 43.8% of 980 |
-| Design load Q1 (20 reads + 1 write per second, 100 vocabularies x 5 versions, 5 min) | **all 11 targets met, 0 failures** | pending | 0 of 11; ~90% failures |
-| Store frozen: 503, then recovery | 503 in 30.6 s, back at once | pending | 503 in 0.6 s (breaker already open) |
-| Identity server down: valid token / malformed token | 200 / 401 | pending | 503 / 503 |
-| Backup and restore, data intact | yes | pending | yes |
-| Two backends behind the UI proxy (D102) | yes | pending | no: fixed host port 8196 |
-| **Verdict** | NOT READY (traceability only) | NOT READY | NOT READY (17 checks) |
+| Design load Q1 (20 reads + 1 write per second, 100 vocabularies x 5 versions, 5 min) | **all 11 targets met, 0 failures** | 10 of 11, 0 failures; 5 MB versions over D71's 30 s | 0 of 11; ~90% failures |
+| Store frozen: 503, then recovery | 503 in 30.6 s, back at once | 503 in 30.6 s, back at once | 503 in 0.6 s (breaker already open) |
+| Identity server down: valid token / malformed token | 200 / 401 | 200 / **503** (a malformed token needs no keys: 401) | 503 / 503 |
+| Backup and restore, data intact | yes | **no**: copied Fuseki's half-written .tmp, gzip "unexpected end of file", script exit 0 | yes |
+| Two backends behind the UI proxy (D102) | yes | yes | no: fixed host port 8196 |
+| **Verdict** | NOT READY (traceability only) | NOT READY (7 checks) | NOT READY (17 checks) |
 
 - **The gate finds what the suites cannot.** Nano's build passes 635 of 668 scenarios, but under the design load its store
   was killed by its own container's 2 GB memory limit after about a minute (kernel log, 14:36 UTC) and about 90% of
   requests failed from then on. Its later checks ran on a damaged stack, so its 503 with a valid token may come from the
   store rather than from its key handling. The suites never put this much data under load for this long.
+- **DeepSeek's backup reports success on a corrupt file.** Fuseki writes a backup asynchronously; DeepSeek's
+  `backup.sh` copied the file while it was still a `.tmp`, gzip said "unexpected end of file", and the script exited 0.
+  No suite runs a backup, and its own build log says the round trip was tested. A backup that is only checked by its exit
+  code is not a backup: the gate restores it and compares the data.
+- **Differential run.** The same seeded 11,821 requests against all three builds: Sonnet and Nano answered with the
+  majority status class every time, DeepSeek differed on 7.
 - **Sonnet is one paperwork fix from READY.** It met every runtime check, including the exact store timeout of D44: three
   tries of 10 s plus 0.6 s of backoff is 30.6 s, which is what it took.
 - **The gate itself had to be checked against the spec.** My first bar for the frozen store was 12 s; the spec (D44)
