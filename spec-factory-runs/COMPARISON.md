@@ -415,6 +415,40 @@ the shell; "other shell" is mostly reading files with grep, sed and cat. Wall ti
 - Docker and the stack take 12-21% of calls for every writer: not a difference between good and weak builds.
 - The two fastest runs, MiMo (2 h) and Hy4 (under 1 h), checked their UI least and scored lowest on it.
 
+## Traceability, checked by tool after every build (19 December 2026)
+
+Every build must say, in TRACEABILITY.md, where each story and each of the 221 live decisions is implemented and tested.
+Until now nothing checked it. `harness/trace-check.py` now runs after every judged build (factory-queue and the staged
+runner call it; the result is in `judge-trace.json` and in `judge-results.json`) and in the release gate. It does more
+than look for the decision number: it **confirms the pointer**. Each file, class, `Class.method`, function or test named
+on the lines that mention a decision must exist in the build. A decision cited in a code or test comment counts too
+(`Breakers.java`: "the circuit breakers of decision D103"): the file that cites it is the pointer. A mention in prose
+only, or in a document other than the trace file, does not count.
+
+Bar (mandatory in the release gate): every story traced, at least 95% of decisions confirmed, at most 2% broken pointers.
+
+| Build | run-14 | Decisions confirmed | With a test | Cited in code | Mention only | Not anywhere usable | Broken pointers | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| Mistral 5 Flash (mistral5api1, mistral5fix1) | 410, 647 | **219 (99.1%)** | 166 | 0 | 2 | 0 | 3 / 2,768 | pass |
+| Mistral 5 Nano (nanoapi1, nanofix1, nanofix2, nanofuzz1) | 588-639 | **214 (96.8%)** | 145 | 0 | 7 | 0 | 0 / 660 | pass |
+| DeepSeek V4.1 Flash (dsflash1; Nano's repair nanodsfix1 kept its file) | 643 | 182 (82.4%) | 142 | 1 | 29 | 10 | 0 / 632 | fail |
+| Claude Sonnet 5.5 (sonnetcc1) | 664 | 170 (76.9%) | 102 | 128 | 0 | 51 | 1 / 298 | fail |
+| Mistral 5 Nano, second build (nanoapi2) | 605 | 114 (51.6%) | 44 | 111 | 47 | 60 | 2 / 106 | fail |
+| Mistral Medium 3.5 (mediumapi1, unfinished) | 0 | 10 (4.5%) | 0 | 0 | 71 | 136 | 5 / 38 | fail |
+
+- **Traceability and function are separate axes.** The best-scoring build (Sonnet, 664) has the weakest trace of the
+  finished builds: it cites 128 decisions in code comments, which is good practice, but 51 appear nowhere usable
+  (for example D24, which status code "validation error" means; D54, exact-name paths; E2, port and base path).
+  The suites show these are implemented; nobody can show it from the build itself. Mistral traces best and scores lower.
+- **The pointers are mostly right.** Across 5,800 checked pointers, about 10 are broken. Real ones: Sonnet's trace names
+  `VocabularyService.updateStatus`, the method is `changeStatus`; Mistral 5 Flash names `fuzz-known.yaml`, which is not in
+  its build. The first version of the checker reported about 60 more; all were the checker's mistakes (media types such as
+  `application/*`, references such as "D100/D159" and "401/403" read as paths, library classes like Jena's
+  `ParameterizedSparqlString`), fixed before these numbers.
+- **The same model is not consistent.** Nano's first build traced 96.8%, its second 51.6% (it moved to code comments and
+  stopped half way). A writer must get this as a check it can run, not as a rule in the prompt.
+- **Repairs do not update the trace.** Nano's repair of DeepSeek's build left DeepSeek's file as it was (82.4%).
+
 ## Self-verification: can a build check itself without a judge? (8 December 2026)
 
 `verify-build.py` checks a build against what can be observed, never against what the code writer says about itself.
