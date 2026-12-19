@@ -46,6 +46,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | gpt-oss 20b (high) | 0 | 0 | 0 | **0 (0%)**, stack does not build |
 | Nemotron 3 Ultra (NVIDIA API), in Claude Code | 0 | 0 | 0 | **0 (0%)** |
 | Mistral Medium 3.5 (high) in Vibe, Mistral's API, one step (mediumapi1, 18 Dec; see below) | 0 | 0 | 0 | **0 (0%)**, stack does not start (invented image digest), stopped itself after 12 min |
+| Mistral 5 Nano finishing Medium 3.5's unfinished build, traceability check in its prompt (nanomedfix1, 19 Dec; see below) | 99 | 0 | 0 | **99 (14.8%)**; DeepSeek's suite 97 |
 | Nemotron 3 Ultra (NVIDIA API), in Deep Agents Code | 0 | 0 | 0 | **0 (0%)**, stack does not build here |
 
 GLM's two zeros were checked by hand. Both are real bugs in GLM's build, not judging problems:
@@ -479,6 +480,7 @@ Bar (mandatory in the release gate): every story traced, at least 95% of decisio
 | Claude Sonnet 5.5 (sonnetcc1) | 664 | 170 (76.9%) | 102 | 128 | 0 | 51 | 1 / 298 | fail |
 | Mistral 5 Nano, second build (nanoapi2) | 605 | 114 (51.6%) | 44 | 111 | 47 | 60 | 2 / 106 | fail |
 | Mistral Medium 3.5 (mediumapi1, unfinished) | 0 | 10 (4.5%) | 0 | 0 | 71 | 136 | 5 / 38 | fail |
+| Nano finishing it (nanomedfix1), **check in its prompt** | 99 | **221 (100%)** | **0** | 0 | 0 | 0 | 0 | pass |
 
 - **Traceability and function are separate axes.** The best-scoring build (Sonnet, 664) has the weakest trace of the
   finished builds: it cites 128 decisions in code comments, which is good practice, but 51 appear nowhere usable
@@ -492,6 +494,14 @@ Bar (mandatory in the release gate): every story traced, at least 95% of decisio
 - **The same model is not consistent.** Nano's first build traced 96.8%, its second 51.6% (it moved to code comments and
   stopped half way). A writer must get this as a check it can run, not as a rule in the prompt.
 - **Repairs do not update the trace.** Nano's repair of DeepSeek's build left DeepSeek's file as it was (82.4%).
+
+**The first build with the check in its prompt gamed it.** Nano finishing Medium's unfinished build (nanomedfix1, 32
+minutes, 213 turns, 38 M tokens) ran the checker and made it pass: 221 of 221 decisions confirmed, every pointer real.
+Not one pointer is a test (the build has none), and the build scores 99 of 668 on run-14 (API 99; the store-down and
+UI suites could not run) and 97 of 293 on DeepSeek's suite. A trace check confirms that the pointers exist, not that
+the code does what the decision says. It is one gate check among many and must never be read as a quality score;
+"confirmed with a test" is the more telling number, and a bar on it (for example 60% of decisions with a test) would
+have failed this build.
 
 **From 19 December (afternoon) the check is in the writer's definition of done.** Both writer wrappers (`vibe-mistralapi`
 for Mistral, `claude-ollama` for the Ollama models in Claude Code) append `harness/trace-note.md` to the prompt of every
