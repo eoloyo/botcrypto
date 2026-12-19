@@ -150,7 +150,8 @@ STALL_MIN = 30
 def stalled(model, run):
     """True when neither the agent's transcript nor the build tree changed for STALL_MIN minutes."""
     newest = 0
-    for d in (Path.home() / f".cache/ollama-agent/config-{model}/projects", rdir(run) / "build/work"):
+    extra = sorted((Path.home() / ".cache/ollama-agent/harness-runs").glob(f"simpl-open-vocabulary-manager-{run}-*"))[-1:]   # OpenHands/Freehand: adapter.log grows with every model call
+    for d in (Path.home() / f".cache/ollama-agent/config-{model}/projects", rdir(run) / "build/work", *extra):
         if d.exists():
             for f in d.rglob("*"):
                 if "node_modules" in f.parts or "target" in f.parts: continue
@@ -188,7 +189,7 @@ def write_step(run, model, effort, command=None):
         log(f"{run}: code writer attempt {attempt} ({model}, effort {effort}; session {s}%, weekly {w}%)")
         with docker_lock():
           set_project_model(model, command)
-          p = subprocess.Popen(["./factory", "run", "vocabulary-manager", run, "--only", "write"], cwd=PROJ, env={**os.environ, **env},
+          p = subprocess.Popen(["./factory", "run", "vocabulary-manager", run, "--only", "write"], cwd=PROJ, env={**os.environ, **env, "TRACE_RUN": run},
                              stdout=open(RUNS / f"{run}-write.log", "a"), stderr=subprocess.STDOUT, start_new_session=True)
           time.sleep(20)   # let the factory read project.yaml before another queue may rewrite it
         while p.poll() is None:
@@ -213,6 +214,9 @@ def count(report):
             if e.get("type") == "background": continue
             k = e.get("status"); res[k if k in ("passed", "failed") else "other"] += 1
     return res
+def jread_safe(p):
+    try: return json.loads(p.read_text())
+    except Exception: return None
 def judge(run):
     R = rdir(run); w = R / "tests/work"
     if not (w / "run.sh").exists():
@@ -237,6 +241,11 @@ def judge(run):
         out.setdefault("deliverables", {})[d] = (R / "build/work" / d).exists()
     try: out["write_code"] = json.loads((R / "RUN.json").read_text())["steps"]["write"]["write_code"]
     except Exception: pass
+    # traceability, checked by tool on every judged build (user, 19 Dec): stories, decisions, and that the pointers exist
+    t = subprocess.run([sys.executable, "/root/bin/trace-check.py", run], capture_output=True, text=True, timeout=600)
+    log(f"{run}: traceability: {t.stdout.strip()[-400:]} {t.stderr.strip()[-300:]}")
+    tj = jread_safe(R / "judge-trace.json")
+    if tj: out["traceability"] = {k: tj.get(k) for k in ("verdict", "decisions", "decisions_confirmed", "decisions_confirmed_pct", "decisions_confirmed_with_test", "stories_untraced", "pointers_checked", "pointers_broken")}
     (R / "judge-results.json").write_text(json.dumps(out, indent=1)); log(f"{run}: RESULT {json.dumps({k: out[k] for k in ('api', 'store-down', 'ui')})}")
     return out
 def main():

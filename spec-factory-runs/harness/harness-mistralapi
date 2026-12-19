@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""OpenHands or Freehand as a drop-in for `claude -p` in the spec factory, on Mistral's own API (user's key via the proxy).
+
+User, 19 Dec 2026: "Freehand with mistral 5 flash and nano after the openhands". Same contract and isolation as
+vibe-mistralapi, so the harness is the only difference:
+- Takes the Claude Code arguments run.py sends (-p PROMPT, --prompt-file, --add-dir, --model, --resume, --effort),
+  prints the JSON fields run.py reads (result, is_error, num_turns, session_id, total_cost_usd).
+- HARNESS=openhands|freehand (or argv[0] harness-openhands / harness-freehand). Model and effort: --model /
+  FACTORY_MODEL, --effort / FACTORY_EFFORT.
+- API: a private mistral-openai-adapter.py on a free 127.0.0.1 port per run (Mistral's list-shaped stream -> OpenAI
+  form; logs model, effort and token usage of every request to adapter.log in the run's log folder).
+- The same appended notes as Vibe: sandbox notes, and the traceability check as definition of done (code builds).
+- The same private mount and process namespace as Vibe: other runs, the project folder, this run's tests/ and report/
+  and the orchestrating session's files read as empty; everything the agent starts dies with it.
+- Logs in ~/.cache/ollama-agent/harness-runs/<run>-<harness>-<time>/.
+"""
+import json, os, re, shlex, signal, socket, subprocess, sys, time
+from pathlib import Path
+
+HOME = Path("/root"); RUNS = HOME / "src/spec-factory-runs"; AGENT_HOME = HOME / ".cache/ollama-agent/home"
+OUT_ROOT = HOME / ".cache/ollama-agent/harness-runs"
+BIN = {"openhands": HOME / ".cache/oh-venv/bin/openhands", "freehand": HOME / ".cache/fh-venv/bin/freehand"}
+harness = os.environ.get("HARNESS") or Path(sys.argv[0]).name.replace("harness-", "").replace("-mistralapi", "")
+if harness not in BIN:
+    print(json.dumps({"result": f"harness-mistralapi: unknown harness {harness!r}", "is_error": True})); sys.exit(2)
+
+args = sys.argv[1:]
+prompt, model, effort, resume, add_dirs = None, os.environ.get("FACTORY_MODEL", "mistral-5-nano"), \
+    os.environ.get("FACTORY_EFFORT", "high"), None, []
+i = 0
+while i < len(args):
+    a = args[i]
+    if a == "-p": prompt = args[i + 1]; i += 2
+    elif a == "--prompt-file": prompt = Path(args[i + 1]).read_text(); i += 2
+    elif a == "--model": model = args[i + 1]; i += 2
+    elif a == "--effort": effort = args[i + 1]; i += 2
+    elif a == "--resume": resume = args[i + 1]; i += 2
+    elif a == "--add-dir": add_dirs.append(args[i + 1]); i += 2
+    elif a == "--allowedTools":
+        i += 1
+        while i < len(args) and not args[i].startswith("--"): i += 1
+    elif a.startswith("--") and i + 1 < len(args) and not args[i + 1].startswith("--"): i += 2
+    else: i += 1
+if prompt is None:
+    print(json.dumps({"result": "harness-mistralapi: no -p prompt", "is_error": True})); sys.exit(2)
+
+cwd = Path.cwd().resolve()
+run_dir = next((p for p in [cwd, *cwd.parents] if p.parent == RUNS), None)
+out = OUT_ROOT / f"{(run_dir or cwd).name}-{harness}-{time.strftime('%Y%m%d-%H%M%S')}"; out.mkdir(parents=True, exist_ok=True)
+
+# the same notes as vibe-mistralapi (read from it, so both stay identical)
+vsrc = (HOME / "bin/vibe-mistralapi").read_text()
+notes = re.search(r'SANDBOX_NOTES = """(.*?)"""', vsrc, re.S).group(1)
+if os.environ.get("SANDBOX_NOTES", "1") != "0" and "### Sandbox notes" not in prompt: prompt += notes
+_w = (run_dir / "build/work") if run_dir else None
+if (os.environ.get("TRACE_NOTE", "1") != "0" and _w and (run_dir / "build/input/decisions/decisions.json").exists()
+        and "suite" not in run_dir.name and "### Definition of done: traceability" not in prompt):
+    prompt += (HOME / "bin/trace-note.md").read_text().replace("{WORK}", str(_w)).replace("{INPUT}", str(run_dir / "build/input"))
+(out / "prompt.md").write_text(prompt)
+
+# private adapter
+s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+aenv = {**os.environ, "ADAPTER_LOG": str(out / "adapter.log"), "MISTRAL_EFFORT": effort}
+adapter = subprocess.Popen([sys.executable, str(HOME / "bin/mistral-openai-adapter.py"), str(port)], env=aenv,
+                           stdout=subprocess.DEVNULL, stderr=open(out / "adapter-stderr.log", "w"), start_new_session=True)
+for _ in range(40):
+    try: socket.create_connection(("127.0.0.1", port), timeout=1).close(); break
+    except OSError: time.sleep(0.25)
+base = f"http://127.0.0.1:{port}/v1"
+
+hide = [HOME / "src/simpl-local", HOME / ".claude", Path("/tmp/claude-0")] + list((HOME / ".cache/ollama-agent").glob("config-*"))
+if run_dir:
+    hide += [run_dir / d for d in ("tests", "report") if (run_dir / d).exists() and not str(cwd).startswith(str(run_dir / d))]
+mounts = []
+if run_dir:
+    mounts += ["mkdir -p /run/vibe-keep", f"mount --bind {shlex.quote(str(run_dir))} /run/vibe-keep",
+               f"mount -t tmpfs none {shlex.quote(str(RUNS))}", f"mkdir -p {shlex.quote(str(run_dir))}",
+               f"mount --bind /run/vibe-keep {shlex.quote(str(run_dir))}"]
+mounts += [f"mount -t tmpfs none {shlex.quote(str(p))}" for p in hide if p.is_dir()]
+if run_dir and (run_dir / "build/acceptance").is_dir() and os.environ.get("VIBE_ACCEPTANCE_RO", "1") != "0":
+    acc = run_dir / "build/acceptance"; q = shlex.quote(str(acc))
+    if (acc / "reports").is_dir(): mounts += [f"mount --bind {q}/reports {q}/reports"]
+    mounts += [f"mount --rbind {q} {q}", f"mount -o remount,bind,ro {q}"]
+
+env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(AGENT_HOME), "TERM": "dumb", "LANG": "C.UTF-8",
+       "HTTPS_PROXY": os.environ.get("HTTPS_PROXY", ""), "NO_PROXY": "localhost,127.0.0.1,::1", "no_proxy": "localhost,127.0.0.1,::1",
+       "NODE_EXTRA_CA_CERTS": "/root/.ccr/ca-bundle.crt", "SSL_CERT_FILE": "/root/.ccr/ca-bundle.crt",
+       "REQUESTS_CA_BUNDLE": "/root/.ccr/ca-bundle.crt", "JAVA_TOOL_OPTIONS": os.environ.get("JAVA_TOOL_OPTIONS", ""),
+       "DOCKER_HOST": os.environ.get("DOCKER_HOST", "unix:///var/run/docker.sock"), "GOPATH": "/root/go", "IS_SANDBOX": "1",
+       "MISTRAL_KEY": "proxy-injected"}
+if harness == "freehand":
+    cmd = [str(BIN["freehand"]), "-p", "-", "--json", "--provider", "openai-chat", "--api-base", base, "--api-key-env", "MISTRAL_KEY"]
+    cmd += ["--resume", resume] if resume else ["--model", model, "--effort", effort]
+    stdin_from = f" < {shlex.quote(str(out / 'prompt.md'))}"
+else:
+    env.update({"OPENHANDS_SUPPRESS_BANNER": "1", "LLM_MODEL": f"openai/{model}", "LLM_BASE_URL": base, "LLM_API_KEY": "proxy-injected",
+                "OPENHANDS_WORK_DIR": str(cwd)})
+    cmd = [str(BIN["openhands"]), "--headless", "--json", "--override-with-envs", "-f", str(out / "prompt.md")]
+    if resume: cmd += ["--resume", resume]
+    stdin_from = " < /dev/null"
+script = " && ".join(mounts + [f"cd {shlex.quote(str(cwd))}", "exec " + " ".join(shlex.quote(x) for x in cmd) + stdin_from])
+(out / "command.sh").write_text(script + "\n")
+
+t0 = time.time()
+with open(out / "agent-output.jsonl", "w") as so, open(out / "agent-stderr.log", "w") as se:
+    def die_with_parent():
+        import ctypes; ctypes.CDLL("libc.so.6").prctl(1, signal.SIGKILL)
+    child = subprocess.Popen(["unshare", "-m", "-p", "--fork", "--kill-child", "--mount-proc", "--propagation", "private",
+                              "sh", "-c", script], env=env, stdout=so, stderr=se, preexec_fn=die_with_parent)
+    def stop(sig, frame): child.kill()
+    signal.signal(signal.SIGTERM, stop); signal.signal(signal.SIGHUP, stop)
+    rc = child.wait()
+adapter.terminate()
+
+# result
+text, session, turns, done = "", None, None, False
+raw = (out / "agent-output.jsonl").read_text(errors="ignore")
+if harness == "freehand":
+    for line in raw.splitlines():
+        try: e = json.loads(line)
+        except Exception: continue
+        if e.get("type") == "result":
+            text = e.get("summary") or ""; session = Path(e.get("session") or "").name or None
+            turns = (e.get("usage") or {}).get("model_calls"); done = e.get("status") == "done"
+else:
+    m = re.findall(r"Conversation ID:\s*([0-9a-f-]+)", raw); session = m[-1] if m else None
+    msgs, actions = [], 0
+    for line in raw.splitlines():
+        try: e = json.loads(line)
+        except Exception: continue
+        if e.get("kind") == "ActionEvent": actions += 1
+        if e.get("kind") == "MessageEvent" and e.get("source") == "agent":
+            msgs.append("".join(c.get("text", "") for c in (e.get("llm_message") or {}).get("content") or [] if isinstance(c, dict)))
+    text = msgs[-1] if msgs else raw[-3000:]; turns = actions; done = "Agent finished" in raw
+usage = {"requests": 0, "prompt_tokens": 0, "completion_tokens": 0, "cached_tokens": 0}
+for line in (out / "adapter.log").read_text().splitlines() if (out / "adapter.log").exists() else []:
+    try: e = json.loads(line)
+    except Exception: continue
+    if "usage" in e:
+        u = e["usage"]; usage["prompt_tokens"] += u.get("prompt_tokens") or 0; usage["completion_tokens"] += u.get("completion_tokens") or 0
+        usage["cached_tokens"] += e.get("cached") or 0
+    elif "model" in e: usage["requests"] += 1
+is_error = rc != 0 or not done
+print(json.dumps({"result": text, "is_error": is_error, "num_turns": turns, "session_id": session, "total_cost_usd": 0,
+                  "usage": usage, "harness": harness, "exit": rc, "seconds": round(time.time() - t0), "log_dir": str(out)}))
+sys.exit(1 if is_error else 0)
