@@ -5,6 +5,32 @@ Only step 50 (the code writer, which builds the whole application from the spec)
 through Claude Code's harness. Every build was judged with the same suite Claude wrote in Barry's run 14:
 582 API scenarios, 15 "database down" scenarios and 71 browser (UI) scenarios, 668 in total.
 
+## Overview (20 December 2026)
+
+Score = Claude's held-out run-14 suite (668). "Trace" = evidence check (every decision backed by real code and a real
+passing test); "Mutation" = the build's tests catch bugs planted in each decision's code. "-" = not measured.
+
+| Group | Build | Score | Trace | Mutation | Main finding |
+|---|---|---|---|---|---|
+| Claude | Sonnet 5.5 | **664 (99.4%)** | fail (33 decisions untraced) | **PASS** | Equals Claude's run 14; best tests (80.6% of decision-code bugs caught) |
+| Claude | Haiku 5.5 | 651 (97.5%) | - | - | Second best, no deployment bug, fewest security findings |
+| DeepSeek | V4.1 Flash, one step | 643 (96.3%) | - | fail (63%) | Best non-Claude writer, about 3% of an Ollama week |
+| DeepSeek | V4.1 Flash, repaired from the judge's failures (by Haiku, Qwen or itself) | **667 (99.9%)** | - | - | Cheap writer + cheap repair reaches Claude, but only with a thorough suite |
+| Others (Ollama, OpenCode Go, NVIDIA) | MiMo 609, Qwen3.8 577, GLM-5.3 540, MiniMax 485, Hy4 407, DeepSeek V4 Pro 393, gpt-oss 0, Nemotron 0 | 0-609 | - | - | Mostly UI and deployment bugs a smoke test would catch |
+| Mistral Large 4 | one step (low / high / medium in Vibe) | 214 / 340 / 493 | - | - | Needs its own harness (Vibe); slow and costly |
+| Mistral Large 4 | staged / light repair (mistralfix1) | 524 / 609 | no trace file | - | Staging and a given suite help, still far behind |
+| Mistral Medium 3.5 | one step | 0 | - | - | Invented an image digest, stopped after 12 min |
+| Mistral 5 Flash | Vibe, one step / repaired | 410 / **647** | fail (76% tested) | fail | Self-repair from DeepSeek's suite +237 points |
+| Mistral 5 Flash | Freehand (fhflash1) | 0 (387 with a one-line fix) | **PASS** | fail (52%) | Fast (39 min) but stack only works on a dirty machine |
+| Mistral 5 Nano | Vibe, one step (twice) | 588 / 605 | fail | fail | Small model, decent API, thin tests |
+| Mistral 5 Nano | Vibe, repaired (3 rounds) | 636-639 | fail (69% tested) | fail (44%) | Repairs lift the score, not the tests |
+| Mistral 5 Nano | **staged with gates (nanostaged1)** | **642 (96.1%)** | **PASS** | **PASS** | First build to pass both checks; about 9.5 h of agent time |
+| Mistral 5 Nano | **OpenHands (ohnano1)** | **630 (94.3%)** | **PASS** | **PASS** | Best one-step Nano, but 10 h and 666 M tokens (30 sub-agents) |
+| Mistral 5 Nano | Freehand (fhnano1) | 0 | PASS | PIT could not run | Stack only works on a dirty machine (UI packages never installed) |
+| Mistral 5 Nano | finishing Medium's build (nanomedfix1) | 99 | gamed the old check, 0 tests | fail (0%) | Why the evidence and mutation checks exist |
+
+Release gate (19 Dec): no build is ready to deploy; Sonnet fails only on traceability.
+
 ## Scores
 
 | Code writer | API (582) | Database down (15) | UI (71) | Total (668) |
