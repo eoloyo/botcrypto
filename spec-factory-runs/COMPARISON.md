@@ -26,7 +26,7 @@ passing test); "Mutation" = the build's tests catch bugs planted in each decisio
 | Mistral 5 Nano | Vibe, repaired (3 rounds) | 636-639 | fail (69% tested) | fail (44%) | Repairs lift the score, not the tests |
 | Mistral 5 Nano | **staged with gates (nanostaged1)** | **642 (96.1%)** | **PASS** | **PASS** | First build to pass both checks; about 9.5 h of agent time |
 | Mistral 5 Nano | **OpenHands (ohnano1)** | **630 (94.3%)** | **PASS** | **PASS** | Best one-step Nano, but 10 h and 666 M tokens (30 sub-agents) |
-| Mistral 5 Nano | Freehand (fhnano1) | 0 | PASS | PIT could not run | Stack only works on a dirty machine (UI packages never installed) |
+| Mistral 5 Nano | Freehand (fhnano1) | 0 (395 with a one-line fix) | PASS | PIT could not run | Fast (30 min), but stack only works on a dirty machine (UI packages never installed) |
 | Mistral 5 Nano | finishing Medium's build (nanomedfix1) | 99 | gamed the old check, 0 tests | fail (0%) | Why the evidence and mutation checks exist |
 
 Release gate (19 Dec): no build is ready to deploy; Sonnet fails only on traceability.
@@ -75,6 +75,7 @@ Release gate (19 Dec): no build is ready to deploy; Sonnet fails only on traceab
 | Mistral Medium 3.5 (high) in Vibe, Mistral's API, one step (mediumapi1, 18 Dec; see below) | 0 | 0 | 0 | **0 (0%)**, stack does not start (invented image digest), stopped itself after 12 min |
 | Mistral 5 Nano finishing Medium 3.5's unfinished build, traceability check in its prompt (nanomedfix1, 19 Dec; see below) | 99 | 0 | 0 | **99 (14.8%)**; DeepSeek's suite 97 |
 | Nemotron 3 Ultra (NVIDIA API), in Deep Agents Code | 0 | 0 | 0 | **0 (0%)**, stack does not build here |
+| Mistral 5 Nano (high) in Freehand instead of Vibe, Mistral's API, one step, finish note in its prompt (fhnano1, 20 Dec; see "Same model, other harness") | 0 | 0 | 0 | **0 (0%)**, UI never built on a clean checkout (no `npm ci`); with it added by the judge (fhnano1x, not the model's result) 395 (59.1%): API 375, store-down 14, UI 6 |
 | Mistral 5 Flash (high) in Freehand instead of Vibe, Mistral's API, one step, finish note in its prompt (fhflash1, 20 Dec; see "Same model, other harness") | 0 | 0 | 0 | **0 (0%)**, stack does not start on empty volumes (store folder never created); with the folder created by the judge (diagnostic copy fhflash1x, not the model's result) 387 (57.9%): API 387, store-down 0, UI 0 |
 
 GLM's two zeros were checked by hand. Both are real bugs in GLM's build, not judging problems:
@@ -860,7 +861,7 @@ passes, then stop; one worker per file). ohnano1 ran before that note existed.
   clean start before the final check. With that folder created by the judge (a marked diagnostic copy, fhflash1x; the build's score stays 0), it reaches only **387 (57.9%)**: 387 of 582 API scenarios, 0 store-down (the extra backend did not come up), 0 of 71 UI. Below Flash's own Vibe build (410).
 - **The tests are thinner in Freehand's build:** 309 tests against 780 in OpenHands', and its tests catch only half of
   the bugs planted in decision-linked code, so it fails the mutation bar although most decisions have some test.
-- fhnano1 (Freehand + Nano, with the finish note but without the clean-start rule, which came too late) finished by itself in 30 min and is being judged here.
+- **Freehand with Nano broke the same way.** fhnano1 (finish note, but not the clean-start rule, which came too late) stopped by itself after 30 min (189 calls, 31.9 M input tokens) with its trace check passing (221/221, 100% tested by 99 generic `decisionEvidenceN` tests). Its `stack.sh` builds the UI without `npm ci`, so on a clean checkout `vite` is missing and every suite scores 0. With `npm ci` added by the judge (diagnostic copy fhnano1x) it reaches **395 (59.1%)**: API 375, store-down 14, UI 6. PIT could not run its tests (a test fails under PIT), so the mutation check fails. Both Freehand builds pass the trace check and score below 400: the trace check alone does not make a working build.
 
 ## Mistral 5 Nano staged from scratch on Mistral's API (19-20 December 2026)
 
