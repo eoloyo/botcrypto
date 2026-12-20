@@ -56,6 +56,9 @@ _w = (run_dir / "build/work") if run_dir else None
 if (os.environ.get("TRACE_NOTE", "1") != "0" and _w and (run_dir / "build/input/decisions/decisions.json").exists()
         and "suite" not in run_dir.name and "### Definition of done: traceability" not in prompt):
     prompt += (HOME / "bin/trace-note.md").read_text().replace("{WORK}", str(_w)).replace("{INPUT}", str(run_dir / "build/input"))
+    # user, 20 Dec 2026 (after ohnano1 looped 8 h past a passing check): a clear stop rule, one worker per file
+    if (HOME / "bin/finish-note.md").exists() and "### When you are done: stop" not in prompt:
+        prompt += (HOME / "bin/finish-note.md").read_text()
 (out / "prompt.md").write_text(prompt)
 
 # private adapter
