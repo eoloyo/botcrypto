@@ -763,6 +763,34 @@ effort (temperature 1.0, context 262 144, summarised at 200 000), the same promp
   (`sha256:5e85a6d0d95b5b5b5b5b...`, too short), so Docker refuses it. Score **0** on both suites.
 - Like gpt-oss: a model that gives up early is worse than a slower one that keeps going. Not repaired (not requested).
 
+## Mistral 5 Nano staged from scratch on Mistral's API (19-20 December 2026)
+
+`nanostaged1`: the staged runner of 15-17 December (plan, six backend slices, the full backend, six UI screens, a final
+stage; DeepSeek's suite given as gates, run-14 held out), now with Mistral 5 Nano at high effort on Mistral's API in
+Vibe. It is the first build whose final stage had the traceability and per-decision mutation checks in its definition
+of done. Started 19 Dec 18:01, finished 20 Dec 04:37 Belgian time (17:01 - 03:37 UTC), judged by 04:57. About an hour
+of that was lost to a bug in our gate (it deleted `.env.example`; see IMPROVEMENTS.md), and the stage was restarted.
+
+| | Mistral Large 4 staged (mistralstaged1) | **Mistral 5 Nano staged (nanostaged1)** | Nano one step (nanoapi1 / nanoapi2) |
+|---|---|---|---|
+| run-14 (held out, 668) | 524 | **642 (96.1%)**: API 562, store-down 15, UI 65 | 588 / 605 |
+| DeepSeek's suite (given as gates) | 283 | **287** (API 233, store-down 11, UI 43) | 239 / 252 |
+| Traceability (evidence check) | no TRACEABILITY.md | **PASS**: 221/221 confirmed, 86.0% with a passing test, 0 broken | fail (96.8% / 51.6%, 68.8% / 12.7% tested) |
+| Per-decision mutation | - | **PASS**: 119 of 140 decisions backed (85.0%), 77.4% of decision-code bugs caught; whole backend 76.3% | fail (39% / 32%) |
+| Own tests | - | 1,287 passed, 0 failed | 695 / 615 |
+| Stages passed at the first gate | - | 10 of 15 (backend-core's 3 failures were our gate's bug) | - |
+
+- **The best Mistral build, and the first build of any model to pass both new checks.** Nano in small stages with gates
+  reaches 642 on the held-out suite, 54 more than its best one-step build, and close to the repaired builds of
+  6-7 December. Sonnet's build (664) scores higher but fails the traceability bars.
+- **The checks in the prompt worked this time.** Unlike nanomedfix1, which gamed the old pointer check with no tests,
+  this build traced every decision to real code and wrote tests that catch three quarters of the bugs planted in each
+  decision's code: the evidence and mutation bars cannot be met by editing the trace file.
+- **Where it still fails:** 20 API scenarios and 4 UI scenarios of run-14; in the gates, 2 create scenarios and 2 create
+  screen scenarios stayed red after their repairs.
+- **Cost:** 26 agent sessions over about 9.5 hours of agent time, no Mistral limit errors; one 502 from Mistral cut the
+  full-backend session short, and the next gate's repair finished it.
+
 ## Mistral 5 Nano on Mistral's API (19 December 2026)
 
 Mistral 5 Nano (95 B parameters, 7 B active; fits one H100 in FP8) built in one step in Vibe on Mistral's API at high
