@@ -23,6 +23,7 @@ passing test); "Mutation" = the build's tests catch bugs planted in each decisio
 | Mistral 5 Flash | Vibe, one step / repaired | 410 / **647** | fail (76% tested) | fail | Self-repair from DeepSeek's suite +237 points |
 | Mistral 5 Flash | Freehand (fhflash1) | 0 (387 with a one-line fix) | **PASS** | fail (52%) | Fast (39 min) but stack only works on a dirty machine |
 | Mistral 5 Nano | Vibe, one step (twice) | 588 / 605 | fail | fail | Small model, decent API, thin tests |
+| Mistral 5 Nano | Vibe, one step at low effort, checks in prompt (nanolow1) | 565 | **PASS** | **PASS** (85%, best tests of all) | API as good as high effort, but the UI login fails |
 | Mistral 5 Nano | Vibe, repaired (3 rounds) | 636-639 | fail (69% tested) | fail (44%) | Repairs lift the score, not the tests |
 | Mistral 5 Nano | **staged with gates (nanostaged1)** | **642 (96.1%)** | **PASS** | **PASS** | First build to pass both checks; about 9.5 h of agent time |
 | Mistral 5 Nano | **OpenHands (ohnano1)** | **630 (94.3%)** | **PASS** | **PASS** | Best one-step Nano, but 10 h and 666 M tokens (30 sub-agents) |
@@ -53,6 +54,7 @@ Release gate (19 Dec): no build is ready to deploy; Sonnet fails only on traceab
 | Mistral Large 4 (high, tuned profile) in Vibe on Mistral's API, light staged repair of the staged build (mistralfix1, 18 Dec; DeepSeek's suite given, see below) | 538 | 15 | 56 | **609 (91.2%)** |
 | Mistral 5 Nano (high) in Vibe, Mistral's own API, one step (nanoapi1, 19 Dec; see below) | 522 | 15 | 51 | **588 (88.0%)** |
 | Mistral 5 Nano (high), the same one-step build again (nanoapi2, 19 Dec; see below) | 546 | 15 | 44 | **605 (90.6%)** |
+| Mistral 5 Nano at low effort, one step, trace and mutation checks in its prompt (nanolow1, 20 Dec; see below) | 550 | 15 | 0 | **565 (84.6%)**, UI login fails for the judge's browser |
 | Qwen3.8 Flash (OpenCode Go plan, high), as built | 576 | 0 | 1 | **577 (86.4%)** |
 | Qwen3.8 Flash, one deployment bug worked around | 576 | 15 | 1 | 592 (88.6%) |
 | GLM-5.3-Flash (high), as built | 540 | 0 | 0 | **540 (80.8%)** |
@@ -825,6 +827,32 @@ effort (temperature 1.0, context 262 144, summarised at 200 000), the same promp
 - The stack does not start: the Keycloak database image is pinned to an invented digest
   (`sha256:5e85a6d0d95b5b5b5b5b...`, too short), so Docker refuses it. Score **0** on both suites.
 - Like gpt-oss: a model that gives up early is worse than a slower one that keeps going. Not repaired (not requested).
+
+## Mistral 5 Nano at low and max effort (20 December 2026)
+
+The same one-step build as nanoapi1/2 (Vibe, Mistral's API), now at low and max reasoning effort. Medium is refused
+by Mistral's API for this model (nanomedium1 is void). nanolow1 also had the trace and per-decision mutation checks in
+its definition of done, which nanoapi1/2 did not.
+
+| | **Low (nanolow1)** | High (nanoapi1 / nanoapi2) | Max (nanomax1) |
+|---|---|---|---|
+| run-14 (held out, 668) | **565 (84.6%)**: API 550, store-down 15, UI 0 | 588 / 605 | writing |
+| DeepSeek's suite (293) | 237 | 239 / 252 | |
+| Nano's suite (248) | 149 | 165 / 155 | |
+| Traceability | **PASS**: 221/221 confirmed, 81.4% with a passing test | fail / fail | |
+| Per-decision mutation | **PASS**: 135 of 135 mutable decisions backed (100%), 85.0% of decision-code bugs caught; whole backend 84.9% | fail (39% / 32%) | |
+| Own tests passing (judge's run) | 1,420 (425 backend, 49 UI files) | 695 / 615 | |
+| Writing time | about 1 h 45 min (second attempt 08:42-11:18 UTC minus about 50 min frozen for other judges) | 48 min / 1 h 50 | |
+| Turns, input tokens (cached), output | 355, 68.2 M (67.5 M), 202 k (second attempt; the first was lost) | - / 777, 76 M / 160 M, 462 k / 596 k | |
+
+- **Low effort wrote the best-tested Nano build so far.** Every mutable decision has tests that catch its planted bugs,
+  85% of them in total: better than Sonnet's 80.6%. The difference from nanoapi1/2 is mostly the checks in the prompt,
+  not the effort: with them, Nano keeps testing until the bars pass.
+- **But its UI does not work for the judge.** The browser steps cannot log in (66 of 71 UI scenarios stop at the login
+  step; DeepSeek's suite: UI 4 of 33), so it scores 0 on UI and ends 23-40 points below the high-effort builds, which
+  had 44-51 UI points. The API part (550) is within the high builds' range (522-546).
+- **Our watchdog cost it 46 minutes:** the first attempt was killed as "no activity for 30 min" while it was only frozen
+  for ohnano1's judge. Fixed (IMPROVEMENTS.md).
 
 ## Same model, other harness: OpenHands and Freehand on Mistral's API (19-20 December 2026)
 
