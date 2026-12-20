@@ -834,7 +834,7 @@ passes, then stop; one worker per file). ohnano1 ran before that note existed.
   clean start before the final check. With that folder created by the judge (a marked diagnostic copy, fhflash1x; the build's score stays 0), it reaches only **387 (57.9%)**: 387 of 582 API scenarios, 0 store-down (the extra backend did not come up), 0 of 71 UI. Below Flash's own Vibe build (410).
 - **The tests are thinner in Freehand's build:** 309 tests against 780 in OpenHands', and its tests catch only half of
   the bugs planted in decision-linked code, so it fails the mutation bar although most decisions have some test.
-- fhnano1 (Freehand + Nano, with the finish note and the clean-start rule) is being written in the second session.
+- fhnano1 (Freehand + Nano, with the finish note but without the clean-start rule, which came too late) finished by itself in 30 min and is being judged here.
 
 ## Mistral 5 Nano staged from scratch on Mistral's API (19-20 December 2026)
 
