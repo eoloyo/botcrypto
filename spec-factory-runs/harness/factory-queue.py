@@ -116,10 +116,14 @@ def set_project_model(model, command=None):
     t = re.sub(r"(\n  command: ).*", rf"\g<1>{command or CLAUDE}", t); t = re.sub(r"(\n  model: ).*", rf"\g<1>{model}", t); p.write_text(t)
 def factory(*args, env=None, timeout=None):
     return subprocess.run(["./factory", *args], cwd=PROJ, env={**os.environ, **(env or {})}, capture_output=True, text=True, timeout=timeout)
+PAUSE_MARK = Path("/tmp/factory-agents-paused")
 def pause_other_agents(run, sig):
     """All runs share the compose project vm-factory-run14 and its ports (the spec fixes both), so an agent testing its
     own stack while another run is judged takes the judge's ports (hyflash1, Sat 21:55 UTC: port 8193 already allocated).
     Freeze the other runs' agents (their process groups) while judging; they continue afterwards."""
+    # tell the stall watchdog: a frozen agent is not a hung one (nanolow1 was killed while frozen for ohnano1's judge, 20 Dec)
+    try: PAUSE_MARK.write_text("paused" if sig == signal.SIGSTOP else "resumed")
+    except OSError: pass
     pids = subprocess.run(["pgrep", "-f", "pipeline/run.py vocabulary-manager "], capture_output=True, text=True).stdout.split()
     done = []
     for pid in pids:
@@ -157,6 +161,9 @@ def stalled(model, run):
                 if "node_modules" in f.parts or "target" in f.parts: continue
                 try: newest = max(newest, f.stat().st_mtime)
                 except OSError: pass
+    if PAUSE_MARK.exists():   # frozen for another run's judge, or resumed less than STALL_MIN ago: not stalled
+        if PAUSE_MARK.read_text().strip() == "paused": return False
+        newest = max(newest, PAUSE_MARK.stat().st_mtime)
     return newest and time.time() - newest > STALL_MIN * 60
 def write_step(run, model, effort, command=None):
     env = {"FACTORY_MODEL": model, "FACTORY_EFFORT": effort}
