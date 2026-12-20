@@ -308,6 +308,40 @@ Notes:
   MiniMax's image build; the stacks were then started with a clean environment, as the factory does. The builds that started
   under the first script were not affected in a way that showed (same patterns as under Claude's suite), but were not re-run.
 
+## A third judge suite, written by Mistral 5 Nano (19-20 December 2026)
+
+`nanosuite1`: Mistral 5 Nano wrote a judge suite from the same specification (248 scenarios: API, store-down, UI), the
+way DeepSeek wrote `dssuite1`. All 15 Mistral, DeepSeek and Sonnet builds were judged with it on 20 December.
+
+| Build | run-14 (668, held out) | DeepSeek's suite (293) | Nano's suite (248) | Rank: run-14 / DeepSeek / Nano |
+|---|---|---|---|---|
+| Claude Sonnet 5.5 (sonnetcc1) | 664 | 278 | **181** | 1 / 8 / **1** |
+| Mistral 5 Flash repaired (mistral5fix1) | 647 | 273 | 167 | 2 / 10 / 8 |
+| DeepSeek V4.1 Flash (dsflash1) | 643 | 278 | 169 | 3 / 9 / 5 |
+| Mistral 5 Nano staged (nanostaged1) | 642 | 287* | 163 | 4 / 3 / 10 |
+| Nano repairs (nanofix2, nanofix1, nanofuzz1) | 639, 636, 635 | 285, 282, 281 | 171, 169, 168 | 5-7 / 4-7 / 4-7 |
+| Mistral Large 4 light repair (mistralfix1) | 609 | 293* | 173 | 8 / 1 / 3 |
+| Nano one step (nanoapi2, nanoapi1) | 605, 588 | 252, 239 | 155, 165 | 9-10 / 11-12 / 9-11 |
+| Large 4 at temperature 0.2 (mistralfix2) | 532 | 293* | 174 | 11 / 2 / 2 |
+| Large 4 staged (mistralstaged1) | 524 | 283* | 92 | 12 / 5 / 14 |
+| Nano repairing DeepSeek (nanodsfix1) | 452 | 176 | 142 | 13 / 13 / 12 |
+| Mistral 5 Flash one step (mistral5api1) | 410 | 168 | 94 | 14 / 14 / 13 |
+| Nano finishing Medium (nanomedfix1) | 99 | 97 | 81 | 15 / 15 / 15 |
+
+\* these builds were given DeepSeek's suite while they were built, so their DeepSeek score is not a blind test.
+
+- **Nano's suite agrees with the held-out suite better than DeepSeek's does** (rank correlation 0.65 against 0.40), mostly
+  because the builds that were given DeepSeek's suite top that one. It puts Sonnet first, like run-14.
+- **But it is a weak judge.** Even Sonnet passes only 181 of 248. Of the 247 scenarios that ran, 57 fail on every build
+  and 126 pass on every build, so only 64 separate the builds. The 57 are mostly the suite's own bugs, not the builds':
+  - external vocabularies (14): every scenario registers the same Dublin Core namespace and never removes it, so all
+    but the first get 409 Conflict;
+  - UI (21): exact text checks that break on harmless detail (a column header with its sort arrow, "Name ▲");
+  - validation (9): checks for words of its own ("does not exist") where the spec fixes only the issue type.
+- **What it means for the factory:** a judge suite written by a small model needs the same checks as a build: isolated
+  test data, a run against a reference build, and a review of scenarios that no build passes. Claude's held-out suite
+  remains the judge of record.
+
 ## Patterns across the builds (7 December 2026)
 
 ### Held-out repair: the honest test of "cheap model writes, cheap model repairs"
