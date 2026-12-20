@@ -22,6 +22,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | DeepSeek V4.1 Flash (high effort) | 568 | 15 | 60 | **643 (96.3%)** |
 | DeepSeek V4.1 Flash, then repaired by Mistral 5 Nano from the same failure list (nanodsfix1, 19 Dec; see below) | 424 | 15 | 13 | **452 (67.7%)** |
 | DeepSeek V4.1 Flash (high) in the OpenCode CLI instead of Claude Code | 572 | 15 | 45 | **632 (94.6%)** |
+| Mistral 5 Nano (high) in OpenHands instead of Vibe, Mistral's API, one step, about 30 sub-agents (ohnano1, 19-20 Dec; see "Same model, other harness") | 563 | 15 | 52 | **630 (94.3%)** |
 | MiMo V2.6 Flash (high) | 556 | 15 | 38 | **609 (91.2%)** |
 | Mistral Large 4 (high, tuned profile) in Vibe on Mistral's API, light staged repair of the staged build (mistralfix1, 18 Dec; DeepSeek's suite given, see below) | 538 | 15 | 56 | **609 (91.2%)** |
 | Mistral 5 Nano (high) in Vibe, Mistral's own API, one step (nanoapi1, 19 Dec; see below) | 522 | 15 | 51 | **588 (88.0%)** |
@@ -48,6 +49,7 @@ through Claude Code's harness. Every build was judged with the same suite Claude
 | Mistral Medium 3.5 (high) in Vibe, Mistral's API, one step (mediumapi1, 18 Dec; see below) | 0 | 0 | 0 | **0 (0%)**, stack does not start (invented image digest), stopped itself after 12 min |
 | Mistral 5 Nano finishing Medium 3.5's unfinished build, traceability check in its prompt (nanomedfix1, 19 Dec; see below) | 99 | 0 | 0 | **99 (14.8%)**; DeepSeek's suite 97 |
 | Nemotron 3 Ultra (NVIDIA API), in Deep Agents Code | 0 | 0 | 0 | **0 (0%)**, stack does not build here |
+| Mistral 5 Flash (high) in Freehand instead of Vibe, Mistral's API, one step, finish note in its prompt (fhflash1, 20 Dec; see "Same model, other harness") | 0 | 0 | 0 | **0 (0%)**, stack does not start on empty volumes (store folder never created); with the folder created by the judge (diagnostic copy fhflash1x, not the model's result) 387 (57.9%): API 387, store-down 0, UI 0 |
 
 GLM's two zeros were checked by hand. Both are real bugs in GLM's build, not judging problems:
 - **Database down:** the extra backend used for these tests has no readiness check, so the stack script reports it
@@ -796,6 +798,43 @@ effort (temperature 1.0, context 262 144, summarised at 200 000), the same promp
 - The stack does not start: the Keycloak database image is pinned to an invented digest
   (`sha256:5e85a6d0d95b5b5b5b5b...`, too short), so Docker refuses it. Score **0** on both suites.
 - Like gpt-oss: a model that gives up early is worse than a slower one that keeps going. Not repaired (not requested).
+
+## Same model, other harness: OpenHands and Freehand on Mistral's API (19-20 December 2026)
+
+The same models and the same one-step task as the Vibe builds, run in two other open-source harnesses:
+[OpenHands](https://github.com/All-Hands-AI/OpenHands) 1.16.0 and Freehand 0.1.6. Both were written in a second cloud
+session (only one stack fits on a machine; see IMPROVEMENTS.md) and judged here exactly like the queue's builds.
+fhflash1 and fhnano1 had the new finish note in their prompt (done = stack starts, smoke passes, tests pass, trace check
+passes, then stop; one worker per file). ohnano1 ran before that note existed.
+
+| | Nano in Vibe (nanoapi1 / nanoapi2) | **Nano in OpenHands (ohnano1)** | Flash in Vibe (mistral5api1) | **Flash in Freehand (fhflash1)** |
+|---|---|---|---|---|
+| run-14 (held out, 668) | 588 / 605 | **630 (94.3%)**: API 563, store-down 15, UI 52 | 410 | **0**: the stack does not start (see below) |
+| DeepSeek's suite (293) | 239 / 252 | 261 | 168 | 0 |
+| Nano's suite (248) | 165 / 155 | 120 | 94 | 0 |
+| Traceability (evidence check) | fail | **PASS**: 220/221 confirmed, 89.1% with a passing test, 3 broken pointers of 3,087 | fail (with its repair: 99.1% confirmed, 76.0% tested) | **PASS**: 221/221, 83.3% with a passing test, 0 broken |
+| Per-decision mutation | fail (39% / 32% backed) | **PASS**: 140 of 160 decisions backed (87.5%), 69.9% of decision-code bugs caught; whole backend 68.0% | fail (73.1% backed) | **fail**: 129 of 147 decisions backed (87.8%), but only 52.1% of decision-code bugs caught (bar 60%) |
+| Own tests passing (judge's run) | 695 / 615 | 780 | - | 309 |
+| Wall time | 48 min / 1 h 50 | **9 h 58 min** (22:07-08:05 UTC), stopped by the user, 2 sittings | 101 min | **39 min**, stopped by itself |
+| Model calls | - / 777 | 3,582 | - | 157 |
+| Input tokens (cached) | 76 M / 160 M | **666 M (654 M)** | 107 M | 37.5 M (37.2 M) |
+| Output tokens | 462 k / 596 k | 4.56 M | 747 k | 138 k |
+
+- **OpenHands gave Nano its best one-step build:** 630 on run-14, 25 more than Vibe's best, and it passes both new
+  checks without the staged runner. But it cost ten hours and 666 M input tokens, 4 to 9 times Vibe's: OpenHands ran
+  as a manager of about 30 sub-agents, which overwrote each other's files, and its own trace score swung between 19.5%
+  and 89% before the user stopped it. That is the waste the finish note was written to stop.
+- **The judge's first test run for ohnano1 was wrong.** Its backend `mvn test` exited 1 without reports, so only the UI
+  tests counted and the build read 19.9% tested, FAIL. Run again it passed (780 tests, 89.1%, PASS). The trace check
+  now saves the Maven output when that happens (IMPROVEMENTS.md).
+- **Freehand with Flash was fast and tidy, and broke on one line.** It followed the finish note: 39 minutes, 157 calls,
+  stopped by itself, trace check passing. But its store image runs Fuseki with `--loc=/fuseki-base/databases/vocabulary`
+  and nothing creates that folder. In the writer's session an older `store-data` volume still had it; the judge starts
+  from empty volumes (`down -v`), so the store exits and every suite scores 0. The finish note now asks for that same
+  clean start before the final check. With that folder created by the judge (a marked diagnostic copy, fhflash1x; the build's score stays 0), it reaches only **387 (57.9%)**: 387 of 582 API scenarios, 0 store-down (the extra backend did not come up), 0 of 71 UI. Below Flash's own Vibe build (410).
+- **The tests are thinner in Freehand's build:** 309 tests against 780 in OpenHands', and its tests catch only half of
+  the bugs planted in decision-linked code, so it fails the mutation bar although most decisions have some test.
+- fhnano1 (Freehand + Nano, with the finish note and the clean-start rule) is being written in the second session.
 
 ## Mistral 5 Nano staged from scratch on Mistral's API (19-20 December 2026)
 

@@ -183,7 +183,11 @@ def run_tests(W, out_dir):
             r = subprocess.run([mvn, "-B", "-q", "-o", f"-Dmaven.repo.local={M2}", "-Dmaven.test.failure.ignore=true", "-DskipITs",
                                 "-Djacoco.skip=true", "-Dspotless.check.skip=true", "-Dcheckstyle.skip=true", "test"],
                                cwd=pom.parent, capture_output=True, text=True, timeout=1800)
-            log.append(f"mvn test in {pom.parent.relative_to(W)}: exit {r.returncode}"); break
+            log.append(f"mvn test in {pom.parent.relative_to(W)}: exit {r.returncode}")
+            if r.returncode:   # keep the reason: a failed run silently lowers the tested share
+                (out_dir / "mvn-test-failure.log").write_text((r.stdout + r.stderr)[-20000:])
+                log.append("  " + " | ".join(l.strip()[:200] for l in (r.stdout + r.stderr).splitlines() if "ERROR" in l)[:600])
+            break
     for pkg in [W / "ui/package.json", W / "frontend/package.json"]:
         if not pkg.exists(): continue
         t = pkg.read_text(errors="ignore"); junit = out_dir / f"ui-junit.xml"
