@@ -5,7 +5,7 @@ Only step 50 (the code writer, which builds the whole application from the spec)
 through Claude Code's harness. Every build was judged with the same suite Claude wrote in Barry's run 14:
 582 API scenarios, 15 "database down" scenarios and 71 browser (UI) scenarios, 668 in total.
 
-## Overview (20 December 2026)
+## Overview (21 December 2026)
 
 Score = Claude's held-out run-14 suite (668). "Trace" = evidence check (every decision backed by real code and a real
 passing test); "Mutation" = the build's tests catch bugs planted in each decision's code. "-" = not measured.
@@ -15,6 +15,7 @@ passing test); "Mutation" = the build's tests catch bugs planted in each decisio
 | Claude | Sonnet 5.5 | **664 (99.4%)** | fail (33 decisions untraced) | **PASS** | Equals Claude's run 14; best tests (80.6% of decision-code bugs caught) |
 | Claude | Haiku 5.5 | 651 (97.5%) | - | - | Second best, no deployment bug, fewest security findings |
 | DeepSeek | V4.1 Flash, one step | 643 (96.3%) | - | fail (63%) | Best non-Claude writer, about 3% of an Ollama week |
+| DeepSeek | **V4.1 Flash, 14 Dec snapshot, checks in prompt (dsflash1214)** | **657 (98.4%)** | **PASS (100% tested)** | **PASS** (78% of decision-code bugs caught) | Best non-Claude one-step build; second on run-14 and Nano's suite; 53 min, 2.7% of an Ollama week |
 | DeepSeek | V4.1 Flash, repaired from the judge's failures (by Haiku, Qwen or itself) | **667 (99.9%)** | - | - | Cheap writer + cheap repair reaches Claude, but only with a thorough suite |
 | Others (Ollama, OpenCode Go, NVIDIA) | MiMo 609, Qwen3.8 577, GLM-5.3 540, MiniMax 485, Hy4 407, DeepSeek V4 Pro 393, gpt-oss 0, Nemotron 0 | 0-609 | - | - | Mostly UI and deployment bugs a smoke test would catch |
 | Mistral Large 4 | one step (low / high / medium in Vibe) | 214 / 340 / 493 | - | - | Needs its own harness (Vibe); slow and costly |
@@ -184,6 +185,7 @@ suite expects more often than the other models do.
 | Code writer | Agent time | Model turns | Input tokens | Output tokens | Weekly allowance used |
 |---|---|---|---|---|---|
 | DeepSeek V4.1 Flash | 85 min (2 sittings; the first was cut by the session allowance) | 518 | 158 M | 426 k | about 3% |
+| DeepSeek V4.1 Flash, 14 Dec snapshot (dsflash1214) | 53 min (1 sitting) | 245 | 109 M (108 M from cache) | 469 k | 2.7% |
 | MiMo V2.6 Flash | 120 min (1 sitting) | 291 | 126 M | 145 k | about 2% |
 | GLM-5.3-Flash | 92 min (2 sittings) | 684 | 154 M | 301 k | about 26% |
 | Mistral Large 4 (low) | about 4 h (3 sittings) | 879 | 142 M | 189 k | not measured separately |
@@ -349,6 +351,7 @@ way DeepSeek wrote `dssuite1`. All 15 Mistral, DeepSeek and Sonnet builds were j
 | Build | run-14 (668, held out) | DeepSeek's suite (293) | Nano's suite (248) | Rank: run-14 / DeepSeek / Nano |
 |---|---|---|---|---|
 | Claude Sonnet 5.5 (sonnetcc1) | 664 | 278 | **181** | 1 / 8 / **1** |
+| DeepSeek V4.1 Flash, 14 Dec snapshot (dsflash1214, added 21 Dec) | **657** | 280 | **180** | 2 / 8 / 2 if ranked with the others |
 | Mistral 5 Flash repaired (mistral5fix1) | 647 | 273 | 167 | 2 / 10 / 8 |
 | DeepSeek V4.1 Flash (dsflash1) | 643 | 278 | 169 | 3 / 9 / 5 |
 | Mistral 5 Nano staged (nanostaged1) | 642 | 287* | 163 | 4 / 3 / 10 |
@@ -412,6 +415,29 @@ about 3% of the Ollama week).
 - It also confirms the UI-step leak: DeepSeek's UI steps were written against the first DeepSeek build, which gets 42 of 45
   on them; the second DeepSeek build gets 21.
 - The UI is the unstable part of a build, and the part where checking in a real browser matters most.
+
+### The 14 December DeepSeek snapshot (dsflash1214, 21 December 2026)
+
+The same model name, `deepseek-v4.1-flash`, in its 14 December snapshot (tag `:1214`, checked before the start that this
+snapshot and not the September one was served), in Claude Code with the same settings as dsflash1 and dsflash2. One
+difference: since 19-20 December the writer's prompt asks it to pass the traceability check and the per-decision mutation
+check before it finishes. So this measures the new snapshot and those two checks together.
+
+| DeepSeek run | Claude suite: API / store-down / UI | Total | DeepSeek suite | Nano suite | Time | Turns | Week used |
+|---|---|---|---|---|---|---|---|
+| first (dsflash1) | 568 / 15 / 60 | 643 | 278 | 169 | 85 min | 518 | about 3% |
+| second (dsflash2) | 573 / 14 / 36 | 623 | 264 | - | 1 h 44 min | 433 | about 3% |
+| **14 Dec snapshot (dsflash1214)** | **575 / 15 / 67** | **657** | **280** | **180** | **53 min** | **245** | **2.7%** |
+
+- **Best one-step build of any non-Claude model**, 7 points below Sonnet on run-14 and 1 below it on Nano's suite. The gap
+  to dsflash1 (14 points) is less than the noise between dsflash1 and dsflash2 (20), so the score alone is not proof that
+  the snapshot is better. The rest is clearer: half the turns, about two thirds of the time, and the UI held (67 of 71).
+- **Both checks pass, for the first time in a one-step build from Ollama:** all 221 decisions confirmed and each backed by
+  a passing test (690 tests, 0 failures, 864 pointers, none broken); mutation 122 of 140 decisions backed (87.1%), 78.3%
+  of the bugs in decision-linked code caught (dsflash1: 71.9% and 63.1%, fail). Only Sonnet catches more (80.6%).
+- Security: CodeQL 1 high and 2 medium findings in Java; API fuzzing 10 server errors (5xx) over 20 operations; ZAP only
+  low and info; no vulnerable dependencies or secrets.
+- Agent output: 109 M input tokens (99% from cache) and 469 k output, in one sitting.
 
 ### Where the points are lost
 
@@ -679,6 +705,7 @@ Decisions without Java code (configuration, documents, front-end, scripts) do no
 | Build | Whole backend: bugs caught | Decisions with Java code | Backed | Bugs caught in decision code | Verdict |
 |---|---|---|---|---|---|
 | Claude Sonnet 5.5 (sonnetcc1) | 81.2% of 1,259 | 109 | **98 (89.9%)** | **80.6%** | **pass** |
+| DeepSeek V4.1 Flash, 14 Dec snapshot (dsflash1214, 21 Dec; check in its prompt) | 77.0% of 1,563 | 140 | **122 (87.1%)** | 78.3% | **pass** |
 | Mistral 5 Flash (mistral5api1) | 71.6% of 1,033 | 156 | 114 (73.1%) | 71.2% | fail |
 | Mistral 5 Flash repaired (mistral5fix1) | 70.4% of 1,073 | 156 | 112 (71.8%) | 69.9% | fail |
 | DeepSeek V4.1 Flash (dsflash1) | 60.7% of 1,345 | 121 | 87 (71.9%) | 63.1% | fail |
