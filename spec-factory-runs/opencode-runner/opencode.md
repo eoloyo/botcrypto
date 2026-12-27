@@ -20,6 +20,8 @@ agents:
 
 3. `./factory run <component> <run> --dry-run`, then without `--dry-run`.
 
+`agents.notes_file: <path>` adds a text with facts about the machine (a proxy, where the browser is) to every new agent, on either CLI.
+
 A login stored by `opencode auth login` works too. All settings: [`opencode_runner.py`](../pipeline/opencode_runner.py).
 
 | Model name starts with | Provider in `guidelines/ai-risk.yaml` | Extra setting |

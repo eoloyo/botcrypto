@@ -1,0 +1,42 @@
+From 10459360a092d7e2a1513bc60972a68c62092ee4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 09:48:16 +0000
+Subject: [PATCH] agents.notes_file: facts about the machine for every agent
+
+---
+ docs/opencode.md | 2 ++
+ pipeline/run.py  | 5 +++++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/docs/opencode.md b/docs/opencode.md
+index a6b7ae5..cc70381 100644
+--- a/docs/opencode.md
++++ b/docs/opencode.md
+@@ -20,6 +20,8 @@ agents:
+ 
+ 3. `./factory run <component> <run> --dry-run`, then without `--dry-run`.
+ 
++`agents.notes_file: <path>` adds a text with facts about the machine (a proxy, where the browser is) to every new agent, on either CLI.
++
+ A login stored by `opencode auth login` works too. All settings: [`opencode_runner.py`](../pipeline/opencode_runner.py).
+ 
+ | Model name starts with | Provider in `guidelines/ai-risk.yaml` | Extra setting |
+diff --git a/pipeline/run.py b/pipeline/run.py
+index b05ae7a..3542c3f 100644
+--- a/pipeline/run.py
++++ b/pipeline/run.py
+@@ -359,6 +359,11 @@ class Run:
+         """One headless agent call. own: the folders it may use. Returns (text, record)."""
+         # The model comes from the routing (guidelines/model-routing.yaml): label, role, tier, run default.
+         role, model, source = routing.resolve(label, self.ag, routing.load_rules(), model_key)
++        # agents.notes_file (27 Dec 2026): facts about this machine every agent needs (a proxy, where a browser is),
++        # never about the component. A resumed agent has read them already.
++        if self.ag.get("notes_file") and not resume:
++            notes = Path(self.ag["notes_file"]).expanduser().read_text(encoding="utf-8").strip()
++            prompt += "\n\n### Notes about this machine (not part of the specification)\n\n" + notes + "\n"
+         # A local model is named ollama/<name> for the AI risk allow-list; the CLI gets <name>. agents.env
+         # points the CLI at the local server (ANTHROPIC_BASE_URL). The CLI's cost figure for a model it does
+         # not know is made up: a local run records 0 and sets no budget cap. Ollama Cloud (11 Dec 2026): the
+-- 
+2.43.0
+

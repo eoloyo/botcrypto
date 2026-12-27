@@ -7,6 +7,8 @@ through [OpenCode](https://opencode.ai). Made on engine version `008469f` (26 De
 |---|---|
 | `sail-opencode-runner.patch` | The first change: runner, single-step command, tests, documentation |
 | `sail-parallel-runs.patch` | Second change, on top of the first: every run gets its own ports and Docker project name, so many can run at the same time |
+| `sail-machine-notes.patch` | Third change: a text with facts about the machine for every agent (`agents.notes_file`) |
+| `run/` | One command to start a run of the Vocabulary Manager on a new machine: `bash run/start.sh deepseek\|mistral <run-name>` |
 | `opencode.md` | How to set it up and what differs from Claude Code (`docs/opencode.md` in the patch) |
 | `AGENTS.md` | The first file a new AI session on the engine reads (`AGENTS.md` in the engine folder, in the patch) |
 
@@ -17,6 +19,7 @@ git clone https://github.com/barrynauta/sail && cd sail
 git checkout -b opencode-runner 008469f
 git am ../botcrypto/spec-factory-runs/opencode-runner/sail-opencode-runner.patch     # path to your copy of this folder
 git am ../botcrypto/spec-factory-runs/opencode-runner/sail-parallel-runs.patch
+git am ../botcrypto/spec-factory-runs/opencode-runner/sail-machine-notes.patch
 npm install -g opencode-ai
 python3 -m pip install pytest pyyaml
 find . -name 'test_*.py' | xargs -P 4 -I{} python3 -m pytest -q -p no:cacheprovider {}
