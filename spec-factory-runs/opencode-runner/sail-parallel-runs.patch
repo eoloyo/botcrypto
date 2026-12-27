@@ -1,0 +1,742 @@
+From 002d9d4286b3a48288b13524a63c57ab7d609174 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 09:24:47 +0000
+Subject: [PATCH] Give every run its own host ports and compose project
+
+Runs of one component can go side by side: prepare gives a run the first
+free set of ports (instance.py), and every step reads the profile of its run.
+--ports or run.ports: auto (default), fixed, an offset, or as:<run folder>.
+The stack step stops when a build uses Docker names of another run.
+---
+ docs/pipeline.md           |   2 +
+ pipeline/50-code-writer.md |   1 +
+ pipeline/benchmark.py      |   3 +-
+ pipeline/extend.py         |   3 +-
+ pipeline/fuzz_api.py       |   3 +-
+ pipeline/instance.py       | 257 +++++++++++++++++++++++++++++++++++++
+ pipeline/prepare_run.py    |  35 ++++-
+ pipeline/run.py            |  45 ++++++-
+ pipeline/test_instance.py  | 183 ++++++++++++++++++++++++++
+ 9 files changed, 520 insertions(+), 12 deletions(-)
+ create mode 100644 pipeline/instance.py
+ create mode 100644 pipeline/test_instance.py
+
+diff --git a/docs/pipeline.md b/docs/pipeline.md
+index 0f4ffaa..4cbcdd8 100644
+--- a/docs/pipeline.md
++++ b/docs/pipeline.md
+@@ -45,6 +45,8 @@ Each step has a fixed input, a fixed output and, where needed, a gate. Two digit
+ 
+ **Pause points for the experts (18 December 2026).** A run goes through in one command by default. To let an expert read along, name the steps to stop after: `run.pause_after` in `project.yaml`, per component in `build.yaml`, or `--pause-after review,verify` for one invocation (`--pause-after none` switches them off). After such a step the run stops cleanly, says what to read (after `review`: the sealed suite and the suite review, before any code is judged) and how to continue (`--from <next step>`); `RUN.json` keeps each pause.
+ 
++**Runs side by side (27 December 2026).** `build.yaml` fixes the ports and compose project of a component, so two runs of it had to wait for each other. Now every run gets its own when it is prepared ([`instance.py`](../pipeline/instance.py)): the component's own ports when they are free, else the first free set from offset 10000 up, and `<compose_project>-<run>`. The writers, the suites, the fuzzing and the checks all see the same changed build profile; `RUN.json` keeps it as `instance`, so a resume finds its stack again. Choose with `run.ports` in `project.yaml` or `build.yaml`, or `--ports` for a new run: `auto` (default), `fixed` (the ports of `build.yaml`, as before) or an offset. A run keeps its ports until its folder is deleted or archived; `python3 pipeline/instance.py` lists them. Before the stack starts, the engine reads the compose file and reports fixed container, image, volume and network names and other host ports (`report/checks/stack/instance.md`, also given to the fix round); it stops when another run's stack holds such a name. An extension and a baseline copy keep the ports of their base run, so those two cannot run at the same time as it. A benchmark takes the ports of its exam run, because the suite was written for them. Memory, processor and the model provider's limit on simultaneous calls still bound how many runs fit.
++
+ **Run status (24 December 2026).** Which runs are going and how far they are was a question for `ps` and the JSON. [`status.py`](../pipeline/status.py) only reads: `./factory status` lists the running runs and the latest ones on one line each; `./factory status <run>` shows every step (done, running with its time so far, failed, copied from the base run, still to come), the agents with model, time and cost, the run's own cost apart from the cost carried from a base run, the finish line (verdict, criteria passing, scenarios), and warnings: an agent at 80 % of `max_budget_usd` (a limit per agent call) or a step whose record says "at most N USD" while it cost more. The state comes from the run lock (running), the step marks (failed, stopped when a step is marked running but no process holds the lock) and `pauses` (paused, waiting for an expert). The detail view also says what the run is for (its scope and any operator note), what is going on in one plain sentence, what each step still to come does with the time and cost it took in the base run, and the command to continue. For a project with a lifecycle folder (`lifecycle.yaml`), it also shows where the project stands in the seven SAIL steps (steps 1 to 4 from `validation/approvals.json` or their validation rounds, steps 5 to 7 from the run), the build phase this run builds (the architecture's Build order table and the run's scope), what is left to finish that phase, and the runs, agent time and cost of the component so far. `--watch` refreshes it, `--json` gives the same data to other tools. A run that writes its own code is judged by the last full build of the component, not by the small repair run it starts from, and the time left includes the rest of the running step (25 December 2026).
+ 
+ **Effort next to cost (18 December 2026).** A run records the machine's time and cost; [`effort.py`](../pipeline/effort.py) adds the people's. Experts log their own hours per component: `./factory effort <component> add 2 "answered the step 29 questions"` (specification work, shared by every run) or `... --run <run>` (reading the suite at a pause, a hand fix). With an estimate of what a team would spend without SAIL in `build.yaml` (`effort_baseline: {person_days: 40, source: "..."}`, the source is required), the report gets an `Effort` section from the engine: people's hours, machine time and cost, the baseline and the ratio. Without a baseline or logged hours it says so rather than guess.
+diff --git a/pipeline/50-code-writer.md b/pipeline/50-code-writer.md
+index be88c90..36a77a0 100644
+--- a/pipeline/50-code-writer.md
++++ b/pipeline/50-code-writer.md
+@@ -13,6 +13,7 @@ You are the **code writer** of a spec-driven software factory. Build one compone
+ - Work only inside `{RUN}/build/`. Inputs (read-only) in `input/`; everything you produce goes in `work/`.
+ - Never read `{RUN}/tests/`, any other run or build on this machine, the project folder, or upstream source code of this programme (its repositories, the web). Downloading ordinary libraries and container images is fine, and so is reading library documentation and public standards.
+ - Do not git commit or push. Do not touch other containers or ports than the ones in the build profile.
++- Other runs may use this machine at the same time, also of this component. Publish only the host ports of `input/build.yaml`, use its `compose_project` as the compose project name, and start the name of every image you build with it. Set no `container_name`, no fixed or external volume or network name and no host network. Never stop, remove or prune Docker objects of another compose project.
+ 
+ ### Input
+ 
+diff --git a/pipeline/benchmark.py b/pipeline/benchmark.py
+index 90674b3..9db32fe 100644
+--- a/pipeline/benchmark.py
++++ b/pipeline/benchmark.py
+@@ -114,7 +114,8 @@ def prepare(cfg, contender, name):
+         sys.exit(f"{new} exists already")
+     ov_file, ov = overlay(cfg, contender)
+     check_local(cfg, contender, ov)
+-    r = subprocess.run([sys.executable, PIPE / "run.py", comp, name, "--only", "prepare", "--agents", str(ov_file)])
++    r = subprocess.run([sys.executable, PIPE / "run.py", comp, name, "--only", "prepare", "--agents", str(ov_file),
++                        "--ports", f"as:{ref_dir}"])  # the exam's suite was written for these ports
+     if r.returncode != 0:
+         sys.exit("prepare failed")
+     copy_suite(ref_dir / "tests/work", new / "tests/work")
+diff --git a/pipeline/extend.py b/pipeline/extend.py
+index fea59c4..2ee36af 100644
+--- a/pipeline/extend.py
++++ b/pipeline/extend.py
+@@ -74,7 +74,8 @@ def main():
+     if verdict != "GOOD ENOUGH":
+         sys.exit(f"{base.name} has verdict {verdict or 'none'}: only a GOOD ENOUGH build is extended. "
+                  "Patch it first (./factory baseline) or build from scratch.")
+-    r = subprocess.run([sys.executable, str(ENGINE / "pipeline/prepare_run.py"), comp, new_name, "--runs", str(root)])
++    r = subprocess.run([sys.executable, str(ENGINE / "pipeline/prepare_run.py"), comp, new_name, "--runs", str(root),
++                        "--ports", f"as:{base}"])  # the copied build and suite hold these ports
+     if r.returncode != 0:
+         sys.exit(r.returncode)
+     copy_work(base, new)
+diff --git a/pipeline/fuzz_api.py b/pipeline/fuzz_api.py
+index f139c6b..2507746 100644
+--- a/pipeline/fuzz_api.py
++++ b/pipeline/fuzz_api.py
+@@ -41,6 +41,7 @@ from pathlib import Path
+ import yaml
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
++import instance  # noqa: E402
+ from project import component_dir  # noqa: E402
+ 
+ 
+@@ -72,7 +73,7 @@ def main():
+         sys.exit(__doc__)
+     comp = component_dir(sys.argv[1])
+     run = Path(sys.argv[2]).expanduser()
+-    prof = yaml.safe_load((comp / "build.yaml").read_text(encoding="utf-8"))
++    prof = instance.profile(comp, run)  # with the ports of this run
+     fz, env = prof.get("fuzz") or sys.exit("no fuzz section in build.yaml"), prof["tests"]["environment"]
+     run = Path(sys.argv[2]).expanduser()
+     tool = run.parent / "_tools/schemathesis/.venv/bin/schemathesis"  # the runs folder's own copy
+diff --git a/pipeline/instance.py b/pipeline/instance.py
+new file mode 100644
+index 0000000..020308c
+--- /dev/null
++++ b/pipeline/instance.py
+@@ -0,0 +1,257 @@
++#!/usr/bin/env python3
++"""Give every run its own host ports and compose project, so many runs can use one machine at the same time.
++
++Why (27 Dec 2026, Vocabulary Manager): build.yaml fixes the host ports and the compose project of a component, so
++two runs of it could only go one after the other.
++
++build.yaml keeps the component's own ports. When a run is prepared it gets an instance, kept in RUN.json `instance`:
++an offset added to every port of build.yaml `ports`, and its own compose project. The same change goes through the
++whole build profile the writers see (URLs in tests.environment, comments, the finish line). A run keeps its instance
++for life: a resume, a fix round and a baseline copy find their stack again.
++
++How the ports are chosen: --ports of `./factory run` or `prepare_run`, else build.yaml or project.yaml `run.ports`:
++  auto   (default) the component's own ports when they are free, else the first free set from offset 10000 up
++  fixed  always the ports and compose project of build.yaml, as before 27 Dec 2026
++  N      this offset; stops when a port of it is taken
++  as:DIR the ports and compose project of the run in folder DIR (an extension, a benchmark): not both at once
++A port is taken when another run in the runs folder has it, or when something on this machine listens on it.
++Delete or archive a run folder to give its ports back.
++
++Run: python3 pipeline/instance.py [runs-folder]     lists the runs with their ports (reads only)
++"""
++import contextlib
++import fcntl
++import json
++import re
++import socket
++import subprocess
++import sys
++from pathlib import Path
++
++import yaml
++
++FIRST, LAST, STEP = 10000, 23900, 20  # results stay under 32768, where the ports for outgoing connections start
++LABEL = "com.docker.compose.project"
++
++
++def ports_of(prof):
++    return {k: v for k, v in ((prof or {}).get("ports") or {}).items() if isinstance(v, int) and not isinstance(v, bool)}
++
++
++# ---------- the profile of one run ----------
++def rewrite(text, inst):
++    """The build profile text with this run's ports and compose project. Only whole numbers change, in one pass."""
++    if not inst:
++        return text
++    ports = {str(k): str(v) for k, v in (inst.get("port_map") or {}).items()}
++    if ports:
++        text = re.sub(r"(?<![\w.-])(" + "|".join(sorted(ports)) + r")(?![\w-])(?!\.\d)", lambda m: ports[m[1]], text)
++    old, new = inst.get("base_project"), inst.get("compose_project")
++    if old and new and old != new:
++        text = re.sub(r"(?<![\w-])" + re.escape(old) + r"(?![\w-])", lambda m: new, text)
++    return text
++
++
++def of_run(run_dir):
++    p = Path(run_dir) / "RUN.json"
++    return (json.loads(p.read_text(encoding="utf-8")).get("instance") or {}) if p.exists() else {}
++
++
++def profile(comp_dir, run_dir):
++    """The component's build.yaml as this run sees it. Every step that calls the stack reads it through here."""
++    return yaml.safe_load(rewrite((Path(comp_dir) / "build.yaml").read_text(encoding="utf-8"), of_run(run_dir))) or {}
++
++
++# ---------- choosing ----------
++def reserved(runs_root):
++    """{port: run folder} of every run in the runs folder, also runs from before this file existed."""
++    out = {}
++    for f in sorted(Path(runs_root).glob("*/RUN.json")):
++        try:
++            prof = json.loads(f.read_text(encoding="utf-8")).get("build_profile")
++        except (OSError, ValueError, AttributeError):
++            continue
++        for p in ports_of(prof).values():
++            out.setdefault(p, f.parent.name)
++    return out
++
++
++def listening(port):
++    """True when something on this machine has the port, on any address."""
++    for fam, addr in ((socket.AF_INET, "0.0.0.0"), (socket.AF_INET6, "::")):
++        try:
++            s = socket.socket(fam, socket.SOCK_STREAM)
++        except OSError:
++            continue
++        with s:
++            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
++            if fam == socket.AF_INET6:
++                s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
++            try:
++                s.bind((addr, port))
++            except OSError as e:
++                if e.errno in (98, 48, 13):  # in use (Linux, macOS), not allowed
++                    return True
++    return False
++
++
++def choose(text, run_name, runs_root, how="auto", in_use=listening):
++    """The instance for a new run, or {} for `fixed` and for a component without ports."""
++    how = str(how if how is not None else "auto").strip()
++    if how.startswith("as:"):
++        other = Path(how[3:]).expanduser()
++        if not (other / "RUN.json").exists():
++            raise ValueError(f"no run in {other}")
++        return of_run(other)
++    how = how.lower()
++    if how != "auto" and how != "fixed" and not how.isdigit():
++        raise ValueError(f"ports: {how!r} is not auto, fixed or a number")
++    prof = yaml.safe_load(text) or {}
++    base = ports_of(prof)
++    if how == "fixed" or not base:
++        return {}
++    taken = reserved(runs_root)
++
++    def why_not(off):
++        for p in (v + off for v in base.values()):
++            if p > 65535:
++                return f"port {p} does not exist"
++            if p in taken:
++                return f"port {p} belongs to run {taken[p]}"
++            if in_use(p):
++                return f"port {p} is in use on this machine"
++        return None
++
++    if how == "auto":
++        off = next((o for o in (0, *range(FIRST, LAST + 1, STEP)) if not why_not(o)), None)
++        if off is None:
++            raise ValueError("no free set of ports: delete or archive old run folders")
++    else:
++        off = int(how)
++        if why_not(off):
++            raise ValueError(f"offset {off}: {why_not(off)}")
++    proj = prof.get("compose_project")
++    own = re.sub(r"[^a-z0-9_-]+", "-", f"{proj}-{run_name}".lower()) if proj else None
++    inst = {"offset": off, "port_map": {str(v): v + off for v in base.values()}, "base_project": proj, "compose_project": own}
++    # The changed text must be the profile with exactly these ports; anything else is a profile this cannot change.
++    got = yaml.safe_load(rewrite(text, inst)) or {}
++    if ports_of(got) != {k: v + off for k, v in base.items()} or got.get("compose_project") != own:
++        raise ValueError("build.yaml cannot be given other ports by changing its text; use --ports fixed")
++    return inst
++
++
++def setting(prof, cfg, asked=None):
++    for v in (asked, (prof.get("run") or {}).get("ports"), (cfg.get("run") or {}).get("ports")):
++        if v is not None:
++            return v
++    return "auto"
++
++
++@contextlib.contextmanager
++def lock(runs_root):
++    """Two runs that are prepared at the same moment must not choose the same ports."""
++    root = Path(runs_root)
++    root.mkdir(parents=True, exist_ok=True)
++    with open(root / ".ports.lock", "a+") as f:
++        fcntl.flock(f, fcntl.LOCK_EX)
++        yield
++
++
++def mentions(folder, ports):
++    """Files with one of the component's own ports outside build.yaml: they would still say the old port."""
++    if not ports:
++        return []
++    pat = re.compile(r"(?:localhost|127\.0\.0\.1|host\.docker\.internal):(" + "|".join(str(p) for p in ports) + r")(?!\d)")
++    out = []
++    for f in sorted(Path(folder).rglob("*")):
++        if f.is_file() and f.name != "build.yaml" and f.stat().st_size < 5_000_000:
++            if pat.search(f.read_text(encoding="utf-8", errors="ignore")):
++                out.append(str(f.relative_to(folder)))
++    return out
++
++
++# ---------- does the build keep to its instance ----------
++def problems(config, prof):
++    """What in a compose configuration (docker compose config --format json) would meet another run of the component."""
++    proj, allowed, out = prof.get("compose_project") or "", set(ports_of(prof).values()), []
++    if config.get("name") != proj:
++        out.append(f"the compose project is `{config.get('name')}`, not `{proj}`")
++
++    def own(name):
++        return bool(proj) and re.search(r"(?<![\w-])" + re.escape(proj) + r"(?![a-z0-9])", name or "") is not None
++    for name, s in sorted((config.get("services") or {}).items()):
++        if s.get("container_name") and not own(s["container_name"]):
++            out.append(f"service {name} has the fixed container name `{s['container_name']}`")
++        if s.get("build") is not None and s.get("image") and not own(s["image"]):
++            out.append(f"service {name} is built as image `{s['image']}`, a name without the compose project")
++        if s.get("network_mode") == "host":
++            out.append(f"service {name} uses the host network")
++        for p in s.get("ports") or []:
++            pub = str(p.get("published") or "")
++            if not pub.isdigit() or int(pub) not in allowed:
++                out.append(f"service {name} publishes host port {pub or '(random)'}, which is not in build.yaml ports")
++    for kind in ("volumes", "networks"):
++        for name, v in sorted((config.get(kind) or {}).items()):
++            v = v or {}
++            if v.get("external"):
++                out.append(f"{kind[:-1]} {name} is external, so shared")
++            elif v.get("name") and not own(v["name"]):
++                out.append(f"{kind[:-1]} {name} has the fixed name `{v['name']}`")
++    return out
++
++
++def _docker(*a, cwd=None):
++    try:
++        r = subprocess.run(["docker", *a], cwd=cwd, capture_output=True, text=True, timeout=60)
++    except (OSError, subprocess.TimeoutExpired):
++        return None
++    return r.stdout if r.returncode == 0 else None
++
++
++def foreign(config, prof, docker=_docker):
++    """Names of this build that another compose project holds right now: a stack that starts would take them over."""
++    out, proj = [], prof.get("compose_project")
++    todo = [("container", s["container_name"]) for s in (config.get("services") or {}).values() if s.get("container_name")]
++    todo += [("image", s["image"]) for s in (config.get("services") or {}).values()
++             if s.get("build") is not None and s.get("image")]
++    todo += [("volume", v["name"]) for v in (config.get("volumes") or {}).values() if v and v.get("name") and not v.get("external")]
++    for kind, name in dict.fromkeys(todo):
++        raw = docker(kind, "inspect", name)
++        if not raw:
++            continue
++        d = (json.loads(raw) or [{}])[0]
++        labels = (d.get("Labels") if kind == "volume" else (d.get("Config") or {}).get("Labels")) or {}
++        if labels.get(LABEL) and labels[LABEL] != proj:
++            out.append(f"{kind} `{name}` belongs to compose project `{labels[LABEL]}`")
++    return out
++
++
++def check_build(work, prof):
++    """(problems, foreign names) of the compose file in build/work, or None when there is none that can be read."""
++    if not prof.get("compose_project") or not any((Path(work) / f).exists() for f in
++                                                 ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")):
++        return None
++    # -p is not given: the build itself must name its project. --profile '*' also shows the store-down backend.
++    raw = _docker("compose", "--profile", "*", "config", "--format", "json", cwd=work)
++    if raw is None:
++        return None
++    config = json.loads(raw)
++    return problems(config, prof), foreign(config, prof)
++
++
++def main():
++    root = sys.argv[1] if len(sys.argv) > 1 else None
++    if root in ("-h", "--help"):
++        sys.exit(__doc__)
++    if root is None:
++        from project import CFG
++        root = CFG.get("runs", "~/src/spec-factory-runs")
++    for f in sorted(Path(root).expanduser().glob("*/RUN.json")):
++        st = json.loads(f.read_text(encoding="utf-8"))
++        prof = st.get("build_profile") or {}
++        ports = ", ".join(f"{k} {v}" for k, v in ports_of(prof).items())
++        print(f"{f.parent.name}: {ports or 'no ports'}; compose project {prof.get('compose_project') or 'none'}")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/pipeline/prepare_run.py b/pipeline/prepare_run.py
+index 0fb6433..8febecc 100644
+--- a/pipeline/prepare_run.py
++++ b/pipeline/prepare_run.py
+@@ -19,7 +19,10 @@ only the register, so the code writer knows the pitfall without seeing a test.
+ 
+ The gate of step 30 must pass first.
+ 
+-Run: ./factory prepare_run <component> <run-name> [--runs ~/src/spec-factory-runs]
++Every run gets its own host ports and compose project (instance.py), so many runs can go at the same time:
++the copies of build.yaml in the workspaces and in RUN.json hold them.
++
++Run: ./factory prepare_run <component> <run-name> [--runs ~/src/spec-factory-runs] [--ports auto|fixed|N|as:DIR]
+ """
+ import argparse
+ import json
+@@ -30,6 +33,7 @@ from pathlib import Path
+ 
+ import yaml
+ 
++import instance  # noqa: E402
+ from project import CFG, ENGINE, ROOT, component_dir, engine_commit, load_rules  # noqa: E402
+ 
+ 
+@@ -38,6 +42,7 @@ def main():
+     ap.add_argument("component")
+     ap.add_argument("run")
+     ap.add_argument("--runs", default="~/src/spec-factory-runs")
++    ap.add_argument("--ports", help="auto, fixed, an offset or as:<run folder> (instance.py); default: run.ports in build.yaml or project.yaml, else auto")
+     a = ap.parse_args()
+     comp = component_dir(a.component)
+     gate = subprocess.run([sys.executable, str(ENGINE / "pipeline/check_gate.py"), a.component], capture_output=True, text=True)
+@@ -48,6 +53,21 @@ def main():
+     base = Path(a.runs).expanduser() / f"{CFG.get('name', 'project').lower().replace(' ', '-')}-{a.component}-{a.run}"
+     if base.exists():
+         sys.exit(f"{base} exists: a run is never reused")
++    with instance.lock(base.parent):
++        prepare(a, comp, base)
++
++
++def choose_instance(a, comp, base, text):
++    try:
++        return instance.choose(text, a.run, base.parent, instance.setting(yaml.safe_load(text) or {}, CFG, a.ports))
++    except ValueError as e:
++        sys.exit(f"ports: {e}")
++
++
++def prepare(a, comp, base):
++    text = (comp / "build.yaml").read_text(encoding="utf-8")
++    inst = choose_instance(a, comp, base, text)
++    text = instance.rewrite(text, inst)
+     rules = [r for r in load_rules().values() if set(r.get("steps", [])) & {40, 50, 60}]
+     for part in ("tests", "build"):
+         inp = base / part / "input"
+@@ -66,7 +86,7 @@ def main():
+             with open(inp / "decisions" / "decisions.md", "a") as fh:
+                 fh.write("\n\n## Dropped decisions\n\nNot built and not tested; they are not in decisions.json: "
+                          + ", ".join(gone) + ". Where they appear above, ignore them.\n")
+-        shutil.copy(comp / "build.yaml", inp / "build.yaml")
++        (inp / "build.yaml").write_text(text, encoding="utf-8")
+         reg = comp / "regressions"
+         if reg.exists():
+             if part == "tests":
+@@ -102,9 +122,18 @@ def main():
+         (base / part / "work").mkdir()
+     manifest = {"project": CFG.get("name"), "component": a.component, "run": a.run, "engine": engine_commit(),
+                 "project_root": str(ROOT), "rules": len(rules),
+-                "build_profile": yaml.safe_load((comp / "build.yaml").read_text(encoding="utf-8"))}
++                "build_profile": yaml.safe_load(text)}
++    if inst:
++        manifest["instance"] = inst
+     (base / "RUN.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+     print(f"{base}\n  tests/input  for steps 40 and 60\n  build/input  for step 50\n  {len(rules)} rules apply to building")
++    ports = instance.ports_of(manifest["build_profile"])
++    if ports:
++        print("  ports: " + ", ".join(f"{k} {v}" for k, v in ports.items())
++              + f"; compose project {manifest['build_profile'].get('compose_project')}")
++    if inst.get("offset"):
++        for f in instance.mentions(base / "tests/input", [int(p) for p in inst["port_map"]]):
++            print(f"  warning: tests/input/{f} names a port of build.yaml, this run has other ports")
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/pipeline/run.py b/pipeline/run.py
+index de8568a..b05ae7a 100644
+--- a/pipeline/run.py
++++ b/pipeline/run.py
+@@ -133,6 +133,7 @@ import failure_groups  # noqa: E402
+ import replaced_refs  # noqa: E402
+ import local_jwts  # noqa: E402
+ import stack_guard  # noqa: E402
++import instance  # noqa: E402
+ import interfaces  # noqa: E402
+ import runlog  # noqa: E402
+ import outbound_check  # noqa: E402
+@@ -223,9 +224,12 @@ def brief(md_file, heading):
+ 
+ 
+ class Run:
+-    def __init__(self, comp_name, run_name, dry, agents_file=None):
++    def __init__(self, comp_name, run_name, dry, agents_file=None, ports=None):
+         self.comp_name, self.comp, self.dry = comp_name, component_dir(comp_name), dry
+-        self.prof = yaml.safe_load((self.comp / "build.yaml").read_text(encoding="utf-8"))
++        self.ports = ports  # --ports, used once by prepare; after that the run keeps what RUN.json says
++        self.dir = Path(CFG.get("runs", "~/src/spec-factory-runs")).expanduser() \
++            / f"{CFG.get('name', 'project').lower().replace(' ', '-')}-{comp_name}-{run_name}"
++        self.prof = instance.profile(self.comp, self.dir)
+         if agents_file:
+             # --agents FILE: an agents section laid over the component's, for one run (a local model, say),
+             # without changing build.yaml. The AI risk check sees the result.
+@@ -235,7 +239,6 @@ class Run:
+             self.prof["agents"] = {**ca, **ov, "models": {**(ca.get("models") or {}), **(ov.get("models") or {})}}
+         runs_root = Path(CFG.get("runs", "~/src/spec-factory-runs")).expanduser()
+         self.runs_root = runs_root
+-        self.dir = runs_root / f"{CFG.get('name', 'project').lower().replace(' ', '-')}-{comp_name}-{run_name}"
+         self.name = run_name
+         # Agent settings: project.yaml agents, overridden per component by an agents section in build.yaml
+         # (models per step and max_budget_usd, for example a cheaper model for some steps of one run).
+@@ -473,7 +476,12 @@ class Run:
+         left = clean_env.removed(keep=(self.prof.get("security") or {}).get("keep_env") or ())
+         if left:
+             print(f"  not passed on to agents and builds, unless an agent's CLI needs it: {', '.join(left)} (clean_env.py)")
+-        self.sh([sys.executable, PIPE / "prepare_run.py", self.comp_name, self.name, "--runs", str(self.runs_root)])
++        self.sh([sys.executable, PIPE / "prepare_run.py", self.comp_name, self.name, "--runs", str(self.runs_root),
++                 *(["--ports", self.ports] if self.ports else [])])
++        if not self.dry:  # the run has its ports now; the agents section laid over the profile stays
++            self.prof = {**instance.profile(self.comp, self.dir), **({"agents": self.prof["agents"]} if "agents" in self.prof else {})}
++            ports = instance.ports_of(self.prof)
++            print(f"  ports: {', '.join(f'{k} {v}' for k, v in ports.items()) or 'none'}; compose project {self.prof.get('compose_project')}")
+         if not self.dry:
+             ops = interfaces.load_ops(self.dir)
+             (self.dir / "build/input/INTERFACES.md").write_text(interfaces.table_md(ops), encoding="utf-8")
+@@ -714,7 +722,27 @@ class Run:
+             raise RuntimeError("the suite dropped or changed specified Gherkin scenarios (BDD-04):\n"
+                                f"{c.stdout[-2000:]}\nResume with --from review after the test writer restored them")
+ 
++    def instance_findings(self, tag):
++        """What in the build would meet another run on this machine (instance.py), as markdown. Observed, except that
++        a name another run's stack holds stops the step: the suites would test the wrong build."""
++        if self.dry:
++            print(f"  instance.py: own ports, compose project and names, into report/checks/{tag}")
++            return ""
++        got = instance.check_build(self.dir / "build/work", self.prof)
++        lines = ["not measured: no compose file that `docker compose config` can read"] if got is None else got[0]
++        out = self.dir / "report/checks" / tag
++        out.mkdir(parents=True, exist_ok=True)
++        md = "\n# Side by side with other runs\n\n" + ("\n".join(f"- {x}" for x in lines) or "No finding.") + "\n"
++        (out / "instance.md").write_text(md.lstrip(), encoding="utf-8")
++        for x in lines:
++            print(f"  side by side ({tag}): {x}", flush=True)
++        if got and got[1]:
++            raise RuntimeError("this build and another run use the same Docker names: " + "; ".join(got[1])
++                               + ". Let the build put its compose project in these names, then resume with --from stack.")
++        return "" if got is None or not lines else md
++
+     def s_stack(self):
++        self.instance_findings("stack")
+         self.sh(["bash", "stack.sh", "up"], cwd=self.dir / "build/work", timeout=1800)
+ 
+     def suite(self, mode, extra_env=None):
+@@ -1070,7 +1098,7 @@ class Run:
+             groups_md = failure_groups.to_md(failure_groups.groups(reports))
+             checks_md, _ = self.interface_checks("before-fix")
+             (self.dir / "report/checks/before-fix/failure-groups.md").write_text(groups_md, encoding="utf-8")
+-            found = ("\n# Engine findings\n\n" + groups_md + "\n" + checks_md + self.stack_findings()
++            found = ("\n# Engine findings\n\n" + groups_md + "\n" + checks_md + self.instance_findings("before-fix") + self.stack_findings()
+                      + self.replaced_findings("before the fix round"))
+         prompt = (self.fill(brief("50-code-writer.md", "## 55: fix round")) + found
+                   + "\n## Failed scenarios\n\n" + bugs + "\n")
+@@ -1541,6 +1569,8 @@ def main():
+     ap.add_argument("--agents", help="a YAML agents section laid over build.yaml for this run (for example a local model)")
+     ap.add_argument("--pause-after", metavar="STEPS", help="stop after these steps for an expert to read (comma-separated "
+                     "step names, or none); default: run.pause_after in build.yaml or project.yaml")
++    ap.add_argument("--ports", help="host ports of a new run: auto (the first free set), fixed (as in build.yaml) or an "
++                    "offset; default: run.ports in build.yaml or project.yaml, else auto (pipeline/instance.py)")
+     a = ap.parse_args()
+     import project
+     the_sat = project.sat()  # every project names its SAT (project.yaml sat, channels); stops with a message otherwise
+@@ -1549,7 +1579,10 @@ def main():
+     unknown = [s for s in off if s not in STEPS]
+     if unknown:
+         sys.exit(f"SAT {the_sat['id']}: factory.run_skip names unknown steps {unknown}; steps are {STEPS}")
+-    r = Run(a.component, a.run, a.dry_run, a.agents)
++    r = Run(a.component, a.run, a.dry_run, a.agents, a.ports)
++    if a.ports and r.dir.exists():
++        sys.exit(f"--ports: {r.dir.name} exists and keeps its ports: "
++                 + (", ".join(f"{k} {v}" for k, v in instance.ports_of(r.prof).items()) or "none"))
+     pauses = r.pause_points(a.pause_after)
+     if not a.dry_run:
+         hold_run_lock(r.dir)
+diff --git a/pipeline/test_instance.py b/pipeline/test_instance.py
+new file mode 100644
+index 0000000..ba8810b
+--- /dev/null
++++ b/pipeline/test_instance.py
+@@ -0,0 +1,183 @@
++"""Tests of instance.py: ports and compose project per run (27 Dec 2026).
++Run: python3 -m pytest pipeline/test_instance.py"""
++import json
++import socket
++
++import pytest
++import yaml
++
++import instance
++
++TEXT = """# Profile (run 14); see SIMPL-18196 and 8196ms
++component: vm
++compose_project: vm-factory-run14
++ports:            # host ports
++  api: 8196       # base http://localhost:8196/v1
++  ui: 4433
++tests:
++  environment:
++    API_URL: http://localhost:8196/v1
++    UI_URL: "http://localhost:4433"
++note: 18196, 81960, 8196.5 and vm-factory-run14b stay; vm-factory-run14 and port 4433. change
++"""
++
++
++def free(_port):
++    return False
++
++
++def run_with(root, name, text, inst=None):
++    d = root / name
++    d.mkdir(parents=True)
++    st = {"build_profile": yaml.safe_load(instance.rewrite(text, inst))}
++    if inst:
++        st["instance"] = inst
++    (d / "RUN.json").write_text(json.dumps(st))
++    return d
++
++
++def test_first_run_keeps_the_ports_and_gets_its_own_project(tmp_path):
++    inst = instance.choose(TEXT, "Run_A.1", tmp_path, in_use=free)
++    assert inst["offset"] == 0
++    assert inst["compose_project"] == "vm-factory-run14-run_a-1"
++
++
++def test_many_runs_never_share_a_port_or_project(tmp_path):
++    ports, projects = [], []
++    for i in range(12):
++        inst = instance.choose(TEXT, f"r{i}", tmp_path, in_use=free)
++        prof = yaml.safe_load(instance.rewrite(TEXT, inst))
++        run_with(tmp_path, f"r{i}", TEXT, inst)
++        ports += instance.ports_of(prof).values()
++        projects.append(prof["compose_project"])
++        assert prof["tests"]["environment"]["API_URL"] == f"http://localhost:{prof['ports']['api']}/v1"
++        assert prof["tests"]["environment"]["UI_URL"] == f"http://localhost:{prof['ports']['ui']}"
++    assert len(set(ports)) == 24 and len(set(projects)) == 12
++    assert max(ports) < 32768
++
++
++def test_a_run_from_before_keeps_its_ports(tmp_path):
++    run_with(tmp_path, "old", TEXT)
++    assert instance.choose(TEXT, "new", tmp_path, in_use=free)["offset"] == instance.FIRST
++
++
++def test_only_whole_numbers_and_names_change():
++    inst = {"port_map": {"8196": 18196, "4433": 14433}, "base_project": "vm-factory-run14", "compose_project": "p-x"}
++    out = instance.rewrite(TEXT, inst)
++    assert "SIMPL-18196 and 8196ms" in out
++    assert "note: 18196, 81960, 8196.5 and vm-factory-run14b stay; p-x and port 14433. change" in out
++
++
++def test_a_new_port_that_is_an_old_one_of_another_service_is_not_changed_twice():
++    text = "compose_project: a\nports: {api: 8000, ui: 18000}\n"
++    inst = {"port_map": {"8000": 18000, "18000": 28000}, "base_project": "a", "compose_project": "b"}
++    assert yaml.safe_load(instance.rewrite(text, inst))["ports"] == {"api": 18000, "ui": 28000}
++
++
++def test_a_listening_port_is_skipped_and_an_offset_on_it_refused(tmp_path):
++    with socket.socket() as s:
++        s.bind(("127.0.0.1", 0))
++        s.listen()
++        p = s.getsockname()[1]
++        assert instance.listening(p)
++        text = f"compose_project: a\nports: {{api: {p}}}\n"
++        with pytest.raises(ValueError, match="in use"):
++            instance.choose(text, "x", tmp_path, "0")
++    assert not instance.listening(p)
++
++
++def test_fixed_no_ports_and_wrong_values(tmp_path):
++    assert instance.choose(TEXT, "x", tmp_path, "fixed") == {}
++    assert instance.choose("component: cli\n", "x", tmp_path) == {}
++    with pytest.raises(ValueError):
++        instance.choose(TEXT, "x", tmp_path, "some")
++    with pytest.raises(ValueError, match="does not exist"):
++        instance.choose(TEXT, "x", tmp_path, "60000", in_use=free)
++
++
++def test_as_takes_the_ports_of_another_run(tmp_path):
++    inst = instance.choose(TEXT, "a", tmp_path, "12000", in_use=free)
++    d = run_with(tmp_path, "a", TEXT, inst)
++    assert instance.choose(TEXT, "b", tmp_path, f"as:{d}") == inst
++    with pytest.raises(ValueError, match="no run"):
++        instance.choose(TEXT, "b", tmp_path, "as:/nowhere")
++
++
++def test_setting_order():
++    cfg = {"run": {"ports": "fixed"}}
++    assert instance.setting({}, {}) == "auto"
++    assert instance.setting({}, cfg) == "fixed"
++    assert instance.setting({"run": {"ports": 11000}}, cfg) == 11000
++    assert instance.setting({"run": {"ports": 11000}}, cfg, "auto") == "auto"
++
++
++def test_profile_reads_the_component_file_with_the_ports_of_the_run(tmp_path):
++    comp = tmp_path / "comp"
++    comp.mkdir()
++    (comp / "build.yaml").write_text(TEXT)
++    d = run_with(tmp_path / "runs", "a", TEXT, instance.choose(TEXT, "a", tmp_path, "10000", in_use=free))
++    assert instance.profile(comp, d)["ports"]["api"] == 18196
++    assert instance.profile(comp, tmp_path / "runs/none")["ports"]["api"] == 8196
++
++
++PROF = {"compose_project": "vm-a", "ports": {"api": 18196}}
++
++
++def test_a_clean_build_has_no_problems():
++    cfg = {"name": "vm-a", "services": {"api": {"build": {}, "image": "vm-a-backend:1", "ports": [{"published": "18196"}]},
++                                        "kc": {"image": "quay.io/keycloak/keycloak:26"}},
++           "volumes": {"data": {"name": "vm-a_data"}}, "networks": {"default": {"name": "vm-a_default"}}}
++    assert instance.problems(cfg, PROF) == []
++
++
++def test_every_shared_name_is_found():
++    cfg = {"name": "vm", "services": {"api": {"build": {}, "image": "backend:run14", "container_name": "api",
++                                              "ports": [{"published": "8196"}, {}]}, "s": {"network_mode": "host"}},
++           "volumes": {"data": {"name": "data"}}, "networks": {"n": {"name": "n", "external": True}}}
++    out = "\n".join(instance.problems(cfg, PROF))
++    for part in ("not `vm-a`", "container name `api`", "image `backend:run14`", "port 8196", "(random)", "host network",
++                 "volume data", "network n is external"):
++        assert part in out
++
++
++def test_a_name_of_another_stack_is_foreign():
++    def docker(kind, _verb, name):
++        lab = {instance.LABEL: "vm-b" if kind == "image" else "vm-a"}
++        return json.dumps([{"Labels": lab} if kind == "volume" else {"Config": {"Labels": lab}}])
++    cfg = {"services": {"api": {"build": {}, "image": "backend:run14", "container_name": "x"}}, "volumes": {"d": {"name": "d"}}}
++    assert instance.foreign(cfg, PROF, docker) == ["image `backend:run14` belongs to compose project `vm-b`"]
++
++
++def test_mentions_finds_old_ports_outside_the_profile(tmp_path):
++    (tmp_path / "a.md").write_text("call http://localhost:8196/v1")
++    (tmp_path / "b.md").write_text("SIMPL-18196, 8196")
++    (tmp_path / "build.yaml").write_text("http://localhost:8196")
++    assert instance.mentions(tmp_path, [8196]) == ["a.md"]
++
++
++def test_run_uses_the_ports_that_prepare_gave(tmp_path, monkeypatch):
++    import run
++    comp = tmp_path / "comp"
++    comp.mkdir()
++    (comp / "build.yaml").write_text(TEXT)
++    overlay = tmp_path / "ov.yaml"
++    overlay.write_text("agents: {model: some-model}\n")
++    monkeypatch.setattr(run, "component_dir", lambda name: comp)
++    monkeypatch.setitem(run.CFG, "runs", str(tmp_path / "runs"))
++    monkeypatch.setattr(run.interfaces, "load_ops", lambda d: [])
++    r = run.Run("vm", "a", False, str(overlay), "10000")
++    assert r.prof["ports"]["api"] == 8196  # nothing prepared yet
++    calls = []
++
++    def sh(cmd, **kw):  # stands in for prepare_run.py
++        calls.append([str(c) for c in cmd])
++        inst = instance.choose(TEXT, "a", tmp_path / "runs", "10000", in_use=free)
++        run_with(r.dir.parent, r.dir.name, TEXT, inst)
++        (r.dir / "build/input").mkdir(parents=True)
++    monkeypatch.setattr(r, "sh", sh)
++    r.s_prepare()
++    assert calls[0][-2:] == ["--ports", "10000"]
++    assert r.prof["ports"]["api"] == 18196 and r.prof["compose_project"] == "vm-factory-run14-a"
++    assert r.prof["agents"]["model"] == "some-model"
++    again = run.Run("vm", "a", False)  # a resume finds the same stack
++    assert again.prof["tests"]["environment"]["API_URL"] == "http://localhost:18196/v1"
+-- 
+2.43.0
+

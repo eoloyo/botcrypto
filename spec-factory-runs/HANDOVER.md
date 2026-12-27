@@ -256,7 +256,7 @@ image builds that only work through the writer's proxy (MiMo, Nemotron).
 
 ### Step 8. Judge with the hidden suite
 
-- Start the stack exclusively (one stack at a time when ports are fixed by the spec; freeze other agents).
+- Start the stack exclusively (one stack at a time when ports are fixed by the spec, or give each run its own ports; freeze other agents).
 - Run the hidden API, store-down and UI suites; refuse an empty report (no scenario passed or failed means the suite
   did not run).
 - Report per story and per criterion, not only a total.
@@ -302,7 +302,8 @@ image builds that only work through the writer's proxy (MiMo, Nemotron).
 - **Machines restart and disks fill:** cloud containers here restarted about hourly at times and had about 38 GB.
   Start long runs detached (`setsid nohup ... & disown`), keep state in files, prune Docker build cache and the run's
   own images after each judge, and move heavy scans (CodeQL, ZAP) to a fresh session with a hand-over archive.
-- **Parallelism:** builds that share fixed ports cannot be judged in parallel; parallel agents disturbed each other's
+- **Parallelism:** builds that share fixed ports cannot be judged in parallel (new runs get their own ports with
+  `opencode-runner/sail-parallel-runs.patch`; builds made before 27 December 2026 still share them); parallel agents disturbed each other's
   own testing. Judge exclusively.
 - **Run twice** when a single-point difference would change a decision; the UI is the unstable part.
 - **Verify everything:** models report success they did not achieve. Trust only what a script ran.

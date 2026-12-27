@@ -5,7 +5,8 @@ through [OpenCode](https://opencode.ai). Made on engine version `008469f` (26 De
 
 | File | What |
 |---|---|
-| `sail-opencode-runner.patch` | The whole change: runner, single-step command, tests, documentation |
+| `sail-opencode-runner.patch` | The first change: runner, single-step command, tests, documentation |
+| `sail-parallel-runs.patch` | Second change, on top of the first: every run gets its own ports and Docker project name, so many can run at the same time |
 | `opencode.md` | How to set it up and what differs from Claude Code (`docs/opencode.md` in the patch) |
 | `AGENTS.md` | The first file a new AI session on the engine reads (`AGENTS.md` in the engine folder, in the patch) |
 
@@ -15,12 +16,25 @@ Links inside `opencode.md` and `AGENTS.md` point to files of the engine, so they
 git clone https://github.com/barrynauta/sail && cd sail
 git checkout -b opencode-runner 008469f
 git am ../botcrypto/spec-factory-runs/opencode-runner/sail-opencode-runner.patch     # path to your copy of this folder
+git am ../botcrypto/spec-factory-runs/opencode-runner/sail-parallel-runs.patch
 npm install -g opencode-ai
 python3 -m pip install pytest pyyaml
 find . -name 'test_*.py' | xargs -P 4 -I{} python3 -m pytest -q -p no:cacheprovider {}
 ```
 
-Expected: every file passes, 254 tests in all (221 were there before; 11 of the 33 new ones test the single-step
-command). Without OpenCode the 5 tests that need it are skipped.
+Expected: every file passes, 269 tests in all (221 were there before; 33 new ones came with the first patch, 15 with the
+second). Without OpenCode the 5 tests that need it are skipped.
+
+## Many runs at the same time
+
+Start each run as usual with its own name. `prepare` prints the ports it chose; `python3 pipeline/instance.py` lists
+them for all runs. The first run gets the ports of `build.yaml` when they are free, the next ones a free set from
+offset 10000 up (API 8196 becomes 18196, then 18216). `--ports fixed` keeps the ports of `build.yaml`, `--ports 12000`
+sets the offset, and `run.ports` in `project.yaml` or `build.yaml` sets the default. A run keeps its ports until its
+folder is deleted or archived.
+
+Tested on 27 December 2026 with three vocabulary runs prepared at the same moment and three small stand-in stacks up
+together. Not yet tested with full builds. Runs still share memory, processor, disk and the model provider's limit on
+simultaneous calls.
 
 **State:** a complete run from specification to verdict has not been done yet.
