@@ -1,0 +1,11 @@
+36d204196c5f5c098f19b197bb746a9a6e042648c6499aa7a267f87340b72294  -
+13:25:53 stack down with its data, then up
+13:27:40 up exit 0
+13:32:13 api exit 0 behave exit code 1; report reports/api.json
+13:32:37 store-down exit 0 behave exit code 0; report reports/store-down.json
+13:48:51 ui exit 0 behave exit code 1; report reports/ui.json
+api {'passed': 575, 'failed': 7}
+store-down {'passed': 15}
+ui {'failed': 21, 'error': 49, 'passed': 1}
+some avg10=0.00 avg60=0.00 avg300=0.01 total=237728229
+judge: done

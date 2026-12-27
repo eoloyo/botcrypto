@@ -1,0 +1,34 @@
+{
+ "semgrep": {
+  "total": 2,
+  "by_severity": {
+   "ERROR": 1,
+   "WARNING": 1
+  },
+  "errors": 1,
+  "configs": [
+   "p/owasp-top-ten",
+   "p/java",
+   "p/typescript"
+  ]
+ },
+ "secrets": null,
+ "opengrep": null,
+ "findings": {
+  "26380341ec628883": {
+   "tool": "semgrep",
+   "rule": "missing-user-entrypoint",
+   "severity": "ERROR",
+   "file": "ui/Dockerfile",
+   "line": 16
+  },
+  "23353590cf5d533c": {
+   "tool": "semgrep",
+   "rule": "request-host-used",
+   "severity": "WARNING",
+   "file": "ui/nginx.conf",
+   "line": 52
+  }
+ },
+ "observed": {}
+}

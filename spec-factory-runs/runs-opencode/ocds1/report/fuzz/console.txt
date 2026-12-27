@@ -1,0 +1,678 @@
+Schemathesis v4.36.5
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from
+ /root/src/spec-factory-runs/simpl-open-vocabulary-manager-ocds1/tests/input/sp
+ ecs/api/vocabulary_openapi-tier1.yaml (in 1.09s)
+
+     Base URL:         http://localhost:18196/v1
+     Specification:    Open API 3.0.1
+     Operations:       19 selected / 19 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ❌  Examples (in 1.97s)
+
+     ✅  8 passed  ❌  3 failed  ⏭   8 skipped
+
+ ❌  Coverage (in 2.83s)
+
+     ❌ 19 failed
+
+ ❌  Fuzzing (in 159.29s)
+
+     ✅  5 passed  ❌ 14 failed
+
+ ❌  Stateful (in 135.70s)
+
+     Scenarios:    1476
+     API Links:    27 covered / 53 selected / 53 total (22 inferred)
+
+     ✅ 1461 passed  ❌ 15 failed
+
+=================================== FAILURES ===================================
+_____________________ DELETE /external-vocabularies/{name} _____________________
+1. Test Case ID: uDfkIS
+
+- ST121 Server error on Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:db3ea2d2-8ddd-4177-afdd-d1283d06640a"}`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Accept: ;' -H 'Authorization: [Filtered]' http://localhost:18196/v1/external-vocabularies/Vm02b8cb811093E1
+
+    st replay uDfkIS
+
+________________________ GET /content/{vocabularyName} _________________________
+1. Test Case ID: 8KBtEM
+
+- ST121 Server error on Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:f71e2790-5df0-4710-8fd5-d20bc648d425"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Accept: ;' -H 'Authorization: [Filtered]' http://localhost:18196/v1/content/A00
+
+    st replay 8KBtEM
+
+2. Test Case ID: Qc9gHe
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication is required.","instance":"urn:uuid:2be0ba99-2135-4788-8c66-76b03465a8a6"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://localhost:18196/v1/content/A00
+
+    st replay Qc9gHe
+
+_______________ GET /content/{vocabularyName}/versions/{version} _______________
+1. Test Case ID: ZpAne6
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:48b9cf89-31a7-4717-aa91-0eeb4a9759e7","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Path parameter 'vers // Output truncated...`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://localhost:18196/v1/content/A00/versions/9223372036854775808
+
+    st replay ZpAne6
+
+2. Test Case ID: 5tjQ9w
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 404, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication is required.","instance":"urn:uuid:85f3df77-d99e-4d61-bb41-0efaa95c00f4"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://localhost:18196/v1/content/A00/versions/1
+
+    st replay 5tjQ9w
+
+__________________________ GET /external-vocabularies __________________________
+1. Test Case ID: lasLlF
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:8169b4ce-85ec-4256-b398-d867a21f4425","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Query parameter 'pag // Output truncated...`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://localhost:18196/v1/external-vocabularies?page=1&pageSize=9223372036854775808'
+
+    st replay lasLlF
+
+______________________ GET /external-vocabularies/{name} _______________________
+1. Test Case ID: HVWViM
+
+- ST121 Server error on Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:1f5dafb2-5ba6-49d2-8816-3fbf93c8a376"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Accept: ;' -H 'Authorization: [Filtered]' http://localhost:18196/v1/external-vocabularies/Vm016929af7003E
+
+    st replay HVWViM
+
+__________________ GET /external-vocabularies/{name}/content ___________________
+1. Test Case ID: bu50ui
+
+- ST121 Server error on Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:a6f765d2-e003-466c-9c8b-a28227fbd266"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Accept: ;' -H 'Authorization: [Filtered]' http://localhost:18196/v1/external-vocabularies/DublinCoreTerms/content
+
+    st replay bu50ui
+
+_________________________________ GET /health __________________________________
+1. Test Case ID: m2I2jG
+
+- ST121 Server error on Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:d4cf8c21-e2c3-4b61-a2a6-4a94ea4378f9"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Accept: ;' -H 'Authorization: [Filtered]' http://localhost:18196/v1/health
+
+    st replay m2I2jG
+
+______________________________ GET /vocabularies _______________________________
+1. Test Case ID: 3ISmeh
+
+- ST201 Schema-violating request accepted
+
+    Invalid data should have been rejected
+    Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+    Invalid component: parameter `name` in query - name: Value not matching the '^[A-Z][a-zA-Z0-9]*$' pattern
+
+[200] OK:
+
+    `{"page":1,"totalPages":1,"total":4,"pageSize":20,"self":"/vocabularies?page=1&pageSize=20&name=000","first":"/vocabularies?page=1&pageSize=20&name=000","last":"/vocabularies?page=1&pageSize=20&name=000","items":[{"href":"/vocabularies/Vm000b931cd6d7A","contentHref":"https://authority.example/vocabulary-manager/content/Vm000b931cd6d7A","name":"Vm000b931cd6d7A","version":1,"description":"Version one","status":"ACTIVE","createdBy":"ga-admin@example.com","creationDate":"2026-12-27T11:06:44Z","lastUpdateDate":"2 // Output truncated...`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://localhost:18196/v1/vocabularies?name=000'
+
+    st replay 3ISmeh
+
+2. Test Case ID: BWQIgc
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:107b7b9f-aeca-424e-8aa2-5897e02000ca","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Query parameter 'pag // Output truncated...`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://localhost:18196/v1/vocabularies?page=2624259748'
+
+    st replay BWQIgc
+
+______________________ GET /vocabularies/{vocabularyName} ______________________
+1. Test Case ID: 5seMLH
+
+- ST121 Server error on Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:b90cf728-2c15-4cd1-a72b-ee1ab0fd7b18"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Accept: ;' -H 'Authorization: [Filtered]' http://localhost:18196/v1/vocabularies/HealthcareVocabulary
+
+    st replay 5seMLH
+
+_________________ GET /vocabularies/{vocabularyName}/versions __________________
+1. Test Case ID: 3KoKwb
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:ff6e0072-9390-4746-8ba2-3a0db22eb595","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Query parameter 'pag // Output truncated...`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://localhost:18196/v1/vocabularies/A00/versions?sort=name&page=1&pageSize=9223372036854775808'
+
+    st replay 3KoKwb
+
+____________ GET /vocabularies/{vocabularyName}/versions/{version} _____________
+1. Test Case ID: dvO0hF
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:53558e9a-ce8f-4ee4-b09c-37498537fe0e","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Path parameter 'vers // Output truncated...`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' http://localhost:18196/v1/vocabularies/HealthcareVocabulary/versions/9223372036854775808
+
+    st replay dvO0hF
+
+_____________________ PATCH /vocabularies/{vocabularyName} _____________________
+1. Test Case ID: oL82UT
+
+- ST121 Server error on Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:05a84bf2-9d89-4933-a177-4c4e970d0035"}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Accept: ;' -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://localhost:18196/v1/vocabularies/HealthcareVocabulary
+
+    st replay oL82UT
+
+2. Test Case ID: QqmgWS
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 1 additional property not defined in the schema (``). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:e58b1013-f2cd-44b0-ab79-34f0adaf3510","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Unknown property ''. // Output truncated...`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"": null, "status": "ACTIVE"}' http://localhost:18196/v1/vocabularies/A00
+
+    st replay QqmgWS
+
+___________ PATCH /vocabularies/{vocabularyName}/versions/{version} ____________
+1. Test Case ID: 9RMbPx
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:1ada4d1b-c11e-441e-9ae5-3094a5597d7a","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Path parameter 'vers // Output truncated...`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "ACTIVE"}' http://localhost:18196/v1/vocabularies/HealthcareVocabulary/versions/9223372036854775808
+
+    st replay 9RMbPx
+
+_________________________ POST /external-vocabularies __________________________
+1. Test Case ID: F9N4fL
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[415] Unsupported Media Type:
+
+    `{"type":"urn:problem-type:simpl:unsupportedMediaType","title":"Unsupported Media Type","status":415,"detail":"Request content type is not supported.","instance":"urn:uuid:b620e2f9-a08e-4a7a-bb32-b7c790ba0605"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=6e3aae3e47a22cbc783a2db9244a2566' -d $'--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="name"\r\n\r\nDublinCoreTerms\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttp://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="aliasUris"\r\n\r\nhttps://purl.org/dc/terms/\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="description"\r\n\r\nCached copy of DCMI Metadata Terms for validation.\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="sourceUri"\r\n\r\nhttps://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl\r\n--6e3aae3e47a22cbc783a2db9244a2566\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--6e3aae3e47a22cbc783a2db9244a2566--\r\n' http://localhost:18196/v1/external-vocabularies
+
+    st replay F9N4fL
+
+2. Test Case ID: Jv3yzT
+
+- ST201 Schema-violating request accepted
+
+    Invalid data should have been rejected
+    Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+    Invalid component: in body - violates `type` (was object, became array)
+
+[413] Content Too Large:
+
+    `{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"The request body is larger than 6 MB.","instance":"urn:uuid:815df660-729e-4d2e-87bc-e051099813e0"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=855c9dc8f5e37a16232d893b39a8c0e9' -d $'--855c9dc8f5e37a16232d893b39a8c0e9\r\n[[816, \',à»l\\U000def3e\\x02â§\', True], [], {}, {\'e\\U000b7cd2Ú8\': \'\\x04#𭲧\\U0005b6ce\\U000ce2b8×\', \'Q\\x1bº§"ð1m\\x12Z\\U00049e3b\': True, \'\\x82~H¦\\U00063048ÈÒ\': None}, [-4481508, 794389, None], {\'ó¸\\U0008f44d\': False, \'1\': 4208, \'\': {}}, 3.220378080651141e+16, {\'\\x94ß\\x81ð\': [\'\\n/J,\', False, False], \'\': None, \'?\\U000a3c68\': [-394796]}, [\'\\x18F!K°o\\U00034509\\x0c\', {}, {\'©\': \'\\x9eÓÔ\\U00098bf6"\\U000f552e´\\U0009f28aÔÆ&\\x9a\\\\\\x1a\', \'¶\\U000b2af8\\x81D\': None, \'🇺🇸\': False}], {\'\': False}, None]--855c9dc8f5e37a16232d893b39a8c0e9--\r\n' http://localhost:18196/v1/external-vocabularies
+
+    st replay Jv3yzT
+
+3. Test Case ID: EUyxdb
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 201, 400, 413, 406, 409, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication is required.","instance":"urn:uuid:594ca59c-8f9e-40e8-a8d5-5614bab82e72"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=eecbbbe459c506a51a0b6bfef449bc12' -d $'--eecbbbe459c506a51a0b6bfef449bc12\r\nContent-Disposition: form-data; name="name"\r\n\r\nVm016929af7003E\r\n--eecbbbe459c506a51a0b6bfef449bc12\r\nContent-Disposition: form-data; name="namespaceUri"\r\n\r\nhttps://example.com/0f0c278be070/aliases/16\r\n--eecbbbe459c506a51a0b6bfef449bc12\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--eecbbbe459c506a51a0b6bfef449bc12--\r\n' http://localhost:18196/v1/external-vocabularies
+
+    st replay EUyxdb
+
+_____________________ POST /external-vocabularies/content ______________________
+1. Test Case ID: lMjJvn
+
+- ST121 Server error on Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:66473589-0609-4b74-91f6-112c8156ec89"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Accept: ;' -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms/"}' http://localhost:18196/v1/external-vocabularies/content
+
+    st replay lMjJvn
+
+2. Test Case ID: gnHtIB
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 1 additional property not defined in the schema (`ÅÜ񯽁`). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:05337f5f-7d8f-44bf-8266-95cc15903bc4","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Unknown property 'ÅÜ // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"\u00c5\u00dc\u0098\ud97f\udf41": [], "namespaceUri": "https://example.com/054497f46516/aliases/16"}' http://localhost:18196/v1/external-vocabularies/content
+
+    st replay gnHtIB
+
+______________________ POST /external-vocabulary/searches ______________________
+1. Test Case ID: KVkMIg
+
+- ST121 Server error on Accept header
+
+    Malformed `Accept: ;` returned 500, expected a non-5xx response such as 406 Not Acceptable
+
+    Ignore an unparsable `Accept` or reject it with 400 or 406
+
+[500] Internal Server Error:
+
+    `{"type":"urn:problem-type:belgif:internalServerError","href":"https://www.belgif.be/specification/rest/api-guide/problems/internalServerError.html","title":"Internal Server Error","status":500,"detail":"Internal Server Error","instance":"urn:uuid:e941438f-372e-47e4-8867-b30edef7c00b"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Accept: ;' -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"namespaceUri": "http://purl.org/dc/terms"}' http://localhost:18196/v1/external-vocabulary/searches
+
+    st replay KVkMIg
+
+______________________________ POST /vocabularies ______________________________
+1. Test Case ID: ER7yIt
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[415] Unsupported Media Type:
+
+    `{"type":"urn:problem-type:simpl:unsupportedMediaType","title":"Unsupported Media Type","status":415,"detail":"Request content type is not supported.","instance":"urn:uuid:f577b91a-ac64-42fd-9dd6-dc0b6aa6f75c"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=cce7ae92f7e74d55f4a4fda0ecff68e4' -d $'--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="name"\r\n\r\nHealthcareVocabulary\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--cce7ae92f7e74d55f4a4fda0ecff68e4--\r\n' http://localhost:18196/v1/vocabularies
+
+    st replay ER7yIt
+
+2. Test Case ID: qLRoSX
+
+- ST201 Schema-violating request accepted
+
+    Invalid data should have been rejected
+    Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+    Invalid component: in body - violates `type` (was object, became array)
+
+[413] Content Too Large:
+
+    `{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"The request body is larger than 6 MB.","instance":"urn:uuid:c993b3bc-d4f9-4322-b375-95885f0c081c"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=872fc45d193a861007ceabd710108ef3' -d $'--872fc45d193a861007ceabd710108ef3\r\n[49762, [\'Ω≈ç√∫˜µ≤≥÷åß∂ƒ©˙∆˚¬…æœ∑´®†¥¨ˆøπ“‘¡™£¢∞§¶•ªº–≠¸˛Ç◊ı˜Â¯˘¿ÅÍÎÏ˝ÓÔ\\uf8ffÒÚÆ☃Œ„´‰ˇÁ¨ˆØ∏”’`⁄€‹›ﬁﬂ‡°·‚—±\', 4.140293355177348e+284, False], [], None, [[[True, \'Y3\', True], {}], {\'\\U0004c499\\x1cnv\\x0c\': False, \'i!\': {\'\': \'¯\\t\\U000410edÆ2\\x0cz$d¦¤¸\\U000b0a10`\\x11_\'}}], [], {\'akᇝ",ú\\U0008f7baÀ\\U0007342dkì\': [], \'e6C\': -1.9, \'_\\U000df469\\x06q¸l\\U000e8f38\\x8fÍ\\x98\': 3.8245659758464104e+16}, [], {\'ú\\x9b\': \'\\x8bcs\', \'\\x8bá\\U000db564mÆ\': \'MÀ\\U000892cf|\\x80\\U000f03ad\\x07\'}]--872fc45d193a861007ceabd710108ef3--\r\n' http://localhost:18196/v1/vocabularies
+
+    st replay qLRoSX
+
+3. Test Case ID: S0J4Gp
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 201, 400, 413, 406, 409, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication is required.","instance":"urn:uuid:6b6abdab-3843-4b12-9c14-8b147b04e659"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=2598452ecace2755531e22612902770d' -d $'--2598452ecace2755531e22612902770d\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--2598452ecace2755531e22612902770d\r\nContent-Disposition: form-data; name="description"\r\n\r\nExternal description\r\n--2598452ecace2755531e22612902770d\r\nContent-Disposition: form-data; name="name"\r\n\r\nVm016929af7003E\r\n--2598452ecace2755531e22612902770d\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--2598452ecace2755531e22612902770d--\r\n' http://localhost:18196/v1/vocabularies
+
+    st replay S0J4Gp
+
+_________________________ POST /vocabularies/searches __________________________
+1. Test Case ID: 5dAYZR
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:e2aa65ab-0b4f-45e9-a931-318580511504","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Field 'version' is n // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"name": "HealthcareVocabulary", "version": 9223372036854775808}]}' http://localhost:18196/v1/vocabularies/searches
+
+    st replay 5dAYZR
+
+_________________ POST /vocabularies/{vocabularyName}/versions _________________
+1. Test Case ID: bFnLMC
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[415] Unsupported Media Type:
+
+    `{"type":"urn:problem-type:simpl:unsupportedMediaType","title":"Unsupported Media Type","status":415,"detail":"Request content type is not supported.","instance":"urn:uuid:915047f3-8216-47d8-b342-346538930c85"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=1bb3d722a43c99d8ae279b1e0359bbac' -d $'--1bb3d722a43c99d8ae279b1e0359bbac\r\nContent-Disposition: form-data; name="description"\r\n\r\nVocabulary defining healthcare resource types with extended diagnostics.\r\n--1bb3d722a43c99d8ae279b1e0359bbac\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nAdded new concept scheme for diagnostics.\r\n--1bb3d722a43c99d8ae279b1e0359bbac\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.png"\r\nContent-Type: application/octet-stream\r\n\r\n�PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x00\x00\x00\x00:~�U\x00\x00\x00\nIDATx�c`\x00\x00\x00\x02\x00\x01H��q\x00\x00\x00\x00IEND�B`�\r\n--1bb3d722a43c99d8ae279b1e0359bbac--\r\n' http://localhost:18196/v1/vocabularies/A00/versions
+
+    st replay bFnLMC
+
+2. Test Case ID: ZnIHZP
+
+- ST201 Schema-violating request accepted
+
+    Invalid data should have been rejected
+    Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+    Invalid component: in body - violates `type` (was object, became array)
+
+[413] Content Too Large:
+
+    `{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"The request body is larger than 6 MB.","instance":"urn:uuid:e970013f-0902-4718-8d31-e708724dd940"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=29dd51efa567b3f00a38b026c5bc3ee5' -d $'--29dd51efa567b3f00a38b026c5bc3ee5\r\n[{}, -6.4680841939496424e+16, {}, [None, None, \'\'], {\'êo\\U00047a7e\\U000cb6d7\\x92\\x94\\U0003d807Øö[6\\U000e1f61E\\U000ef60cÖ;\\x9e_\\U000bf8bf\\x8d\': [-3.2564469136501004e+16, True, \'\\U0002ef3e³\\U0005a657\'], \'K\': {}, \'\': True}, [{\'Å\': {\'\\U000818a7\\U0003ce63Ð\\x1bÔ\\U000fefc2ô\': False, \'\\x88\\U00033203\\x87Ü\\U000f6718ì\\U00096e3aÏ\\U0009b725\\U0008c873¦ü\\U00101af7\\x1e¾\\U000f03b8î[\\x00\\x96\\U0007470eÅfî|o\\xa0\\x8c²üQª¹2}u+\\U0009e8fa\\x1d\': None, \'then\': \'½c\\x82o\\U000a2c70æ\'}, \'\': [False, \'\\x1aº㜼\\x06\']}], {\'é\\x92\\x12\\U00059886\\x91\\xa0\': None}]--29dd51efa567b3f00a38b026c5bc3ee5--\r\n' http://localhost:18196/v1/vocabularies/XXvLRWbxq/versions
+
+    st replay ZnIHZP
+
+3. Test Case ID: gZPp5r
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 201, 400, 413, 404, 406, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication is required.","instance":"urn:uuid:b1d2415d-3dfa-4724-a30c-7cdcc449757d"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: multipart/form-data; boundary=66617fbeea7c6113d8b4caa281112455' -d $'--66617fbeea7c6113d8b4caa281112455\r\nContent-Disposition: form-data; name="description"\r\n\r\nSmoke vocabulary v2\r\n--66617fbeea7c6113d8b4caa281112455\r\nContent-Disposition: form-data; name="changelog"\r\n\r\nInitial version.\r\n--66617fbeea7c6113d8b4caa281112455\r\nContent-Disposition: form-data; name="vocabularyFile"; filename="vocabularyFile.webp"\r\nContent-Type: application/octet-stream\r\n\r\nRIFF\x1a\x00\x00\x00WEBPVP8L\x0e\x00\x00\x00/\x00\x00\x00\x00\x07\x10\x11�\x0fDD�\x03\r\n--66617fbeea7c6113d8b4caa281112455--\r\n' http://localhost:18196/v1/vocabularies/E0N/versions
+
+    st replay gZPp5r
+
+________________________________ Stateful tests ________________________________
+1. Test Case ID: JxvLb1
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The input message is incorrect","instance":"urn:uuid:6aed2377-3132-4e42-b03d-956d8efca0cb","issues":[{"type":"urn:problem-type:belgif:input-validation:schemaViolation","href":"https://www.belgif.be/specification/rest/api-guide/issues/schemaViolation.html","title":"Input isn't valid with respect to schema","detail":"Field 'namespaceUris // Output truncated...`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"aliasUris": ["https://x6r0hy.org", "https://db.x9h98my6.net", "https://no.dev", "https://b.1taptcns.org", "https://0d0.pkj.net", "https://3e.teh.test"], "namespaceUris": []}' http://localhost:18196/v1/external-vocabulary/searches
+
+    st replay JxvLb1
+
+2. Test Case ID: aSGo0I
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 415, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication is required.","instance":"urn:uuid:13187bfe-cbda-4707-998d-7f4cd6e1bbd3"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"": null}' http://localhost:18196/v1/external-vocabulary/searches
+
+    st replay aSGo0I
+
+3. Test Case ID: sfZWqZ
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication is required.","instance":"urn:uuid:92f6425e-e114-4cee-820c-4374cf332cbc"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://localhost:18196/v1/external-vocabularies?=false'
+
+    st replay sfZWqZ
+
+4. Test Case ID: k9jQXM
+
+- ST103 Undocumented status code
+
+    Received: 401
+    Documented: 200, 400, 406, 500
+
+[401] Unauthorized:
+
+    `{"type":"urn:problem-type:simpl:unauthorized","title":"Unauthorized","status":401,"detail":"Authentication is required.","instance":"urn:uuid:82dc54a9-38f1-4ba1-a0cb-1a8e33f9b37b"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://localhost:18196/v1/vocabularies?=false'
+
+    st replay k9jQXM
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 19/19
+  Tested: 19
+
+Test Phases:
+  ❌ Examples
+  ❌ Coverage
+  ❌ Fuzzing
+  ❌ Stateful
+
+Failures:
+  ❌ ST121 Server error on Accept header: 9
+  ❌ ST202 Schema-valid request rejected: 13
+  ❌ ST201 Schema-violating request accepted: 4
+  ❌ ST103 Undocumented status code: 8
+
+For more information, run `st explain <code>` for ST103, ST121, ST201, ST202.
+
+Test cases:
+  21117 generated, 34 found 34 unique failures
+
+Reports:
+  - JUnit: junit.xml
+
+Seed: 1
+
+============================ 34 failures in 300.02s ============================

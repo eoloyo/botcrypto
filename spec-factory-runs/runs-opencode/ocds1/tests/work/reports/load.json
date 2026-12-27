@@ -1,0 +1,207 @@
+{
+  "verdict": "not_met",
+  "throughput": {
+    "governance_authority_users": 20,
+    "consuming_services": 10,
+    "reads": {
+      "offered_rps": 20,
+      "achieved_rps": 0.0,
+      "error_rate": null,
+      "minimum_rps": 19
+    },
+    "writes": {
+      "offered_rps": 1,
+      "achieved_rps": 0.0,
+      "error_rate": null,
+      "minimum_rps": 0.95
+    }
+  },
+  "operations": {
+    "GET /vocabularies": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "GET /vocabularies/{vocabularyName}": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "GET /vocabularies/{vocabularyName}/versions": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "GET /vocabularies/{vocabularyName}/versions/{version}": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "POST /vocabularies/searches": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "GET /content/{vocabularyName}": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "GET /content/{vocabularyName}/versions/{version}": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "GET /external-vocabularies": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "GET /external-vocabularies/{name}": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "POST /external-vocabulary/searches": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "POST /external-vocabularies/content": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "GET /external-vocabularies/{name}/content": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 300,
+      "verdict": "not_met"
+    },
+    "POST /vocabularies": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 3000,
+      "verdict": "not_met"
+    },
+    "POST /vocabularies/{vocabularyName}/versions": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 3000,
+      "verdict": "not_met"
+    },
+    "POST /vocabularies (5 MB)": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 30000,
+      "verdict": "not_met"
+    },
+    "POST /vocabularies/{vocabularyName}/versions (5 MB)": {
+      "requests": 0,
+      "failures": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "error_rate": null,
+      "achieved_rps": 0.0,
+      "target_p95_ms": 30000,
+      "verdict": "not_met"
+    }
+  },
+  "modes": {
+    "throughput": {
+      "duration_seconds": 300.0,
+      "verdict": "not_met"
+    },
+    "five_mb": {
+      "duration_seconds": 70.01932859420776,
+      "verdict": "not_met"
+    }
+  }
+}

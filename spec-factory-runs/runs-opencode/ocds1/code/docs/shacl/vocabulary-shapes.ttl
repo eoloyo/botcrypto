@@ -1,0 +1,44 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix vm: <urn:simpl:vocabulary-manager:> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+vm:InternalVocabularyShape a sh:NodeShape ;
+  sh:targetClass vm:InternalVocabulary ;
+  sh:property [ sh:path vm:name ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path vm:nameLower ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path vm:latestVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+  sh:property [ sh:path vm:status ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "ACTIVE" "DEPRECATED" ) ] ;
+  sh:property [ sh:path vm:createdBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path vm:creationDate ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path vm:lastUpdateDate ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path vm:creationId ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+vm:InternalVocabularyVersionShape a sh:NodeShape ;
+  sh:targetClass vm:InternalVocabularyVersion ;
+  sh:property [ sh:path vm:vocabularyName ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:version ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+  sh:property [ sh:path vm:description ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:changelog ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:status ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "ACTIVE" "DEPRECATED" ) ] ;
+  sh:property [ sh:path vm:createdBy ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:creationDate ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:lastUpdateDate ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:contentBase64 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:contentHash ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:writeId ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+vm:ExternalVocabularyShape a sh:NodeShape ;
+  sh:targetClass vm:ExternalVocabulary ;
+  sh:property [ sh:path vm:name ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:nameLower ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:namespaceUri ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:namespaceKey ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:contentBase64 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:createdBy ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:creationDate ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+vm:ReceiptShape a sh:NodeShape ;
+  sh:targetClass vm:Receipt ;
+  sh:property [ sh:path vm:receiptId ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:receiptVocabulary ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path vm:receiptTime ; sh:minCount 1 ; sh:maxCount 1 ] .

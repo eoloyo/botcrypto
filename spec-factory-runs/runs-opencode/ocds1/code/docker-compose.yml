@@ -1,0 +1,200 @@
+name: vm-factory-run14-ocds1
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-backend-env: &backend-env
+  SERVER_PORT: "8080"
+  MANAGEMENT_PORT: "8081"
+  VOCABULARY_CONTENT_BASE_URL: "${VOCABULARY_CONTENT_BASE_URL:-https://authority.example/vocabulary-manager}"
+  STORE_READ_USER: "reader"
+  STORE_READ_PASSWORD: "${FUSEKI_READ_PASSWORD}"
+  STORE_UPDATE_USER: "updater"
+  STORE_UPDATE_PASSWORD: "${FUSEKI_UPDATE_PASSWORD}"
+  ISSUER_URI: "http://localhost:${KEYCLOAK_PORT:-18193}/realms/simpl"
+  JWKS_URI: "http://keycloak:8080/realms/simpl/protocol/openid-connect/certs"
+  TOKEN_AUDIENCE: "vocabulary-manager-be"
+  STORE_CONNECT_TIMEOUT_MS: "2000"
+  STORE_READ_TIMEOUT_MS: "10000"
+  STORE_UPDATE_TIMEOUT_MS: "45000"
+  STORE_HEALTH_TIMEOUT_MS: "2000"
+  KEY_FETCH_TIMEOUT_MS: "2000"
+  KEY_CACHE_COOLDOWN_MS: "10000"
+
+x-backend-service: &backend-service
+  image: vocabulary-manager-backend:local
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=64m
+  security_opt:
+    - no-new-privileges:true
+  logging: *default-logging
+  deploy:
+    resources:
+      limits:
+        cpus: "${BACKEND_CPU_LIMIT:-2}"
+        memory: "${BACKEND_MEMORY_LIMIT:-1536m}"
+
+services:
+  store:
+    image: secoresearch/fuseki@sha256:74833bbf3967f41f5f98ddd6b861abf1a426705056da3bbdb516b8a703342aa9
+    command:
+      - java
+      - -Dlog4j.configurationFile=/fuseki-base/log4j2.properties
+      - -cp
+      - /jena-fuseki/fuseki-server.jar:/javalibs/*
+      - org.apache.jena.fuseki.main.cmds.FusekiMainCmd
+      - --conf=/fuseki-base/config.ttl
+      - --shiro=/fuseki-base/shiro.ini
+      - --port=3030
+      - --withCompact
+      - --withPing
+    environment:
+      FUSEKI_BASE: /fuseki-base
+      LOGGING: "-Dlog4j.configurationFile=/fuseki-base/log4j2.properties"
+    volumes:
+      - store-data:/fuseki-base/databases
+      - ./config/fuseki/config.ttl:/fuseki-base/config.ttl:ro
+      - ./config/fuseki/shiro.ini:/fuseki-base/shiro.ini:ro
+      - ./config/fuseki/log4j2.properties:/fuseki-base/log4j2.properties:ro
+    networks:
+      - internal
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/3030' 2>/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "${STORE_CPU_LIMIT:-2}"
+          memory: "${STORE_MEMORY_LIMIT:-2g}"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
+    command: ["start-dev", "--import-realm", "--http-port=8080"]
+    environment:
+      KC_DB: dev-file
+      KC_HTTP_PORT: "8080"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HEALTH_ENABLED: "true"
+      KC_LOG_LEVEL: INFO
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD}"
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-18193}:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./config/keycloak:/opt/keycloak/data/import:ro
+    networks:
+      - front
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' 2>/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "${KEYCLOAK_CPU_LIMIT:-1}"
+          memory: "${KEYCLOAK_MEMORY_LIMIT:-1g}"
+
+  backend:
+    <<: *backend-service
+    environment:
+      <<: *backend-env
+      STORE_QUERY_URL: "http://store:3030/vocabulary/query"
+      STORE_UPDATE_URL: "http://store:3030/vocabulary/update"
+    ports:
+      - "${API_PORT:-18196}:8080"
+    depends_on:
+      store:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - front
+      - internal
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "http://127.0.0.1:8081/actuator/health/liveness"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  backend-store-down:
+    <<: *backend-service
+    environment:
+      <<: *backend-env
+      STORE_QUERY_URL: "http://127.0.0.1:9030/vocabulary/query"
+      STORE_UPDATE_URL: "http://127.0.0.1:9030/vocabulary/update"
+    ports:
+      - "${API_STORE_DOWN_PORT:-18199}:8080"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    networks:
+      - front
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "http://127.0.0.1:8081/actuator/health/liveness"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  ui:
+    image: vocabulary-manager-ui:local
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    ports:
+      - "${UI_PORT:-14433}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - front
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /var/cache/nginx:rw,noexec,nosuid,size=32m
+      - /var/run:rw,noexec,nosuid,size=8m
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "/usr/sbin/nginx", "-t"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: "${UI_CPU_LIMIT:-0.5}"
+          memory: "${UI_MEMORY_LIMIT:-256m}"
+
+volumes:
+  store-data:
+  keycloak-data:
+
+networks:
+  front:
+    driver: bridge
+  internal:
+    driver: bridge
+    internal: true

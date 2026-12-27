@@ -1,0 +1,70 @@
+Traceback (most recent call last):
+  File "/root/vm/seed-load.py", line 5, in <module>
+    r=R.Run("vocabulary-manager","ocds1",False,"/root/vm/agents-ocds1.yaml"); R.hold_run_lock(r.dir)
+  File "/root/vm/sail/pipeline/run.py", line 232, in __init__
+    self.prof = instance.profile(self.comp, self.dir)
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/root/vm/sail/pipeline/instance.py", line 62, in profile
+    return yaml.safe_load(rewrite((Path(comp_dir) / "build.yaml").read_text(encoding="utf-8"), of_run(run_dir))) or {}
+                                                                                               ~~~~~~^^^^^^^^^
+  File "/root/vm/sail/pipeline/instance.py", line 57, in of_run
+    return (json.loads(p.read_text(encoding="utf-8")).get("instance") or {}) if p.exists() else {}
+            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 921 column 19 (char 53248)
+  engine sealed: 229 files, 71207df720df
+seed env {'API_URL': 'http://localhost:18196/v1', 'TOKEN_URL': 'http://localhost:18193/realms/simpl/protocol/openid-connect/token', 'TOKEN_CLIENT': 'vocabulary-tests'}
+Seeded 25/1000 vocabularies
+Seeded 50/1000 vocabularies
+Seeded 75/1000 vocabularies
+Seeded 100/1000 vocabularies
+Seeded 125/1000 vocabularies
+Seeded 150/1000 vocabularies
+Seeded 175/1000 vocabularies
+  compaction 1: 2789 -> 243 MB in 4 s, 97 s since start 
+Seeded 200/1000 vocabularies
+Seeded 225/1000 vocabularies
+Seeded 250/1000 vocabularies
+Seeded 275/1000 vocabularies
+Seeded 300/1000 vocabularies
+Seeded 325/1000 vocabularies
+Seeded 350/1000 vocabularies
+Seeded 375/1000 vocabularies
+  compaction 2: 2826 -> 309 MB in 5 s, 173 s since start 
+Seeded 400/1000 vocabularies
+Seeded 425/1000 vocabularies
+Seeded 450/1000 vocabularies
+Seeded 475/1000 vocabularies
+Seeded 500/1000 vocabularies
+Seeded 525/1000 vocabularies
+  compaction 3: 2889 -> 369 MB in 6 s, 247 s since start 
+Seeded 550/1000 vocabularies
+Seeded 575/1000 vocabularies
+Seeded 600/1000 vocabularies
+Seeded 625/1000 vocabularies
+Seeded 650/1000 vocabularies
+Seeded 675/1000 vocabularies
+Seeded 700/1000 vocabularies
+  compaction 4: 2960 -> 427 MB in 7 s, 322 s since start 
+Seeded 725/1000 vocabularies
+Seeded 750/1000 vocabularies
+Seeded 775/1000 vocabularies
+Seeded 800/1000 vocabularies
+Seeded 825/1000 vocabularies
+Seeded 850/1000 vocabularies
+  compaction 5: 3003 -> 484 MB in 9 s, 396 s since start 
+Seeded 875/1000 vocabularies
+Seeded 900/1000 vocabularies
+Seeded 925/1000 vocabularies
+Seeded 950/1000 vocabularies
+Seeded 975/1000 vocabularies
+Seeded 1000/1000 vocabularies
+Load seed complete: 0848c8c1d67e
+seed-load: seed exit 0, 445 s, 5 compactions, written about 15064 MB, store now 2600 MB

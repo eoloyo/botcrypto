@@ -1,0 +1,3 @@
+@prefix ex: <https://example.com/vocabulary#> .
+ex:Concept a ex:Class ;
+  ex:broken .

@@ -1,0 +1,108 @@
+{
+ "summary": {
+  "windows": [
+   "api",
+   "ui",
+   "fuzz"
+  ],
+  "lines_read": 13501,
+  "errors": 9,
+  "error_lines": 9,
+  "repeated_warnings": 0,
+  "stub_errors": 0,
+  "partly_read": [],
+  "not_read": []
+ },
+ "rows": [
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for DELETE /v1/external-vocabularies/Vm02b8cb811093E1",
+   "count": 1,
+   "windows": {
+    "fuzz": 1
+   }
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for GET /v1/content/A00",
+   "count": 1,
+   "windows": {
+    "fuzz": 1
+   }
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for GET /v1/external-vocabularies/DublinCoreTerms/content",
+   "count": 1,
+   "windows": {
+    "fuzz": 1
+   }
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for GET /v1/external-vocabularies/Vm016929af7003E",
+   "count": 1,
+   "windows": {
+    "fuzz": 1
+   }
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for GET /v1/health",
+   "count": 1,
+   "windows": {
+    "fuzz": 1
+   }
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for GET /v1/vocabularies/HealthcareVocabulary",
+   "count": 1,
+   "windows": {
+    "fuzz": 1
+   }
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for PATCH /v1/vocabularies/HealthcareVocabulary",
+   "count": 1,
+   "windows": {
+    "fuzz": 1
+   }
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for POST /v1/external-vocabularies/content",
+   "count": 1,
+   "windows": {
+    "fuzz": 1
+   }
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for POST /v1/external-vocabulary/searches",
+   "count": 1,
+   "windows": {
+    "fuzz": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "since": "2026-12-27T12:42:06.433470Z",
+ "until": "2026-12-27T12:47:09.627818Z",
+ "services": {
+  "backend": {
+   "lines": 10,
+   "partly": false
+  },
+  "keycloak": {
+   "lines": 1,
+   "partly": false
+  },
+  "store": {
+   "lines": 11641,
+   "partly": false
+  },
+  "ui": {
+   "lines": 0,
+   "partly": false
+  }
+ },
+ "groups": [
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for DELETE /v1/external-vocabularies/Vm02b8cb811093E1",
+   "count": 1
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for GET /v1/content/A00",
+   "count": 1
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for GET /v1/external-vocabularies/DublinCoreTerms/content",
+   "count": 1
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for GET /v1/external-vocabularies/Vm016929af7003E",
+   "count": 1
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for GET /v1/health",
+   "count": 1
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for GET /v1/vocabularies/HealthcareVocabulary",
+   "count": 1
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for PATCH /v1/vocabularies/HealthcareVocabulary",
+   "count": 1
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for POST /v1/external-vocabularies/content",
+   "count": 1
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "PreDispatchFilter: Unexpected request failure for POST /v1/external-vocabulary/searches",
+   "count": 1
+  }
+ ]
+}

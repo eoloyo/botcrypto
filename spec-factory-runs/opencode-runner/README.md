@@ -40,4 +40,4 @@ Tested on 27 December 2026 with three vocabulary runs prepared at the same momen
 together. Not yet tested with full builds. Runs still share memory, processor, disk and the model provider's limit on
 simultaneous calls.
 
-**State:** a complete run from specification to verdict has not been done yet.
+**State:** the first complete run, `ocds1`, ended on 27 December 2026 with the verdict NOT GOOD ENOUGH and 591 of 668 on the hidden suite: see `../runs-opencode/ocds1/RESULT.md`.

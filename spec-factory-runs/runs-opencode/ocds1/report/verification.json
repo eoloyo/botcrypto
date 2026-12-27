@@ -1,0 +1,2676 @@
+{
+ "summary": {
+  "component": "vocabulary-manager",
+  "run": "simpl-open-vocabulary-manager-ocds1",
+  "result_files": [
+   "/root/src/spec-factory-runs/simpl-open-vocabulary-manager-ocds1/tests/work/reports/api.json",
+   "/root/src/spec-factory-runs/simpl-open-vocabulary-manager-ocds1/tests/work/reports/ui.json",
+   "/root/src/spec-factory-runs/simpl-open-vocabulary-manager-ocds1/tests/work/reports/load.json"
+  ],
+  "scenarios": 408,
+  "passed": 325,
+  "failed": 72,
+  "skipped": 11,
+  "criteria_live": 85,
+  "criteria_retired_by_decision": 0,
+  "criteria_out_of_scope": 0,
+  "criteria_with_a_scenario": 85,
+  "criteria_all_passing": 41,
+  "decisions": 224,
+  "decisions_with_a_scenario": 163,
+  "decisions_all_passing": 82,
+  "rules_tested": 12,
+  "tags_naming_unknown_criteria": [],
+  "regressions": 0,
+  "regression_scenarios": 0,
+  "regression_scenarios_passed": 0,
+  "regressions_failed": [],
+  "regressions_without_a_scenario": [],
+  "regressions_retired": {},
+  "regressions_retired_without_a_valid_decision": {},
+  "regressions_ok": true,
+  "rerun": true,
+  "unstable_scenarios": []
+ },
+ "criteria": {
+  "SIMPL-18161/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18161/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18162/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18162/AC2": {
+   "scenarios": 8,
+   "passed": 8,
+   "failed": 0
+  },
+  "SIMPL-18162/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18162/AC4": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 0
+  },
+  "SIMPL-18163/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18163/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18164/AC1": {
+   "scenarios": 8,
+   "passed": 8,
+   "failed": 0
+  },
+  "SIMPL-18164/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18164/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18164/AC4": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18165/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18166/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18166/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18167/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18168/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18168/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18169/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18169/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18170/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18170/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18170/AC3": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "SIMPL-18172/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18172/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18172/AC3": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18173/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18173/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18173/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18173/AC4": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18173/AC5": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18173/AC6": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18174/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18174/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18174/AC3": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18175/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18175/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18175/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18176/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18176/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18176/AC3": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18178/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18180/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18180/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18180/AC3": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18180/AC4": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18180/AC5": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18180/AC6": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18180/AC7": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18180/AC8": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18181/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18181/AC2": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "SIMPL-18182/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18182/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18182/AC3": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18183/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18183/AC2": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "SIMPL-18184/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18184/AC2": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "SIMPL-18184/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18184/AC4": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18186/AC1": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 1
+  },
+  "SIMPL-18187/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18187/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18189/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18189/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18189/AC3": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18190/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18190/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18191/AC1": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 1
+  },
+  "SIMPL-18193/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18193/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18194/AC1": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "SIMPL-18194/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18195/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18195/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18195/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18196/AC1": {
+   "scenarios": 17,
+   "passed": 17,
+   "failed": 0
+  },
+  "SIMPL-18196/AC2": {
+   "scenarios": 18,
+   "passed": 18,
+   "failed": 0
+  },
+  "SIMPL-18196/AC3": {
+   "scenarios": 18,
+   "passed": 18,
+   "failed": 0
+  },
+  "SIMPL-18196/AC4": {
+   "scenarios": 48,
+   "passed": 48,
+   "failed": 0
+  },
+  "SIMPL-18452/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18452/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18559/AC1": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18559/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  }
+ },
+ "decisions": {
+  "D1": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D2": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D3": {
+   "scenarios": 16,
+   "passed": 11,
+   "failed": 5
+  },
+  "D4": {
+   "scenarios": 11,
+   "passed": 9,
+   "failed": 2
+  },
+  "D5": {
+   "scenarios": 7,
+   "passed": 6,
+   "failed": 1
+  },
+  "D6": {
+   "scenarios": 5,
+   "passed": 3,
+   "failed": 2
+  },
+  "D7": {
+   "scenarios": 4,
+   "passed": 3,
+   "failed": 1
+  },
+  "D8": {
+   "scenarios": 13,
+   "passed": 11,
+   "failed": 1
+  },
+  "D9": {
+   "scenarios": 26,
+   "passed": 16,
+   "failed": 10
+  },
+  "D10": {
+   "scenarios": 9,
+   "passed": 9,
+   "failed": 0
+  },
+  "D11": {
+   "scenarios": 5,
+   "passed": 4,
+   "failed": 1
+  },
+  "D12": {
+   "scenarios": 13,
+   "passed": 12,
+   "failed": 1
+  },
+  "D13": {
+   "scenarios": 7,
+   "passed": 0,
+   "failed": 7
+  },
+  "D14": {
+   "scenarios": 15,
+   "passed": 1,
+   "failed": 14
+  },
+  "D15": {
+   "scenarios": 12,
+   "passed": 10,
+   "failed": 1
+  },
+  "D16": {
+   "scenarios": 63,
+   "passed": 59,
+   "failed": 3
+  },
+  "D17": {
+   "scenarios": 53,
+   "passed": 51,
+   "failed": 0
+  },
+  "D18": {
+   "scenarios": 5,
+   "passed": 1,
+   "failed": 4
+  },
+  "D19": {
+   "scenarios": 9,
+   "passed": 8,
+   "failed": 1
+  },
+  "D20": {
+   "scenarios": 7,
+   "passed": 7,
+   "failed": 0
+  },
+  "D21": {
+   "scenarios": 6,
+   "passed": 5,
+   "failed": 0
+  },
+  "D22": {
+   "scenarios": 17,
+   "passed": 17,
+   "failed": 0
+  },
+  "D23": {
+   "scenarios": 15,
+   "passed": 13,
+   "failed": 2
+  },
+  "D24": {
+   "scenarios": 4,
+   "passed": 1,
+   "failed": 3
+  },
+  "D25": {
+   "scenarios": 7,
+   "passed": 6,
+   "failed": 1
+  },
+  "D26": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D27": {
+   "scenarios": 8,
+   "passed": 5,
+   "failed": 2
+  },
+  "D28": {
+   "scenarios": 4,
+   "passed": 3,
+   "failed": 1
+  },
+  "D29": {
+   "scenarios": 7,
+   "passed": 5,
+   "failed": 2
+  },
+  "D30": {
+   "scenarios": 9,
+   "passed": 9,
+   "failed": 0
+  },
+  "D31": {
+   "scenarios": 4,
+   "passed": 0,
+   "failed": 4
+  },
+  "D32": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 1
+  },
+  "D33": {
+   "scenarios": 4,
+   "passed": 1,
+   "failed": 3
+  },
+  "D34": {
+   "scenarios": 4,
+   "passed": 0,
+   "failed": 4
+  },
+  "D35": {
+   "scenarios": 9,
+   "passed": 0,
+   "failed": 9
+  },
+  "D36": {
+   "scenarios": 5,
+   "passed": 0,
+   "failed": 5
+  },
+  "D37": {
+   "scenarios": 30,
+   "passed": 27,
+   "failed": 3
+  },
+  "D38": {
+   "scenarios": 21,
+   "passed": 21,
+   "failed": 0
+  },
+  "D39": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D40": {
+   "scenarios": 12,
+   "passed": 12,
+   "failed": 0
+  },
+  "D41": {
+   "scenarios": 19,
+   "passed": 18,
+   "failed": 1
+  },
+  "D42": {
+   "scenarios": 3,
+   "passed": 2,
+   "failed": 1
+  },
+  "D43": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D44": {
+   "scenarios": 6,
+   "passed": 2,
+   "failed": 0
+  },
+  "D45": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D46": {
+   "scenarios": 5,
+   "passed": 4,
+   "failed": 1
+  },
+  "D47": {
+   "scenarios": 6,
+   "passed": 5,
+   "failed": 1
+  },
+  "D48": {
+   "scenarios": 233,
+   "passed": 216,
+   "failed": 9
+  },
+  "D49": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "D50": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "D51": {
+   "scenarios": 13,
+   "passed": 10,
+   "failed": 0
+  },
+  "D52": {
+   "scenarios": 8,
+   "passed": 8,
+   "failed": 0
+  },
+  "D53": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D54": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D55": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D56": {
+   "scenarios": 16,
+   "passed": 16,
+   "failed": 0
+  },
+  "D57": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D58": {
+   "scenarios": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "D59": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D60": {
+   "scenarios": 9,
+   "passed": 0,
+   "failed": 9
+  },
+  "D61": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "E1": {
+   "scenarios": 48,
+   "passed": 48,
+   "failed": 0
+  },
+  "E2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "E3": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 0
+  },
+  "E4": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D62": {
+   "scenarios": 6,
+   "passed": 0,
+   "failed": 6
+  },
+  "D63": {
+   "scenarios": 13,
+   "passed": 13,
+   "failed": 0
+  },
+  "D64": {
+   "scenarios": 4,
+   "passed": 0,
+   "failed": 4
+  },
+  "D65": {
+   "scenarios": 15,
+   "passed": 14,
+   "failed": 1
+  },
+  "D66": {
+   "scenarios": 9,
+   "passed": 9,
+   "failed": 0
+  },
+  "D67": {
+   "scenarios": 26,
+   "passed": 19,
+   "failed": 7
+  },
+  "D68": {
+   "scenarios": 11,
+   "passed": 11,
+   "failed": 0
+  },
+  "D69": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D70": {
+   "scenarios": 12,
+   "passed": 11,
+   "failed": 1
+  },
+  "D71": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "D72": {
+   "scenarios": 10,
+   "passed": 0,
+   "failed": 10
+  },
+  "D73": {
+   "scenarios": 12,
+   "passed": 12,
+   "failed": 0
+  },
+  "D74": {
+   "scenarios": 4,
+   "passed": 0,
+   "failed": 4
+  },
+  "D75": {
+   "scenarios": 10,
+   "passed": 0,
+   "failed": 10
+  },
+  "D76": {
+   "scenarios": 6,
+   "passed": 3,
+   "failed": 3
+  },
+  "D77": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D78": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D79": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D80": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D81": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "Q1": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "Q2": {
+   "scenarios": 52,
+   "passed": 50,
+   "failed": 2
+  },
+  "Q3": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "Q4": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "Q5": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "Q6": {
+   "scenarios": 6,
+   "passed": 0,
+   "failed": 6
+  },
+  "E5": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "E6": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "E7": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "E8": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D82": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D83": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D84": {
+   "scenarios": 38,
+   "passed": 38,
+   "failed": 0
+  },
+  "D85": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D86": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D87": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D88": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D89": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D90": {
+   "scenarios": 5,
+   "passed": 0,
+   "failed": 5
+  },
+  "D91": {
+   "scenarios": 19,
+   "passed": 19,
+   "failed": 0
+  },
+  "D92": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D93": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D94": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D95": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D96": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D97": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D98": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D99": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D100": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "D101": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 2
+  },
+  "D102": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D103": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D104": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D105": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D106": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D107": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D108": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D109": {
+   "scenarios": 3,
+   "passed": 0,
+   "failed": 3
+  },
+  "D110": {
+   "scenarios": 10,
+   "passed": 10,
+   "failed": 0
+  },
+  "D111": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D112": {
+   "scenarios": 13,
+   "passed": 13,
+   "failed": 0
+  },
+  "D113": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "D114": {
+   "scenarios": 5,
+   "passed": 0,
+   "failed": 5
+  },
+  "D115": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 2
+  },
+  "D116": {
+   "scenarios": 8,
+   "passed": 8,
+   "failed": 0
+  },
+  "D117": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D118": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 2
+  },
+  "D119": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D120": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D121": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D122": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D123": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "D124": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D125": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 1
+  },
+  "D126": {
+   "scenarios": 12,
+   "passed": 7,
+   "failed": 5
+  },
+  "D127": {
+   "scenarios": 7,
+   "passed": 7,
+   "failed": 0
+  },
+  "D128": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "D129": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D130": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D131": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D132": {
+   "scenarios": 4,
+   "passed": 3,
+   "failed": 0
+  },
+  "D133": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D134": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D135": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D136": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D137": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D138": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D139": {
+   "scenarios": 15,
+   "passed": 10,
+   "failed": 5
+  },
+  "D140": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D141": {
+   "scenarios": 7,
+   "passed": 0,
+   "failed": 7
+  },
+  "D142": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D143": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D144": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D145": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D146": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D147": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D148": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D149": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D150": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D151": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D152": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D153": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D154": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D155": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D156": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D157": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D158": {
+   "scenarios": 7,
+   "passed": 7,
+   "failed": 0
+  },
+  "D159": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "D160": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D161": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 2
+  },
+  "D162": {
+   "scenarios": 5,
+   "passed": 2,
+   "failed": 0
+  },
+  "D163": {
+   "scenarios": 3,
+   "passed": 0,
+   "failed": 3
+  },
+  "D164": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D165": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D166": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D167": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D168": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "D169": {
+   "scenarios": 10,
+   "passed": 9,
+   "failed": 1
+  },
+  "D170": {
+   "scenarios": 7,
+   "passed": 6,
+   "failed": 0
+  },
+  "D171": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D172": {
+   "scenarios": 6,
+   "passed": 4,
+   "failed": 2
+  },
+  "D173": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D174": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D175": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D176": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D177": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 2
+  },
+  "D178": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D179": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 0
+  },
+  "D180": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 2
+  },
+  "D181": {
+   "scenarios": 3,
+   "passed": 2,
+   "failed": 1
+  },
+  "D182": {
+   "scenarios": 7,
+   "passed": 7,
+   "failed": 0
+  },
+  "D183": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D184": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D185": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D186": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D187": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D188": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D189": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D190": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D191": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D192": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D193": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D194": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D195": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D196": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D197": {
+   "scenarios": 36,
+   "passed": 36,
+   "failed": 0
+  },
+  "D198": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D199": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D200": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 2
+  },
+  "D201": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D202": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D203": {
+   "scenarios": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "D204": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D205": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D206": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D207": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D208": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D209": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 2
+  },
+  "D210": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 2
+  }
+ },
+ "rules": {
+  "API-45": {
+   "scenarios": 233,
+   "passed": 216,
+   "failed": 9
+  },
+  "API-46": {
+   "scenarios": 88,
+   "passed": 82,
+   "failed": 2
+  },
+  "BLG-err-problem": {
+   "scenarios": 233,
+   "passed": 216,
+   "failed": 9
+  },
+  "MACH-08": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 0
+  },
+  "MSV-06": {
+   "scenarios": 3,
+   "passed": 0,
+   "failed": 0
+  },
+  "MSV-09": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "NFR-04": {
+   "scenarios": 52,
+   "passed": 50,
+   "failed": 2
+  },
+  "NFR-07": {
+   "scenarios": 4,
+   "passed": 1,
+   "failed": 0
+  },
+  "NFR-10": {
+   "scenarios": 6,
+   "passed": 0,
+   "failed": 6
+  },
+  "OWA-API3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "OWT-A02": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "OWT-A07": {
+   "scenarios": 4,
+   "passed": 3,
+   "failed": 0
+  }
+ },
+ "failed": [
+  {
+   "feature": "External vocabulary registration, lookup, content and deletion",
+   "name": "External registration and removal change only later reference warnings",
+   "tags": [
+    "D12",
+    "D41",
+    "D42"
+   ],
+   "status": "failed",
+   "file": "features/external_vocabularies.feature:518",
+   "key": "features/external_vocabularies.feature|External registration and removal change only later reference warnings|0"
+  },
+  {
+   "feature": "Authentication, authorization, routing and HTTP negotiation",
+   "name": "A known undeclared method gets 405 and Allow before authentication -- @1.3 ",
+   "tags": [
+    "D67",
+    "D126",
+    "D139",
+    "D48",
+    "negative",
+    "BLG-err-problem",
+    "API-45"
+   ],
+   "status": "failed",
+   "file": "features/security.feature:193",
+   "key": "features/security.feature|A known undeclared method gets 405 and Allow before authentication -- @1.3 |0"
+  },
+  {
+   "feature": "Authentication, authorization, routing and HTTP negotiation",
+   "name": "HEAD and OPTIONS on an unknown path follow unknown-path authentication -- @1.1 ",
+   "tags": [
+    "D67",
+    "D172",
+    "D48",
+    "negative",
+    "BLG-err-problem",
+    "API-45",
+    "API-46"
+   ],
+   "status": "failed",
+   "file": "features/security.feature:223",
+   "key": "features/security.feature|HEAD and OPTIONS on an unknown path follow unknown-path authentication -- @1.1 |0"
+  },
+  {
+   "feature": "Authentication, authorization, routing and HTTP negotiation",
+   "name": "HEAD and OPTIONS on an unknown path follow unknown-path authentication -- @1.2 ",
+   "tags": [
+    "D67",
+    "D172",
+    "D48",
+    "negative",
+    "BLG-err-problem",
+    "API-45",
+    "API-46"
+   ],
+   "status": "failed",
+   "file": "features/security.feature:224",
+   "key": "features/security.feature|HEAD and OPTIONS on an unknown path follow unknown-path authentication -- @1.2 |0"
+  },
+  {
+   "feature": "Authentication, authorization, routing and HTTP negotiation",
+   "name": "HEAD and OPTIONS get 405 on other declared paths -- @1.1 ",
+   "tags": [
+    "D67",
+    "D126",
+    "D139",
+    "D48",
+    "negative",
+    "BLG-err-problem",
+    "API-45"
+   ],
+   "status": "failed",
+   "file": "features/security.feature:270",
+   "key": "features/security.feature|HEAD and OPTIONS get 405 on other declared paths -- @1.1 |0"
+  },
+  {
+   "feature": "Authentication, authorization, routing and HTTP negotiation",
+   "name": "HEAD and OPTIONS get 405 on other declared paths -- @1.3 ",
+   "tags": [
+    "D67",
+    "D126",
+    "D139",
+    "D48",
+    "negative",
+    "BLG-err-problem",
+    "API-45"
+   ],
+   "status": "failed",
+   "file": "features/security.feature:272",
+   "key": "features/security.feature|HEAD and OPTIONS get 405 on other declared paths -- @1.3 |0"
+  },
+  {
+   "feature": "Authentication, authorization, routing and HTTP negotiation",
+   "name": "HEAD and OPTIONS get 405 on other declared paths -- @1.5 ",
+   "tags": [
+    "D67",
+    "D126",
+    "D139",
+    "D48",
+    "negative",
+    "BLG-err-problem",
+    "API-45"
+   ],
+   "status": "failed",
+   "file": "features/security.feature:274",
+   "key": "features/security.feature|HEAD and OPTIONS get 405 on other declared paths -- @1.5 |0"
+  },
+  {
+   "feature": "Authentication, authorization, routing and HTTP negotiation",
+   "name": "HEAD and OPTIONS get 405 on other declared paths -- @1.7 ",
+   "tags": [
+    "D67",
+    "D126",
+    "D139",
+    "D48",
+    "negative",
+    "BLG-err-problem",
+    "API-45"
+   ],
+   "status": "failed",
+   "file": "features/security.feature:276",
+   "key": "features/security.feature|HEAD and OPTIONS get 405 on other declared paths -- @1.7 |0"
+  },
+  {
+   "feature": "Turtle syntax, semantic validation and validation warnings",
+   "name": "S2 rejects a resource for a datatype property",
+   "tags": [
+    "D9",
+    "D65",
+    "D181",
+    "D48",
+    "negative",
+    "BLG-err-problem",
+    "API-45"
+   ],
+   "status": "failed",
+   "file": "features/validation.feature:61",
+   "key": "features/validation.feature|S2 rejects a resource for a datatype property|0"
+  },
+  {
+   "feature": "Turtle syntax, semantic validation and validation warnings",
+   "name": "A validation report above 1000 issues is truncated in file order",
+   "tags": [
+    "Q2",
+    "NFR-04",
+    "D9",
+    "D125",
+    "D48",
+    "negative",
+    "BLG-err-problem",
+    "API-45"
+   ],
+   "status": "failed",
+   "file": "features/validation.feature:482",
+   "key": "features/validation.feature|A validation report above 1000 issues is truncated in file order|0"
+  },
+  {
+   "feature": "Create and retrieve vocabularies through the API",
+   "name": "A vocabulary file at exactly 5 MB is accepted",
+   "tags": [
+    "Q2",
+    "NFR-04",
+    "D15",
+    "D76",
+    "D169",
+    "D71"
+   ],
+   "status": "failed",
+   "file": "features/vocabulary_creation.feature:151",
+   "key": "features/vocabulary_creation.feature|A vocabulary file at exactly 5 MB is accepted|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "File upload runs the decided browser syntax check",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18180_AC1",
+    "D13",
+    "D60",
+    "D200"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:4",
+   "key": "features/ui/validation_access.feature|File upload runs the decided browser syntax check|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Creation submit runs server semantic validation after browser syntax passes",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18180_AC2",
+    "D9",
+    "D13",
+    "D14"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:16",
+   "key": "features/ui/validation_access.feature|Creation submit runs server semantic validation after browser syntax passes|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "New version submit runs server semantic validation",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18180_AC3",
+    "D9",
+    "D13",
+    "D14"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:34",
+   "key": "features/ui/validation_access.feature|New version submit runs server semantic validation|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Valid browser and server validation allow the flow to continue",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18180_AC4",
+    "D13",
+    "D14",
+    "D200"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:53",
+   "key": "features/ui/validation_access.feature|Valid browser and server validation allow the flow to continue|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Browser syntax errors show their line and disable Submit",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18180_AC5",
+    "D9",
+    "D13",
+    "D60",
+    "D62"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:70",
+   "key": "features/ui/validation_access.feature|Browser syntax errors show their line and disable Submit|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Structure errors are listed with locations in the validation report",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18180_AC6",
+    "D9",
+    "D14",
+    "D75",
+    "D90"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:84",
+   "key": "features/ui/validation_access.feature|Structure errors are listed with locations in the validation report|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Multiple semantic errors appear together in one report",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18180_AC7",
+    "D9",
+    "D14",
+    "D90",
+    "D109"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:103",
+   "key": "features/ui/validation_access.feature|Multiple semantic errors appear together in one report|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Blocking validation errors prevent completion until they are resolved",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18180_AC8",
+    "D13",
+    "D14",
+    "D62"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:126",
+   "key": "features/ui/validation_access.feature|Blocking validation errors prevent completion until they are resolved|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Semantic validation starts only after syntax validation passes",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18182_AC1",
+    "D9",
+    "D13"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:150",
+   "key": "features/ui/validation_access.feature|Semantic validation starts only after syntax validation passes|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Successful semantic validation publishes the vocabulary",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18182_AC2",
+    "D6",
+    "D9",
+    "D14"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:168",
+   "key": "features/ui/validation_access.feature|Successful semantic validation publishes the vocabulary|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Semantic failure produces a structured report",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18182_AC3",
+    "D9",
+    "D14",
+    "D75"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:183",
+   "key": "features/ui/validation_access.feature|Semantic failure produces a structured report|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Creation warnings identify the deprecated version and latest ACTIVE version",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18184_AC4",
+    "D11",
+    "D14",
+    "D47",
+    "D72",
+    "D90",
+    "D109"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:201",
+   "key": "features/ui/validation_access.feature|Creation warnings identify the deprecated version and latest ACTIVE version|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "A valid new vocabulary becomes ACTIVE without a manual publication action",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18186_AC1",
+    "D6",
+    "D14",
+    "D72"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:223",
+   "key": "features/ui/validation_access.feature|A valid new vocabulary becomes ACTIVE without a manual publication action|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Successful validation allows the UI flow to complete without errors",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18193_AC1",
+    "D14",
+    "D72"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:240",
+   "key": "features/ui/validation_access.feature|Successful validation allows the UI flow to complete without errors|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Validation errors show nature and location and block completion",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18193_AC2",
+    "D14",
+    "D62",
+    "D75",
+    "D90"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:256",
+   "key": "features/ui/validation_access.feature|Validation errors show nature and location and block completion|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Validation regions announce singular and plural counts once",
+   "tags": [
+    "ui",
+    "D75",
+    "D90",
+    "D109",
+    "D114"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:275",
+   "key": "features/ui/validation_access.feature|Validation regions announce singular and plural counts once|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Field errors do not move the Submit button away from the pointer",
+   "tags": [
+    "ui",
+    "D101",
+    "D62"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:305",
+   "key": "features/ui/validation_access.feature|Field errors do not move the Submit button away from the pointer|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "An administrator can access create, update and status actions",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18195_AC1",
+    "D16",
+    "D18"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:313",
+   "key": "features/ui/validation_access.feature|An administrator can access create, update and status actions|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "Restricted actions are hidden and direct form navigation shows authorization feedback",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18195_AC2",
+    "D16",
+    "D18",
+    "D74"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:325",
+   "key": "features/ui/validation_access.feature|Restricted actions are hidden and direct form navigation shows authorization feedback|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "A deprecated version warns and links the whole latest ACTIVE version text",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18559_AC1",
+    "D3",
+    "D36",
+    "D64",
+    "D118"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:344",
+   "key": "features/ui/validation_access.feature|A deprecated version warns and links the whole latest ACTIVE version text|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "A deprecated version warns without a link when no ACTIVE version exists",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18559_AC2",
+    "D3",
+    "D36",
+    "D64"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:353",
+   "key": "features/ui/validation_access.feature|A deprecated version warns without a link when no ACTIVE version exists|0"
+  },
+  {
+   "feature": "Validation feedback, publication and access control in the UI",
+   "name": "A version of a DEPRECATED vocabulary never recommends another version",
+   "tags": [
+    "ui",
+    "D3",
+    "D36",
+    "D64"
+   ],
+   "status": "failed",
+   "file": "features/ui/validation_access.feature:362",
+   "key": "features/ui/validation_access.feature|A version of a DEPRECATED vocabulary never recommends another version|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "The Vocabulary list shows the decided columns and row actions",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18161_AC1",
+    "D25",
+    "D27",
+    "D28",
+    "D31",
+    "D34",
+    "D60",
+    "D72",
+    "D100",
+    "D159"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:4",
+   "key": "features/ui/vocabulary_management.feature|The Vocabulary list shows the decided columns and row actions|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A list load error shows the decided message and problem detail",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18161_AC2",
+    "D34",
+    "D60",
+    "D72",
+    "D114"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:21",
+   "key": "features/ui/vocabulary_management.feature|A list load error shows the decided message and problem detail|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Vocabulary list filters update the rows",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18163_AC1",
+    "D19",
+    "D23",
+    "D72"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:29",
+   "key": "features/ui/vocabulary_management.feature|Vocabulary list filters update the rows|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Sortable column buttons reverse the active order and expose aria-sort",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18163_AC2",
+    "D23",
+    "D50",
+    "D128",
+    "D163"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:43",
+   "key": "features/ui/vocabulary_management.feature|Sortable column buttons reverse the active order and expose aria-sort|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "The latest version can be downloaded and reviewed in full",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18165_AC1",
+    "D5",
+    "D29",
+    "D35"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:58",
+   "key": "features/ui/vocabulary_management.feature|The latest version can be downloaded and reviewed in full|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "History opens Vocabulary details with newest versions first",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18167_AC1",
+    "D31",
+    "D35",
+    "D60",
+    "D163"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:72",
+   "key": "features/ui/vocabulary_management.feature|History opens Vocabulary details with newest versions first|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Vocabulary details handles missing history and other load errors differently",
+   "tags": [
+    "ui",
+    "D35"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:85",
+   "key": "features/ui/vocabulary_management.feature|Vocabulary details handles missing history and other load errors differently|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Vocabulary details fetches further history pages",
+   "tags": [
+    "ui",
+    "D35"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:97",
+   "key": "features/ui/vocabulary_management.feature|Vocabulary details fetches further history pages|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "The create form has required fields but no version or change log field",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18169_AC1",
+    "D32",
+    "D37",
+    "D60",
+    "D74",
+    "D141"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:106",
+   "key": "features/ui/vocabulary_management.feature|The create form has required fields but no version or change log field|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Create form validation shows every field error and sends nothing",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18169_AC2",
+    "D37",
+    "D62",
+    "D76",
+    "D101"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:119",
+   "key": "features/ui/vocabulary_management.feature|Create form validation shows every field error and sends nothing|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A browser file larger than 5 MB is a field error and disables Submit",
+   "tags": [
+    "ui",
+    "D76",
+    "D62"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:131",
+   "key": "features/ui/vocabulary_management.feature|A browser file larger than 5 MB is a field error and disables Submit|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "The new version form is prefilled with the latest description and content",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18172_AC1",
+    "D33",
+    "D74"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:140",
+   "key": "features/ui/vocabulary_management.feature|The new version form is prefilled with the latest description and content|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A valid new version submission opens its selected details panel",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18172_AC2",
+    "D4",
+    "D14",
+    "D33",
+    "D113",
+    "D180"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:154",
+   "key": "features/ui/vocabulary_management.feature|A valid new version submission opens its selected details panel|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A failed new version submission shows retry advice and creates nothing",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18172_AC3",
+    "D8",
+    "D24",
+    "D60",
+    "D72",
+    "D114"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:168",
+   "key": "features/ui/vocabulary_management.feature|A failed new version submission shows retry advice and creates nothing|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Confirmed vocabulary status changes update the row and show success",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18174_AC1",
+    "D3",
+    "D60",
+    "D209"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:182",
+   "key": "features/ui/vocabulary_management.feature|Confirmed vocabulary status changes update the row and show success|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Cancelling or escaping the status dialog sends no request",
+   "tags": [
+    "ui",
+    "D209"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:196",
+   "key": "features/ui/vocabulary_management.feature|Cancelling or escaping the status dialog sends no request|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A vocabulary that disappeared before its status change shows 404 feedback",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18174_AC2",
+    "D24",
+    "D72",
+    "D114"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:213",
+   "key": "features/ui/vocabulary_management.feature|A vocabulary that disappeared before its status change shows 404 feedback|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A failed status change shows the decided error and leaves status unchanged",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18174_AC3",
+    "D24",
+    "D60",
+    "D72",
+    "D114"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:225",
+   "key": "features/ui/vocabulary_management.feature|A failed status change shows the decided error and leaves status unchanged|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A viewer can open history including deprecated versions",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18176_AC1",
+    "D16",
+    "D35"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:239",
+   "key": "features/ui/vocabulary_management.feature|A viewer can open history including deprecated versions|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Deprecated versions remain visible and labelled in history",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18176_AC2",
+    "D35",
+    "D36",
+    "D118"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:248",
+   "key": "features/ui/vocabulary_management.feature|Deprecated versions remain visible and labelled in history|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Selecting a deprecated version shows all of its metadata",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18176_AC3",
+    "D27",
+    "D31",
+    "D35"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:260",
+   "key": "features/ui/vocabulary_management.feature|Selecting a deprecated version shows all of its metadata|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A deprecated vocabulary has list and details warnings",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18178_AC1",
+    "D3",
+    "D36",
+    "D64",
+    "D72",
+    "D115"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:275",
+   "key": "features/ui/vocabulary_management.feature|A deprecated vocabulary has list and details warnings|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "The UI assigns and displays the next version without a version field",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18189_AC1",
+    "AC_SIMPL-18189_AC2",
+    "AC_SIMPL-18189_AC3",
+    "D7",
+    "D14",
+    "D74",
+    "D180"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:285",
+   "key": "features/ui/vocabulary_management.feature|The UI assigns and displays the next version without a version field|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "History shows the new version ACTIVE and every older version DEPRECATED",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18191_AC1",
+    "D4",
+    "D35"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:298",
+   "key": "features/ui/vocabulary_management.feature|History shows the new version ACTIVE and every older version DEPRECATED|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A selected version opens its own details route and panel",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18452_AC1",
+    "D35",
+    "D163"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:312",
+   "key": "features/ui/vocabulary_management.feature|A selected version opens its own details route and panel|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Download from a selected version returns that version's content",
+   "tags": [
+    "ui",
+    "AC_SIMPL-18452_AC2",
+    "D29",
+    "D70"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:323",
+   "key": "features/ui/vocabulary_management.feature|Download from a selected version returns that version's content|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Server paging uses 20 rows and decided page controls",
+   "tags": [
+    "ui",
+    "D34",
+    "D115",
+    "D177"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:332",
+   "key": "features/ui/vocabulary_management.feature|Server paging uses 20 rows and decided page controls|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A filter with no matches shows the empty state and no page counter",
+   "tags": [
+    "ui",
+    "D34",
+    "D177"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:346",
+   "key": "features/ui/vocabulary_management.feature|A filter with no matches shows the empty state and no page counter|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "The External vocabularies screen supports registration, download and removal",
+   "tags": [
+    "ui",
+    "D210",
+    "D18",
+    "D31"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:354",
+   "key": "features/ui/vocabulary_management.feature|The External vocabularies screen supports registration, download and removal|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A viewer does not see external registration or removal actions",
+   "tags": [
+    "ui",
+    "D210",
+    "D18"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:388",
+   "key": "features/ui/vocabulary_management.feature|A viewer does not see external registration or removal actions|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Main pages have no axe violations and every action is keyboard reachable -- @1.1 ",
+   "tags": [
+    "ui",
+    "a11y",
+    "Q6",
+    "NFR-10",
+    "D75",
+    "D141"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:405",
+   "key": "features/ui/vocabulary_management.feature|Main pages have no axe violations and every action is keyboard reachable -- @1.1 |0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Main pages have no axe violations and every action is keyboard reachable -- @1.2 ",
+   "tags": [
+    "ui",
+    "a11y",
+    "Q6",
+    "NFR-10",
+    "D75",
+    "D141"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:406",
+   "key": "features/ui/vocabulary_management.feature|Main pages have no axe violations and every action is keyboard reachable -- @1.2 |0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Main pages have no axe violations and every action is keyboard reachable -- @1.3 ",
+   "tags": [
+    "ui",
+    "a11y",
+    "Q6",
+    "NFR-10",
+    "D75",
+    "D141"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:407",
+   "key": "features/ui/vocabulary_management.feature|Main pages have no axe violations and every action is keyboard reachable -- @1.3 |0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Main pages have no axe violations and every action is keyboard reachable -- @1.4 ",
+   "tags": [
+    "ui",
+    "a11y",
+    "Q6",
+    "NFR-10",
+    "D75",
+    "D141"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:408",
+   "key": "features/ui/vocabulary_management.feature|Main pages have no axe violations and every action is keyboard reachable -- @1.4 |0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Main pages have no axe violations and every action is keyboard reachable -- @1.5 ",
+   "tags": [
+    "ui",
+    "a11y",
+    "Q6",
+    "NFR-10",
+    "D75",
+    "D141"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:409",
+   "key": "features/ui/vocabulary_management.feature|Main pages have no axe violations and every action is keyboard reachable -- @1.5 |0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "Main pages have no axe violations and every action is keyboard reachable -- @1.6 ",
+   "tags": [
+    "ui",
+    "a11y",
+    "Q6",
+    "NFR-10",
+    "D75",
+    "D141"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:410",
+   "key": "features/ui/vocabulary_management.feature|Main pages have no axe violations and every action is keyboard reachable -- @1.6 |0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "The UI sends the decided Content-Security-Policy",
+   "tags": [
+    "ui",
+    "D123"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:413",
+   "key": "features/ui/vocabulary_management.feature|The UI sends the decided Content-Security-Policy|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "A duplicate name alert shows the API detail and keeps the create form values",
+   "tags": [
+    "ui",
+    "D37",
+    "D161"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:422",
+   "key": "features/ui/vocabulary_management.feature|A duplicate name alert shows the API detail and keeps the create form values|0"
+  },
+  {
+   "feature": "Vocabulary list, details, forms and status changes in the UI",
+   "name": "An identical version alert shows the API detail and keeps the new version form values",
+   "tags": [
+    "ui",
+    "D33",
+    "D46",
+    "D161"
+   ],
+   "status": "failed",
+   "file": "features/ui/vocabulary_management.feature:439",
+   "key": "features/ui/vocabulary_management.feature|An identical version alert shows the API detail and keeps the new version form values|0"
+  }
+ ]
+}

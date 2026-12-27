@@ -1,0 +1,4 @@
+@prefix ex: <https://example.com/vocabulary#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+ex:Concept a skos:Concept ;
+  skos:prefLabel "Example concept"@en .

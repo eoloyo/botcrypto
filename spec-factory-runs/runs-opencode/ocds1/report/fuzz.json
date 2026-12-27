@@ -1,0 +1,308 @@
+{
+ "summary": {
+  "operations": 20,
+  "failed_checks": 34,
+  "explained": 9,
+  "findings": 25,
+  "server_errors": 9,
+  "by_check": {
+   "ST202": 13,
+   "ST201": 4,
+   "ST103": 8,
+   "ST121": 9
+  },
+  "schemathesis_exit": 1
+ },
+ "failures": [
+  {
+   "operation": "POST /external-vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "415",
+   "detail": "Request content type is not supported.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /external-vocabularies",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "413",
+   "detail": "The request body is larger than 6 MB.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /external-vocabularies",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /external-vocabularies/content",
+   "check": "ST121",
+   "title": "Server error on Accept header",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /external-vocabularies/content",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Unknown property 'ÅÜ",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /external-vocabulary/searches",
+   "check": "ST121",
+   "title": "Server error on Accept header",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "415",
+   "detail": "Request content type is not supported.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "413",
+   "detail": "The request body is larger than 6 MB.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies/searches",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Field 'version' is n",
+   "verdict": "explained",
+   "decision": "D91",
+   "reason": "integers are 32-bit, 1 to 2147483647 (D91, D112)"
+  },
+  {
+   "operation": "POST /vocabularies/{vocabularyName}/versions",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "415",
+   "detail": "Request content type is not supported.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies/{vocabularyName}/versions",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "413",
+   "detail": "The request body is larger than 6 MB.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies/{vocabularyName}/versions",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /content/{vocabularyName}",
+   "check": "ST121",
+   "title": "Server error on Accept header",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /content/{vocabularyName}",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /content/{vocabularyName}/versions/{version}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Path parameter 'vers",
+   "verdict": "explained",
+   "decision": "D49",
+   "reason": "a version in the path must be a positive integer"
+  },
+  {
+   "operation": "GET /content/{vocabularyName}/versions/{version}",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /external-vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Query parameter 'pag",
+   "verdict": "explained",
+   "decision": "D22",
+   "reason": "page at least 1, pageSize 1 to 100"
+  },
+  {
+   "operation": "GET /health",
+   "check": "ST121",
+   "title": "Server error on Accept header",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /vocabularies",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "200",
+   "detail": "Invalid data should have been rejected",
+   "verdict": "explained",
+   "decision": "D19",
+   "reason": "the name filter pattern is relaxed to ^[A-Za-z0-9]+$"
+  },
+  {
+   "operation": "GET /vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Query parameter 'pag",
+   "verdict": "explained",
+   "decision": "D22",
+   "reason": "page at least 1, pageSize 1 to 100"
+  },
+  {
+   "operation": "GET /vocabularies/{vocabularyName}/versions",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Query parameter 'pag",
+   "verdict": "explained",
+   "decision": "D22",
+   "reason": "page at least 1, pageSize 1 to 100"
+  },
+  {
+   "operation": "GET /external-vocabularies/{name}",
+   "check": "ST121",
+   "title": "Server error on Accept header",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /vocabularies/{vocabularyName}",
+   "check": "ST121",
+   "title": "Server error on Accept header",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /vocabularies/{vocabularyName}/versions/{version}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Path parameter 'vers",
+   "verdict": "explained",
+   "decision": "D49",
+   "reason": "a version in the path must be a positive integer"
+  },
+  {
+   "operation": "PATCH /vocabularies/{vocabularyName}",
+   "check": "ST121",
+   "title": "Server error on Accept header",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "PATCH /vocabularies/{vocabularyName}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Unknown property ''.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Path parameter 'vers",
+   "verdict": "explained",
+   "decision": "D49",
+   "reason": "a version in the path must be a positive integer"
+  },
+  {
+   "operation": "GET /external-vocabularies/{name}/content",
+   "check": "ST121",
+   "title": "Server error on Accept header",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "DELETE /external-vocabularies/{name}",
+   "check": "ST121",
+   "title": "Server error on Accept header",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Field 'namespaceUris",
+   "verdict": "explained",
+   "decision": "D38",
+   "reason": "each search array has at least 1 entry when present; at most 100 URIs in total"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  }
+ ]
+}

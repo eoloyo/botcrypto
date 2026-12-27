@@ -71,7 +71,7 @@ What it taught us:
 
 `agents.runner: opencode` makes the factory start its agents through OpenCode. A new command, `agent_step`, runs the
 single agents of steps 10 to 30 and 80. All 254 engine tests pass, and one small review ran for real on DeepSeek.
-**Not done: a complete run from specification to verdict.** The change is in `opencode-runner/`, not in Barry's repository.
+**First complete run done on 27 December 2026 (`runs-opencode/ocds1/RESULT.md`): verdict NOT GOOD ENOUGH, 591 of 668 on the hidden suite.** The change is in `opencode-runner/`, not in Barry's repository.
 
 ### What to do next
 
