@@ -1,0 +1,1747 @@
+From 31e21c38680e9b7bbda31ee28fefaa50c3593503 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:18:21 +0000
+Subject: [PATCH 1/2] Step 46: checks on the tests themselves; agents through
+ mini-SWE-agent
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DC1wMzuWN5zWy9MQACojwp
+---
+ AGENTS.md                     |   2 +
+ docs/opencode.md              |   8 +
+ guidelines/model-routing.yaml |   1 +
+ pipeline/46-suite-trust.md    |  75 ++++
+ pipeline/mini_agent.py        | 151 ++++++++
+ pipeline/mini_runner.py       |  82 +++++
+ pipeline/routing.py           |   2 +-
+ pipeline/run.py               | 195 ++++++++++-
+ pipeline/suite_trust.py       | 626 ++++++++++++++++++++++++++++++++++
+ pipeline/test_mini_runner.py  |  96 ++++++
+ pipeline/test_routing.py      |   6 +
+ pipeline/test_suite_trust.py  | 189 ++++++++++
+ 12 files changed, 1424 insertions(+), 9 deletions(-)
+ create mode 100644 pipeline/46-suite-trust.md
+ create mode 100644 pipeline/mini_agent.py
+ create mode 100644 pipeline/mini_runner.py
+ create mode 100644 pipeline/suite_trust.py
+ create mode 100644 pipeline/test_mini_runner.py
+ create mode 100644 pipeline/test_suite_trust.py
+
+diff --git a/AGENTS.md b/AGENTS.md
+index aa65618..ca90a8e 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -12,6 +12,8 @@ is not for the agents a run starts: they get their brief and never see it.
+ | `pipeline/NN-*.md` | One file per factory step 10 to 80. The text between two `---` lines under a "brief" heading is what an agent gets |
+ | `pipeline/run.py` | Steps 40 to 70 in one command. `Run.agent()` starts every agent; the `s_<step>` methods are the steps |
+ | `pipeline/opencode_runner.py` | Runs those agents through OpenCode instead of Claude Code |
++| `pipeline/mini_runner.py`, `mini_agent.py` | Runs the models named in `agents.mini_swe` through mini-SWE-agent |
++| `pipeline/suite_trust.py`, `46-suite-trust.md` | Checks on the tests themselves (`agents.suite_trust: true`) |
+ | `pipeline/agent_step.py` | Runs one agent of steps 12b to 30c, 80a, or any brief file |
+ | `pipeline/verify.py`, `acceptance.py`, `dod.py` | Trace results to criteria, give the verdict, fill the Definition of Done |
+ | `guidelines/` | Rules, allow-list of providers (`ai-risk.yaml`), which model does which job (`model-routing.yaml`) |
+diff --git a/docs/opencode.md b/docs/opencode.md
+index cc70381..99015a0 100644
+--- a/docs/opencode.md
++++ b/docs/opencode.md
+@@ -54,6 +54,14 @@ Different:
+ - **Screens.** Steps 60 and 70c look at screenshots, so they need a model that reads images.
+ - A shell command that names a closed folder is refused (Claude Code allows it), but a script that opens the folder itself still gets through, in both.
+ 
++## Some models through mini-SWE-agent
++
++`agents.mini_swe` sends the models you name through [mini-SWE-agent](https://mini-swe-agent.com) instead: a small agent loop whose only tool is bash. Settings: [`mini_runner.py`](../pipeline/mini_runner.py). Every command runs in a mount namespace of its own in which the closed folders are empty, so a script cannot open them either; this needs root. A failed model call is never repeated. There is no image tool, so do not give it steps 60 and 70c.
++
++## Can the suite be trusted?
++
++`agents.suite_trust: true` adds step 46, checks on the tests themselves: [`46-suite-trust.md`](../pipeline/46-suite-trust.md). Give `models.trust_46` a model of another family than the writers of the code and of the tests.
++
+ ## Not tried yet
+ 
+ A complete run from specification to verdict on OpenCode. Tried: a review step on DeepSeek V4.1 Flash, and the tests of `test_opencode_runner.py` with the real CLI and a scripted model. Before this runner existed, one whole code-writer step (Vocabulary Manager, DeepSeek V4.1 Flash) ran in OpenCode through a wrapper: 632 of 668 scenarios, against 643 and 623 for the same model in Claude Code.
+diff --git a/guidelines/model-routing.yaml b/guidelines/model-routing.yaml
+index 543f36f..fe3846d 100644
+--- a/guidelines/model-routing.yaml
++++ b/guidelines/model-routing.yaml
+@@ -31,6 +31,7 @@ roles:
+   tests_api:      {tier: standard, steps: "40, 45b", labels: [write_tests, fix_45b], independent_of: [code_backend, code_ui]}
+   tests_ui:       {tier: standard, steps: "60", labels: [ui_60], independent_of: [code_backend, code_ui]}
+   review_suite:   {tier: standard, steps: "45a", labels: [review_45a, review_45a_again], independent_of: [tests_api, tests_ui]}
++  suite_trust:    {tier: standard, only_with: suite_trust, steps: "46 (agents.suite_trust)", labels: [trust_46], independent_of: [code_backend, tests_api, tests_ui], what: "compares expected values with their source and judges disputes; wrote neither code nor tests"}
+   review_design:  {tier: standard, steps: "70c", labels: [design_70c], independent_of: [code_backend, code_ui]}
+   security:       {tier: standard, steps: "70 scans", what: "reads the Opengrep, Semgrep, gitleaks, Trivy and ZAP output", independent_of: [code_backend, code_ui]}
+   documentation:  {tier: light,    steps: "80", what: "user and operator documentation"}
+diff --git a/pipeline/46-suite-trust.md b/pipeline/46-suite-trust.md
+new file mode 100644
+index 0000000..2af4abd
+--- /dev/null
++++ b/pipeline/46-suite-trust.md
+@@ -0,0 +1,75 @@
++# Step 46: can the suite be trusted?
++
++Checks on the tests themselves, switched on with `suite_trust: true` under `agents`. [`suite_trust.py`](suite_trust.py) explains them.
++
++| Check | When | Who |
++|---|---|---|
++| reach, can fail | after the review (45), and for the UI scenarios after step 60; the load test just before it runs | the engine, no model |
++| expected values | after the review, and for the UI scenarios after step 60 | an independent model, brief 46a |
++| dispute | before the fix round for failed scenarios already found wrong; after it for every objection of the code writer | the same model, brief 46c |
++
++Findings of the first three go to the test writer once (46b), before the seal. What the writer does not fix stays in the
++report. An upheld dispute keeps the code as it is and is listed for a person; it changes neither the suite nor the verdict.
++The reader of 46a does not see the expected values: a model that sees them copies them, mistakes included. A difference is put to the same model once more as a claim (46c); only what holds twice counts.
++
++## 46a: expected values
++
++---
++
++You fill in the expected values of test scenarios from the specification texts they cite. You did not write the tests or the code. Everything you need is below: the sources, the code of the test steps and the scenarios. Use no tools and read no files.
++
++In the Then steps some expected values are blanked: [V1], [V2] and so on. Write what a correct application gives there.
++
++- Work every value out from the sources alone: take the form the source gives and fill in the data of the scenario. A decision that refines or replaces an older one wins over it; a decision wins over the API file and over a story. Look in the API file for types, titles and field names the decisions do not give.
++- Write the exact text, character by character: quotes, brackets, spaces, capital letters, final punctuation. Use the placeholders of the scenario (a run id, a namespace) as they are written there. The code of the step shows what the value is compared with.
++- Write null when the text that decides the value is not below or the sources leave it open. Do not guess.
++
++A program compares your values with those of the test. Answer with one line of JSON per scenario, all scenarios, in order, nothing else:
++
++{"id": "T001", "values": {"V1": {"correct": "400", "source": "D10", "quote": "<the sentence of that source that decides it, copied literally>"}, "V2": {"correct": null}}}
++
++A value whose quote is not a literal copy does not count. The JSON must be valid: write a backslash as \\ and a double quote inside a text as \".
++
++---
++
++## 46b: findings for the test writer
++
++---
++
++The engine and an independent reader checked your suite. Their findings are below. For each finding: fix the scenario or the harness, or reject the finding with the criterion or decision that supports you. Change only what a finding is about. Never remove a scenario or make a check weaker than the specification. The isolation rules of step 40 still apply: work in `{RUN}/tests/work/`, never read `{RUN}/build/`. Run the dry run again at the end.
++
++Answer as text, one line per finding: `fixed: <what changed>` or `rejected: <why, with the source>`.
++
++---
++
++## 46c: disputes
++
++---
++
++You judge disputes between a test suite and the application it tests. You wrote neither. Everything you need is below: the sources, the code of the test steps, each scenario, with its result on the built application when it has run and, where there is one, the objection of the code writer or the claim of a first reader. Claims and objections are often wrong: check them yourself. Use no tools and read no files.
++
++Decide per scenario who is right according to the sources, not who argues best:
++- `test_wrong`: a source below says something else than the scenario expects, so a correct application fails it.
++- `build_wrong`: the scenario expects what the sources say; the application must change.
++- `unclear`: the sources do not settle it.
++
++A story, a decision or an example may speak about another field, another level of the answer or another operation than the step does: then it decides nothing here. Two ways to write the same value (a placeholder of the step code, for example) are no difference. Compare character by character, and work out what the step code really compares. The test tool passes the step text on literally: a backslash before a quote stays a backslash unless the step code removes it. A decision that refines or replaces an older one wins over it; a decision wins over the API file and over a story.
++
++Answer with one line of JSON per scenario, all scenarios, in order, nothing else:
++
++{"id": "T001", "verdict": "build_wrong", "why": "<one short sentence>"}
++{"id": "T002", "verdict": "test_wrong", "step": "<the step, or the part with the wrong value, copied literally>", "source": "D12", "quote": "<the sentence of that source that decides it, copied literally>", "why": "<one short sentence>"}
++
++`test_wrong` counts only when step and quote are literal copies. The JSON must be valid: write a backslash as \\ and a double quote inside a text as \".
++
++---
++
++## 46d: rulings for the code writer
++
++---
++
++An independent reader judged your objections of the fix round. Below are the scenarios where the specification supports the test: fix the build for these, with the same rules as the fix round. Leave everything else as it is. After the fixes: build, run your own tests, rebuild the images and leave the full stack running with `stack.sh up`.
++
++Answer as text: one line per scenario, `fixed: <what changed>` or `not fixed: <why>`.
++
++---
+diff --git a/pipeline/mini_agent.py b/pipeline/mini_agent.py
+new file mode 100644
+index 0000000..5c69d83
+--- /dev/null
++++ b/pipeline/mini_agent.py
+@@ -0,0 +1,151 @@
++#!/usr/bin/env python3
++"""One factory agent on mini-SWE-agent. Started by mini_runner.py with the Python that has mini-swe-agent installed;
++reads its job as JSON on stdin and prints one line of JSON at the end. Not for use by hand.
++
++What differs from the stock command line of mini-SWE-agent (the agent loop, prompts for the bash tool, output limits and
++context handling are its own):
++  - answers are streamed and a failed call is never repeated (an account can bill a call that failed on the way);
++  - a session can be resumed: the messages are kept and the next task is added to them;
++  - every command runs in a mount namespace of its own in which the denied folders are empty and the engine is read only.
++"""
++import json
++import os
++import shlex
++import sys
++import time
++from pathlib import Path
++
++os.environ.setdefault("MSWEA_SILENT_STARTUP", "1")
++os.environ["MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT"] = "1"
++
++import litellm  # noqa: E402
++import yaml  # noqa: E402
++from minisweagent import package_dir  # noqa: E402
++from minisweagent.agents.default import DefaultAgent  # noqa: E402
++from minisweagent.environments.local import LocalEnvironment  # noqa: E402
++from minisweagent.exceptions import FormatError, InterruptAgentFlow  # noqa: E402
++from minisweagent.models.litellm_model import LitellmModel  # noqa: E402
++
++DONE = "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
++SYSTEM = "You are a helpful assistant that can interact with a computer."
++FINISH = """
++
++## How to work
++
++You work with one tool, bash. Every answer holds at least one bash call. Each command runs in a new shell in {cwd}, so a
++`cd` or a variable does not last. A command is stopped after {timeout} seconds; start something that keeps running with
++`nohup ... > file 2>&1 &`. Long output is cut in the middle: read big files in parts. The file system outside your own
++folders may look empty; that is on purpose.
++
++## How to finish
++
++Your final answer is only what you hand in with the last command. Write it to {answer} first, then run this command
++on its own:
++
++echo {done} && cat {answer}
++
++After it you cannot work on.
++"""
++
++
++class Model(LitellmModel):
++    def _query(self, messages, **kwargs):
++        chunks = list(super()._query(messages, stream=True, stream_options={"include_usage": True}, num_retries=0, max_retries=0, **kwargs))
++        out = litellm.stream_chunk_builder(chunks, messages=messages)
++        if out is None or not out.choices:
++            raise RuntimeError("the model sent an empty stream")
++        return out
++
++
++class Env(LocalEnvironment):
++    prefix = ""
++
++    def execute(self, action, cwd="", **kw):
++        cmd = f"unshare -m --propagation private bash -c {shlex.quote(self.prefix + 'exec bash -c ' + shlex.quote(action.get('command', '')))}"
++        return super().execute({**action, "command": cmd}, cwd, **kw)
++
++
++def mounts(denied, read_only, cwd):
++    """Shell lines that hide the denied paths and make others read only, inside the namespace of one command."""
++    out = []
++    for p in denied:
++        q = shlex.quote(str(p))
++        out.append(f"if [ -d {q} ]; then mount -t tmpfs -o size=1m,ro tmpfs {q}; elif [ -e {q} ]; then mount --bind /dev/null {q}; fi || exit 97")
++    for p in read_only:
++        q = shlex.quote(str(p))
++        out.append(f"if [ -e {q} ]; then mount --bind {q} {q} && mount -o remount,ro,bind {q}; fi || exit 97")
++    return "\n".join([*out, f"cd {shlex.quote(str(cwd))} || exit 97", ""])
++
++
++class Agent(DefaultAgent):
++    def go(self, task, old):
++        """Like run(), but on the messages of an earlier session when there are any."""
++        if old:
++            self.messages = [m for m in old["messages"] if m.get("role") != "exit"]
++            self.context.start = old.get("context_start", 2)
++            answered = {m.get("tool_call_id") for m in self.messages if m.get("role") == "tool"}
++            last = next((m for m in reversed(self.messages) if m.get("role") == "assistant"), {})
++            for tc in last.get("tool_calls") or []:     # the hand-in of the last task has no result yet
++                if tc["id"] not in answered:
++                    self.add_messages({"role": "tool", "tool_call_id": tc["id"], "content": "handed in"})
++            self.add_messages(self.model.format_message(role="user", content=task))
++        else:
++            self.add_messages(self.model.format_message(role="system", content=SYSTEM),
++                              self.model.format_message(role="user", content=task))
++        while self.messages[-1].get("role") != "exit":
++            try:
++                self.step()
++                self.n_consecutive_format_errors = 0
++            except FormatError as e:
++                self.n_consecutive_format_errors += 1
++                self.add_messages(*e.messages)
++                if self.n_consecutive_format_errors >= 5:
++                    raise RuntimeError("five answers in a row without a valid bash call") from e
++            except InterruptAgentFlow as e:
++                self.add_messages(*e.messages)
++            finally:
++                keep()
++        return self.messages[-1].get("extra", {})
++
++
++job = json.loads(sys.stdin.read())
++stock = yaml.safe_load((Path(package_dir) / "config/mini.yaml").read_text(encoding="utf-8"))
++state = Path(job["state"])
++old = json.loads(state.read_text(encoding="utf-8")) if job["resume"] else None
++n_old = len(old["messages"]) if old else 0
++model = Model(**{**stock["model"], "model_name": job["model"], "model_kwargs": {**stock["model"]["model_kwargs"], **job["model_kwargs"]},
++                 "context_window": job["context"], "cost_tracking": "ignore_errors"})
++env = Env(cwd=job["cwd"], timeout=job["command_timeout"], env=stock["environment"]["env"])
++env.prefix = mounts(job["denied"], job["read_only"], job["cwd"])
++agent = Agent(model, env, system_template=SYSTEM, instance_template="{{task}}", cost_limit=0,
++              step_limit=job["step_limit"], wall_time_limit_seconds=job["time_limit"])
++
++
++def keep():
++    tmp = state.with_suffix(".tmp")
++    tmp.write_text(json.dumps({"messages": agent.messages, "context_start": getattr(agent.context, "start", 2)}), encoding="utf-8")
++    tmp.replace(state)
++
++
++answer = f"/tmp/factory-answer-{state.stem}-{int(time.time())}.md"
++error, end = "", {}
++try:
++    end = agent.go(job["prompt"] + FINISH.format(cwd=job["cwd"], timeout=job["command_timeout"], answer=answer, done=DONE), old)
++    if end.get("exit_status") != "Submitted":
++        error = f"stopped: {end.get('exit_status')}"
++except Exception as e:  # noqa: BLE001
++    error = f"{type(e).__name__}: {e}"[:3000]
++Path(answer).unlink(missing_ok=True)
++use = {"input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
++for m in agent.messages[n_old:]:
++    ex = m.get("extra") or {}
++    for resp in (ex.get("response"), ((ex.get("compaction") or {}).get("response") or {}).get("extra", {}).get("response")):
++        u = resp.get("usage") if isinstance(resp, dict) else None
++        if u:
++            cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
++            use["input_tokens"] += (u.get("prompt_tokens") or 0) - cached
++            use["cache_read_input_tokens"] += cached
++            use["output_tokens"] += u.get("completion_tokens") or 0
++            use["reasoning_tokens"] += (u.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0
++print("\n" + json.dumps({"result": (end.get("submission") or "").strip(), "error": error, "usage": use, "num_turns": agent.n_calls,
++                         "compactions": getattr(agent.context, "n_compactions", 0)}))
+diff --git a/pipeline/mini_runner.py b/pipeline/mini_runner.py
+new file mode 100644
+index 0000000..c4ae36d
+--- /dev/null
++++ b/pipeline/mini_runner.py
+@@ -0,0 +1,82 @@
++#!/usr/bin/env python3
++"""Runs a factory agent through mini-SWE-agent (27 Dec 2026): a small agent loop whose only tool is bash.
++
++  agents:
++    runner: opencode                       # the runner of every other model
++    mini_swe:
++      models: [ollama-cloud/deepseek-v4.1-flash:1214]      # these models run through mini-SWE-agent
++      python: /path/to/venv/bin/python     # a Python with mini-swe-agent installed (pip install mini-swe-agent==3.1.0)
++      providers:                           # prefix of the model name: how LiteLLM reaches it
++        ollama-cloud: {litellm: openai, api_base: "http://localhost:11435/v1", api_key: none}
++      model_kwargs: {}                     # extra arguments of every call, for example the reasoning effort
++      context: 400000                      # tokens; mini-SWE-agent summarises the session at 90%
++      command_timeout: 1200                # seconds for one command
++      timeout_minutes: 0                   # stop an agent after this long; 0 = no limit
++      step_limit: 0                        # model calls per agent; 0 = no limit
++      hide: []                             # more folders no agent of this runner may see
++
++call() has the contract of opencode_runner.call(). Isolation: every command runs in its own mount namespace (needs root)
++in which the denied folders are empty and the engine is read only. That holds for scripts too, not only for file tools.
++An agent has no image tool: it cannot look at a screenshot.
++"""
++import json
++import os
++import subprocess
++import uuid
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++
++
++def options(ag):
++    return (ag or {}).get("mini_swe") or {}
++
++
++def is_on(ag, model):
++    return model in (options(ag).get("models") or [])
++
++
++def problems(ag):
++    """What stops a run before it starts."""
++    opt = options(ag)
++    if not opt.get("models"):
++        return []
++    out = [f"mini_swe: no provider entry for {m}" for m in opt["models"] if m.partition("/")[0] not in (opt.get("providers") or {})]
++    r = subprocess.run([str(opt.get("python") or "python3"), "-c", "import minisweagent"], capture_output=True, text=True) \
++        if os.path.exists(str(opt.get("python") or "")) else None
++    if r is None or r.returncode:
++        out.append("mini_swe.python must be a Python with mini-swe-agent installed")
++    if subprocess.run(["unshare", "-m", "true"], capture_output=True).returncode:
++        out.append("mini_swe needs the right to make mount namespaces (root): the folders are closed that way")
++    return out
++
++
++def call(ag, model, prompt, cwd, env, denied, read_only, scratch, resume=None, budget=0):
++    opt = options(ag)
++    prefix, _, name = model.partition("/")
++    prov = opt["providers"][prefix]
++    home = Path(scratch) / "mini-swe-agent"
++    home.mkdir(parents=True, exist_ok=True)
++    session = resume or uuid.uuid4().hex[:16]
++    kw = {"api_base": prov.get("api_base"), "api_key": prov.get("api_key") or "none", "timeout": 3600, **(opt.get("model_kwargs") or {})}
++    hide = [str(Path(p).expanduser()) for p in [*denied, *(opt.get("hide") or []), scratch]]
++    # A folder inside a hidden one needs no mount of its own, and an own folder must never lie inside a hidden one.
++    hide = [p for p in dict.fromkeys(hide) if not any(p != q and Path(q) in Path(p).parents for q in hide)]
++    inside = [p for p in hide if Path(p) == Path(cwd) or Path(p) in Path(cwd).parents]
++    if inside:
++        raise RuntimeError(f"the agent's folder {cwd} lies in the hidden folder {inside[0]}")
++    limit = int(float(opt.get("timeout_minutes") or 0) * 60)
++    job = {"model": f"{prov['litellm']}/{name}", "model_kwargs": {k: v for k, v in kw.items() if v is not None}, "prompt": prompt,
++           "cwd": str(cwd), "state": str(home / f"{session}.json"), "resume": bool(resume), "denied": hide,
++           "read_only": [str(p) for p in read_only], "context": int(opt.get("context") or 128000),
++           "command_timeout": int(opt.get("command_timeout") or 1200), "step_limit": int(opt.get("step_limit") or 0), "time_limit": limit}
++    env = {**env, "MSWEA_GLOBAL_CONFIG_DIR": str(home / "config"), "MSWEA_SILENT_STARTUP": "1", "LITELLM_LOCAL_MODEL_COST_MAP": "True"}
++    p = subprocess.run([str(opt["python"]), str(HERE / "mini_agent.py")], input=json.dumps(job), cwd=cwd, env=env,
++                       capture_output=True, text=True)
++    try:
++        out = json.loads(p.stdout.strip().splitlines()[-1])
++    except (ValueError, IndexError):
++        out = {"result": "", "error": "no answer from mini_agent.py", "usage": {}, "num_turns": 0}
++    error = out.pop("error") or ("" if out["result"] else "the agent ended without an answer")
++    return {**out, "result": "\n".join(x for x in (error, out["result"]) if x), "session_id": session, "total_cost_usd": 0,
++            "is_error": bool(error), "returncode": p.returncode, "stderr": p.stderr}
+diff --git a/pipeline/routing.py b/pipeline/routing.py
+index 24f0d7b..1b4787a 100644
+--- a/pipeline/routing.py
++++ b/pipeline/routing.py
+@@ -85,7 +85,7 @@ def independence(ag, rules):
+     rm = role_models(ag, rules)
+     problems = []
+     for role, r in (rules.get("roles") or {}).items():
+-        if role not in rm:
++        if role not in rm or (r.get("only_with") and not ag.get(r["only_with"])):   # a step that is switched off
+             continue
+         for other in r.get("independent_of") or []:
+             if other not in rm:
+diff --git a/pipeline/run.py b/pipeline/run.py
+index 3542c3f..b8762bd 100644
+--- a/pipeline/run.py
++++ b/pipeline/run.py
+@@ -70,6 +70,8 @@ per key, and its models per step):
+     command: claude                   # the Claude Code CLI
+     model: ""                         # empty: the CLI default; or a model name per step under models:
+     models: {write_code: "", write_tests: ""}
++    suite_trust: false                # true: step 46, checks on the tests themselves (suite_trust.py)
++    mini_swe: {}                      # models that run through mini-SWE-agent (mini_runner.py)
+     split_code: false                 # true: step 50 as a backend writer, then a UI writer (roles
+                                       # code_backend and code_ui), each with its own fix round
+     permission_mode: acceptEdits      # the agents need to write files and run commands (build, docker)
+@@ -141,7 +143,9 @@ import runtime_errors  # noqa: E402
+ import ui_vm  # noqa: E402
+ import clean_env  # noqa: E402
+ import opencode_runner  # noqa: E402
++import mini_runner  # noqa: E402
+ import stub_lint  # noqa: E402
++import suite_trust  # noqa: E402
+ 
+ PIPE = ENGINE / "pipeline"
+ STEPS = ["prepare", "write", "review", "bug_test", "reproduce", "bug_fix", "stack", "suite", "ui", "fix", "rerun", "store_down", "scans", "fuzz", "load",
+@@ -378,7 +382,7 @@ class Run:
+         rt_env = (((self.ag.get("runtimes") or {}).get(prov) or {}).get("env") or {}) if prov != self.ag.get("provider") else {}
+         env = {**self.base_env(agent=True), **BG_WAIT, **{k: str(v) for k, v in (self.ag.get("env") or {}).items()},
+                **{k: str(v) for k, v in rt_env.items()}, **self.safe_chain_env(label), **NO_INSTRUCTIONS}  # last: no project setting switches it off
+-        if opencode_runner.is_on(self.ag):
++        if opencode_runner.is_on(self.ag) or mini_runner.is_on(self.ag, model):
+             return self.agent_opencode(label, prompt, own, resume, project_ok, model, role, source, prov, rt_env)
+         # disableAllHooks: the user's own hooks (session logs, start-up context) must not run inside a factory agent.
+         settings = {"disableAllHooks": True, "permissions": {"deny": self.deny_rules(own, project_ok)}}
+@@ -430,12 +434,15 @@ class Run:
+         return text, rec
+ 
+     def agent_opencode(self, label, prompt, own, resume, project_ok, model, role, source, prov, rt_env):
+-        """The same call through OpenCode (agents.runner: opencode, opencode_runner.py)."""
+-        bad = opencode_runner.problems(self.ag, {label: model})
++        """The same call through OpenCode (agents.runner: opencode, opencode_runner.py) or, for the models named in
++        agents.mini_swe.models, through mini-SWE-agent (mini_runner.py)."""
++        mini = mini_runner.is_on(self.ag, model)
++        runner = mini_runner if mini else opencode_runner
++        bad = mini_runner.problems(self.ag) if mini else opencode_runner.problems(self.ag, {label: model})
+         if bad and not self.dry:
+             raise RuntimeError("; ".join(bad))
+         print(f"  agent {label} in {own[0]}" + (f" (resumes {resume})" if resume else "")
+-              + f", model {model}, through OpenCode" + (f", role {role}" if role else ""))
++              + f", model {model}, through {'mini-SWE-agent' if mini else 'OpenCode'}" + (f", role {role}" if role else ""))
+         if self.dry:
+             return "", {}
+         # The CLI gets the keys named in agents.opencode.key_env and no others, not even Claude's.
+@@ -445,13 +452,13 @@ class Run:
+                **{k: str(v) for k, v in rt_env.items()}, **self.safe_chain_env(label)}
+         self.logs.mkdir(parents=True, exist_ok=True)
+         t0 = time.time()
+-        out = opencode_runner.call(self.ag, model, HEADLESS + prompt, own[0], env, self.denied_paths(own, project_ok),
++        out = runner.call(self.ag, model, HEADLESS + prompt, own[0], env, self.denied_paths(own, project_ok),
+                                    [ENGINE], self.dir / "opencode", resume, float(self.ag.get("max_budget_usd") or 0))
+         text = out["result"]
+         (self.logs / f"{label}.md").write_text(text, encoding="utf-8")
+         # OpenCode reports 0 for a model it has no price for: that is unknown, not free. Only a local model costs 0.
+         cost = 0.0 if prov == "ollama-local" else (out["total_cost_usd"] or None)
+-        rec = {"model": model, "role": role, "model_set_by": source, "provider": prov, "runner": "opencode",
++        rec = {"model": model, "role": role, "model_set_by": source, "provider": prov, "runner": "mini-swe-agent" if mini else "opencode",
+                "cost_usd": cost, "usage": out["usage"], "turns": out["num_turns"], "seconds": round(time.time() - t0),
+                "session_id": out["session_id"], "is_error": out["is_error"], "exit_code": out["returncode"]}
+         self.rl.event("agent", label=label, transcript=str((self.logs / f"{label}.md").relative_to(self.dir)),
+@@ -714,8 +721,155 @@ class Run:
+             with open(rev_dir / "SUITE-REVIEW.md", "a", encoding="utf-8") as f:
+                 f.write("\n## Answers of the test writer (45b)\n\n" + ans.strip() + "\n")
+             self.mark("review", fix_45b=rec)
++        self.trust_suite("review", ("api", "store-down"), rec.get("session_id") or session)
++        if not self.dry:
+             self.check_specified()
+ 
++    # ---- step 46: can the suite be trusted? (suite_trust.py, 27 Dec 2026) ----
++
++    def trust_on(self):
++        return bool(self.ag.get("suite_trust"))
++
++    def trust(self, **new):
++        """report/suite-trust/trust.json and trust.md: what the checks on the tests found."""
++        d = self.dir / "report/suite-trust"
++        f = d / "trust.json"
++        st = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
++        for k, v in new.items():
++            if k == "decoy":
++                st.setdefault("decoy", {}).update(v)
++            elif k in ("expected", "disputes"):       # a new reading of a scenario replaces the old one
++                seen = {(x["where"], x["name"]) for x in v}
++                st[k] = [x for x in st.get(k, []) if (x["where"], x["name"]) not in seen] + v
++            else:
++                st[k] = v
++        if new:
++            d.mkdir(parents=True, exist_ok=True)
++            f.write_text(json.dumps(st, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
++            (d / "trust.md").write_text(suite_trust.to_md(st), encoding="utf-8")
++        return st
++
++    def not_independent(self):
++        """The reader must be of another model family than the writers of the code and of the tests."""
++        rules = routing.load_rules()
++        fam = {k: routing.family(routing.resolve(k, self.ag, rules)[1], rules) for k in ("trust_46", "write_code", "write_tests")}
++        same = [k for k in ("write_code", "write_tests") if fam["trust_46"] is None or fam[k] == fam["trust_46"]]
++        return f"the reader of step 46 and {', '.join(same)} may be the same model family ({fam['trust_46']})" if same else ""
++
++    def trust_values(self, step, rows, tag):
++        """Check 3 with its second look: only what holds twice is a finding."""
++        found = self.trust_ask(step, "## 46a", rows, "verdict", suite_trust.VERDICTS, tag)
++        return suite_trust.confirm(found, rows, suite_trust.Sources(self.dir / "tests/input"),
++                                   self.fill(brief("46-suite-trust.md", "## 46c")), self.trust_call(step, f"{tag}-confirm", []))
++
++    def trust_call(self, step, tag, costs):
++        def call(n, prompt):
++            own = self.dir / "trust" / f"{tag}-{n}"
++            own.mkdir(parents=True, exist_ok=True)
++            text, rec = self.agent(step, f"trust_46_{tag}_{n}", prompt, [own], model_key="trust_46")
++            costs.append(rec)
++            return text
++        return call
++
++    def trust_ask(self, step, heading, rows, key, allowed, tag):
++        """Scenarios to the independent reader, ten at a time, each batch in its own empty folder."""
++        costs = []
++        call = self.trust_call(step, tag, costs)
++        found = suite_trust.ask(rows, suite_trust.Sources(self.dir / "tests/input"), self.fill(brief("46-suite-trust.md", heading)),
++                                call, key, allowed)
++        self.mark(step, **{f"trust_46_{tag}": {"calls": len(costs), "cost_usd": sum(c.get("cost_usd") or 0 for c in costs),
++                                              "model": costs[0].get("model") if costs else None}})
++        return found
++
++    def trust_suite(self, step, modes, session):
++        """Checks 1 to 3 on the suite before it is sealed; the findings go to the test writer once, then again."""
++        if not self.trust_on():
++            return
++        print(f"  suite trust: decoy run of {', '.join(modes)}, expected values, findings to the test writer", flush=True)
++        if self.dry:
++            return
++        work, tag = self.dir / "tests/work", "ui" if "ui" in modes else "api"
++        env = {k: str(v) for k, v in ((self.prof.get("tests") or {}).get("environment") or {}).items()}
++        self.trust(not_independent=self.not_independent())
++        for turn in (1, 2):
++            got = suite_trust.decoy(work, env, self.dir / "report/suite-trust", modes)
++            rows = [r for r in suite_trust.scenarios(work) or [] if ("ui" in r["tags"]) == (tag == "ui")]
++            if turn == 1:
++                before = {(r["where"], r["name"]): r["text"] for r in rows}
++            else:      # only what the writer changed, and what was found before, is read again
++                old = {b["name"] for b in bad}
++                rows = [r for r in rows if r["text"] not in before.values() or r["name"] in old]
++            found = self.trust_values(step, rows, f"{tag}{turn}") if rows else []
++            bad = suite_trust.counted(found, "contradicts")
++            lines = [f"- [{f['check']}] {f['text']}" for m in got.values() for f in m["findings"]]
++            lines += [f"- [expected] {b['where']} \"{b['name']}\" expects: {b['step']}\n  {b['source']} says: {b['quote']}\n  {b['why']}"
++                      for b in bad]
++            print(f"  suite trust, reading {turn}: {len(lines)} findings", flush=True)
++            if turn == 1:
++                self.trust(**{f"first_{tag}": {"findings": lines}})
++            if turn == 2 or not lines:
++                now_there = {(r["where"], r["name"]) for r in suite_trust.scenarios(work) or []}
++                self.trust(decoy=got, expected=(found if turn == 1 else [x for x in first if (x["where"], x["name"]) in now_there
++                                                                       and x["name"] not in {f["name"] for f in found}] + found))
++                return
++            first = found
++            ans, rec = self.agent(step, f"fix_46b_{tag}", self.fill(brief("46-suite-trust.md", "## 46b")) + "\n## Findings\n\n"
++                                  + "\n".join(lines) + "\n", [self.dir / "tests"], resume=session, model_key="write_tests")
++            self.mark(step, **{f"fix_46b_{tag}": rec})
++            self.trust(**{f"answers_{tag}": ans.strip()})
++
++    def failed_rows(self):
++        """The failed scenarios of the last suite runs as suite_trust rows, with their failure."""
++        fails = {}
++        for mode in ("api", "ui"):
++            rep = self.dir / f"tests/work/reports/{mode}.json"
++            for feature in failure_groups.behave_features(rep.read_text()) if rep.exists() else []:
++                for el in feature.get("elements", []):
++                    if el.get("type") != "background" and el.get("status") in ("failed", "error"):
++                        bad = next((s for s in el.get("steps", []) if (s.get("result") or {}).get("status") in ("failed", "error")), {})
++                        msg = (bad.get("result") or {}).get("error_message", "")
++                        msg = re.sub(r"\s+", " ", "\n".join(msg) if isinstance(msg, list) else str(msg))
++                        fails[(el.get("location", ""), el.get("name", ""))] = f"{bad.get('name', '')}: {msg[-700:]}"
++        rows = suite_trust.scenarios(self.dir / "tests/work", set(fails)) or []
++        return [{**r, "failure": fails[(r["where"], r["name"])]} for r in rows]
++
++    def withheld(self):
++        """Failed scenarios the reader finds wrong: names, and a note for the code writer. Every failed scenario is read
++        here with its failure at hand: a writer that obeys a wrong scenario raises no objection (run ocds1, S1 and S2)."""
++        if self.dry or not self.trust_on():
++            return set(), ""
++        rows = self.failed_rows()
++        if not rows:
++            return set(), ""
++        got = self.trust_values("fix", rows, "before")
++        up = suite_trust.counted(got, "contradicts")
++        self.trust(disputes=[{**u, "verdict": "test_wrong"} for u in up])
++        if not up:
++            return set(), ""
++        return {u["name"] for u in up}, ("\n## Wrong scenarios: do not change the build for these\n\nAn independent reader found that these "
++                                         "failed scenarios contradict the specification. Follow the specification.\n\n"
++                                         + "\n".join(f"- {u['name']}: {u['source']} says: {u['quote']}" for u in up) + "\n")
++
++    def judge_objections(self, ans, rec):
++        """Objections of the code writer to the independent reader. Rejected ones go back once, in the same session."""
++        if self.dry or not self.trust_on():
++            return ""
++        lines = suite_trust.objections(ans)
++        rows, lost = suite_trust.match_objections(lines, self.failed_rows())
++        out = "".join(f"- objection without a failed scenario of that name, for a person: {x}\n" for x in lost)
++        if rows:
++            got = self.trust_ask("fix", "## 46c", rows, "verdict", suite_trust.RULINGS, "objections")
++            self.trust(disputes=got)
++            out += "".join(f"- {g['name']}: {g['verdict']}{' (' + g['unproven'] + ')' if g['unproven'] else ''}. {g.get('why', '')}\n" for g in got)
++            back = suite_trust.counted(got, "build_wrong")
++            if back:
++                prompt = (self.fill(brief("46-suite-trust.md", "## 46d")) + "\n## Scenarios\n\n"
++                          + "\n".join(f"- {b['name']}\n  {b.get('failure', '')}\n  ruling: {b['why']}" for b in back) + "\n")
++                ans2, rec2 = self.agent("fix", "fix_46d", prompt, [self.dir / "build"], resume=rec.get("session_id"), model_key="write_code")
++                self.mark("fix", fix_46d=rec2)
++                out += "\n### Answer after the rulings\n\n" + ans2.strip() + "\n"
++        return "\n## Objections and rulings (46c)\n\n" + out if out else ""
++
+     def check_specified(self):
+         """BDD-04: the suite holds every specified Gherkin scenario of the specification unchanged."""
+         spec = self.dir / "tests/input/specs/stories/features"
+@@ -1023,6 +1177,7 @@ class Run:
+         _, rec = self.agent("ui", "ui_60", self.fill(self.ui_brief()), [self.dir / "tests"], model_key="write_tests")
+         if not self.dry:
+             self.mark("ui", ui_60=rec)   # keep its model, cost and session like the other agent steps
++        self.trust_suite("ui", ("ui",), rec.get("session_id"))
+         for name, data in keep.items():
+             (rep / name).write_bytes(data)
+         if not self.dry and self.harness_state() != before:
+@@ -1096,6 +1251,12 @@ class Run:
+                 shutil.copy(f, keep / f.name)
+             print(f"  {len(rows)} failed scenarios go to the code writer", flush=True)
+         before = self.security_scan("before-fix")
++        wrong, wrong_note = self.withheld()
++        if wrong:
++            rows = [x for x in rows if x.split("\n")[0].split("] ", 1)[-1] not in wrong]
++            print(f"  {len(wrong)} failed scenarios contradict the specification: not given to the code writer", flush=True)
++            if not rows:
++                return
+         bugs = "\n".join(rows)
+         found = ""
+         if not self.dry:
+@@ -1106,7 +1267,7 @@ class Run:
+             found = ("\n# Engine findings\n\n" + groups_md + "\n" + checks_md + self.instance_findings("before-fix") + self.stack_findings()
+                      + self.replaced_findings("before the fix round"))
+         prompt = (self.fill(brief("50-code-writer.md", "## 55: fix round")) + found
+-                  + "\n## Failed scenarios\n\n" + bugs + "\n")
++                  + wrong_note + "\n## Failed scenarios\n\n" + bugs + "\n")
+         written = (self.state().get("steps") or {}).get("write", {})
+         session = (written.get("write_code") or {}).get("session_id")
+         ans, rec = self.agent("fix", "fix_55", prompt, [self.dir / "build"], resume=session, model_key="write_code")
+@@ -1123,6 +1284,7 @@ class Run:
+             if not self.dry:
+                 self.mark("fix", fix_55_ui=rec_ui)
+                 ans += "\n\n## Answer of the UI writer\n\n" + ans_ui.strip()
++        ans += self.judge_objections(ans, rec)
+         if not self.dry:
+             fb = self.dir / "build/feedback"
+             fb.mkdir(parents=True, exist_ok=True)
+@@ -1351,6 +1513,12 @@ class Run:
+         if not (self.dir / "tests/work/load").exists() and not self.dry:
+             print("  the suite has no load test: skipped")
+             return
++        if self.trust_on() and not self.dry:
++            env = {k: str(v) for k, v in ((self.prof.get("tests") or {}).get("environment") or {}).items()}
++            got = suite_trust.probe_load(self.dir / "tests/work", env, self.dir / "report/suite-trust")
++            self.trust(load=got)
++            for f in got["findings"]:
++                print(f"  suite trust: {f['text']}", flush=True)
+         r = self.suite("load")
+         src = self.dir / "tests/work/reports/load.json"
+         if self.dry:
+@@ -1359,6 +1527,14 @@ class Run:
+             raise RuntimeError(f"the load test wrote no reports/load.json (run.sh exit {r.returncode})\n"
+                                f"{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
+         shutil.copy(src, self.dir / "report/load.json")
++        if self.trust_on():
++            n = suite_trust.load_counted(src)
++            got["counted"] = n
++            if n == 0:
++                got["findings"].append({"check": "reach", "text": "the load test finished and its result counts 0 requests: it "
++                                        "measured nothing, so no speed target is proven"})
++                print("  suite trust: the load test counts 0 requests", flush=True)
++            self.trust(load=got)
+ 
+     def s_verify(self):
+         # The checks below only measure. Whether a finding blocks the run is decided once, by acceptance.py,
+@@ -1431,6 +1607,9 @@ class Run:
+             m = re.search(r"^# .*$", text, re.M)
+             body = (self.before_summary(text, m.group(0) if m else "").rstrip() + "\n\n" + self.ai_use_section()
+                     + "\n" + effort.section(self.comp, self.name, self.prof, self.state()))
++            trust = self.dir / "report/suite-trust/trust.md"
++            if trust.exists():
++                body = body.rstrip() + "\n\n" + trust.read_text(encoding="utf-8").replace("\n## ", "\n### ").replace("# Can the suite", "## Can the suite", 1)
+             (self.dir / "report/REPORT.md").write_text(body, encoding="utf-8")
+             self.mark("report", report_70b=rec)
+ 
+@@ -1603,7 +1782,7 @@ def main():
+         sys.stdout = runlog.Tee(sys.stdout, r.rl)   # every console line of the run also goes to the run log
+     print(f"run {r.dir}{' (dry run)' if a.dry_run else ''}")
+     ok, errors, warnings, summary = ai_risk.check(r.prof)
+-    runner_problems = opencode_runner.problems(r.ag, {} if a.dry_run else routing.label_models(r.ag, routing.load_rules()))
++    runner_problems = opencode_runner.problems(r.ag, {} if a.dry_run else routing.label_models(r.ag, routing.load_rules())) + mini_runner.problems(r.ag)
+     if runner_problems and not a.dry_run:
+         sys.exit("Agent runner not ready (agents.runner):\n  " + "\n  ".join(runner_problems))
+     for w in warnings:
+diff --git a/pipeline/suite_trust.py b/pipeline/suite_trust.py
+new file mode 100644
+index 0000000..674ff12
+--- /dev/null
++++ b/pipeline/suite_trust.py
+@@ -0,0 +1,626 @@
++#!/usr/bin/env python3
++"""Does the blind suite deserve trust? Four checks on the tests themselves (27 Dec 2026).
++
++  suite_trust.py decoy <suite folder> <build.yaml> [--modes api,store-down] [--out DIR]     checks 1 and 2, no model, no stack
++
++Why: in the first two runs without Claude Code the suite had wrong scenarios nobody saw. A load test sent no request and
++"passed"; the store-down scenarios called the normal application; some scenarios expected a text that contradicts the
++decision they cite, and one code writer broke correct code to satisfy them.
++
++  1. reach     the suite runs against a decoy that counts requests per address: does every mode reach the application it
++               is meant for? The load test is probed on the real stack, through a forwarder that counts.
++  2. can fail  the decoy answers everything wrong. A scenario that still passes cannot fail, so it proves nothing.
++  3. expected  a model that wrote neither the code nor the tests compares each scenario with the text it cites. A finding
++               counts only with a literal quote of the scenario and of the source; the engine checks both quotes.
++  4. dispute   a failed scenario found wrong (3) and an objection of the code writer in the fix round go to the same
++               independent model. Upheld: the code stays as it is, and the scenario is listed in the report. The suite
++               and the verdict are never changed by this: a person decides.
++
++Switched on with `suite_trust: true` under agents (build.yaml, project.yaml or --agents).
++"""
++import argparse
++import ast
++import base64
++import collections
++import concurrent.futures
++import http.client
++import http.server
++import json
++import os
++import re
++import shutil
++import signal
++import socket
++import subprocess
++import sys
++import threading
++import time
++import urllib.parse
++from pathlib import Path
++
++import yaml
++
++LOCAL = ("localhost", "127.0.0.1")
++SKIP_COPY = ("reports", ".venv", "node_modules", "__pycache__")
++MODE_ENV = {"api": "API_URL", "store-down": "STORE_DOWN_API_URL", "ui": "UI_URL", "load": "API_URL"}
++VERDICTS = ("ok", "contradicts", "cannot_tell")
++RULINGS = ("test_wrong", "build_wrong", "unclear")
++BATCH = 6
++
++
++# ---------- the counting server: a decoy, or a forwarder to the real address ----------
++
++def fake_token():
++    """Valid for 5 seconds: a test of an expired token waits until it has run out."""
++    def part(d):
++        return base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
++    t = int(time.time())
++    return ".".join((part({"alg": "none"}), part({"sub": "decoy", "iat": t, "exp": t + 5}), "decoy"))
++
++
++class Counter:
++    """One listener per local address in the test environment. answer: 'wrong' (418), 'hollow' (200 and {}) or
++    'forward' (pass on to the real address). calls: [(variable names, method, path, time)]."""
++
++    def __init__(self, env, answer, only=None):
++        self.answer, self.calls, self.servers, self.env, self.recent = answer, [], [], dict(env), {}
++        ports = {}
++        for name, value in env.items():
++            u = urllib.parse.urlsplit(str(value))
++            if (only is None or name in only) and u.scheme in ("http", "https") and u.hostname in LOCAL and u.port:
++                ports.setdefault((u.scheme, u.port), []).append(name)
++        for (scheme, port), names in ports.items():
++            srv = self._server(scheme, port, tuple(names))
++            self.servers.append(srv)
++            for n in names:
++                u = urllib.parse.urlsplit(str(env[n]))
++                self.env[n] = u._replace(scheme="http", netloc=f"localhost:{srv.server_address[1]}").geturl()
++
++    def _server(self, scheme, port, names):
++        outer = self
++
++        class H(http.server.BaseHTTPRequestHandler):
++            protocol_version = "HTTP/1.1"
++
++            def body(self):
++                if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
++                    out = b""
++                    while True:
++                        n = int(self.rfile.readline().split(b";")[0].strip() or b"0", 16)
++                        if not n:
++                            while self.rfile.readline().strip():
++                                pass
++                            return out
++                        out += self.rfile.read(n)
++                        self.rfile.readline()
++                return self.rfile.read(int(self.headers.get("Content-Length") or 0))
++
++            def reply(self, status, data, headers):
++                self.send_response_only(status)
++                for k, v in headers:
++                    self.send_header(k, v)
++                self.send_header("Content-Length", str(len(data)))
++                self.end_headers()
++                if self.command != "HEAD":
++                    self.wfile.write(data)
++
++            def handle_one(self):
++                data = self.body()
++                outer.calls.append((names, self.command, self.path, time.time()))
++                here, now = (self.command, self.path.split("?")[0]), time.time()
++                same = outer.recent.setdefault(here, collections.deque(maxlen=1000))
++                loop = len(same) == 1000 and now - same[0] < 10
++                same.append(now)
++                if outer.answer != "forward" and loop:   # a test that asks on for ever without a good answer
++                    same.clear()
++                    self.close_connection = True
++                    return None
++                if outer.answer == "forward":
++                    return self.forward(data)
++                if self.path.split("?")[0].endswith("/token"):   # the suite needs a token to get as far as a request
++                    out = json.dumps({"access_token": fake_token(), "token_type": "Bearer", "expires_in": 5}).encode()
++                    return self.reply(200, out, [("Content-Type", "application/json")])
++                self.reply(200 if outer.answer == "hollow" else 418, b"{}", [("Content-Type", "application/json")])
++
++            def forward(self, data):
++                cls = http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection
++                c = cls("localhost", port, timeout=120)
++                try:
++                    h = {k: v for k, v in self.headers.items() if k.lower() not in ("transfer-encoding", "content-length", "connection", "host")}
++                    c.request(self.command, self.path, body=data or None, headers=h)
++                    r = c.getresponse()
++                    out = r.read()
++                    self.reply(r.status, out, [(k, v) for k, v in r.getheaders()
++                                               if k.lower() not in ("transfer-encoding", "content-length", "connection")])
++                except OSError:
++                    self.reply(502, b"", [])
++                finally:
++                    c.close()
++
++            def log_message(self, *a):
++                pass
++
++        for m in ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"):
++            setattr(H, f"do_{m}", H.handle_one)
++
++        class S(http.server.ThreadingHTTPServer):
++            daemon_threads = True
++
++            def handle_error(self, request, client_address):   # a test that hangs up early is not an error here
++                pass
++
++        class S6(S):
++            address_family = socket.AF_INET6
++
++        srv = S(("127.0.0.1", 0), H)
++        threading.Thread(target=srv.serve_forever, daemon=True).start()
++        try:                                       # localhost may be ::1 for a browser
++            six = S6(("::1", srv.server_address[1]), H)
++            threading.Thread(target=six.serve_forever, daemon=True).start()
++            self.servers_six = [*getattr(self, "servers_six", []), six]
++        except OSError:
++            pass
++        return srv
++
++    def count(self, name, since=0.0):
++        """Requests to the address of one variable, tokens not counted."""
++        return sum(1 for names, _, path, t in self.calls if name in names and t >= since and not path.split("?")[0].endswith("/token"))
++
++    def close(self):
++        for s in [*self.servers, *getattr(self, "servers_six", [])]:
++            s.shutdown()
++            s.server_close()
++
++
++def copy_suite(work, to):
++    """A throwaway copy, so the decoy's results never mix with real ones; the installed tools are linked."""
++    shutil.rmtree(to, ignore_errors=True)
++    shutil.copytree(work, to, ignore=shutil.ignore_patterns(*SKIP_COPY), symlinks=True)
++    for d in (".venv", "node_modules"):
++        if (Path(work) / d).exists():
++            (Path(to) / d).symlink_to((Path(work) / d).resolve())
++    (Path(to) / "reports").mkdir()
++    return Path(to)
++
++
++def run_mode(folder, mode, env, timeout):
++    """run.sh <mode>, stopped with everything it started after `timeout` seconds. Returns (exit code or None, output)."""
++    p = subprocess.Popen(["bash", "run.sh", mode], cwd=folder, env={**os.environ, **{k: str(v) for k, v in env.items()}},
++                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True)
++    try:
++        out, _ = p.communicate(timeout=timeout)
++        return p.returncode, out
++    except subprocess.TimeoutExpired:
++        os.killpg(p.pid, signal.SIGKILL)
++        out, _ = p.communicate()
++        return None, out
++
++
++def results(report):
++    """[(feature file:line, name, status)] of the scenarios that ran, from a behave JSON report; None when there is none."""
++    if not Path(report).exists():
++        return None
++    text = Path(report).read_text(encoding="utf-8")
++    try:
++        data = json.loads(text)
++    except ValueError:
++        return None
++    return [(e.get("location", ""), e.get("name", ""), e.get("status", "")) for f in data for e in f.get("elements", [])
++            if e.get("type") != "background" and e.get("status") in ("passed", "failed", "error")]
++
++
++def decoy(work, env, out, modes=("api", "store-down"), timeout=1500):
++    """Checks 1 and 2. Returns {mode: {...}} and writes decoy.json."""
++    got = {}
++    for mode in modes:
++        row = {"findings": []}
++        want = MODE_ENV[mode]
++        # The wrong answer first. A scenario that passes with "200 and an empty object" checks only the status: weaker,
++        # not useless, so it is observed. A browser suite waits long for a page that never comes: one pass is enough.
++        for answer in ("wrong",) if mode == "ui" else ("wrong", "hollow"):
++            folder = copy_suite(work, Path(out) / "decoy-suite")
++            c = Counter(env, answer)
++            try:
++                rc, log = run_mode(folder, mode, c.env, timeout)
++            finally:
++                c.close()
++            res = results(folder / f"reports/{mode}.json")
++            passed = [r for r in res or [] if r[2] == "passed"]
++            if answer == "wrong":
++                by = {n: c.count(n) for n in MODE_ENV.values() if n in env}
++                row.update(exit=rc, scenarios=len(res or []), requests=by, passed_against_wrong=[list(p) for p in passed])
++                if not res:
++                    row["findings"].append({"check": "reach", "text": f"run.sh {mode} ran no scenario against the decoy "
++                                            + ("(stopped on time)" if rc is None else f"(exit {rc})") + ": " + log[-600:].strip()})
++                elif want in env and not c.count(want):
++                    wrong = ", ".join(f"{n}: {k}" for n, k in by.items() if k) or "none"
++                    row["findings"].append({"check": "reach", "text": f"run.sh {mode} sent no request to {want}, the application "
++                                            f"it must test (requests sent: {wrong})"})
++                if mode == "store-down" and c.count("API_URL") and "STORE_DOWN_API_URL" in env:
++                    row["findings"].append({"check": "reach", "text": f"run.sh store-down sent {c.count('API_URL')} requests to API_URL, "
++                                            "the application with a working store"})
++                row["findings"] += [{"check": "can fail", "text": f"{loc} \"{name}\" passes when every answer is 418 with an empty "
++                                     "object: it cannot fail on a wrong application"} for loc, name, _ in passed]
++            else:
++                seen = {tuple(p) for p in row["passed_against_wrong"]}
++                row["passed_against_hollow"] = [list(p) for p in passed if p not in seen]
++        got[mode] = row
++        shutil.rmtree(Path(out) / "decoy-suite", ignore_errors=True)
++    Path(out).mkdir(parents=True, exist_ok=True)
++    (Path(out) / f"decoy-{'-'.join(modes)}.json").write_text(json.dumps(got, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
++    return got
++
++
++def probe_load(work, env, out, seconds=90):
++    """Check 1 for the load test: a short run on the real stack through the counting forwarder. The load must still
++    flow in the last third of the probe; the requests of a seeding step before it do not count."""
++    folder = copy_suite(work, Path(out) / "load-suite")
++    # Only the application: a token fetched through another address carries that address as its issuer and is refused.
++    c = Counter(env, "forward", ("API_URL",))
++    t0 = time.time()
++    try:
++        rc, log = run_mode(folder, "load", c.env, seconds)
++    finally:
++        c.close()
++    end = time.time()
++    late = c.count("API_URL", t0 + (end - t0) * 2 / 3)
++    ops = sorted({(m, urllib.parse.urlsplit(p).path.split("/")[2:3][0] if len(p.split("/")) > 2 else p)
++                  for n, m, p, _ in c.calls if "API_URL" in n})
++    row = {"seconds": round(end - t0), "exit": rc, "requests": c.count("API_URL"), "requests_last_third": late,
++           "operations": [" /".join(o) for o in ops], "findings": []}
++    if not late:
++        row["findings"].append({"check": "reach", "text": f"the load test sent no request to API_URL in the last third of a "
++                                f"{row['seconds']} s probe ({row['requests']} in all): it does not load the application. "
++                                "Its result says nothing. " + log[-400:].strip()})
++    shutil.rmtree(folder, ignore_errors=True)
++    Path(out).mkdir(parents=True, exist_ok=True)
++    (Path(out) / "load-probe.json").write_text(json.dumps(row, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
++    return row
++
++
++def load_counted(report):
++    """Check 1 on the finished load test: the requests its result counts, or None when it counts none by name. A test can
++    fill its data through the API and then measure nothing (runs ocds1 and ocmi1)."""
++    got = []
++
++    def walk(x):
++        if isinstance(x, dict):
++            for k, v in x.items():
++                if isinstance(v, (int, float)) and not isinstance(v, bool) and re.search(r"(^|_)(requests|request_count|samples)$", str(k)):
++                    got.append(v)
++                walk(v)
++        elif isinstance(x, list):
++            for v in x:
++                walk(v)
++    walk(json.loads(Path(report).read_text(encoding="utf-8")))
++    return sum(got) if got else None
++
++
++# ---------- check 3: what the scenario expects against what its source says ----------
++
++def dry_run(work):
++    """The scenarios with their steps and the code of each step (behave --dry-run), or None for another harness."""
++    exe = Path(work) / ".venv/bin/behave"
++    if not exe.exists():
++        return None
++    tmp = Path(work) / "reports/suite-trust-dry.json"
++    tmp.parent.mkdir(exist_ok=True)
++    subprocess.run([str(exe), "--dry-run", "--no-summary", "-f", "json", "-o", str(tmp), "features"], cwd=work, capture_output=True)
++    try:
++        return json.loads(tmp.read_text(encoding="utf-8"))
++    except (OSError, ValueError):
++        return None
++    finally:
++        tmp.unlink(missing_ok=True)
++
++
++def functions(path):
++    """[(first line, last line, source)] of the functions of a Python file."""
++    text = path.read_text(encoding="utf-8")
++    lines = text.splitlines()
++    out = []
++    for n in ast.walk(ast.parse(text)):
++        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
++            first = min([n.lineno, *(d.lineno for d in n.decorator_list)])
++            out.append((first, n.end_lineno, "\n".join(lines[first - 1:n.end_lineno])))
++    return out
++
++
++def worth_hiding(value):
++    """An expected value a reader can work out from the specification: a status code, or a text with some form to it."""
++    return bool(re.fullmatch(r"[1-5]\d\d", value) or len(value) >= 6 and re.search(r"[^\w-]", value))
++
++
++def scenarios(work, only=None):
++    """[{id, where, name, tags, text, code: {location: source}, blind, hidden: {V1: (step, value)}}]. blind is the text
++    with the expected values of the Then steps blanked. only: keep these (where, name) pairs."""
++    data = dry_run(work)
++    if data is None:
++        return None
++    funcs, rows = {}, []
++    for f in data:
++        back = []
++        for e in f.get("elements", []):
++            lines, code, blind, hidden = [], {}, [], {}
++            for s in e.get("steps", []):
++                start = len(lines)
++                lines.append(f"{s.get('keyword', '')} {s.get('name', '')}")
++                line = lines[-1]
++                if s.get("step_type") == "then":
++                    for a in (s.get("match") or {}).get("arguments") or []:
++                        v = str(a.get("value") or "")
++                        if worth_hiding(v) and v in line:
++                            n = f"V{len(hidden) + 1}"
++                            hidden[n] = (lines[start], v)
++                            line = f"[{n}]".join(line.rsplit(v, 1))
++                if s.get("text"):
++                    t = s["text"]
++                    lines += ['"""', "\n".join(t) if isinstance(t, list) else str(t), '"""']
++                if s.get("table"):
++                    lines += ["| " + " | ".join(r) + " |" for r in [s["table"].get("headings", []), *s["table"].get("rows", [])]]
++                blind += [line, *lines[start + 1:]]
++                loc = (s.get("match") or {}).get("location") or ""
++                m = re.match(r"(.+\.py):(\d+)$", loc)
++                if m:
++                    p = Path(work) / m[1]
++                    if p not in funcs:
++                        funcs[p] = functions(p) if p.exists() else []
++                    code[loc] = next((src for a, b, src in funcs[p] if a <= int(m[2]) <= b), "")
++            if e.get("type") == "background":
++                back = [lines, code]
++                continue
++            where = e.get("location", "")
++            if only is not None and (where, e.get("name", "")) not in only:
++                continue
++            b_lines, b_code = back or ([], {})
++            rows.append({"id": f"T{len(rows) + 1:03d}", "where": where, "name": e.get("name", ""),
++                         "tags": [str(t).lstrip("@") for t in e.get("tags", [])],
++                         "text": "\n".join([*b_lines, *lines]), "blind": "\n".join([*b_lines, *blind]),
++                         "hidden": hidden, "code": {**b_code, **code}})
++    return rows
++
++
++class Sources:
++    """The texts a scenario can cite: decisions with those that refine them, the stories behind its criteria, and always
++    the API files (they come first, so a provider can cache them)."""
++
++    def __init__(self, inp):
++        ds = json.loads((Path(inp) / "decisions/decisions.json").read_text(encoding="utf-8"))
++        self.dec = {d["id"]: d for d in (ds if isinstance(ds, list) else ds.get("decisions", []))}
++        self.stories = {p.stem: p.read_text(encoding="utf-8") for p in (Path(inp) / "specs/stories").glob("*.md")}
++        api = Path(inp) / "specs/api"
++        self.api = {p.name: p.read_text(encoding="utf-8") for p in sorted(api.glob("*.y*ml"))} if api.is_dir() else {}
++
++    def cited(self, tags):
++        out, todo = dict(self.api), []
++        for t in tags:
++            m = re.fullmatch(r"D\d+", t)
++            if m:
++                todo.append(t)
++            for key in self.stories:
++                if re.search(rf"(?<![A-Z0-9-]){re.escape(key)}(?!\d)", t.replace("AC_", "").replace("_", " ")):
++                    out[key] = self.stories[key]
++        while todo:
++            i = todo.pop(0)
++            d = self.dec.get(i)
++            if i in out or not d:
++                continue
++            out[i] = str(d.get("decision", "")) + (" (REPLACED: no longer holds)" if d.get("status") == "replaced" else "")
++            todo += re.findall(r"\bD\d+\b", f"{d.get('refined_by') or ''} {d.get('later_change') or ''}")
++        return out
++
++
++def squash(s):
++    return re.sub(r"\s+", " ", str(s or "")).strip()
++
++
++def batches(rows, size=BATCH):
++    return [rows[i:i + size] for i in range(0, len(rows), size)]
++
++
++def material(batch, sources, blind=False):
++    texts, code = {}, {}
++    for r in batch:
++        texts.update(sources.cited(r["tags"]))
++        code.update(r["code"])
++    md = ["# Sources", ""]
++    for k in sorted(texts, key=lambda k: (not k.endswith((".yaml", ".yml")), not re.fullmatch(r"D\d+", k), len(k), k)):
++        md += [f"## {k}", "", texts[k], ""]
++    md += ["# Code of the steps", "", "```python"] + [f"# {loc}\n{src}\n" for loc, src in sorted(code.items())] + ["```", ""]
++    md += ["# Scenarios", ""]
++    for r in batch:
++        md += [f"## {r['id']}: {r['name']}", "", "Tags: " + " ".join(r["tags"]), ""]
++        if r.get("failure") and not blind:
++            md += ["Result on the built application: " + r["failure"], ""]
++        if r.get("objection"):
++            md += ["Objection of the code writer: " + r["objection"], ""]
++        if r.get("claim"):
++            md += ["Claim of a first reader, not checked: " + r["claim"], ""]
++        md += ["```gherkin", r["blind" if blind else "text"], "```", ""]
++    return "\n".join(md), texts
++
++
++def answers(text):
++    """The JSON objects, one per line, in an answer. A model may put them in a code block or a list."""
++    out = []
++    for line in text.splitlines():
++        line = line.strip().rstrip(",")
++        if line.startswith("{"):
++            try:
++                d = json.loads(line)
++            except ValueError:
++                continue
++            if isinstance(d, dict) and d.get("id"):
++                out.append(d)
++    return out
++
++
++def proven(row, ans, texts):
++    """Why a finding does not count, or '' when both its quotes are really there."""
++    step, src, quote = squash(ans.get("step")), str(ans.get("source") or ""), squash(ans.get("quote"))
++    if len(step) < 4 or step not in squash(row["text"]):
++        return "the quoted step is not in the scenario"
++    if src not in texts:
++        return f"source '{src}' was not given"
++    if len(quote) < 4 or quote not in squash(texts[src]):
++        return f"the quote is not in {src}"
++    return ""
++
++
++def confirm(found, rows, sources, brief, call, parallel=2):
++    """A second look at each finding of check 3: the difference as a claim, to be checked against the sources. Only a
++    finding that holds twice counts; a wrong one would hide a real bug from the code writer."""
++    claims = {(f["where"], f["name"]): f for f in counted(found, "contradicts")}
++    todo = [{**r, "claim": claims[(r["where"], r["name"])]["why"]} for r in rows if (r["where"], r["name"]) in claims]
++    if not todo:
++        return found
++    second = {(s["where"], s["name"]): s for s in ask(todo, sources, brief, call, "verdict", RULINGS, parallel)}
++    out = []
++    for f in found:
++        s = second.get((f["where"], f["name"]))
++        if s is None:
++            out.append(f)
++        elif s["verdict"] == "test_wrong":       # the quotes of the first look were checked already
++            out.append({**f, **({k: s[k] for k in ("step", "source", "quote")} if not s["unproven"] else {}), "why": s["why"], "claim": f["why"]})
++        else:
++            out.append({**f, "unproven": f"not confirmed at the second look ({s['verdict']}: {s.get('why') or s['unproven']})"})
++    return out
++
++
++def judge_values(row, ans, texts):
++    """Check 3: the reader fills in the blanked values from the sources; the engine compares. A reader who sees the
++    expected value copies it, mistakes included (27 Dec 2026: 3 of 3 known mistakes called correct)."""
++    if not isinstance(ans.get("values"), dict):
++        return None
++    diff, first, void = [], None, ""
++    for n, v in ans["values"].items():
++        if n not in row["hidden"] or not isinstance(v, dict) or v.get("correct") is None:
++            continue
++        step, want = row["hidden"][n]
++        if squash(want) == squash(v["correct"]):
++            continue
++        why = proven(row, {**v, "step": step}, texts)
++        if why:
++            void = void or why
++            continue
++        first = first or {"step": want, "source": str(v["source"]), "quote": str(v["quote"])}
++        diff.append(f"the test expects `{want}`, a reader of the sources who did not see it wrote `{v['correct']}` ({v['source']})")
++    if diff:
++        return {"verdict": "contradicts", **first, "why": "; ".join(diff), "unproven": ""}
++    empty = {"step": "", "source": "", "quote": "", "why": ""}
++    if void:
++        return {"verdict": "contradicts", **empty, "unproven": void}
++    known = [v for v in ans["values"].values() if isinstance(v, dict) and v.get("correct") is not None]
++    return {"verdict": "ok" if known else "cannot_tell", **empty, "unproven": ""}
++
++
++def ask(rows, sources, brief, call, key, allowed, parallel=2, size=BATCH):
++    """Send the scenarios in small batches; ask again once for those without an answer. call(label, prompt) -> text.
++    Returns [{...row, verdict, step, source, quote, why, unproven}] without the code and text."""
++    blind = allowed == VERDICTS
++    done = {r["id"]: {**{k: r[k] for k in ("id", "where", "name", "tags")}, "verdict": "nothing to compare", "unproven": ""}
++            for r in rows if blind and not r["hidden"]}
++
++    def one(job):
++        n, batch = job
++        md, texts = material(batch, sources, blind)
++        for a in answers(call(n, brief + "\n" + md)):
++            row = next((r for r in batch if r["id"] == a["id"]), None)
++            if row is None:
++                continue
++            base = {k: row[k] for k in ("id", "where", "name", "tags", "failure", "objection") if k in row}
++            if blind:
++                got = judge_values(row, a, texts)
++                if got:
++                    done[row["id"]] = base | got
++                continue
++            if a.get(key) not in allowed:
++                continue
++            bad = proven(row, a, texts) if a[key] == "test_wrong" else ""
++            done[row["id"]] = base | {
++                "verdict": a[key], **{k: str(a.get(k) or "") for k in ("step", "source", "quote", "why")}, "unproven": bad}
++
++    for turn in ("", "again"):
++        left = [r for r in rows if r["id"] not in done]
++        if not left:
++            break
++        with concurrent.futures.ThreadPoolExecutor(parallel) as ex:
++            list(ex.map(one, [(f"{turn}{i + 1}", b) for i, b in enumerate(batches(left, size))]))
++    return [done.get(r["id"]) or {"id": r["id"], "where": r["where"], "name": r["name"], "tags": r["tags"],
++                                  "verdict": "no answer", "unproven": ""} for r in rows]
++
++
++def counted(found, *verdicts):
++    return [f for f in found if f["verdict"] in verdicts and not f["unproven"]]
++
++
++def objections(answer):
++    """[(line)] the code writer marked 'not a build bug' in its fix round."""
++    return [re.sub(r"^[\s\-*|#\d.]+", "", l).strip() for l in answer.splitlines()
++            if re.search(r"not a (build|ui) bug", l, re.I)]
++
++
++def match_objections(lines, rows):
++    """Lay each objection on the failed scenario it names; the longest name wins. Returns (rows with objection, unmatched)."""
++    hit, lost = {}, []
++    for l in lines:
++        best = max((r for r in rows if squash(r["name"]).lower() in squash(l.replace("`", "")).lower()),
++                   key=lambda r: len(r["name"]), default=None)
++        if best is None:
++            lost.append(l)
++        else:
++            hit[best["id"]] = {**best, "objection": l}
++    return list(hit.values()), lost
++
++
++def to_md(d):
++    """The trust section of the report, from trust.json."""
++    md = ["# Can the suite be trusted?", "", "Checks on the tests themselves (`suite_trust.py`). They never change the verdict.", ""]
++    for mode, row in (d.get("decoy") or {}).items():
++        bad = row["findings"]
++        md += [f"## {mode}: {row['scenarios']} scenarios against an application that answers everything wrong", "",
++               f"Requests: {', '.join(f'{k} {v}' for k, v in row['requests'].items())}. "
++               f"Passed anyway: {len(row['passed_against_wrong'])}. Passed on an empty 200 answer: "
++               f"{len(row.get('passed_against_hollow') or [])}.", ""] + [f"- **{f['check']}:** {f['text']}" for f in bad] + ([""] if bad else [])
++    if d.get("load"):
++        n = d["load"].get("counted")
++        md += ["## Load test", "", f"{d['load']['requests']} requests in a probe of {d['load']['seconds']} s before the test. "
++               f"Requests in the result of the test itself: {'not named' if n is None else round(n)}.", ""]
++        md += [f"- **{f['check']}:** {f['text']}" for f in d["load"]["findings"]] + [""]
++    if d.get("not_independent"):
++        md += [f"**Not independent:** {d['not_independent']}", ""]
++    for key, title, wanted in (("expected", "Expected values against their source", ("contradicts",)),
++                               ("disputes", "Failed scenarios judged again", RULINGS)):
++        rows = d.get(key)
++        if rows is None:
++            continue
++        real = counted(rows, *wanted)
++        md += [f"## {title}", "", f"{len(rows)} scenarios read, {len(real)} "
++               + ("findings" if key == "expected" else "rulings") + f", {sum(1 for r in rows if r['unproven'])} dropped "
++               "because a quote was not literally there or the second look did not confirm it, "
++               f"{sum(1 for r in rows if r['verdict'] == 'no answer')} without an answer.", ""]
++        if real:
++            md += ["| Scenario | Judgement | Expects | Source says | Why |", "|---|---|---|---|---|"]
++            esc = lambda s: squash(s).replace("|", "\\|")  # noqa: E731
++            md += [f"| {r['where']} {esc(r['name'])} | {r['verdict']} | {esc(r['step'])} | {r['source']}: {esc(r['quote'])} | {esc(r['why'])} |"
++                   for r in real] + [""]
++    return "\n".join(md) + "\n"
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    sub = ap.add_subparsers(dest="cmd", required=True)
++    d = sub.add_parser("decoy")
++    d.add_argument("suite")
++    d.add_argument("profile")
++    d.add_argument("--modes", default="api,store-down")
++    d.add_argument("--out", required=True)
++    a = ap.parse_args()
++    env = ((yaml.safe_load(Path(a.profile).read_text(encoding="utf-8")).get("tests") or {}).get("environment")) or {}
++    got = decoy(Path(a.suite).resolve(), env, Path(a.out).resolve(), tuple(a.modes.split(",")))
++    print(to_md({"decoy": got}))
++    return 1 if any(r["findings"] for r in got.values()) else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/pipeline/test_mini_runner.py b/pipeline/test_mini_runner.py
+new file mode 100644
+index 0000000..a41e79c
+--- /dev/null
++++ b/pipeline/test_mini_runner.py
+@@ -0,0 +1,96 @@
++"""Tests of mini_runner.py: agents through mini-SWE-agent (27 Dec 2026).
++The last two need a Python with mini-swe-agent (MINI_SWE_PYTHON) and root; they use a small stand-in for the model.
++Run: python3 -m pytest pipeline/test_mini_runner.py"""
++import http.server
++import json
++import os
++import threading
++
++import pytest
++
++import mini_runner
++
++M = "ollama-cloud/test:1"
++PY = os.environ.get("MINI_SWE_PYTHON", "")
++real = pytest.mark.skipif(not PY or os.geteuid() != 0, reason="needs MINI_SWE_PYTHON and root")
++
++
++def ag(**kw):
++    return {"mini_swe": {"models": [M], "python": PY, "providers": {"ollama-cloud": {"litellm": "openai", "api_base": "http://x/v1"}}, **kw}}
++
++
++def test_only_the_named_models():
++    assert mini_runner.is_on(ag(), M) and not mini_runner.is_on(ag(), "mistral/x") and not mini_runner.is_on({}, M)
++    assert mini_runner.problems({"runner": "opencode"}) == []
++
++
++def test_problems_before_the_start():
++    got = mini_runner.problems(ag(python="/no/such/python", providers={}))
++    assert any("provider entry" in x for x in got) and any("mini-swe-agent installed" in x for x in got)
++
++
++def test_an_agent_never_works_inside_a_hidden_folder(tmp_path):
++    (tmp_path / "runs/a").mkdir(parents=True)
++    with pytest.raises(RuntimeError, match="hidden folder"):
++        mini_runner.call(ag(), M, "p", tmp_path / "runs/a", {}, [tmp_path / "runs"], [], tmp_path / "s")
++
++
++class Llm:
++    """Answers with the given commands, one per call, as a stream; remembers what it was sent."""
++
++    def __init__(self, commands, status=200):
++        outer = self
++        self.commands, self.seen = list(commands), []
++
++        class H(http.server.BaseHTTPRequestHandler):
++            def do_POST(self):
++                outer.seen.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
++                self.send_response(status)
++                self.send_header("Content-Type", "text/event-stream" if status == 200 else "application/json")
++                self.end_headers()
++                if status != 200:
++                    self.wfile.write(b'{"error": {"message": "guard: upstream returned 502"}}')
++                    return
++                base = {"id": "1", "object": "chat.completion.chunk", "created": 1, "model": "test:1"}
++                call = {"index": 0, "id": f"c{len(outer.seen)}", "type": "function",
++                        "function": {"name": "bash", "arguments": json.dumps({"command": outer.commands.pop(0)})}}
++                for ch, use in (([{"index": 0, "delta": {"role": "assistant", "tool_calls": [call]}, "finish_reason": None}], None),
++                                ([{"index": 0, "delta": {}, "finish_reason": "tool_calls"}], None),
++                                ([], {"prompt_tokens": 10, "completion_tokens": 2, "total_tokens": 12})):
++                    self.wfile.write(b"data: " + json.dumps({**base, "choices": ch, **({"usage": use} if use else {})}).encode() + b"\n\n")
++                self.wfile.write(b"data: [DONE]\n\n")
++
++            def log_message(self, *a):
++                pass
++        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
++        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
++        self.ag = ag(providers={"ollama-cloud": {"litellm": "openai", "api_base": f"http://127.0.0.1:{self.srv.server_address[1]}/v1"}})
++
++
++@real
++def test_folders_are_closed_and_a_session_goes_on(tmp_path):
++    own, secret, engine = (tmp_path / x for x in ("own", "secret", "engine"))
++    for d in (own, secret, engine):
++        d.mkdir()
++    (secret / "x").write_text("HIDDEN42")
++    done = "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && echo "
++    llm = Llm([f"cat {secret}/x; python3 -c \"import os; print('seen', os.listdir('{secret}'))\"; touch {engine}/y; touch mine", done + "one", done + "two"])
++    args = (own, dict(os.environ), [secret], [engine], tmp_path / "scratch")
++    r = mini_runner.call(llm.ag, M, "first task", *args)
++    assert (r["result"], r["is_error"], r["num_turns"], r["usage"]["input_tokens"]) == ("one", False, 2, 20), r
++    said = llm.seen[1]["messages"][-1]["content"]
++    assert "HIDDEN42" not in said and "seen []" in said and "Read-only" in said
++    assert (own / "mine").exists() and not (engine / "y").exists() and (secret / "x").exists()
++    r = mini_runner.call(llm.ag, M, "second task", *args, resume=r["session_id"])
++    sent = llm.seen[2]["messages"]
++    assert r["result"] == "two" and r["usage"]["input_tokens"] == 10
++    assert "first task" in sent[1]["content"] and sent[-2]["role"] == "tool" and "second task" in sent[-1]["content"]
++    assert all(s["stream"] for s in llm.seen)
++
++
++@real
++def test_a_failed_call_is_not_repeated(tmp_path):
++    (tmp_path / "own").mkdir()
++    llm = Llm([], status=400)
++    r = mini_runner.call(llm.ag, M, "x", tmp_path / "own", dict(os.environ), [], [], tmp_path / "scratch")
++    assert r["is_error"] and "502" in r["result"] and len(llm.seen) == 1
+diff --git a/pipeline/test_routing.py b/pipeline/test_routing.py
+index 12d583f..5fc9947 100644
+--- a/pipeline/test_routing.py
++++ b/pipeline/test_routing.py
+@@ -69,3 +69,9 @@ def test_split_ui_writer_has_its_own_role():
+     assert routing.resolve("write_ui", ag, rules)[:2] == ("code_ui", "sonnet")
+     assert routing.resolve("fix_55_ui", ag, rules, model_key="write_ui")[:2] == ("code_ui", "sonnet")
+     assert routing.resolve("write_code", ag, rules)[:2] == ("code_backend", "opus")
++
++
++def test_the_suite_reader_counts_only_when_switched_on():
++    ag = {"model": "sonnet", "models": {"write_tests": "mistral-medium", "ui_60": "mistral-medium"}}
++    assert not any(p.startswith("suite_trust") for p in routing.independence(ag, R)[1])
++    assert any(p.startswith("suite_trust") for p in routing.independence({**ag, "suite_trust": True}, R)[1])
+diff --git a/pipeline/test_suite_trust.py b/pipeline/test_suite_trust.py
+new file mode 100644
+index 0000000..8841261
+--- /dev/null
++++ b/pipeline/test_suite_trust.py
+@@ -0,0 +1,189 @@
++"""Tests of suite_trust.py: can the suite be trusted (27 Dec 2026).
++Run: python3 -m pytest pipeline/test_suite_trust.py"""
++import json
++import socket
++import threading
++import http.server
++
++import requests
++
++import suite_trust as st
++
++ENV = {"API_URL": "http://localhost:8196/v1", "STORE_DOWN_API_URL": "http://localhost:8199/v1",
++       "TOKEN_URL": "http://localhost:8193/realms/x/token", "TOKEN_CLIENT": "tests", "CONTENT": "https://example.org/x"}
++RUN = """#!/usr/bin/env bash
++python3 - "$1" <<'PY'
++import json, os, sys, urllib.request, urllib.error
++def status(url):
++    try:
++        return urllib.request.urlopen(url).status
++    except urllib.error.HTTPError as e:
++        return e.code
++mode = sys.argv[1]
++url = os.environ["API_URL"]            # the store-down mode forgets its own address
++rows = [("good", "passed" if status(url + "/a") == 200 else "failed"), ("vacuous", "passed"), ("left out", "skipped")]
++json.dump([{"elements": [{"location": "f:1", "name": n, "status": s} for n, s in rows]}], open(f"reports/{mode}.json", "w"))
++PY
++"""
++
++
++def suite(tmp_path):
++    w = tmp_path / "work"
++    (w / "reports").mkdir(parents=True)
++    (w / "reports/api.json").write_text("real results")
++    (w / "run.sh").write_text(RUN)
++    return w
++
++
++def test_decoy_finds_the_wrong_address_and_the_test_that_cannot_fail(tmp_path):
++    w = suite(tmp_path)
++    got = st.decoy(w, ENV, tmp_path / "out", timeout=60)
++    assert [f["check"] for f in got["api"]["findings"]] == ["can fail"] and '"vacuous"' in got["api"]["findings"][0]["text"]
++    assert got["api"]["scenarios"] == 2                                       # the skipped one did not run
++    assert got["api"]["passed_against_hollow"] == [["f:1", "good", "passed"]]
++    assert [f["check"] for f in got["store-down"]["findings"]] == ["reach", "reach", "can fail"]
++    assert (w / "reports/api.json").read_text() == "real results"
++
++
++def test_decoy_gives_tokens_and_breaks_endless_paging():
++    c = st.Counter(ENV, "hollow")
++    try:
++        assert c.env["CONTENT"] == ENV["CONTENT"] and c.env["API_URL"].endswith("/v1") and c.env["API_URL"] != ENV["API_URL"]
++        assert requests.post(c.env["TOKEN_URL"]).json()["access_token"].count(".") == 2
++        n = 0
++        try:
++            while n < 1500:
++                requests.get(c.env["API_URL"] + f"/list?page={n}")
++                n += 1
++        except requests.ConnectionError:
++            pass
++        assert n == 1000
++        assert requests.get(c.env["API_URL"] + "/other").status_code == 200
++        assert c.count("TOKEN_URL") == 0 and c.count("API_URL") == 1002
++    finally:
++        c.close()
++
++
++def test_load_probe_counts_what_reaches_the_real_address(tmp_path):
++    class H(http.server.BaseHTTPRequestHandler):
++        def do_GET(self):
++            self.send_response(200)
++            self.send_header("Content-Length", "2")
++            self.end_headers()
++            self.wfile.write(b"ok")
++
++        def log_message(self, *a):
++            pass
++    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    env = {"API_URL": f"http://localhost:{srv.server_address[1]}/v1"}
++    w = tmp_path / "work"
++    w.mkdir()
++    (w / "run.sh").write_text('for i in 1 2 3 4 5 6; do curl -s --noproxy "*" "$API_URL/a" >/dev/null; sleep 0.3; done\n')
++    assert st.probe_load(w, env, tmp_path / "o", 20)["findings"] == []
++    (w / "run.sh").write_text('curl -s --noproxy "*" "$API_URL/seed" >/dev/null; sleep 2\n')
++    assert st.probe_load(w, env, tmp_path / "o", 20)["findings"][0]["check"] == "reach"
++    srv.shutdown()
++
++
++def test_a_load_result_without_requests(tmp_path):
++    f = tmp_path / "load.json"
++    for data, n in (({"operations": {"a": {"requests": 0}, "b": {"requests": 0}}}, 0), ({"achieved": {"read_requests": 3}}, 3),
++                    ({"p95": 4, "offered": {"reads_per_second": 20}}, None)):
++        f.write_text(json.dumps(data))
++        assert st.load_counted(f) == n
++
++
++class Src:
++    def cited(self, tags):
++        return {"D140": "The literal is in double quotes, then @lang."}
++
++
++def row(i=1, **kw):
++    step = 'Then the location is "\\"x\\""'
++    return {"id": f"T00{i}", "where": f"f:{i}", "name": f"name {i}", "tags": ["D140"], "text": step,
++            "blind": 'Then the location is "[V1]"', "hidden": {"V1": (step, '\\"x\\"')}, "code": {}, **kw}
++
++
++def ask(answer, rows=None, allowed=st.VERDICTS):
++    asked = []
++
++    def call(n, prompt):
++        asked.append(n)
++        return answer
++    return st.ask(rows or [row()], Src(), "brief", call, "verdict", allowed), asked
++
++
++def values(**v):
++    return "text first\n" + json.dumps({"id": "T001", "values": {"V1": {"correct": '"x"', "source": "D140", "quote": "in double quotes", **v}}})
++
++
++def test_the_engine_compares_not_the_model():
++    got, _ = ask(values())
++    assert st.counted(got, "contradicts") and "did not see" in got[0]["why"]
++    assert ask(values(correct='\\"x\\"'))[0][0]["verdict"] == "ok"
++    assert ask(values(correct=None))[0][0]["verdict"] == "cannot_tell"
++    assert ask(values(), [row(hidden={})]) == ([{"id": "T001", "where": "f:1", "name": "name 1", "tags": ["D140"],
++                                                 "verdict": "nothing to compare", "unproven": ""}], [])
++
++
++def test_the_reader_does_not_see_the_expected_value():
++    md, _ = st.material([row(failure='expected \\"x\\"')], Src(), blind=True)
++    assert "[V1]" in md and "x" not in md.split("# Scenarios")[1].split("gherkin")[1]
++    assert st.worth_hiding("400") and st.worth_hiding("line 3, column 4") and not st.worth_hiding("location") and not st.worth_hiding("12")
++
++
++def test_a_finding_without_a_literal_quote_does_not_count():
++    for v in ({"quote": "in single quotes"}, {"source": "D9"}):
++        got, _ = ask(values(**v))
++        assert got[0]["verdict"] == "contradicts" and got[0]["unproven"] and not st.counted(got, "contradicts")
++
++
++def test_only_what_holds_at_the_second_look_counts():
++    found, _ = ask(values())
++    good = '{"id": "T001", "verdict": "test_wrong", "step": "the location is", "source": "D140", "quote": "in double quotes", "why": "w"}'
++    for answer, n in ((good, 1), ('{"id": "T001", "verdict": "build_wrong", "why": "w"}', 0), (good.replace("double", "no"), 1), ("", 0)):
++        prompts = []
++        got = st.confirm(found, [row()], Src(), "b", lambda _, p: prompts.append(p) or answer)
++        assert len(st.counted(got, "contradicts")) == n and "Claim of a first reader" in prompts[0]
++
++
++def test_no_answer_is_asked_once_more_and_stays_visible():
++    got, asked = ask("Everything looks fine.")
++    assert asked == ["1", "again1"] and got[0]["verdict"] == "no answer"
++
++
++def test_objections_go_to_the_right_scenario():
++    lines = st.objections("- `name 1`: fixed: x\n- **name 1 long**: not a build bug: D140 says so\n1. other: not a build bug: y")
++    rows, lost = st.match_objections(lines, [row(), row(2, name="name 1 long")])
++    assert [r["id"] for r in rows] == ["T002"] and len(lost) == 1
++    got, _ = ask('{"id": "T002", "verdict": "test_wrong", "step": "the location is", "source": "D140", "quote": "in double quotes"}',
++                 rows, st.RULINGS)
++    assert st.counted(got, "test_wrong")
++
++
++def test_a_refined_decision_brings_the_newer_one(tmp_path):
++    (tmp_path / "decisions").mkdir()
++    (tmp_path / "specs/stories").mkdir(parents=True)
++    (tmp_path / "specs/stories/S-1.md").write_text("one")
++    (tmp_path / "specs/stories/S-12.md").write_text("twelve")
++    (tmp_path / "decisions/decisions.json").write_text(json.dumps([
++        {"id": "D1", "decision": "old", "refined_by": "D2", "status": "replaced"}, {"id": "D2", "decision": "new"}, {"id": "D3", "decision": "z"}]))
++    (tmp_path / "specs/api").mkdir()
++    (tmp_path / "specs/api/a.yaml").write_text("openapi: 3")
++    got = st.Sources(tmp_path).cited(["D1", "AC_S-12_AC3"])
++    assert set(got) == {"a.yaml", "D1", "D2", "S-12"} and "REPLACED" in got["D1"]
++
++
++def test_report_lists_findings():
++    got, _ = ask(values())
++    md = st.to_md({"expected": got, "disputes": [{**got[0], "verdict": "test_wrong"}], "not_independent": "same family"})
++    assert "1 findings" in md and "1 rulings" in md and "same family" in md
++
++
++def test_no_port_is_left_open():
++    c = st.Counter(ENV, "wrong")
++    port = c.servers[0].server_address[1]
++    c.close()
++    with socket.socket() as s:
++        assert s.connect_ex(("127.0.0.1", port)) != 0
+-- 
+2.43.0
+
+
+From a90e9d60ba6a9bf4caaca3ee847819a97f11e4be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:27:40 +0000
+Subject: [PATCH 2/2] Decoy: stop tests that ask on for ever, answer in one
+ packet
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DC1wMzuWN5zWy9MQACojwp
+---
+ pipeline/suite_trust.py      | 16 ++++++++--------
+ pipeline/test_suite_trust.py |  4 ++--
+ 2 files changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/pipeline/suite_trust.py b/pipeline/suite_trust.py
+index 674ff12..7d3416c 100644
+--- a/pipeline/suite_trust.py
++++ b/pipeline/suite_trust.py
+@@ -21,7 +21,6 @@ Switched on with `suite_trust: true` under agents (build.yaml, project.yaml or -
+ import argparse
+ import ast
+ import base64
+-import collections
+ import concurrent.futures
+ import http.client
+ import http.server
+@@ -63,7 +62,7 @@ class Counter:
+     'forward' (pass on to the real address). calls: [(variable names, method, path, time)]."""
+ 
+     def __init__(self, env, answer, only=None):
+-        self.answer, self.calls, self.servers, self.env, self.recent = answer, [], [], dict(env), {}
++        self.answer, self.calls, self.servers, self.env, self.same, self.last = answer, [], [], dict(env), 0, None
+         ports = {}
+         for name, value in env.items():
+             u = urllib.parse.urlsplit(str(value))
+@@ -81,6 +80,7 @@ class Counter:
+ 
+         class H(http.server.BaseHTTPRequestHandler):
+             protocol_version = "HTTP/1.1"
++            wbufsize = -1                # one packet per answer: two cost 40 ms each time (delayed acknowledgement)
+ 
+             def body(self):
+                 if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
+@@ -107,12 +107,12 @@ class Counter:
+             def handle_one(self):
+                 data = self.body()
+                 outer.calls.append((names, self.command, self.path, time.time()))
+-                here, now = (self.command, self.path.split("?")[0]), time.time()
+-                same = outer.recent.setdefault(here, collections.deque(maxlen=1000))
+-                loop = len(same) == 1000 and now - same[0] < 10
+-                same.append(now)
+-                if outer.answer != "forward" and loop:   # a test that asks on for ever without a good answer
+-                    same.clear()
++                here = (self.command, self.path.split("?")[0])
++                if not here[1].endswith("/token"):
++                    outer.same = outer.same + 1 if here == outer.last else 1
++                    outer.last = here
++                if outer.answer != "forward" and outer.same > 500:   # a test that asks on for ever without a good answer
++                    outer.same = 0
+                     self.close_connection = True
+                     return None
+                 if outer.answer == "forward":
+diff --git a/pipeline/test_suite_trust.py b/pipeline/test_suite_trust.py
+index 8841261..770d6c8 100644
+--- a/pipeline/test_suite_trust.py
++++ b/pipeline/test_suite_trust.py
+@@ -57,9 +57,9 @@ def test_decoy_gives_tokens_and_breaks_endless_paging():
+                 n += 1
+         except requests.ConnectionError:
+             pass
+-        assert n == 1000
++        assert n == 500
+         assert requests.get(c.env["API_URL"] + "/other").status_code == 200
+-        assert c.count("TOKEN_URL") == 0 and c.count("API_URL") == 1002
++        assert c.count("TOKEN_URL") == 0 and c.count("API_URL") == 502
+     finally:
+         c.close()
+ 
+-- 
+2.43.0
+

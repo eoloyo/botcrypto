@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Write the agents file of a run: python3 agents.py deepseek|mistral <opencode command> <notes file> > agents.yaml
-The named model writes and fixes the code; the other family writes the tests and reviews the design."""
+The named model writes and fixes the code; the other family writes the tests and reviews the design.
+Two switches (environment): MINI=<python with mini-swe-agent> runs DeepSeek through mini-SWE-agent; TRUST=1 adds step 46, the
+checks on the tests, with GLM as the reader. HIDE=<folder>:<folder> closes more folders to every agent."""
+import os
 import sys
 
 import yaml
@@ -17,5 +20,18 @@ provider = {"ollama-cloud": {"options": {"baseURL": "http://localhost:11435/v1",
             "mistral": {"npm": "@ai-sdk/mistral", "options": {"apiKey": "proxy-injected"}, "models": {MI.split("/")[1]: dict(model)}}}
 roles = {**dict.fromkeys(("write_tests", "fix_45b", "ui_60", "design_70c"), other),
          **dict.fromkeys(("review_45a", "review_45a_again", "report_70b"), me)}
-yaml.safe_dump({"agents": {"runner": "opencode", "model": me, "models": roles, "notes_file": notes,
+mini, trust, hide = (os.environ.get(k, "") for k in ("MINI", "TRUST", "HIDE"))
+more = {}
+if trust:
+    more["suite_trust"] = True
+    roles["trust_46"] = "ollama-cloud/glm-5.3-flash"
+    provider["ollama-cloud"]["models"]["glm-5.3-flash"] = {**model, "attachment": False, "modalities": {"input": ["text"], "output": ["text"]},
+                                                           "limit": {"context": 200000, "output": 64000}}
+if hide:
+    more["deny_paths"] = hide.split(":")
+if mini:
+    more["mini_swe"] = {"models": [DS], "python": mini, "context": 400000, "command_timeout": 1200, "timeout_minutes": 240,
+                        "providers": {"ollama-cloud": {"litellm": "openai", "api_base": "http://localhost:11435/v1"}},
+                        "model_kwargs": {"max_tokens": 64000, "extra_body": {"reasoning_effort": "high"}}}
+yaml.safe_dump({"agents": {**more, "runner": "opencode", "model": me, "models": roles, "notes_file": notes,
                            "opencode": {"command": oc, "timeout_minutes": 240, "provider": provider}}}, sys.stdout, sort_keys=False)

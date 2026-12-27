@@ -54,6 +54,14 @@ Different:
 - **Screens.** Steps 60 and 70c look at screenshots, so they need a model that reads images.
 - A shell command that names a closed folder is refused (Claude Code allows it), but a script that opens the folder itself still gets through, in both.
 
+## Some models through mini-SWE-agent
+
+`agents.mini_swe` sends the models you name through [mini-SWE-agent](https://mini-swe-agent.com) instead: a small agent loop whose only tool is bash. Settings: [`mini_runner.py`](../pipeline/mini_runner.py). Every command runs in a mount namespace of its own in which the closed folders are empty, so a script cannot open them either; this needs root. A failed model call is never repeated. There is no image tool, so do not give it steps 60 and 70c.
+
+## Can the suite be trusted?
+
+`agents.suite_trust: true` adds step 46, checks on the tests themselves: [`46-suite-trust.md`](../pipeline/46-suite-trust.md). Give `models.trust_46` a model of another family than the writers of the code and of the tests.
+
 ## Not tried yet
 
 A complete run from specification to verdict on OpenCode. Tried: a review step on DeepSeek V4.1 Flash, and the tests of `test_opencode_runner.py` with the real CLI and a scripted model. Before this runner existed, one whole code-writer step (Vocabulary Manager, DeepSeek V4.1 Flash) ran in OpenCode through a wrapper: 632 of 668 scenarios, against 643 and 623 for the same model in Claude Code.
