@@ -54,9 +54,11 @@ Claude's test suite from run 14 (668 scenarios), and most also by a second suite
 | Claude Sonnet 5.5, and Claude in Barry's run 14 | 664 |
 | DeepSeek V4.1 Flash, 14 December version, with our checks in its prompt | 657 |
 | Claude Haiku 5.5 | 651 |
+| Mistral 5 Flash, whole factory through OpenCode (ocmi1) | 651 |
 | DeepSeek V4.1 Flash, the same build twice | 643 and 623 |
 | Mistral 5 Nano in small steps with a check after each (in one step: 588 and 605) | 642 |
 | DeepSeek V4.1 Flash in OpenCode instead of Claude Code | 632 |
+| DeepSeek V4.1 Flash, whole factory through OpenCode (ocds1); API 590 of 597, login broken | 591 |
 
 What it taught us:
 
@@ -71,7 +73,7 @@ What it taught us:
 
 `agents.runner: opencode` makes the factory start its agents through OpenCode. A new command, `agent_step`, runs the
 single agents of steps 10 to 30 and 80. All 254 engine tests pass, and one small review ran for real on DeepSeek.
-**First complete run done on 27 December 2026 (`runs-opencode/ocds1/RESULT.md`): verdict NOT GOOD ENOUGH, 591 of 668 on the hidden suite.** The change is in `opencode-runner/`, not in Barry's repository.
+**First complete run done on 27 December 2026 (`runs-opencode/ocds1/RESULT.md`): verdict NOT GOOD ENOUGH, 591 of 668 on the hidden suite; the mirror run `ocmi1` (Mistral writes) got 651. Both compared in `COMPARISON.md`.** The change is in `opencode-runner/`, not in Barry's repository.
 
 ### What to do next
 
@@ -91,7 +93,7 @@ Tasks 2 and 3 come from reading the code; for 2, Barry's DOME Bridge run 1 shows
 
 - The owner should confirm the providers our change adds to the allow-list (OpenCode, DeepSeek, Mistral; public material only).
 - Not sent to Barry: tasks 2 to 4, the OpenCode change, and a gap in the Contract Management design (a terminated contract
-  can become active again; his own design review found it, no test covers it).
+  can become active again; their own design review found it, no test covers it).
 - GLM-5.4, MiniMax M4 and Qwen4 Max builds wait for the OpenCode monthly reset (5 January 2027).
 
 ### Rules the owner gave (keep them)

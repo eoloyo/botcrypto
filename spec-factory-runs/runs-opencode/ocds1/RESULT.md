@@ -36,6 +36,14 @@ store compacted before the start, everything on one machine. 95th percentile: si
 main list 3.1 s, external search 2.7 s, external list 0.41 s, external content by namespace 0.47 s, 1 MB writes 7.5 to
 8 s (target 3 s); 3 of 4 simultaneous 5 MB uploads failed. No other request failed.
 
+### The same load test as the mirror run
+
+Afterwards the load test of the held-out suite ran, unchanged, on this build too (`judge/load.json`): same amounts as for
+`ocmi1`, another machine of the same kind, five pauses for compaction while the data was loading. Q1 is **not met**: the main list takes 540 ms (95 %, target
+300) and all three 5 MB versions failed after about 47 s (target 30 s). The rest is met: other reads 42 to 110 ms, new
+version 2.3 s (target 3 s), 20 reads and 1 write per second. This is the figure to compare with `ocmi1`; the test above
+is harder (1 MB writes, four 5 MB uploads at once).
+
 ## What the orchestrator did by hand (nothing in the application or its tests was repaired by hand)
 
 - The tests were **resealed once**: `run.sh` mixed progress dots into its JSON output. The test writer (Mistral)
