@@ -79,7 +79,9 @@ The whole Ollama account used 5.64 % of a week during this run, including part o
 
 ## Lessons for the factory
 
-- A code writer needs a way to answer "this test contradicts decision X", and someone must check it before code changes.
+- The brief of the fix round (step 55, rule 4) already tells the code writer not to bend the build to a test that contradicts
+  the specification. DeepSeek did so anyway for the S1 and S2 locations. Nothing in the engine checks this, and an
+  objection ("not a build bug") is written down but does not lead to a decision about the test.
 - Check that a new suite writes readable results, and that its load test sends requests, before sealing it.
 - A health check must open a page and log in. "The configuration is valid" let two blocking bugs through.
 - One fix round shows only the first bug in a chain.
