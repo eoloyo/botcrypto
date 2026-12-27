@@ -1,0 +1,211 @@
+diff -ru before-fix/backend/src/main/java/be/simpl/vocabulary/TokenService.java build/work/backend/src/main/java/be/simpl/vocabulary/TokenService.java
+--- before-fix/backend/src/main/java/be/simpl/vocabulary/TokenService.java	2026-12-27 10:51:41.000000000 +0000
++++ after-fix/backend/src/main/java/be/simpl/vocabulary/TokenService.java	2026-12-27 14:11:13.895924598 +0000
+@@ -77,6 +77,7 @@
+       DefaultJWTClaimsVerifier<?> verifierClaims =
+           new DefaultJWTClaimsVerifier<>(
+               audience, new JWTClaimsSet.Builder().issuer(issuer).build(), Set.of("sub", "exp"));
++      verifierClaims.setMaxClockSkew(0);
+       verifierClaims.verify(claims, null);
+       String subject = claims.getSubject();
+       String email = claims.getStringClaim("email");
+diff -ru before-fix/backend/src/main/java/be/simpl/vocabulary/ValidationService.java build/work/backend/src/main/java/be/simpl/vocabulary/ValidationService.java
+--- before-fix/backend/src/main/java/be/simpl/vocabulary/ValidationService.java	2026-12-27 10:51:41.000000000 +0000
++++ after-fix/backend/src/main/java/be/simpl/vocabulary/ValidationService.java	2026-12-27 14:11:26.551925051 +0000
+@@ -67,7 +67,8 @@
+ 
+   public record PrefixDeclaration(String prefix, String namespace, String resolvedNamespace) {}
+ 
+-  public record ParsedContent(Model model, List<PrefixDeclaration> prefixes) {}
++  public record ParsedContent(
++      Model model, List<Triple> triples, List<PrefixDeclaration> prefixes) {}
+ 
+   private static final class PreservingLabelToNode extends LabelToNode {
+     private final LabelToNode delegate = LabelToNode.createUseLabelAsGiven();
+@@ -100,7 +101,7 @@
+       throw Problems.validation(
+           List.of(Issue.validation("Vocabulary contains no statements", "document")), false);
+     }
+-    List<Issue> issues = semanticIssues(parsed.model());
++    List<Issue> issues = semanticIssues(parsed.triples());
+     ReferenceResult references = references(parsed, currentVocabularyName);
+     issues.addAll(references.issues());
+     if (!issues.isEmpty()) {
+@@ -129,6 +130,7 @@
+       throw syntax("Encountered invalid Turtle syntax: content is not UTF-8", 1, 1);
+     }
+     Model model = ModelFactory.createDefaultModel();
++    List<Triple> triples = new ArrayList<>();
+     StreamRDF destination = StreamRDFLib.graph(model.getGraph());
+     StreamRDF recording =
+         new StreamRDFBase() {
+@@ -139,6 +141,7 @@
+ 
+           @Override
+           public void triple(Triple triple) {
++            triples.add(triple);
+             destination.triple(triple);
+           }
+ 
+@@ -166,7 +169,7 @@
+           .labelToNode(new PreservingLabelToNode())
+           .errorHandler(ErrorHandlerFactory.errorHandlerStrictSilent())
+           .parse(recording);
+-      return new ParsedContent(model, declaredPrefixes(bytes, baseIri));
++      return new ParsedContent(model, List.copyOf(triples), declaredPrefixes(bytes, baseIri));
+     } catch (RiotParseException exception) {
+       throw syntax(
+           "Encountered invalid Turtle syntax: " + exception.getOriginalMessage(),
+@@ -231,9 +234,8 @@
+     return Problems.validation(List.of(Issue.validation(detail, location)), false);
+   }
+ 
+-  private List<Issue> semanticIssues(Model model) {
++  private List<Issue> semanticIssues(List<Triple> triples) {
+     List<Issue> issues = new ArrayList<>();
+-    List<Triple> triples = model.getGraph().find().toList();
+     Set<String> objectProperties = new LinkedHashSet<>();
+     Set<String> datatypeProperties = new LinkedHashSet<>();
+     for (Triple triple : triples) {
+@@ -405,15 +407,11 @@
+     List<Issue> issues = new ArrayList<>();
+     List<ValidationWarning> warnings = new ArrayList<>();
+     Set<String> subjectIris = new LinkedHashSet<>();
+-    parsed
+-        .model()
+-        .listStatements()
+-        .forEachRemaining(
+-            statement -> {
+-              if (statement.getSubject().isURIResource()) {
+-                subjectIris.add(statement.getSubject().getURI());
+-              }
+-            });
++    for (Triple triple : parsed.triples()) {
++      if (triple.getSubject().isURI()) {
++        subjectIris.add(triple.getSubject().getURI());
++      }
++    }
+     for (Reference reference : distinct.values()) {
+       String location =
+           "prefix '" + reference.prefix() + "' -> '" + reference.declaredNamespace() + "'";
+diff -ru before-fix/backend/src/main/java/be/simpl/vocabulary/VocabularyService.java build/work/backend/src/main/java/be/simpl/vocabulary/VocabularyService.java
+--- before-fix/backend/src/main/java/be/simpl/vocabulary/VocabularyService.java	2026-12-27 12:20:13.000000000 +0000
++++ after-fix/backend/src/main/java/be/simpl/vocabulary/VocabularyService.java	2026-12-27 14:11:15.283924648 +0000
+@@ -407,7 +407,9 @@
+       items.add(
+           new SearchItem(
+               versionHref(reference.name(), target.version()),
+-              vocabularyContentHref(reference.name()),
++              latest
++                  ? vocabularyContentHref(reference.name())
++                  : versionContentHref(reference.name(), target.version()),
+               reference.name(),
+               target.version(),
+               latest ? target.vocabularyStatus() : target.status(),
+diff -ru before-fix/backend/src/main/java/be/simpl/vocabulary/VocabularyStore.java build/work/backend/src/main/java/be/simpl/vocabulary/VocabularyStore.java
+--- before-fix/backend/src/main/java/be/simpl/vocabulary/VocabularyStore.java	2026-12-27 12:20:36.000000000 +0000
++++ after-fix/backend/src/main/java/be/simpl/vocabulary/VocabularyStore.java	2026-12-27 14:13:53.571930309 +0000
+@@ -1291,7 +1291,7 @@
+                 + "?guard a vm:WriteReceipt ; vm:requestId ?requestId . "
+                 + "?v a vm:Vocabulary ; vm:name ?name . "
+                 + "{ SELECT (MAX(?activeVersion) AS ?latestActive) WHERE { "
+-                + "?active a vm:Version ; vm:vocabularyName ?name ; "
++                + "?activeResource a vm:Version ; vm:vocabularyName ?name ; "
+                 + "vm:version ?activeVersion ; vm:status ?activeStatus . "
+                 + "FILTER(?activeStatus = ?active) } } FILTER(BOUND(?latestActive)) }");
+     setStatusUpdateParameters(
+diff -ru before-fix/backend/src/test/java/be/simpl/vocabulary/TokenServiceTest.java build/work/backend/src/test/java/be/simpl/vocabulary/TokenServiceTest.java
+--- before-fix/backend/src/test/java/be/simpl/vocabulary/TokenServiceTest.java	2026-12-27 10:51:40.000000000 +0000
++++ after-fix/backend/src/test/java/be/simpl/vocabulary/TokenServiceTest.java	2026-12-27 14:11:28.047925105 +0000
+@@ -143,6 +143,18 @@
+   }
+ 
+   @Test
++  void rejectsRecentlyExpiredTokensWithoutClockSkew() {
++    assertProblem(
++        "Bearer "
++            + fixture
++                .token(
++                    "rsa-key",
++                    claims().expirationTime(Date.from(Instant.now().minusSeconds(1))).build())
++                .serialize(),
++        401);
++  }
++
++  @Test
+   void usesCreatorFallbacksAndFiltersRealmRoles() {
+     JWTClaimsSet.Builder username =
+         claims().claim("email", null).claim("preferred_username", "ga-admin");
+diff -ru before-fix/backend/src/test/java/be/simpl/vocabulary/ValidationServiceTest.java build/work/backend/src/test/java/be/simpl/vocabulary/ValidationServiceTest.java
+--- before-fix/backend/src/test/java/be/simpl/vocabulary/ValidationServiceTest.java	2026-12-27 10:51:40.000000000 +0000
++++ after-fix/backend/src/test/java/be/simpl/vocabulary/ValidationServiceTest.java	2026-12-27 14:14:10.635930919 +0000
+@@ -139,9 +139,14 @@
+         exception.problem().issues().stream()
+             .map(Model.Issue::location)
+             .reduce("", (a, b) -> a + "\n" + b);
+-    assertTrue(locations.contains("@EN") || locations.contains("@en"));
+-    assertTrue(locations.contains("_:blank"));
+-    assertTrue(locations.contains("[]"));
++    assertTrue(
++        locations.contains(
++            "statement '<https://example.com/ns#s> <https://example.com/ns#p> \"literal\"@en'"),
++        locations);
++    assertTrue(
++        locations.contains("statement '_:blank <https://example.com/ns#p> \"blank\"'"), locations);
++    assertTrue(
++        locations.contains("statement '[] <https://example.com/ns#p> \"anonymous\"'"), locations);
+     assertTrue(locations.contains("language 'en'"));
+     assertTrue(locations.contains("language 'none'"));
+     assertEquals(
+@@ -152,12 +157,12 @@
+   }
+ 
+   @Test
+-  void truncatesValidationReports() {
++  void truncatesValidationReportsInFileOrder() {
+     StringBuilder content =
+         new StringBuilder(
+-            "@prefix ex: <https://example.com/ns#> .\n@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n");
++            "@prefix ex: <https://example.com/ns#> .\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\nex:p a owl:ObjectProperty .\n");
+     for (int i = 0; i < 1001; i++) {
+-      content.append("ex:s").append(i).append(" skos:prefLabel \"a\", \"b\" .\n");
++      content.append("ex:s").append(i).append(" ex:p \"literal\" .\n");
+     }
+     Problems.ProblemException exception =
+         assertThrows(
+@@ -169,6 +174,8 @@
+                     "Health"));
+     assertEquals(1000, exception.problem().issues().size());
+     assertEquals(true, exception.problem().truncated());
++    assertTrue(exception.problem().issues().getFirst().location().contains("ns#s0>"));
++    assertTrue(exception.problem().issues().get(999).location().contains("ns#s999>"));
+   }
+ 
+   @Test
+diff -ru before-fix/backend/src/test/java/be/simpl/vocabulary/VocabularyServiceTest.java build/work/backend/src/test/java/be/simpl/vocabulary/VocabularyServiceTest.java
+--- before-fix/backend/src/test/java/be/simpl/vocabulary/VocabularyServiceTest.java	2026-12-27 12:20:19.000000000 +0000
++++ after-fix/backend/src/test/java/be/simpl/vocabulary/VocabularyServiceTest.java	2026-12-27 14:14:10.443930912 +0000
+@@ -270,9 +270,11 @@
+     assertEquals(2, result.items().get(0).version());
+     assertTrue(result.items().get(0).latest());
+     assertEquals(VocabularyStatus.ACTIVE, result.items().get(0).status());
++    assertEquals(BASE + "/content/Health", result.items().get(0).contentHref());
+     assertEquals(1, result.items().get(1).version());
+     assertFalse(result.items().get(1).latest());
+     assertEquals(VocabularyStatus.DEPRECATED, result.items().get(1).status());
++    assertEquals(BASE + "/content/Health/versions/1", result.items().get(1).contentHref());
+     assertEquals(100, result.pageSize());
+     assertTrue(
+         service
+diff -ru before-fix/backend/src/test/java/be/simpl/vocabulary/VocabularyStoreTest.java build/work/backend/src/test/java/be/simpl/vocabulary/VocabularyStoreTest.java
+--- before-fix/backend/src/test/java/be/simpl/vocabulary/VocabularyStoreTest.java	2026-12-27 12:20:36.000000000 +0000
++++ after-fix/backend/src/test/java/be/simpl/vocabulary/VocabularyStoreTest.java	2026-12-27 14:14:00.339930551 +0000
+@@ -426,6 +426,8 @@
+               "version-status-1",
+               TIME));
+       assertTrue(fixture.lastUpdate().contains("MAX(?activeVersion)"));
++      assertTrue(fixture.lastUpdate().contains("?activeResource a vm:Version"));
++      assertFalse(fixture.lastUpdate().contains("\"ACTIVE\" a vm:Version"));
+       fixture.rows(List.of());
+       assertFalse(
+           fixture.store.updateVersionStatusAtomic(

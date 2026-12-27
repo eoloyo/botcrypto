@@ -1,0 +1,40 @@
+{
+  "result": "PASS",
+  "fusekiVersion": "6.4.0",
+  "storeImage": "vm-factory-run14-ocmi1/vocabulary-store:1.0.0",
+  "storeImageId": "sha256:9ab9dfe4546fdff9e9b29479677f825f36377d6637d983098f3e60fff8eba227",
+  "storeUser": "9008:0",
+  "storeMaximumHeapBytes": 1610612736,
+  "backup": {
+    "file": "vocabulary_2026-12-27_13-06-44.nq.gz",
+    "quadCount": 322283,
+    "sha256": "ed6b7546de38183e4cac755cea930cf4c824962e372e687008b03c121b6fa0db"
+  },
+  "restore": {
+    "quadCount": 322283,
+    "sha256Matches": true,
+    "elapsedSeconds": 31.214,
+    "backendsRestarted": true,
+    "candidateIsolated": true
+  },
+  "compactionBackup": {
+    "file": "vocabulary_2026-12-27_13-12-39.nq.gz",
+    "quadCount": 322283,
+    "sha256": "ed6b7546de38183e4cac755cea930cf4c824962e372e687008b03c121b6fa0db"
+  },
+  "compaction": {
+    "taskId": "2",
+    "success": true,
+    "deleteOld": true,
+    "elapsedSeconds": 8.385,
+    "receiptCutoff": "2026-12-27T12:12:50Z",
+    "quadsRemoved": 130,
+    "quadCountAfter": 322153
+  },
+  "compactionAuthorization": {
+    "vocabulary-read": 403,
+    "vocabulary-update": 403,
+    "admin": "success"
+  },
+  "storeHealthAfter": "healthy"
+}

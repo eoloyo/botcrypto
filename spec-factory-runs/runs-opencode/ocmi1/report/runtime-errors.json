@@ -1,0 +1,28 @@
+{
+ "summary": {
+  "windows": [
+   "api",
+   "ui",
+   "fuzz"
+  ],
+  "lines_read": 75904,
+  "errors": 0,
+  "error_lines": 0,
+  "repeated_warnings": 1,
+  "stub_errors": 0,
+  "partly_read": [],
+  "not_read": []
+ },
+ "rows": [
+  {
+   "service": "keycloak",
+   "stub": false,
+   "kind": "warning",
+   "message": "[org.keycloak.protocol.oidc.endpoints.TokenEndpoint.full-scope-allowed] (executor-thread-<n>) Client <value> in the realm <value> has <value> switch enabled. This client switch is deprecated and will ",
+   "count": 125,
+   "windows": {
+    "ui": 125
+   }
+  }
+ ]
+}

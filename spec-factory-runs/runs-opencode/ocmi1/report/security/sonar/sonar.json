@@ -1,0 +1,111 @@
+{
+ "status": "done",
+ "key": "simpl-open-vocabulary-manager-ocmi1",
+ "at": "2026-12-27T14:44:43",
+ "measures": {
+  "bugs": "2",
+  "reliability_rating": "3.0",
+  "code_smells": "5",
+  "duplicated_lines_density": "0.4",
+  "security_rating": "3.0",
+  "ncloc": "12343",
+  "vulnerabilities": "2",
+  "security_hotspots": "0",
+  "sqale_rating": "1.0"
+ },
+ "quality_gate": "OK",
+ "issues_total": 9,
+ "issues_by_type": {
+  "BUG": {
+   "MAJOR": 2
+  },
+  "CODE_SMELL": {
+   "BLOCKER": 1,
+   "MAJOR": 4
+  },
+  "VULNERABILITY": {
+   "MINOR": 1,
+   "MAJOR": 1
+  }
+ },
+ "hotspots": 0,
+ "issues": [
+  {
+   "rule": "java:S6218",
+   "type": "BUG",
+   "severity": "MAJOR",
+   "file": "backend/src/main/java/be/simpl/vocabulary/Model.java",
+   "line": 184,
+   "message": "Override equals, hashCode and toString to consider array's content in the method"
+  },
+  {
+   "rule": "java:S1845",
+   "type": "CODE_SMELL",
+   "severity": "BLOCKER",
+   "file": "backend/src/main/java/be/simpl/vocabulary/RequestValidation.java",
+   "line": 54,
+   "message": "Rename method \"name\" to prevent any misunderstanding/clash with field \"NAME\"."
+  },
+  {
+   "rule": "java:S8786",
+   "type": "CODE_SMELL",
+   "severity": "MAJOR",
+   "file": "backend/src/main/java/be/simpl/vocabulary/ValidationService.java",
+   "line": 65,
+   "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."
+  },
+  {
+   "rule": "java:S8786",
+   "type": "CODE_SMELL",
+   "severity": "MAJOR",
+   "file": "backend/src/main/java/be/simpl/vocabulary/VocabularyService.java",
+   "line": 47,
+   "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."
+  },
+  {
+   "rule": "java:S6218",
+   "type": "BUG",
+   "severity": "MAJOR",
+   "file": "backend/src/main/java/be/simpl/vocabulary/VocabularyService.java",
+   "line": 193,
+   "message": "Override equals, hashCode and toString to consider array's content in the method"
+  },
+  {
+   "rule": "docker:S6471",
+   "type": "VULNERABILITY",
+   "severity": "MINOR",
+   "file": "ui/Dockerfile",
+   "line": 1,
+   "message": "The \"nginx\" image runs with \"root\" as the default user. Make sure it is safe here."
+  },
+  {
+   "rule": "typescript:S8786",
+   "type": "CODE_SMELL",
+   "severity": "MAJOR",
+   "file": "ui/src/views/ExternalForm.vue",
+   "line": 68,
+   "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."
+  },
+  {
+   "rule": "typescript:S8786",
+   "type": "CODE_SMELL",
+   "severity": "MAJOR",
+   "file": "ui/src/views/ExternalForm.vue",
+   "line": 76,
+   "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."
+  },
+  {
+   "rule": "javascript:S2245",
+   "type": "VULNERABILITY",
+   "severity": "MAJOR",
+   "file": "ui/tests/accessibility.mjs",
+   "line": 17,
+   "message": "Make sure that using this pseudorandom number generator is safe here."
+  }
+ ],
+ "server": "local container",
+ "java_binaries": [
+  "backend/target/classes"
+ ],
+ "seconds": 36
+}

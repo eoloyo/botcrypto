@@ -1,0 +1,19 @@
+schema: input/specs/api/vocabulary_openapi-tier1.yaml
+decided_contract: docs/openapi-decided.yaml
+seed: 1
+max_examples: 30
+max_time: 300
+phases: [fuzzing]
+workers: 1
+known_differences:
+  - D5, D10, D27: latestVersionHref, validationWarnings, and createdBy are wider than the frozen schema.
+  - D7, D17, D19, D21, D22, D37, D38, D49, D52, D56, D63, D67, D73, D76, D79: validation, security, and error responses are stricter or different by decision.
+  - D91, D110, D112, D116, D125, D150, D203: int32, body-size, issue-limit, and format rules extend the frozen schema.
+  - D121: a multipart part with an empty name is ignored rather than rejected.
+  - D169, D170, D178: multipart limits, upload-slot order, and proxy error behavior follow the later decisions.
+warning_acceptance:
+  missing_test_data: The frozen schema has no links that supply existing names and versions. The independent API probe creates and reads unique resources.
+  schema_validation_mismatch: Rejected generated data is expected where the decided rules are stricter than the frozen schema. No server error is accepted.
+baseline:
+  known_failures: []
+evidence: docs/fuzz-evidence.json

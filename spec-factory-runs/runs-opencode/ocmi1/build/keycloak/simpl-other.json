@@ -1,0 +1,72 @@
+{
+  "realm": "simpl-other",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "GA_VOCABULARY_ADMIN" },
+      { "name": "GA_VOCABULARY_VIEWER" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "vocabulary-manager-be",
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "publicClient": false
+    },
+    {
+      "clientId": "vocabulary-tests",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "vocabulary-manager-be-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "vocabulary-manager-be",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "ga-admin",
+      "enabled": true,
+      "firstName": "GA",
+      "lastName": "User",
+      "requiredActions": [],
+      "email": "ga-admin@example.com",
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Password1!", "temporary": false }],
+      "realmRoles": ["GA_VOCABULARY_ADMIN"]
+    },
+    {
+      "username": "ga-viewer",
+      "enabled": true,
+      "firstName": "GA",
+      "lastName": "User",
+      "requiredActions": [],
+      "email": "ga-viewer@example.com",
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Password1!", "temporary": false }],
+      "realmRoles": ["GA_VOCABULARY_VIEWER"]
+    },
+    {
+      "username": "ga-norole",
+      "enabled": true,
+      "firstName": "GA",
+      "lastName": "User",
+      "requiredActions": [],
+      "email": "ga-norole@example.com",
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Password1!", "temporary": false }],
+      "realmRoles": []
+    }
+  ]
+}

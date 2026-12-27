@@ -1,0 +1,67 @@
+{
+  "result": "PASS",
+  "cleanStackStart": true,
+  "images": {
+    "backend": "sha256:253be0f19a3386c548a3e7dd3de5601bb9d393cd13c4a301b7e68bd385aa0909",
+    "ui": "sha256:b047db2afc70984d2e22de6a6616969fc6705d0b5a449d1729a2116db82f1c1e",
+    "store": "sha256:27cf7c9d5111cb2e9215b63d1ace1e71df380e13552a6eeb55fccad6bb8152dc"
+  },
+  "smoke": {
+    "result": "PASS",
+    "vocabulary": "Smoke1798382040453f46a0c",
+    "healthyBackends": 2
+  },
+  "apiProbe": {
+    "passed": 99,
+    "total": 99
+  },
+  "rawHttp": {
+    "directLargeHeader": 431,
+    "directLongUrl": 414,
+    "proxyLargeHeaders": 431,
+    "proxyLongUrls": 414,
+    "encodedSlash": 400,
+    "traceUnknown": 405,
+    "malformedHeader": 400,
+    "problemJson": true
+  },
+  "concurrency": {
+    "internalUniqueVersions": 5,
+    "internalVersionOrder": [5, 4, 3, 2, 1],
+    "externalSameName": [201, 409, 409, 409],
+    "externalSameUri": [201, 409, 409, 409]
+  },
+  "storeDown": {
+    "anonymousList": 401,
+    "health": 503,
+    "healthStatus": "DOWN",
+    "adminList": 503,
+    "problemType": "urn:problem-type:belgif:serviceUnavailable",
+    "mainHealth": 200,
+    "containerRemoved": true
+  },
+  "backendRequestCounts": {
+    "backend-1": 42,
+    "backend-2": 44
+  },
+  "engineRegressions": {
+    "expiredToken": 401,
+    "explicitVersionContentHref": true,
+    "validationFirstIssue": "statement '<https://example.com/ns#s0> <https://example.com/ns#p> \"literal\"'",
+    "validationIssue1000": "statement '<https://example.com/ns#s999> <https://example.com/ns#p> \"literal\"'",
+    "latestActiveRecommendation": "Use version 1, the latest ACTIVE version.",
+    "uploadLimit": "Four per backend instance. ApiFilterTest proves that the fifth request on one instance returns 503 with Retry-After 5.",
+    "decidedBehaviorProbes": "Date filters, write query rejection and state preservation, N-Triples locations, blank-node forms, external warnings, not-found texts, and invalid-write state preservation passed."
+  },
+  "proxy": {
+    "configurationTest": "successful",
+    "containerListeners": [80, 8080],
+    "hostBindings": {
+      "127.0.0.1:4433": 80,
+      "127.0.0.1:8196": 8080
+    },
+    "actuatorThroughProxy": 404,
+    "managementPortPublished": false,
+    "apiAndUiLocationsSeparated": true
+  }
+}

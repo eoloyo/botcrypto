@@ -1,0 +1,197 @@
+{
+ "summary": {
+  "operations": 20,
+  "failed_checks": 21,
+  "explained": 6,
+  "findings": 15,
+  "server_errors": 0,
+  "by_check": {
+   "ST202": 13,
+   "ST201": 3,
+   "ST103": 5
+  },
+  "schemathesis_exit": 1
+ },
+ "failures": [
+  {
+   "operation": "POST /external-vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Encountered invalid Turtle syntax: content is not UTF",
+   "verdict": "explained",
+   "decision": "D9",
+   "reason": "the OpenAPI types the file as binary; the decisions require valid Turtle"
+  },
+  {
+   "operation": "POST /external-vocabularies",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "413",
+   "detail": "Uploaded vocabulary file is too large. The maximum allowed upload size is 5 MB. Please upload a smaller Turtle file.",
+   "verdict": "explained",
+   "decision": "D51",
+   "reason": "413 (size) is checked before 400 (request shape), so an oversized body that also breaks the schema gets 413"
+  },
+  {
+   "operation": "POST /external-vocabularies/content",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Unknown input 'ÅÜ񯽁'.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Encountered invalid Turtle syntax: content is not UTF",
+   "verdict": "explained",
+   "decision": "D9",
+   "reason": "the OpenAPI types the file as binary; the decisions require valid Turtle"
+  },
+  {
+   "operation": "POST /vocabularies/searches",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Version must be a po",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies/{vocabularyName}/versions",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Field 'description'",
+   "verdict": "explained",
+   "decision": "D37",
+   "reason": "description 1 to 1000 characters after trimming"
+  },
+  {
+   "operation": "POST /vocabularies/{vocabularyName}/versions",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "413",
+   "detail": "Uploaded vocabulary file is too large. The maximum allowed upload size is 5 MB. Please upload a smaller Turtle file.",
+   "verdict": "explained",
+   "decision": "D51",
+   "reason": "413 (size) is checked before 400 (request shape), so an oversized body that also breaks the schema gets 413"
+  },
+  {
+   "operation": "GET /content/{vocabularyName}/versions/{version}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Version must be a po",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /external-vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Value must be a whol",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /vocabularies",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "200",
+   "detail": "Invalid data should have been rejected",
+   "verdict": "explained",
+   "decision": "D19",
+   "reason": "the name filter pattern is relaxed to ^[A-Za-z0-9]+$"
+  },
+  {
+   "operation": "GET /vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Value is outside the",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /vocabularies/{vocabularyName}/versions",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Value must be a whol",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /vocabularies/{vocabularyName}/versions/{version}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Version must be a po",
+   "verdict": "finding"
+  },
+  {
+   "operation": "PATCH /vocabularies/{vocabularyName}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Unknown input ''.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Version must be a po",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Array must contain a",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  }
+ ]
+}

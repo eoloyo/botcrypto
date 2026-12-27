@@ -1,0 +1,5 @@
+USING RUNNER: behave.runner:Runner
+1 feature passed, 0 failed, 13 skipped
+54 scenarios passed, 0 failed, 151 skipped
+234 steps passed, 0 failed, 1637 skipped
+Took 2min 52.096s

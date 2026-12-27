@@ -1,0 +1,55 @@
+<urn:vm:external:ShapeExternalaed800331707> <urn:vm:aliasUrisJson> "[]" .
+<urn:vm:external:ShapeExternalaed800331707> <urn:vm:namespaceUri> "https://external.example/aed800331707#" .
+<urn:vm:external:ShapeExternalaed800331707> <urn:vm:writeReceipt> "6754b1d7-e4be-4b95-83f6-866fa8fd1c2b" .
+<urn:vm:external:ShapeExternalaed800331707> <urn:vm:content> "@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n<urn:shape:ShapeExternalaed800331707:1> a skos:Concept ; skos:prefLabel \"Shape 1\"@en .\n" .
+<urn:vm:external:ShapeExternalaed800331707> <urn:vm:description> "Live external shape test" .
+<urn:vm:external:ShapeExternalaed800331707> <urn:vm:referenceKey> "external:https://external.example/aed800331707" .
+<urn:vm:external:ShapeExternalaed800331707> <urn:vm:creationDate> "2026-12-27T11:29:59Z" .
+<urn:vm:external:ShapeExternalaed800331707> <urn:vm:createdBy> "ga-admin@example.com" .
+<urn:vm:external:ShapeExternalaed800331707> <urn:vm:nameKey> "shapeexternalaed800331707" .
+<urn:vm:external:ShapeExternalaed800331707> <urn:vm:name> "ShapeExternalaed800331707" .
+<urn:vm:external:ShapeExternalaed800331707> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:vm:ExternalVocabulary> .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:writeReceipt> "f5cd9054-756c-4787-a86b-036f6e2dcf9a" .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:contentSha256> "e9710bdb990aa1137ee5c239e63f6f49c5fbd065e8e359fe144df4ade27c2e39" .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:content> "@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n<urn:shape:Shapeaed800331707:2> a skos:Concept ; skos:prefLabel \"Shape 2\"@en .\n" .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:changelog> "Second version." .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:description> "Live shape test v2" .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:version> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:vocabularyName> "Shapeaed800331707" .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:referenceKey> "internal:Shapeaed800331707/versions/2" .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:lastUpdateDate> "2026-12-27T11:29:59Z" .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:creationDate> "2026-12-27T11:29:59Z" .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:createdBy> "ga-admin@example.com" .
+<urn:vm:version:Shapeaed800331707:2> <urn:vm:status> "ACTIVE" .
+<urn:vm:version:Shapeaed800331707:2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:vm:Version> .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:writeReceipt> "9fbf59ef-23be-48ec-832e-6e3e6bf2b0ed" .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:contentSha256> "a6b2b7801b44bc9f2695691cf95bdd57a9244cc6f7f2d8b820ef3118ec6539dd" .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:content> "@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n<urn:shape:Shapeaed800331707:1> a skos:Concept ; skos:prefLabel \"Shape 1\"@en .\n" .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:changelog> "Initial version." .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:description> "Live shape test" .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:version> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:vocabularyName> "Shapeaed800331707" .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:referenceKey> "internal:Shapeaed800331707/versions/1" .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:lastUpdateDate> "2026-12-27T11:29:59Z" .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:creationDate> "2026-12-27T11:29:59Z" .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:createdBy> "ga-admin@example.com" .
+<urn:vm:version:Shapeaed800331707:1> <urn:vm:status> "DEPRECATED" .
+<urn:vm:version:Shapeaed800331707:1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:vm:Version> .
+<urn:vm:vocabulary:Shapeaed800331707> <urn:vm:latestActiveVersion> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<urn:vm:vocabulary:Shapeaed800331707> <urn:vm:referenceKey> "internal:Shapeaed800331707" .
+<urn:vm:vocabulary:Shapeaed800331707> <urn:vm:lastUpdateDate> "2026-12-27T11:29:59Z" .
+<urn:vm:vocabulary:Shapeaed800331707> <urn:vm:creationDate> "2026-12-27T11:29:59Z" .
+<urn:vm:vocabulary:Shapeaed800331707> <urn:vm:createdBy> "ga-admin@example.com" .
+<urn:vm:vocabulary:Shapeaed800331707> <urn:vm:latestVersion> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<urn:vm:vocabulary:Shapeaed800331707> <urn:vm:status> "ACTIVE" .
+<urn:vm:vocabulary:Shapeaed800331707> <urn:vm:nameKey> "shapeaed800331707" .
+<urn:vm:vocabulary:Shapeaed800331707> <urn:vm:name> "Shapeaed800331707" .
+<urn:vm:vocabulary:Shapeaed800331707> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:vm:Vocabulary> .
+<urn:vm:receipt:f5cd9054-756c-4787-a86b-036f6e2dcf9a> <urn:vm:requestId> "f5cd9054-756c-4787-a86b-036f6e2dcf9a" .
+<urn:vm:receipt:f5cd9054-756c-4787-a86b-036f6e2dcf9a> <urn:vm:vocabularyName> "Shapeaed800331707" .
+<urn:vm:receipt:f5cd9054-756c-4787-a86b-036f6e2dcf9a> <urn:vm:creationDate> "2026-12-27T11:29:59Z" .
+<urn:vm:receipt:f5cd9054-756c-4787-a86b-036f6e2dcf9a> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:vm:WriteReceipt> .
+<urn:vm:receipt:9fbf59ef-23be-48ec-832e-6e3e6bf2b0ed> <urn:vm:requestId> "9fbf59ef-23be-48ec-832e-6e3e6bf2b0ed" .
+<urn:vm:receipt:9fbf59ef-23be-48ec-832e-6e3e6bf2b0ed> <urn:vm:vocabularyName> "Shapeaed800331707" .
+<urn:vm:receipt:9fbf59ef-23be-48ec-832e-6e3e6bf2b0ed> <urn:vm:creationDate> "2026-12-27T11:29:59Z" .
+<urn:vm:receipt:9fbf59ef-23be-48ec-832e-6e3e6bf2b0ed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <urn:vm:WriteReceipt> .

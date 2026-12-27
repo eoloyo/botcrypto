@@ -1,0 +1,4 @@
+behave>=1.2.6,<2
+requests>=2.31,<3
+locust>=2.20,<3
+playwright==1.66.1

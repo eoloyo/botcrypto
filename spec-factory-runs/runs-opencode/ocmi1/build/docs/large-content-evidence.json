@@ -1,0 +1,34 @@
+{
+  "result": "PASS",
+  "measurementAttempt": "76493595",
+  "contentChunkBytes": 65536,
+  "internal": {
+    "name": "Load42a08745fd95Five76493595",
+    "createSeconds": 15.198,
+    "newVersionSeconds": 12.246,
+    "downloads": [
+      {
+        "version": 1,
+        "status": 200,
+        "bytes": 5242880,
+        "exact": true,
+        "sha256": "0d3432e253c3c3f96c1db7bc65c1671c1bcd6243e3e52fa9788ad575559bbed0"
+      },
+      {
+        "version": 2,
+        "status": 200,
+        "bytes": 5242880,
+        "exact": true,
+        "sha256": "e4762c04f532e5f7eefa6e6d966f761e194e1410ce6238cfd037f6f0945d6548"
+      }
+    ]
+  },
+  "external": {
+    "createStatus": 201,
+    "createSeconds": 12.024,
+    "downloadStatus": 200,
+    "bytes": 5242880,
+    "exact": true,
+    "sha256": "a986e9cd537354cc705752fc8312ed20b2390b889aca5b83d63ac78969810b60"
+  }
+}

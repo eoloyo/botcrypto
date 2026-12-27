@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Arial, sans-serif;
+  color: #172b4d;
+  background: #ffffff;
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  padding: 1rem 2rem;
+  background: #eaf0f6;
+}
+
+nav,
+.actions,
+.menu-items,
+.pagination {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+nav a {
+  margin-right: 1rem;
+}
+
+main {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+.button {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #52667a;
+  border-radius: 0.25rem;
+  color: #172b4d;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #9c5700;
+  outline-offset: 2px;
+}
+
+table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.65rem;
+  border: 1px solid #b8c4ce;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #eaf0f6;
+}
+
+form {
+  max-width: 48rem;
+}
+
+.field {
+  margin-bottom: 0.5rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+
+.field input,
+.field textarea,
+.field select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #52667a;
+}
+
+.field textarea {
+  min-height: 7rem;
+}
+
+.field-error {
+  min-height: 1.5rem;
+  color: #a11515;
+}
+
+[role="alert"],
+.error {
+  color: #a11515;
+}
+
+.notification,
+.report,
+.banner {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid #52667a;
+  background: #f5f8fa;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu-items {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  min-width: 14rem;
+  padding: 0.5rem;
+  border: 1px solid #52667a;
+  background: #ffffff;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 45%);
+}
+
+.dialog {
+  min-width: 24rem;
+  padding: 1.5rem;
+  background: #ffffff;
+}
+
+.skip-link {
+  position: absolute;
+  left: -10000px;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 30;
+  padding: 0.5rem;
+  background: #ffffff;
+}
+
+.warning-icon {
+  display: inline-block;
+  margin-left: 0.35rem;
+  color: #8a4b00;
+  font-weight: 700;
+}

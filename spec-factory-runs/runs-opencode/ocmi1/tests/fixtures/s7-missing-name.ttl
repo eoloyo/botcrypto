@@ -1,0 +1,3 @@
+@prefix missing: <https://authority.example/vocabulary-manager/content/DoesNotExist999#> .
+@prefix ex: <https://example.org/s7n#> .
+ex:subject a ex:Type .

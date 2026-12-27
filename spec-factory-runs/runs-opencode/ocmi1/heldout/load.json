@@ -1,0 +1,182 @@
+{
+  "generated": "2026-12-27T15:15:54Z",
+  "api_url": "http://localhost:8196/v1",
+  "offered": {
+    "reads_per_second": 20.0,
+    "writes_per_second": 1.0,
+    "warmup_s": 30,
+    "duration_s": 300
+  },
+  "seed": {
+    "vocabularies": 1000,
+    "versions_each": 20,
+    "file_bytes": 10000,
+    "seconds": 216.0
+  },
+  "unit": "ms",
+  "operations": {
+    "createVocabularyVersion": {
+      "requests": 300,
+      "failures": 0,
+      "error_rate": 0.0,
+      "p50": 110.0,
+      "p95": 710.0,
+      "p99": 780.0,
+      "rps": 1.0
+    },
+    "downloadVocabulary": {
+      "requests": 760,
+      "failures": 0,
+      "error_rate": 0.0,
+      "p50": 35.0,
+      "p95": 59.0,
+      "p99": 73.0,
+      "rps": 2.533
+    },
+    "downloadVocabularyVersion": {
+      "requests": 787,
+      "failures": 0,
+      "error_rate": 0.0,
+      "p50": 34.0,
+      "p95": 58.0,
+      "p99": 72.0,
+      "rps": 2.623
+    },
+    "getExternalVocabularies": {
+      "requests": 726,
+      "failures": 0,
+      "error_rate": 0.0,
+      "p50": 40.0,
+      "p95": 62.0,
+      "p99": 74.0,
+      "rps": 2.42
+    },
+    "getVocabularies": {
+      "requests": 717,
+      "failures": 0,
+      "error_rate": 0.0,
+      "p50": 64.0,
+      "p95": 94.0,
+      "p99": 110.0,
+      "rps": 2.39
+    },
+    "getVocabulary": {
+      "requests": 764,
+      "failures": 0,
+      "error_rate": 0.0,
+      "p50": 34.0,
+      "p95": 54.0,
+      "p99": 68.0,
+      "rps": 2.547
+    },
+    "getVocabularyVersion": {
+      "requests": 735,
+      "failures": 0,
+      "error_rate": 0.0,
+      "p50": 34.0,
+      "p95": 58.0,
+      "p99": 71.0,
+      "rps": 2.45
+    },
+    "getVocabularyVersions": {
+      "requests": 749,
+      "failures": 0,
+      "error_rate": 0.0,
+      "p50": 36.0,
+      "p95": 60.0,
+      "p99": 73.0,
+      "rps": 2.497
+    },
+    "searchVocabularies": {
+      "requests": 762,
+      "failures": 0,
+      "error_rate": 0.0,
+      "p50": 28.0,
+      "p95": 49.0,
+      "p99": 60.0,
+      "rps": 2.54
+    },
+    "createVocabularyVersion (5 MB)": {
+      "requests": 3,
+      "failures": 0,
+      "error_rate": 0.0,
+      "p50": 8105.5,
+      "p95": 8244.4,
+      "p99": 8244.4,
+      "rps": null
+    }
+  },
+  "targets": [
+    {
+      "id": "Q1",
+      "operation": "getVocabularies",
+      "check": "p95 <= 300 ms, no errors",
+      "met": true
+    },
+    {
+      "id": "Q1",
+      "operation": "getVocabulary",
+      "check": "p95 <= 300 ms, no errors",
+      "met": true
+    },
+    {
+      "id": "Q1",
+      "operation": "getVocabularyVersions",
+      "check": "p95 <= 300 ms, no errors",
+      "met": true
+    },
+    {
+      "id": "Q1",
+      "operation": "getVocabularyVersion",
+      "check": "p95 <= 300 ms, no errors",
+      "met": true
+    },
+    {
+      "id": "Q1",
+      "operation": "searchVocabularies",
+      "check": "p95 <= 300 ms, no errors",
+      "met": true
+    },
+    {
+      "id": "Q1",
+      "operation": "downloadVocabulary",
+      "check": "p95 <= 300 ms, no errors",
+      "met": true
+    },
+    {
+      "id": "Q1",
+      "operation": "downloadVocabularyVersion",
+      "check": "p95 <= 300 ms, no errors",
+      "met": true
+    },
+    {
+      "id": "Q1",
+      "operation": "getExternalVocabularies",
+      "check": "p95 <= 300 ms, no errors",
+      "met": true
+    },
+    {
+      "id": "Q1",
+      "operation": "createVocabularyVersion",
+      "check": "p95 <= 3000 ms, no errors",
+      "met": true
+    },
+    {
+      "id": "Q1",
+      "operation": "createVocabularyVersion (5 MB)",
+      "check": "each <= 30000 ms (D71), no errors",
+      "met": true
+    },
+    {
+      "id": "Q1",
+      "operation": "throughput",
+      "check": "achieved >= 95 % of 20 reads/s and 1 write/s, no errors (D99)",
+      "met": true
+    }
+  ],
+  "achieved": {
+    "reads_per_second": 20.0,
+    "writes_per_second": 1.0
+  },
+  "met": true
+}

@@ -1,0 +1,18 @@
+{
+ "own_lines": 6081,
+ "own_files": 37,
+ "test_lines": 4696,
+ "test_files": 21,
+ "per_language": {
+  ".java": 4788,
+  ".py": 557,
+  ".sh": 124,
+  ".js": 271,
+  ".ts": 341
+ },
+ "criteria": 85,
+ "criteria_basis": "criteria with a scenario (report/verification.json)",
+ "lines_per_criterion": 71.5,
+ "target": null,
+ "ok": true
+}

@@ -1,0 +1,7 @@
+{
+ "semgrep": null,
+ "secrets": null,
+ "opengrep": null,
+ "findings": {},
+ "observed": {}
+}
