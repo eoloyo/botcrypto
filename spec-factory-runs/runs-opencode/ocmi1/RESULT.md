@@ -6,7 +6,7 @@ Times are Belgian time (UTC+1), with UTC in brackets. The mirror run, with the r
 **Factory verdict: NOT GOOD ENOUGH.** 74 of 85 criteria pass (87.1%, minimum 90%).
 **Held-out suite of run 14: 651 of 668 (97.5%).**
 
-*Still open: the separate speed measurement and Semgrep. They are added when they are done.*
+**Speed target Q1: met in a separate measurement.** The factory's own load test gave no result.
 
 ## Scores
 
@@ -30,6 +30,22 @@ The engine repeated the suites after the fix round with the same outcome, so no 
 | At least 90% of criteria pass | **Not met**: 74 of 85 |
 | No server error in the fuzz test | Met: 0 |
 | No earlier bug returns | Met, but there was none to test (0 of 0) |
+
+## Speed (measured apart, not part of the verdict)
+
+The run's own load test failed, so I ran the load test of the held-out suite, unchanged, alone on the machine, 16:15 to
+16:25 (15:15 to 15:25 UTC). It first loads 1,000 vocabularies with 20 versions each through the API (216 seconds), warms
+up for 30 seconds and then measures for 300 seconds. Raw numbers: `heldout/load.json`.
+
+| What | Target | Measured |
+|---|---|---|
+| Reads, 95% answered within | 300 ms | 49 to 94 ms, depending on the operation |
+| New version, 95% answered within | 3 s | 0.71 s |
+| New version of 5 MB, slowest of 3 | 30 s | 8.2 s |
+| Reads and writes per second | 20 and 1 | 20.0 and 1.0 |
+| Errors | 0 | 0 |
+
+Test and application shared one machine. The store also held the data of the held-out suite.
 
 ## What is wrong in the build
 
@@ -99,6 +115,10 @@ run alone is not known. The stop was 15%.
 - Fuzz test: 0 server errors, 15 findings that do not block.
 - **Not run by the engine:** Semgrep, gitleaks and Opengrep were not installed. The Definition of Done still says "met"
   for this item.
+- **Semgrep, run by me afterwards** on the finished code (680 rules, 112 files): 5 findings, 1 error and 4 warnings. The
+  error is a command built from an environment setting in `scripts/store-compact.py`. The warnings are about the host
+  header (the same line in two copies) and headers in the nginx configuration, and a request mapping without a method in
+  the error handler. I did not judge whether they can be abused. gitleaks and Opengrep were not run at all.
 
 ## Did an agent see the held-out tests?
 
