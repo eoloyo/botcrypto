@@ -84,3 +84,11 @@ Keep this file up to date: add an entry for every change to the factory, the jud
 | 20 Dec | A finish note for the OpenHands and Freehand runs (`finish-note.md`, appended after the trace note by `harness-mistralapi`; asked for by the user in the parallel session): done = stack starts, smoke passes, tests pass, trace check PASS, then stop; one worker per file, never two agents on tests, TRACEABILITY.md or build files at once. From fhflash1 on; ohnano1 ran without it | OpenHands with Nano never ended its turn: it ran 10 hours as a manager of about 30 sub-agents whose parallel edits overwrote each other's tests and trace file (its trace score swung between 19.5% and 89%) |
 | 20 Dec | The stall watchdog ignores agents frozen for another run's judge: `pause_other_agents` writes `/tmp/factory-agents-paused` (paused / resumed), and `stalled()` neither fires while paused nor within 30 min of the resume | nanolow1's first attempt was killed as "no activity for 30 min" while it was only frozen for ohnano1's judge; 46 minutes of writing were lost and the run restarted |
 | 19 Dec | `restart-all.sh` waits up to 120 s more for Docker | After a restart Docker needed a second start; the runs stopped saying Docker was not running |
+
+## 6. The engine itself
+
+| Date | Change | Why |
+|---|---|---|
+| 27 Dec | SAIL's agents can run through OpenCode (`agents.runner: opencode`), and `agent_step.py` runs single agents of steps 12b to 30c and 80a. A patch on engine `008469f`, in [opencode-runner/](opencode-runner/README.md) | The factory must run without Claude Code |
+| 27 Dec | In that runner: a session database per workspace, the working folder set explicitly, a refusal to run inside a git repository, and an error code after a normal end no longer loses the work | Tests with the real program showed that two agents started together lock the database, relative paths went to the wrong folder, and folder rules do not hold inside a repository; the 14 December build had shown the error code |
+| 27 Dec | `AGENTS.md` for the engine; [HANDOVER.md](HANDOVER.md) rewritten for any AI tool | A new session had no starting point, and the old hand-over described the engine of early December |

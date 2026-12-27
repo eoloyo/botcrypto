@@ -1,56 +1,143 @@
-# Hand-over: from requirements to deployed, working, tested code with AI agents
+# Hand-over: the software factory, for a new session
 
-For any Claude session (or person) that picks this up. Part 1 says what was done here and where everything is.
-Part 2 is a playbook distilled from it: the steps and checks that turn a set of requirements into a running stack,
-code and tests, with the lessons that cost us time. Results and evidence are in [COMPARISON.md](./COMPARISON.md).
+For any AI session or person that picks this up, in any tool. Rewritten 27 December 2026. Part 1 says what the factory
+is, where things stand, what to do next and the rules. Part 2 is a playbook from a requirement to deployed code.
+
+**Start here, by task:**
+
+| You want to | Read first |
+|---|---|
+| Work on the factory itself (fix, extend, review) | [opencode-runner/README.md](./opencode-runner/README.md), then its `AGENTS.md` |
+| Run the factory without Claude Code | [opencode-runner/opencode.md](./opencode-runner/opencode.md) |
+| Know which model builds best | The overview at the top of [COMPARISON.md](./COMPARISON.md) |
+| Know what we changed and why | [IMPROVEMENTS.md](./IMPROVEMENTS.md) |
+| Build something with the method | Part 2 below |
 
 ---
 
-## Part 1. What was done (November-December 2026)
+## Part 1. Where things stand
 
-### The experiment
+### The factory in short
 
-- **Factory:** Barry Nauta's spec factory (github.com/barrynauta/spec-factory, engine; github.com/barrynauta/simpl-local,
-  project `simpl-spec-factory`). It validates specs (steps 10-30), records decisions, then has a test writer (40, 45, 60)
-  and a code writer (50) work in isolation, and verifies (70).
-- **Component:** the simpl-open **Vocabulary Manager** (32 user stories, an OpenAPI, a business process; Spring backend,
-  web UI, Fuseki RDF store, Keycloak). Barry's run 14 (Claude) provided the specs, 224 decisions and the judge suite.
-- **Question:** which models can do step 50 (write the whole component), at what cost, and how to make cheap models good.
-- **Judges:** Claude's run-14 suite (668 scenarios: 582 API, 15 database down, 71 UI in a real browser) and a second
-  suite written by DeepSeek with the factory's own steps (293 scenarios). Rank correlation between them: 0.98.
+Barry Nauta's factory, now called **SAIL** (formerly spec-factory), turns written specifications into a tested
+application. People keep the specifications, decisions, rules and tests; the code can be thrown away and made again.
 
-### Main results (details and caveats in COMPARISON.md)
+| Steps | What happens | Led by |
+|---|---|---|
+| 1 to 4 | Requirements, architecture, stories, screens. A person approves each step | An interactive AI session with the `spec-lifecycle` skill |
+| 10 to 30 | Freeze and number the input, find gaps, write a decision per gap; a gate checks that every blocker has one | Scripts, and one fresh agent per check |
+| 40 to 70 | One agent writes tests, another the code, neither sees the other; one fix round; scans; verdict | A script, `pipeline/run.py` |
+| 80 | User, operator and API guides; a person approves them | One agent |
 
-| | Claude suite (668) |
+"Good enough" blocks on three things only: a serious old bug that returned, a server error on odd input, or fewer than
+90% of the tested criteria passing. The rest is reported.
+
+### Three repositories
+
+| Repository | What | Version we know |
+|---|---|---|
+| [barrynauta/sail](https://github.com/barrynauta/sail) | The engine | Read in full at `008469f` (26 December 2026). Our builds used `bba3ff1` (5 December) |
+| [barrynauta/simpl-local](https://github.com/barrynauta/simpl-local), folder `simpl-spec-factory` | The Simpl-Open project data: specifications, decisions, run reports | Read at `c8497c30` |
+| This one, folder `spec-factory-runs` | Our comparison, harness, lessons and the OpenCode change | Branch `claude/determined-dijkstra-5uhahi` |
+
+Barry owns the first two: work in your own copy or fork, and ask before you send anything there.
+
+### What we did (November and December 2026)
+
+We reused Barry's specification, 224 decisions and tests of the **Vocabulary Manager** (32 stories; Spring backend, web
+UI, Fuseki store, Keycloak) and let different models do step 50, writing the whole component. Every build was judged by
+Claude's test suite from run 14 (668 scenarios), and most also by a second suite written by DeepSeek (293).
+
+| Build | Score of 668 |
 |---|---|
-| Claude Sonnet 5.5 / Claude's run 14 | 664 |
-| DeepSeek V4.1 Flash + one repair round from a failure list (Haiku, Qwen or DeepSeek itself) | 667 |
+| DeepSeek V4.1 Flash, then one repair from the judge's own failure list (not a fair score: it saw the exam results) | 667 |
+| Claude Sonnet 5.5, and Claude in Barry's run 14 | 664 |
+| DeepSeek V4.1 Flash, 14 December version, with our checks in its prompt | 657 |
 | Claude Haiku 5.5 | 651 |
-| DeepSeek V4.1 Flash | 643 (a second identical run: 623) |
-| Qwen3.8 Flash gated + repaired against a given acceptance suite | 642 (was 577) |
-| MiMo V2.6 Flash 609, GLM-5.3-Flash 540, Mistral Large 4 in Vibe 493 then 567 after repair, MiniMax M3.1 Flash 485, Hy4 Flash 407 | |
-| Nemotron 3 Ultra (two harnesses) | 0: the stacks do not start |
+| DeepSeek V4.1 Flash, the same build twice | 643 and 623 |
+| Mistral 5 Nano in small steps with a check after each (in one step: 588 and 605) | 642 |
+| DeepSeek V4.1 Flash in OpenCode instead of Claude Code | 632 |
 
-- A cheap model plus a repair loop against a real acceptance suite matches the best model at a fraction of the cost.
-- A repair loop fits the suite that drives it: hold part of the tests back, or the score measures the suite, not the build.
-- One run per model is noisy (about 3%, almost all in the UI). Groups are meaningful, single-point gaps are not.
-- The harness matters as much as the model (Mistral: 493 in its own harness, 340 in Claude Code).
-- Security (Trivy, Semgrep, SpotBugs + FindSecBugs, CodeQL, Schemathesis, OWASP ZAP): no secrets, no critical findings;
-  Sonnet and Haiku cleanest; worst were an outdated nginx (Qwen), API 500s on malformed input, ReDoS in parsers.
-- Expensive models (Gemini 4 Argon, GLM-5.4, Claude on the OpenCode plan) cannot finish a build on a flat-rate plan.
+What it taught us:
+
+- A cheap model with a good test suite and one repair round comes close to the best one. The suite is what limits it.
+- One build per model is noisy. Differences of about 20 points mean nothing.
+- For DeepSeek the tool (Claude Code or OpenCode) made no clear difference. For Mistral it did.
+- A high score is not readiness. **None of the builds we put through our release gate on 19 December passed.**
+- Our 24 December tests are not in this folder yet: a planted bug that all 581 normally passing API scenarios missed,
+  and a 1.1 MB upload that kept run 14's build busy for 79 seconds.
+
+### Newest work: SAIL without Claude Code (27 December)
+
+`agents.runner: opencode` makes the factory start its agents through OpenCode. A new command, `agent_step`, runs the
+single agents of steps 10 to 30 and 80. All 254 engine tests pass, and one small review ran for real on DeepSeek.
+**Not done: a complete run from specification to verdict.** The change is in `opencode-runner/`, not in Barry's repository.
+
+### What to do next
+
+In this order. Each needs a test that fails first, and a person or another model as reviewer.
+
+| # | Task | Where in the engine | Done when |
+|---|---|---|---|
+| 1 | Explain the factory back and check the weak spots below against the code | Read only | The owner agrees with the explanation |
+| 2 | Count the database-down tests again | `pipeline/verify.py`, `SUITE_RESULTS` | A failing `store-down.json` scenario shows in the verdict |
+| 3 | Stop the run while a serious test-review finding has no answer | `pipeline/run.py`, `s_review` | A run with an unanswered blocker stops after the review |
+| 4 | Show how many decisions no owner has confirmed, next to the verdict | `pipeline/acceptance.py`, report | The report gives the number and the share |
+| 5 | A complete run on a small example through OpenCode. Proposed: a meeting-room booking service (list, book, cancel, refuse double bookings, no screens) | Whole factory | A verdict, with its cost and time. **Needs the owner's yes on models and cost first** |
+| 6 | Plant bugs to test the judging tests; build the same thing several times | New step, or our harness | The report names the bugs that slipped through, and the spread |
+| 7 | Close the shell hole: an agent's script can still open a folder it may not read | A sandbox or container per agent | A script that opens a closed folder fails |
+
+Tasks 2 and 3 come from reading the code; for 2, Barry's DOME Bridge run 1 shows the effect. Also open:
+
+- The owner should confirm the providers our change adds to the allow-list (OpenCode, DeepSeek, Mistral; public material only).
+- Not sent to Barry: tasks 2 to 4, the OpenCode change, and a gap in the Contract Management design (a terminated contract
+  can become active again; his own design review found it, no test covers it).
+- GLM-5.4, MiniMax M4 and Qwen4 Max builds wait for the OpenCode monthly reset (5 January 2027).
+
+### Rules the owner gave (keep them)
+
+**Money and models**
+- Ask before using a model or a paid service that is not approved yet. Show models and cost before a full run.
+- Stop at 95% used of the Ollama week and of the OpenCode month. Keep OpenCode Extra Usage off.
+- Ollama: streaming only, never retry a 502, at most 3 calls at once, no Kimi K3. For the 14 December DeepSeek use the
+  `:1214` tag, only after `check-ds1214.py` passes, never the bare name.
+- Do not use the Claude plan in other tools. Do not fake OpenCode headers or change its region.
+
+**Safety and privacy**
+- Keys only through the secure credential form or the environment; never in prompts, chat, files or commits.
+- This repository is public. Scan everything before a push. Leave out personal data, `.env` files, certificates, raw Trivy
+  JSON and Maven repositories.
+- Never give Docker containers access to the egress proxy. No code to SonarQube Cloud without a yes.
+- Stop only processes you started. Look before you delete something you did not make.
+
+**Working**
+- Commit and push only to the branch you were given. No pull request unless asked.
+- Never approve a decision or fill in an approver's answer: that is a person's.
+- Report times in Belgian local time with UTC in brackets. Write plainly and briefly.
+- Say what was tested and what was not. Do not report a test you did not see run.
 
 ### Where things are
 
 | What | Where |
 |---|---|
-| Results, methods, conclusions | `spec-factory-runs/COMPARISON.md` |
-| Run outputs (judge results, logs, transcripts, some builds) | `spec-factory-runs/*.tgz` (each named after its experiment and date) |
-| Security rescan (CodeQL, Schemathesis, ZAP), its scripts and per-build results | `spec-factory-runs/security-rescan/` |
-| The harness scripts of the build machine (`/root/bin`, which does not survive the container) | `spec-factory-runs/harness/` (see the list below) |
-| Ollama helper tools, measured model limits | `tools/ollama/` (read its README first, as CLAUDE.md says) |
-| Build machine layout (not in the repo) | `~/src/spec-factory` (engine), `~/src/simpl-local/simpl-spec-factory` (project), `~/src/spec-factory-runs/simpl-open-vocabulary-manager-<run>/` (one folder per run: `build/`, `tests/`, `judge-*.json`, `security/`) |
+| Results, methods, conclusions | [COMPARISON.md](./COMPARISON.md) |
+| Run outputs, one archive per experiment | `*.tgz`, listed in [README.md](./README.md) |
+| Release gate results | `gate/` |
+| Security rescan | `security-rescan/` |
+| Business rules as a proved model | `lean-intent/` |
+| What the models thought and did | `reasoning/` |
+| Builds written in a second session | `parallel/` |
+| Scripts of the build machine | `harness/`, listed below |
+| Ollama helper tools and model limits | `../tools/ollama/` (read its README first) |
+
+The build machine is a cloud container that can disappear, so anything not in this repository can be lost. Its layout:
+`~/src/spec-factory` (engine), `~/src/simpl-local` (project), `~/src/spec-factory-runs/<project>-<component>-<run>/`
+(one folder per run). For a new machine: Python 3.11 or later with PyYAML and pytest, Docker, OpenCode or Claude Code,
+and about 40 GB of free disk for builds.
 
 ### The harness scripts (`harness/`)
+
+These are our own, around Barry's engine. They were written for the build machine and mostly start Claude Code or Vibe.
 
 | Script | Does |
 |---|---|
@@ -67,35 +154,18 @@ code and tests, with the lessons that cost us time. Results and evidence are in 
 | `failure-list.py`, `dsfix-run.sh`, `dsheld-run.sh` | Repair from the judge's failure list, and the held-out repair. |
 | `sec-scan.py`, `spotbugs-scan.py`, `codeql-scan.py`, `dyn-scan.py`, `sec-rescan.py` | Security scans: Trivy + Semgrep; SpotBugs + FindSecBugs via Maven; CodeQL; Schemathesis + ZAP against the running stack; a rescan over all runs. |
 | `ollama-guard.py`, `disk-guard.sh`, `factory-supervisor.sh`, `suite-queue.py` | Allowance guard, disk guard, supervisor, queue for suite writing. |
+| `trace-check.py`, `trace-note.md` | Evidence check: every decision and story must point to real code, and count as tested only through a real test that passed. |
+| `decision-mutation.py` | Plants small bugs in the code behind each decision and checks that the build's own tests catch them (PIT). |
+| `release-gate.py` | READY or not, apart from the score: load, store and identity server down, backup and restore, two copies, security. |
+| `judge-only.py`, `suite-queue.py`, `nanosuite-queue.py` | Judge a build written elsewhere; write a judge suite with another model. |
+| `vibe-mistralapi`, `harness-mistralapi`, `mistral-openai-adapter.py`, `mistral-api-monitor.py` | Mistral's own API in Vibe, OpenHands and Freehand, with a monitor on the subscription. |
+| `check-ds1214.py` | Run before any `deepseek-v4.1-flash:1214` build: checks that Ollama really serves that version. |
+| `save-reasoning.py`, `reasoning-saver.sh` | Save and push the models' reasoning, redacted (`reasoning/`). |
 
-Paths in the scripts are those of the build machine (`/root/bin`, `~/src/...`); adapt them.
-
-### Standing rules the user gave (keep them)
-
-- Report times in Belgian local time with UTC in brackets.
-- Keep OpenCode Extra Usage off. Respect caps: stop at 95% of the Ollama week and of the OpenCode month.
-- Secrets only through the secure credential form (the proxy injects them); never in prompts, chat, files or commits.
-- The repository is public: scan every archive for personal data and keys before pushing; leave out `.env` files,
-  certificates, raw Trivy JSON and Maven repositories. No model identifiers of the session's own model in pushed files.
-- Commit and push only to the session's development branch; no pull request unless asked.
-- Ollama: streaming only, never retry a 502, at most 3 concurrent calls, do not use Kimi K3.
-- Never give Docker containers access to the egress proxy (refused by the safety rules; do not work around it).
-- Do not upload code to SonarQube Cloud without the user's explicit OK.
-- Stop only processes you started.
-
-### Open items
-
-- Scheduled for Monday 14 December 2026 after the Ollama weekly reset (a reminder fires into the original session):
-  builds with `gpt-oss:120b`, `gpt-oss:20b` and `deepseek-v4-pro:0813` through `factory-queue.py`. gpt-oss has a
-  131k-token context, which may be too small for Claude Code on a whole build.
-- GLM-5.4 (partial build on disk), MiniMax M4 and Qwen4 Max: wait for the OpenCode monthly reset (5 January 2027).
-- Not yet in Barry's factory: an independent build gate after step 50, a repair loop against a visible acceptance subset,
-  code-level security scans, one-run-per-model noise control (see Part 2).
+Paths in the scripts are those of the build machine (`/root/bin`, `~/src/...`); adapt them. Never start `gate-run.py` by
+hand while a queue runs, and do not call `factory-queue.py --help`: it has no help and starts the queue.
 
 ---
-
-See also `LESSONS.md`: why the Sonnet and Haiku builds avoided the defects others had, and what the factory can take
-from automotive, space and medical software processes.
 
 ## Part 2. Playbook: from a requirement to deployed, working code and tests
 
@@ -126,6 +196,8 @@ Every step below has an input, an output and a check that a machine can run. Do 
 - Fix the test environment contract in decisions too (identity provider, test users and roles, ports).
 - **Gate:** every blocker has a decision. A human (spec or product owner) approves the decisions. This is the most
   valuable human review in the whole chain, and it is small enough to read.
+- **Watch out:** SAIL's gate also accepts decisions the AI made "provisionally". 210 of our 224 were. Count them, show
+  the number next to every result, and have the owner confirm the important ones before the build.
 
 ### Step 4. Write the acceptance suite, isolated from the code
 
@@ -137,6 +209,8 @@ Every step below has an input, an output and a check that a machine can run. Do 
 - **Split the suite:** a visible part the code writer may run, and a hidden part that only judges. Without the
   hidden part, a repair loop overfits (here: 100% on the visible suite, +5 on the hidden one).
 - Prefer two suites by different authors (or models) when the result matters; agreement between them is evidence.
+- **Test the suite itself:** plant bugs in a good build and see which ones the suite misses. We planted one and all 581
+  API scenarios that normally pass still passed. A small formal model of the critical rules caught it.
 
 ### Step 5. Write the code, against a finish line
 
@@ -149,10 +223,13 @@ Every step below has an input, an output and a check that a machine can run. Do 
   the scans are clean or justified, the stack is left running.
 - Use the model's own harness when it has one; give it a test to pass, a budget and literal paths.
 
-### Step 6. Independent build gate (add this; Barry's factory lacks it)
+### Step 6. Independent build gate
 
 The writer's claim is not evidence. The orchestrator itself, on a fresh machine or container without the writer's
 caches or network shortcuts:
+
+SAIL starts the stack itself before it judges, but on the same machine the writer used, and it has no separate gate that
+sends a build back before judging.
 
 1. builds every image (every base image and dependency version must really exist, pinned);
 2. starts the stack from a clean state with `stack.sh up` (twice: the first start must work, not only the second);
@@ -172,7 +249,7 @@ image builds that only work through the writer's proxy (MiMo, Nemotron).
 - Feed back the failing checks and the failing visible scenarios (step, error message), not the hidden suite.
 - Let the writer reproduce against the running stack, fix the application (never the tests), and rerun.
 - Fingerprint the visible suite before and after; reject the round if it changed.
-- Stop on a budget (rounds, time, allowance), not on "all green".
+- Stop on a budget (rounds, time, allowance), not on "all green". SAIL allows one fix round in a run and two patch runs.
 - A repair is only as good as its checks' coverage: when the failures sit behind one blocker (Qwen's UI showed no
   list after sign-in), one round recovers dozens of scenarios; when they are many missing features (Mistral's UI),
   the checks pass while the judge still fails. Widen the checks from the spec's decisions, not the number of rounds.
@@ -183,6 +260,9 @@ image builds that only work through the writer's proxy (MiMo, Nemotron).
 - Run the hidden API, store-down and UI suites; refuse an empty report (no scenario passed or failed means the suite
   did not run).
 - Report per story and per criterion, not only a total.
+- Check that every result file is counted: SAIL runs the database-down scenarios but, since 22 December, does not count them.
+- Check the build's own claims with a tool (`trace-check.py`: a decision counts only with real code and a real passing
+  test) and its tests with planted bugs (`decision-mutation.py`). One build claimed all 221 links and had no tests.
 
 ### Step 9. Security and robustness
 
@@ -190,7 +270,10 @@ image builds that only work through the writer's proxy (MiMo, Nemotron).
 - Code: SpotBugs + FindSecBugs (Java), CodeQL taint analysis (security-extended suites).
 - Running system: Schemathesis contract fuzzing (no 5xx, every response matches the contract), OWASP ZAP API scan with
   a live token and a baseline scan of the UI.
+- Slow or very large input: a 1.1 MB upload kept Barry's run 14 build busy for 79 seconds. Set and test time limits.
 - Gate: no critical; every high fixed or accepted with a written reason.
+- **Release gate, apart from the score** (`release-gate.py`): load at the spec's targets, store and identity server down,
+  backup restored and compared, two copies side by side. The build with 664 of 668 did not pass it.
 
 ### Step 10. Human review and approval, by risk
 
@@ -214,6 +297,8 @@ image builds that only work through the writer's proxy (MiMo, Nemotron).
   (DeepSeek V4.1 Flash, Qwen3.8 Flash, Hy4 Flash, MiMo) did a build for 0.3-13% of a plan's period.
 - **Watchdogs:** kill an agent after 30 minutes without activity (a dropped connection hung one for 13 hours); restart
   agents that end their turn early; resume sessions after machine restarts; make every runner restart-safe.
+- **An exit code is not a result, either way.** OpenCode returned an error after finishing normally; a backup script
+  returned success on a corrupt file; `python3 test_x.py` on a pytest file returns success and tests nothing.
 - **Machines restart and disks fill:** cloud containers here restarted about hourly at times and had about 38 GB.
   Start long runs detached (`setsid nohup ... & disown`), keep state in files, prune Docker build cache and the run's
   own images after each judge, and move heavy scans (CodeQL, ZAP) to a fresh session with a hand-over archive.
@@ -221,3 +306,6 @@ image builds that only work through the writer's proxy (MiMo, Nemotron).
   own testing. Judge exclusively.
 - **Run twice** when a single-point difference would change a decision; the UI is the unstable part.
 - **Verify everything:** models report success they did not achieve. Trust only what a script ran.
+
+See also [LESSONS.md](./LESSONS.md): why the Sonnet and Haiku builds avoided the defects others had, and what the factory
+can take from automotive, space and medical software.
