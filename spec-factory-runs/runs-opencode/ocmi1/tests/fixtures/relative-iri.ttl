@@ -1,0 +1,4 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex: <https://example.org/rel#> .
+ex:subject a skos:Concept ;
+    skos:prefLabel "Relative case"@en .

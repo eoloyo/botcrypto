@@ -1,0 +1,19 @@
+{
+  "achieved": {
+    "read_requests": 0,
+    "read_target_ratio": 0.0,
+    "reads_per_second": 0.0,
+    "write_requests": 0,
+    "write_target_ratio": 0.0,
+    "writes_per_second": 0.0
+  },
+  "duration_seconds": 1798383373.722,
+  "harness": "locust",
+  "locust_version": "2.48.0",
+  "offered": {
+    "reads_per_second": 20.0,
+    "write_file_bytes": 1048576,
+    "writes_per_second": 1.0
+  },
+  "operations": {}
+}

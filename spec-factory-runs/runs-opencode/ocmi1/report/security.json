@@ -1,0 +1,25 @@
+{
+ "final": "Semgrep not run; gitleaks not run; Opengrep not run",
+ "comparisons": {
+  "before the fix round of this run": 0
+ },
+ "new_findings": 0,
+ "sonar": {
+  "status": "done",
+  "reason": null,
+  "quality_gate": "OK",
+  "measures": {
+   "bugs": "2",
+   "reliability_rating": "3.0",
+   "code_smells": "5",
+   "duplicated_lines_density": "0.4",
+   "security_rating": "3.0",
+   "ncloc": "12343",
+   "vulnerabilities": "2",
+   "security_hotspots": "0",
+   "sqale_rating": "1.0"
+  },
+  "hotspots": 0,
+  "issues_total": 9
+ }
+}

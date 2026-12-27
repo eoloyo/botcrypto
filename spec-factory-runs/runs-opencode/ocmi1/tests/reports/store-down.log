@@ -1,0 +1,12 @@
+USING RUNNER: behave.runner:Runner
+
+Failing scenarios:
+  features/store-down.feature:4  Listing vocabularies with the store down returns 503 with Retry-After
+  features/store-down.feature:13  Creating a vocabulary with the store down returns 503 with Retry-After
+  features/store-down.feature:29  Reading a vocabulary and searching with the store down returns 503
+  features/store-down.feature:42  Health reports DOWN with 503 when the store does not answer
+
+0 features passed, 1 failed, 13 skipped
+2 scenarios passed, 4 failed, 199 skipped
+35 steps passed, 4 failed, 1832 skipped
+Took 0min 0.179s

@@ -1,0 +1,1843 @@
+{
+ "summary": {
+  "component": "vocabulary-manager",
+  "run": "simpl-open-vocabulary-manager-ocmi1",
+  "result_files": [
+   "/root/src/spec-factory-runs/simpl-open-vocabulary-manager-ocmi1/tests/work/reports/api.json",
+   "/root/src/spec-factory-runs/simpl-open-vocabulary-manager-ocmi1/tests/work/reports/ui.json",
+   "/root/src/spec-factory-runs/simpl-open-vocabulary-manager-ocmi1/tests/work/reports/load.json"
+  ],
+  "scenarios": 205,
+  "passed": 184,
+  "failed": 12,
+  "skipped": 9,
+  "criteria_live": 85,
+  "criteria_retired_by_decision": 0,
+  "criteria_out_of_scope": 0,
+  "criteria_with_a_scenario": 85,
+  "criteria_all_passing": 74,
+  "decisions": 224,
+  "decisions_with_a_scenario": 163,
+  "decisions_all_passing": 127,
+  "rules_tested": 13,
+  "tags_naming_unknown_criteria": [],
+  "regressions": 0,
+  "regression_scenarios": 0,
+  "regression_scenarios_passed": 0,
+  "regressions_failed": [],
+  "regressions_without_a_scenario": [],
+  "regressions_retired": {},
+  "regressions_retired_without_a_valid_decision": {},
+  "regressions_ok": true,
+  "rerun": true,
+  "unstable_scenarios": []
+ },
+ "criteria": {
+  "SIMPL-18161/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18161/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18162/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18162/AC2": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "SIMPL-18162/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18162/AC4": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 0
+  },
+  "SIMPL-18163/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18163/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18164/AC1": {
+   "scenarios": 7,
+   "passed": 6,
+   "failed": 1
+  },
+  "SIMPL-18164/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18164/AC3": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "SIMPL-18164/AC4": {
+   "scenarios": 3,
+   "passed": 2,
+   "failed": 1
+  },
+  "SIMPL-18165/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18166/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18166/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18167/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18168/AC1": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "SIMPL-18168/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18169/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18169/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18170/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18170/AC2": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "SIMPL-18170/AC3": {
+   "scenarios": 6,
+   "passed": 5,
+   "failed": 1
+  },
+  "SIMPL-18172/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18172/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18172/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18173/AC1": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "SIMPL-18173/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18173/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18173/AC4": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18173/AC5": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18173/AC6": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18174/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18174/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18174/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18175/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18175/AC2": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "SIMPL-18175/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18176/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18176/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18176/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18178/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18180/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18180/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18180/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18180/AC4": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18180/AC5": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18180/AC6": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18180/AC7": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18180/AC8": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18181/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18181/AC2": {
+   "scenarios": 3,
+   "passed": 2,
+   "failed": 1
+  },
+  "SIMPL-18182/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18182/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18182/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18183/AC1": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "SIMPL-18183/AC2": {
+   "scenarios": 11,
+   "passed": 6,
+   "failed": 5
+  },
+  "SIMPL-18184/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18184/AC2": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "SIMPL-18184/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18184/AC4": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18186/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18187/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18187/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18189/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18189/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18189/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18190/AC1": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "SIMPL-18190/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18191/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18193/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18193/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18194/AC1": {
+   "scenarios": 9,
+   "passed": 5,
+   "failed": 4
+  },
+  "SIMPL-18194/AC2": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 1
+  },
+  "SIMPL-18195/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18195/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18195/AC3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18196/AC1": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "SIMPL-18196/AC2": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "SIMPL-18196/AC3": {
+   "scenarios": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "SIMPL-18196/AC4": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "SIMPL-18452/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18452/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18559/AC1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "SIMPL-18559/AC2": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ },
+ "decisions": {
+  "D1": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D2": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D3": {
+   "scenarios": 10,
+   "passed": 10,
+   "failed": 0
+  },
+  "D4": {
+   "scenarios": 12,
+   "passed": 11,
+   "failed": 1
+  },
+  "D5": {
+   "scenarios": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "D6": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D7": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "D8": {
+   "scenarios": 11,
+   "passed": 8,
+   "failed": 2
+  },
+  "D9": {
+   "scenarios": 28,
+   "passed": 22,
+   "failed": 6
+  },
+  "D10": {
+   "scenarios": 20,
+   "passed": 13,
+   "failed": 7
+  },
+  "D11": {
+   "scenarios": 7,
+   "passed": 7,
+   "failed": 0
+  },
+  "D12": {
+   "scenarios": 11,
+   "passed": 10,
+   "failed": 1
+  },
+  "D13": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D14": {
+   "scenarios": 10,
+   "passed": 10,
+   "failed": 0
+  },
+  "D15": {
+   "scenarios": 11,
+   "passed": 10,
+   "failed": 0
+  },
+  "D16": {
+   "scenarios": 10,
+   "passed": 10,
+   "failed": 0
+  },
+  "D17": {
+   "scenarios": 15,
+   "passed": 14,
+   "failed": 0
+  },
+  "D18": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D19": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D20": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "D21": {
+   "scenarios": 12,
+   "passed": 10,
+   "failed": 0
+  },
+  "D22": {
+   "scenarios": 7,
+   "passed": 7,
+   "failed": 0
+  },
+  "D23": {
+   "scenarios": 8,
+   "passed": 8,
+   "failed": 0
+  },
+  "D24": {
+   "scenarios": 3,
+   "passed": 2,
+   "failed": 1
+  },
+  "D25": {
+   "scenarios": 8,
+   "passed": 8,
+   "failed": 0
+  },
+  "D26": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "D27": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D28": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D29": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "D30": {
+   "scenarios": 12,
+   "passed": 12,
+   "failed": 0
+  },
+  "D31": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D32": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D33": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D34": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D35": {
+   "scenarios": 8,
+   "passed": 8,
+   "failed": 0
+  },
+  "D36": {
+   "scenarios": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "D37": {
+   "scenarios": 9,
+   "passed": 9,
+   "failed": 0
+  },
+  "D38": {
+   "scenarios": 10,
+   "passed": 10,
+   "failed": 0
+  },
+  "D39": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D40": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D41": {
+   "scenarios": 17,
+   "passed": 16,
+   "failed": 1
+  },
+  "D42": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D43": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D44": {
+   "scenarios": 5,
+   "passed": 1,
+   "failed": 0
+  },
+  "D45": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D46": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D47": {
+   "scenarios": 9,
+   "passed": 9,
+   "failed": 0
+  },
+  "D48": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D49": {
+   "scenarios": 7,
+   "passed": 5,
+   "failed": 1
+  },
+  "D50": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D51": {
+   "scenarios": 14,
+   "passed": 11,
+   "failed": 1
+  },
+  "D52": {
+   "scenarios": 19,
+   "passed": 17,
+   "failed": 1
+  },
+  "D53": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D54": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D55": {
+   "scenarios": 4,
+   "passed": 3,
+   "failed": 1
+  },
+  "D56": {
+   "scenarios": 8,
+   "passed": 8,
+   "failed": 0
+  },
+  "D57": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D58": {
+   "scenarios": 5,
+   "passed": 4,
+   "failed": 1
+  },
+  "D59": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D60": {
+   "scenarios": 7,
+   "passed": 7,
+   "failed": 0
+  },
+  "D61": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "E1": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "E2": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "E3": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "E4": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D62": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D63": {
+   "scenarios": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "D64": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D65": {
+   "scenarios": 18,
+   "passed": 12,
+   "failed": 6
+  },
+  "D66": {
+   "scenarios": 11,
+   "passed": 8,
+   "failed": 3
+  },
+  "D67": {
+   "scenarios": 9,
+   "passed": 9,
+   "failed": 0
+  },
+  "D68": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D69": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D70": {
+   "scenarios": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "D71": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 0
+  },
+  "D72": {
+   "scenarios": 7,
+   "passed": 7,
+   "failed": 0
+  },
+  "D73": {
+   "scenarios": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "D74": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D75": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D76": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "D77": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D78": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D79": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D80": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D81": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "Q1": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "Q2": {
+   "scenarios": 10,
+   "passed": 9,
+   "failed": 1
+  },
+  "Q3": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "Q4": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "Q5": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "Q6": {
+   "scenarios": 9,
+   "passed": 9,
+   "failed": 0
+  },
+  "E5": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "E6": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "E7": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "E8": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D82": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D83": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D84": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D85": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D86": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D87": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D88": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D89": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D90": {
+   "scenarios": 8,
+   "passed": 8,
+   "failed": 0
+  },
+  "D91": {
+   "scenarios": 5,
+   "passed": 4,
+   "failed": 1
+  },
+  "D92": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "D93": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D94": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D95": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D96": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D97": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D98": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D99": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D100": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D101": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D102": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D103": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D104": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D105": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D106": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D107": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D108": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D109": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "D110": {
+   "scenarios": 5,
+   "passed": 4,
+   "failed": 1
+  },
+  "D111": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D112": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D113": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D114": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D115": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D116": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D117": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D118": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D119": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 1
+  },
+  "D120": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D121": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D122": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D123": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D124": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D125": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D126": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D127": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D128": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D129": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D130": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 1
+  },
+  "D131": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D132": {
+   "scenarios": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  "D133": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D134": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D135": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D136": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D137": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D138": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D139": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D140": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 2
+  },
+  "D141": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D142": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D143": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D144": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D145": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D146": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D147": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D148": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D149": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 0
+  },
+  "D150": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D151": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D152": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D153": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D154": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D155": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D156": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D157": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D158": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D159": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D160": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "D161": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D162": {
+   "scenarios": 8,
+   "passed": 5,
+   "failed": 0
+  },
+  "D163": {
+   "scenarios": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "D164": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D165": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D166": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D167": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D168": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 1
+  },
+  "D169": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "D170": {
+   "scenarios": 2,
+   "passed": 0,
+   "failed": 1
+  },
+  "D171": {
+   "scenarios": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "D172": {
+   "scenarios": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "D173": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D174": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D175": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D176": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 0
+  },
+  "D177": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D178": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D179": {
+   "scenarios": 1,
+   "passed": 0,
+   "failed": 0
+  },
+  "D180": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D181": {
+   "scenarios": 5,
+   "passed": 2,
+   "failed": 3
+  },
+  "D182": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D183": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D184": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D185": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D186": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D187": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D188": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D189": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D190": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D191": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D192": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D193": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D194": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D195": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D196": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D197": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D198": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D199": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 1
+  },
+  "D200": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D201": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D202": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D203": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D204": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 1
+  },
+  "D205": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D206": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D207": {
+   "scenarios": 0,
+   "passed": 0,
+   "failed": 0
+  },
+  "D208": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "D209": {
+   "scenarios": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  "D210": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ },
+ "rules": {
+  "API-45": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "API-46": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "API-47": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "BLG-err-problem": {
+   "scenarios": 23,
+   "passed": 18,
+   "failed": 4
+  },
+  "BLG-hlth-res": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "BLG-prb-type": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "NFR-04": {
+   "scenarios": 4,
+   "passed": 3,
+   "failed": 1
+  },
+  "NFR-07": {
+   "scenarios": 2,
+   "passed": 1,
+   "failed": 0
+  },
+  "NFR-08": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "NFR-10": {
+   "scenarios": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  "OWA-API3": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "OWT-A05": {
+   "scenarios": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  "OWT-A07": {
+   "scenarios": 7,
+   "passed": 7,
+   "failed": 0
+  }
+ },
+ "failed": [
+  {
+   "feature": "Concurrent writes and upload slots",
+   "name": "A fifth concurrent upload gets the upload slot 503 with Retry-After",
+   "tags": [
+    "D92",
+    "D170",
+    "D119",
+    "Q2",
+    "NFR-04",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/concurrency.feature:41",
+   "key": "features/concurrency.feature|A fifth concurrent upload gets the upload slot 503 with Retry-After|0"
+  },
+  {
+   "feature": "Vocabulary list, filtering, sorting and paging",
+   "name": "Date filters accept a day and a UTC date-time and reject invalid values",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "AC_SIMPL-18164_AC4",
+    "D20",
+    "D110",
+    "D130",
+    "D168",
+    "D58",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/list.feature:99",
+   "key": "features/list.feature|Date filters accept a day and a UTC date-time and reject invalid values|0"
+  },
+  {
+   "feature": "Vocabulary and version status changes",
+   "name": "Changing the status of an unknown vocabulary returns 404",
+   "tags": [
+    "AC_SIMPL-18175_AC2",
+    "D66",
+    "D204",
+    "BLG-err-problem",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/status.feature:63",
+   "key": "features/status.feature|Changing the status of an unknown vocabulary returns 404|0"
+  },
+  {
+   "feature": "Vocabulary and version status changes",
+   "name": "Invalid version status requests return the decided errors",
+   "tags": [
+    "D41",
+    "D55",
+    "D49",
+    "D91",
+    "D4",
+    "D52",
+    "D66",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/status.feature:164",
+   "key": "features/status.feature|Invalid version status requests return the decided errors|0"
+  },
+  {
+   "feature": "Syntax and semantic validation",
+   "name": "S1 reports a literal for an object property with an N-Triples location",
+   "tags": [
+    "AC_SIMPL-18183_AC2",
+    "AC_SIMPL-18194_AC1",
+    "D9",
+    "D10",
+    "D65",
+    "D181",
+    "BLG-err-problem",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/validation.feature:4",
+   "key": "features/validation.feature|S1 reports a literal for an object property with an N-Triples location|0"
+  },
+  {
+   "feature": "Syntax and semantic validation",
+   "name": "S1 location writes a language tagged literal in N-Triples form",
+   "tags": [
+    "AC_SIMPL-18183_AC2",
+    "AC_SIMPL-18194_AC1",
+    "D9",
+    "D10",
+    "D65",
+    "D140",
+    "D181",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/validation.feature:17",
+   "key": "features/validation.feature|S1 location writes a language tagged literal in N-Triples form|0"
+  },
+  {
+   "feature": "Syntax and semantic validation",
+   "name": "All semantic errors are returned in a single response",
+   "tags": [
+    "AC_SIMPL-18194_AC1",
+    "AC_SIMPL-18183_AC2",
+    "D9",
+    "D10",
+    "D65",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/validation.feature:251",
+   "key": "features/validation.feature|All semantic errors are returned in a single response|0"
+  },
+  {
+   "feature": "Syntax and semantic validation",
+   "name": "Blank nodes in S1 locations use the decided forms",
+   "tags": [
+    "D9",
+    "D10",
+    "D65",
+    "D140",
+    "D181",
+    "D199",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/validation.feature:289",
+   "key": "features/validation.feature|Blank nodes in S1 locations use the decided forms|0"
+  },
+  {
+   "feature": "Creating a new vocabulary version",
+   "name": "Invalid new version data is rejected and leaves the existing version unchanged",
+   "tags": [
+    "AC_SIMPL-18173_AC2",
+    "AC_SIMPL-18181_AC2",
+    "AC_SIMPL-18183_AC2",
+    "D8",
+    "D9",
+    "D10",
+    "D51",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/version.feature:107",
+   "key": "features/version.feature|Invalid new version data is rejected and leaves the existing version unchanged|0"
+  },
+  {
+   "feature": "Vocabulary creation, retrieval and version history",
+   "name": "A semantic error returns a structured validation report and stores nothing",
+   "tags": [
+    "AC_SIMPL-18170_AC3",
+    "AC_SIMPL-18183_AC2",
+    "AC_SIMPL-18194_AC1",
+    "D8",
+    "D9",
+    "D10",
+    "D65",
+    "BLG-err-problem",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/vocabulary.feature:178",
+   "key": "features/vocabulary.feature|A semantic error returns a structured validation report and stores nothing|0"
+  },
+  {
+   "feature": "Vocabulary creation, retrieval and version history",
+   "name": "An external reference gives a validation warning on creation and is not stored",
+   "tags": [
+    "AC_SIMPL-18194_AC2",
+    "D10",
+    "D12",
+    "D65"
+   ],
+   "status": "failed",
+   "file": "features/vocabulary.feature:191",
+   "key": "features/vocabulary.feature|An external reference gives a validation warning on creation and is not stored|0"
+  },
+  {
+   "feature": "Vocabulary creation, retrieval and version history",
+   "name": "An unknown vocabulary returns 404 on details and version history",
+   "tags": [
+    "AC_SIMPL-18168_AC2",
+    "D24",
+    "D66",
+    "BLG-err-problem",
+    "negative"
+   ],
+   "status": "failed",
+   "file": "features/vocabulary.feature:264",
+   "key": "features/vocabulary.feature|An unknown vocabulary returns 404 on details and version history|0"
+  }
+ ]
+}

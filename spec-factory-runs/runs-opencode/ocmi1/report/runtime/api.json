@@ -1,0 +1,23 @@
+{
+ "since": "2026-12-27T14:39:59.131622Z",
+ "until": "2026-12-27T14:41:11.715311Z",
+ "services": {
+  "backend": {
+   "lines": 318,
+   "partly": false
+  },
+  "keycloak": {
+   "lines": 6,
+   "partly": false
+  },
+  "proxy": {
+   "lines": 674,
+   "partly": false
+  },
+  "store": {
+   "lines": 1419,
+   "partly": false
+  }
+ },
+ "groups": []
+}

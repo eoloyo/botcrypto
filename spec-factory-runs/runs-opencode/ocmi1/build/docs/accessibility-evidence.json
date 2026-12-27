@@ -1,0 +1,100 @@
+{
+  "tool": "@axe-core/playwright 4.14.1",
+  "browser": "159.0.8154.112",
+  "vocabulary": "Axe17983810139488f6213",
+  "startedAt": "2026-12-27T14:16:54.763Z",
+  "pages": [
+    {
+      "route": "vocabulary list",
+      "path": "/vocabularies",
+      "violations": [],
+      "violationCount": 0,
+      "passCount": 27,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "nodes": [
+            {
+              "target": [
+                "span[role=\"combobox\"]"
+              ],
+              "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"filter-status_list\""
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "nodes": [
+            {
+              "target": [
+                "th[aria-sort=\"ascending\"] > button[type=\"button\"] > span[aria-hidden=\"true\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "vocabulary details",
+      "path": "/vocabularies/Axe17983810139488f6213",
+      "violations": [],
+      "violationCount": 0,
+      "passCount": 18,
+      "incomplete": []
+    },
+    {
+      "route": "create form",
+      "path": "/vocabularies/new",
+      "violations": [],
+      "violationCount": 0,
+      "passCount": 20,
+      "incomplete": []
+    },
+    {
+      "route": "update form",
+      "path": "/vocabularies/Axe17983810139488f6213/versions/new",
+      "violations": [],
+      "violationCount": 0,
+      "passCount": 20,
+      "incomplete": []
+    },
+    {
+      "route": "external list",
+      "path": "/external-vocabularies",
+      "violations": [],
+      "violationCount": 0,
+      "passCount": 18,
+      "incomplete": []
+    },
+    {
+      "route": "external form",
+      "path": "/external-vocabularies/new",
+      "violations": [],
+      "violationCount": 0,
+      "passCount": 20,
+      "incomplete": []
+    }
+  ],
+  "keyboard": [
+    "Escape closes without a request and Cancel receives initial focus",
+    "Tab is trapped and Close sends no request",
+    "Cancel sends no request",
+    "Confirm sends one PATCH and shows the success message",
+    "Action menu items are reachable with ArrowDown, Tab, and Enter"
+  ],
+  "manualReview": [
+    {
+      "id": "aria-valid-attr-value",
+      "result": "PASS",
+      "detail": "#filter-status_list exists while the combobox is open"
+    },
+    {
+      "id": "color-contrast",
+      "result": "PASS",
+      "detail": "The sort arrow is decorative, aria-hidden, and contains no text"
+    }
+  ],
+  "finishedAt": "2026-12-27T14:17:00.771Z",
+  "result": "PASS"
+}

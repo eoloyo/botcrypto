@@ -1,0 +1,6 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex: <https://example.org/multi#> .
+ex:prop a owl:ObjectProperty .
+ex:subj ex:prop "bad literal" .
+ex:skosSubject skos:prefLabel "One"@en, "Two"@en .

@@ -1,0 +1,130 @@
+{
+ "api": {
+  "counts": {
+   "passed": 575,
+   "failed": 7
+  },
+  "total": 582,
+  "not_passed": [
+   {
+    "feature": "Register, read, download and remove external vocabularies",
+    "scenario": "Invalid Turtle is refused with one syntax issue",
+    "status": "failed",
+    "step": "issue 1 has a location matching \"line 2(, column \\d+)?\""
+   },
+   {
+    "feature": "HTTP rules that hold for every operation",
+    "scenario": "A query with bad percent-encoding gets 400 badRequest without issues",
+    "status": "failed",
+    "step": "the problem has no issues"
+   },
+   {
+    "feature": "Syntax and semantic validation of uploaded vocabulary content",
+    "scenario": "A syntax error on creation is reported with its line and nothing is stored",
+    "status": "failed",
+    "step": "issue 1 has a location matching \"line 3(, column \\d+)?\""
+   },
+   {
+    "feature": "Syntax and semantic validation of uploaded vocabulary content",
+    "scenario": "A syntax error on a new version creates no version and deprecates nothing",
+    "status": "failed",
+    "step": "issue 1 has a location matching \"line 5(, column \\d+)?\""
+   },
+   {
+    "feature": "Syntax and semantic validation of uploaded vocabulary content",
+    "scenario": "Semantic validation does not run after a syntax error",
+    "status": "failed",
+    "step": "issue 1 has a location matching \"line 5(, column \\d+)?\""
+   },
+   {
+    "feature": "Syntax and semantic validation of uploaded vocabulary content",
+    "scenario": "Only the first syntax error is reported",
+    "status": "failed",
+    "step": "issue 1 has a location matching \"line 2(, column \\d+)?\""
+   },
+   {
+    "feature": "Syntax and semantic validation of uploaded vocabulary content",
+    "scenario": "A prefix that is not declared is a syntax error",
+    "status": "failed",
+    "step": "issue 1 has a location matching \"line 2(, column \\d+)?\""
+   }
+  ]
+ },
+ "store-down": {
+  "counts": {
+   "passed": 15
+  },
+  "total": 15,
+  "not_passed": []
+ },
+ "ui": {
+  "counts": {
+   "passed": 61,
+   "failed": 9,
+   "error": 1
+  },
+  "total": 71,
+  "not_passed": [
+   {
+    "feature": "Accessibility of the UI (Q6, NFR-10)",
+    "scenario": "Every action on the list is reachable by keyboard",
+    "status": "failed",
+    "step": "I can open \"Actions for $Apple\" and choose \"Deprecate\" with the keyboard"
+   },
+   {
+    "feature": "External vocabularies screen in the UI",
+    "scenario": "The screen lists the registered external vocabularies in name order",
+    "status": "failed",
+    "step": "the row of \"$ExtA\", found by paging, has the action \"Download\""
+   },
+   {
+    "feature": "External vocabularies screen in the UI",
+    "scenario": "The admin removes an external vocabulary after confirming",
+    "status": "error",
+    "step": "I choose \"Remove\" for \"$Ext\""
+   },
+   {
+    "feature": "Vocabulary details, version history and downloads in the UI",
+    "scenario": "History opens the details page with the version list, newest first",
+    "status": "failed",
+    "step": "the header shows the name \"$Apple\", the status \"Active\" and the latest description"
+   },
+   {
+    "feature": "Create and new version forms in the UI",
+    "scenario": "Submit with empty fields shows every field error and sends nothing",
+    "status": "failed",
+    "step": "each of \"Name\", \"Description\" and \"Vocabulary file\" shows a field error"
+   },
+   {
+    "feature": "Create and new version forms in the UI",
+    "scenario": "A name that breaks the rules shows a field error: ab -- @1.1 ",
+    "status": "failed",
+    "step": "the field \"Name\" shows a field error"
+   },
+   {
+    "feature": "Create and new version forms in the UI",
+    "scenario": "A name that breaks the rules shows a field error: lowerCase -- @1.2 ",
+    "status": "failed",
+    "step": "the field \"Name\" shows a field error"
+   },
+   {
+    "feature": "Create and new version forms in the UI",
+    "scenario": "A name that breaks the rules shows a field error: With-Dash -- @1.3 ",
+    "status": "failed",
+    "step": "the field \"Name\" shows a field error"
+   },
+   {
+    "feature": "Create and new version forms in the UI",
+    "scenario": "A file over 5 MB is refused in the browser and Submit is disabled",
+    "status": "failed",
+    "step": "the field \"Vocabulary file\" shows the error \"The file is larger than 5 MB.\""
+   },
+   {
+    "feature": "Vocabulary list in the UI",
+    "scenario": "The status filter shows only DEPRECATED vocabularies",
+    "status": "failed",
+    "step": "the table shows only \"$Apple\""
+   }
+  ]
+ }
+}

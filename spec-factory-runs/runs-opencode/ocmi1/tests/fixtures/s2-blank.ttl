@@ -1,0 +1,5 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix ex: <https://example.org/s2b#> .
+ex:prop a owl:DatatypeProperty .
+ex:subject ex:prop _:b1 .
+ex:other ex:prop [ a ex:Thing ] .

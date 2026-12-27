@@ -1,0 +1,3 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix ex: <https://example.org/s3#> .
+ex:prop a owl:ObjectProperty, owl:DatatypeProperty .

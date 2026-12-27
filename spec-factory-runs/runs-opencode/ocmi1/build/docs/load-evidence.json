@@ -1,0 +1,151 @@
+{
+  "result": "PASS",
+  "measurementAttempt": "76493595",
+  "startedAt": "2026-12-27T14:17:19.471743Z",
+  "finishedAt": "2026-12-27T14:22:46.702973Z",
+  "configuration": {
+    "seedVocabularies": 1000,
+    "versionsPerVocabulary": 20,
+    "seedFileBytes": 10240,
+    "governanceUsers": 20,
+    "searchConsumers": 10,
+    "durationSeconds": 300,
+    "offeredReadsPerSecond": 20.0,
+    "offeredWritesPerSecond": 1,
+    "writeFileBytes": [
+      10240,
+      131072,
+      1048576
+    ],
+    "backendReplicas": 2,
+    "backendCpuEach": 2,
+    "backendMemoryEach": "1.5 GB",
+    "storeCpu": 2,
+    "storeMemory": "2 GB"
+  },
+  "seed": {
+    "runId": "42a08745fd95",
+    "completedVocabularies": 1000,
+    "completedVersions": 20000,
+    "totalBeforeSeed": 34,
+    "totalAfterSeed": 2522,
+    "firstName": "Load42a08745fd95S0000",
+    "lastName": "Load42a08745fd95S0999"
+  },
+  "elapsedSeconds": 300,
+  "readElapsedSeconds": 300,
+  "writeElapsedSeconds": 300,
+  "offeredReads": 6000,
+  "achievedReadsPerSecond": 20.0,
+  "achievedWritesPerSecond": 1.0,
+  "operations": {
+    "create": {
+      "count": 150,
+      "errors": 0,
+      "errorRate": 0.0,
+      "achievedPerSecond": 0.5,
+      "p50Ms": 191.111,
+      "p95Ms": 1335.057,
+      "p99Ms": 1478.689,
+      "meanMs": 514.989,
+      "maxMs": 1592.184,
+      "errorSamples": []
+    },
+    "details": {
+      "count": 750,
+      "errors": 0,
+      "errorRate": 0.0,
+      "achievedPerSecond": 2.5,
+      "p50Ms": 78.464,
+      "p95Ms": 188.373,
+      "p99Ms": 259.554,
+      "meanMs": 90.594,
+      "maxMs": 339.73,
+      "errorSamples": []
+    },
+    "download": {
+      "count": 750,
+      "errors": 0,
+      "errorRate": 0.0,
+      "achievedPerSecond": 2.5,
+      "p50Ms": 78.803,
+      "p95Ms": 180.668,
+      "p99Ms": 269.726,
+      "meanMs": 89.526,
+      "maxMs": 378.306,
+      "errorSamples": []
+    },
+    "list": {
+      "count": 750,
+      "errors": 0,
+      "errorRate": 0.0,
+      "achievedPerSecond": 2.5,
+      "p50Ms": 82.698,
+      "p95Ms": 196.592,
+      "p99Ms": 294.686,
+      "meanMs": 94.637,
+      "maxMs": 356.682,
+      "errorSamples": []
+    },
+    "newVersion": {
+      "count": 150,
+      "errors": 0,
+      "errorRate": 0.0,
+      "achievedPerSecond": 0.5,
+      "p50Ms": 112.37,
+      "p95Ms": 1172.337,
+      "p99Ms": 1439.952,
+      "meanMs": 386.319,
+      "maxMs": 1533.41,
+      "errorSamples": []
+    },
+    "search": {
+      "count": 3000,
+      "errors": 0,
+      "errorRate": 0.0,
+      "achievedPerSecond": 10.0,
+      "p50Ms": 41.988,
+      "p95Ms": 119.379,
+      "p99Ms": 178.308,
+      "meanMs": 51.344,
+      "maxMs": 360.783,
+      "errorSamples": []
+    },
+    "versions": {
+      "count": 750,
+      "errors": 0,
+      "errorRate": 0.0,
+      "achievedPerSecond": 2.5,
+      "p50Ms": 86.503,
+      "p95Ms": 199.393,
+      "p99Ms": 301.651,
+      "meanMs": 101.163,
+      "maxMs": 390.765,
+      "errorSamples": []
+    }
+  },
+  "checks": {
+    "readP95AtMost300Ms": true,
+    "writeP95AtMost3000Ms": true,
+    "throughputAtLeast95PercentAndNoErrors": true,
+    "fiveMbWritesAtMost30Seconds": true,
+    "requiredFullShape": true,
+    "storeSizeAtLeast1500": true
+  },
+  "fiveMb": [
+    {
+      "operation": "create",
+      "seconds": 15.198,
+      "status": 201,
+      "ok": true,
+      "error": null
+    },
+    {
+      "operation": "newVersion",
+      "seconds": 12.246,
+      "status": 201,
+      "ok": true,
+      "error": null
+    }
+  ]
+}

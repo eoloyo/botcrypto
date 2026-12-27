@@ -1,0 +1,32 @@
+{
+  "tool": "Schemathesis 4.36.5",
+  "schema": "input/specs/api/vocabulary_openapi-tier1.yaml",
+  "seed": 1,
+  "maxExamplesPerOperation": 30,
+  "maxTimeSeconds": 240,
+  "operationsSelected": 19,
+  "operationsPassed": 19,
+  "generatedCases": 27055,
+  "passedCases": 27055,
+  "failedCases": 0,
+  "knownFailuresRemaining": 0,
+  "checks": [
+    "not_a_server_error",
+    "status_code_conformance",
+    "content_type_conformance",
+    "response_headers_conformance",
+    "response_schema_conformance"
+  ],
+  "initialFinding": "DELETE /external-vocabularies/A00 returned 500 because a business exception was wrapped as a store failure. Transaction exception propagation was fixed and the finding was reproduced as 404 before the final run.",
+  "warnings": [
+    "The frozen schema does not link operations to existing names and versions.",
+    "Some generated data is rejected because decided validation is stricter than the frozen schema."
+  ],
+  "excludedAttempt": {
+    "maxTimeSeconds": 300,
+    "report": "/tmp/opencode/fuzz-engine-fixes.json",
+    "reason": "The single static token expired during the run. The corrected zero-skew validation returned the required 401. This is invalid test setup, not a passing result or an API regression."
+  },
+  "report": "/tmp/opencode/fuzz-engine-fixes-valid-token.json",
+  "stopReason": "max_time"
+}

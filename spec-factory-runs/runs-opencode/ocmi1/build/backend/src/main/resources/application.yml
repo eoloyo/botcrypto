@@ -1,0 +1,51 @@
+server:
+  port: ${API_PORT:8080}
+  shutdown: graceful
+  tomcat:
+    max-http-form-post-size: 7340032
+    max-post-size: 7340032
+    max-parameter-count: 10000
+    max-part-count: 1000
+spring:
+  application:
+    name: vocabulary-manager
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  servlet:
+    multipart:
+      max-file-size: 7MB
+      max-request-size: 6MB
+  mvc:
+    problemdetails:
+      enabled: false
+  jackson:
+    default-property-inclusion: non_null
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: vocabulary-manager
+vocabulary:
+  store:
+    url: ${STORE_URL:http://store:3030}
+    read-user: ${STORE_READ_USER:vocabulary-read}
+    read-password: ${STORE_READ_PASSWORD}
+    update-user: ${STORE_UPDATE_USER:vocabulary-update}
+    update-password: ${STORE_UPDATE_PASSWORD}
+  security:
+    issuer: ${ISSUER_URI:http://localhost:8193/realms/simpl}
+    jwk-set-url: ${JWK_SET_URL:http://keycloak:8080/realms/simpl/protocol/openid-connect/certs}
+    audience: ${TOKEN_AUDIENCE:vocabulary-manager-be}
+  content-base-url: ${VOCABULARY_CONTENT_BASE_URL:https://authority.example/vocabulary-manager}
+logging:
+  config: classpath:logback-spring.xml

@@ -1,0 +1,23 @@
+USING RUNNER: behave.runner:Runner
+
+Failing scenarios:
+  features/concurrency.feature:41  A fifth concurrent upload gets the upload slot 503 with Retry-After
+  features/list.feature:99  Date filters accept a day and a UTC date-time and reject invalid values
+  features/status.feature:63  Changing the status of an unknown vocabulary returns 404
+  features/status.feature:164  Invalid version status requests return the decided errors
+  features/validation.feature:4  S1 reports a literal for an object property with an N-Triples location
+  features/validation.feature:17  S1 location writes a language tagged literal in N-Triples form
+  features/validation.feature:251  All semantic errors are returned in a single response
+  features/validation.feature:289  Blank nodes in S1 locations use the decided forms
+  features/version.feature:107  Invalid new version data is rejected and leaves the existing version unchanged
+  features/vocabulary.feature:178  A semantic error returns a structured validation report and stores nothing
+  features/vocabulary.feature:191  An external reference gives a validation warning on creation and is not stored
+  features/vocabulary.feature:264  An unknown vocabulary returns 404 on details and version history
+
+Errored scenarios:
+  features/protocol.feature:134  Query parameters are rejected on POST, PATCH and DELETE operations
+
+5 features passed, 6 failed, 1 error, 2 skipped
+130 scenarios passed, 12 failed, 1 error, 62 skipped
+1485 steps passed, 12 failed, 1 error, 373 skipped
+Took 1min 12.003s
