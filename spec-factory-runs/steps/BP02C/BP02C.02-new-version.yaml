@@ -15,7 +15,9 @@ rules:
   after:
     - BP02C.04 passed, and BP02C.05 happened in the same call.
     - The system gives the next whole number.
-    - The new version is the one in use. The earlier versions stay readable.
+    - If the schema was PUBLISHED, the new version is the one in use. The earlier versions stay readable.
+    - If the schema was REVOKED, it stays REVOKED and the answer says so.
+    - Exactly the same file and changelog as the latest version creates nothing. The answer is 200 with that version.
   on_error:
     - {answer: 400, when: "A field is missing, the type differs, or the check in BP02C.04 fails."}
     - {answer: 403, when: The user is not a schema admin.}
@@ -30,6 +32,8 @@ proof:
   - {test: "The form has no field for a version number.", from: SIMPL-20770}
   - {test: "A new version with a wrong meaning gives 400 and the old one is unchanged.", from: SIMPL-22407}
   - {test: "Two new versions at the same moment never get the same number.", from: own}
+  - {test: "A new version of a revoked schema leaves it REVOKED, and the answer says so.", from: own}
+  - {test: "Sending the same file and changelog twice gives 201, then 200, and adds one version.", from: own}
 source:
   requirements: [SIMPL-11265, SIMPL-13357, SIMPL-13358, SIMPL-20534, SIMPL-20770, SIMPL-30850, SIMPL-31817, SIMPL-32807, SIMPL-32808, SIMPL-22407]
 open_questions:
@@ -39,15 +43,18 @@ open_questions:
       - Older requirements SIMPL-13357 and SIMPL-13358 let the user type a number such as 1.3.0.
       - Newer requirements SIMPL-20534 and SIMPL-20770 let the system choose and remove the field.
     proposal: The system chooses. Mark the older texts as replaced.
+    decision: accepted 2026-12-28
   - id: S6
     question: What happens when a new version is added to a revoked schema?
     sides:
       - No requirement says anything about it.
       - "The official code keeps the schema REVOKED, but answers that the version is PUBLISHED."
     proposal: Keep it REVOKED and say so in the answer. Publishing again is a separate action (BP02C.03).
+    decision: accepted 2026-12-28
   - id: S7
     question: What happens when exactly the same file and changelog are sent again?
     sides:
       - No requirement says anything about it.
       - The official code answers 201 with the existing version and creates nothing.
     proposal: Keep it, but answer 200 instead of 201, and write it in the interface.
+    decision: accepted 2026-12-28

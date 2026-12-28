@@ -15,7 +15,9 @@ rules:
     - BP02B.02 passed, and BP02B.03 happened in the same call.
     - The new version is ACTIVE.
     - All earlier versions are DEPRECATED, and stay readable.
+    - If the vocabulary was deprecated, it becomes ACTIVE again. The screen warns about this first.
   on_error:
+    - {answer: 401, when: The user is not logged in.}
     - {answer: 403, when: The user is not a vocabulary admin.}
     - {answer: 400, when: "A field is missing, a version number was sent, or the check fails."}
     - {answer: 404, when: The vocabulary does not exist.}
@@ -30,6 +32,7 @@ proof:
   - {test: "Sending a version number gives 400.", from: SIMPL-18190}
   - {test: "An unknown vocabulary name gives 404.", from: SIMPL-18173}
   - {test: "Two new versions at the same moment never get the same number.", from: own}
+  - {test: "A new version of a deprecated vocabulary makes it ACTIVE again.", from: own}
 source:
   requirements: [SIMPL-15934, SIMPL-18172, SIMPL-18173, SIMPL-18189, SIMPL-18190, SIMPL-18191]
 open_questions:
@@ -39,9 +42,11 @@ open_questions:
       - Requirement SIMPL-18191 says all previous versions.
       - The official code changes only the version directly before. An older one that was set back to ACTIVE stays ACTIVE.
     proposal: Follow the requirement, all previous versions.
+    decision: accepted 2026-12-28
   - id: V7
     question: What happens when a new version is added to a deprecated vocabulary?
     sides:
       - No requirement says anything about it.
       - The official code makes the whole vocabulary ACTIVE again without asking.
     proposal: Keep that, but show a warning first and write it in the requirement.
+    decision: accepted 2026-12-28

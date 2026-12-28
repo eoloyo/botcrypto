@@ -17,14 +17,19 @@ rules:
     - Names from our own vocabularies exist there. The Schema Manager asks the Vocabulary Manager.
     - The default properties are present, among them the identifier and the version.
     - Names from outside vocabularies that cannot be checked give a warning, not an error.
+    - A schema that uses a deprecated vocabulary is accepted with a warning.
+    - Simpl-Open only checks the default properties. It never adds them.
+    - The required default properties are those in the check files of the official code.
   on_error:
     - {answer: 400, when: One of the checks fails. The answer says which one (BP02C.07).}
+    - {answer: 503, when: The Vocabulary Manager cannot be reached. The user is told to try again later.}
     - {state: "Nothing is stored and no status changes."}
 proof:
   - {test: "Broken Turtle gives 400.", from: SIMPL-14795}
   - {test: "A schema without the identifier property gives 400.", from: SIMPL-26105}
   - {test: "A schema that uses an unknown own term gives 400 and names the term.", from: SIMPL-22407}
-  - {test: "With the Vocabulary Manager stopped, a schema that uses our own vocabularies is not accepted.", from: own}
+  - {test: "With the Vocabulary Manager stopped, a schema that uses our own vocabularies gives 503 and is not stored.", from: own}
+  - {test: "A schema that uses a deprecated vocabulary gives 201 with a warning.", from: own}
 source:
   requirements: [SIMPL-11268, SIMPL-14703, SIMPL-22407, SIMPL-24174, SIMPL-26105, SIMPL-14795]
   note: The tickets that list the exact default properties are blacked out in the public copy.
@@ -35,21 +40,25 @@ open_questions:
       - The process page says Simpl-Open enriches the schema with default properties.
       - The requirements and the official code refuse a schema that does not have them.
     proposal: Only check. Change the process text.
+    decision: accepted 2026-12-28
   - id: S11
     question: Which default properties are required?
     sides:
       - The requirements refer to a list that is blacked out in the public copy.
       - The only readable list is in the check files of the official code.
     proposal: Use the list in the official code, and ask for the list to be made public.
+    decision: accepted 2026-12-28
   - id: S12
     question: What does the user see when the Vocabulary Manager is down?
     sides:
       - No requirement says anything about it.
       - "The official check library reports it as a fault in the schema (400), so the user looks for a mistake that is not there."
     proposal: Answer 503 with "try again later". Add 503 to the interface.
+    decision: accepted 2026-12-28
   - id: S13
     question: May a schema use a deprecated vocabulary?
     sides:
       - The process flow of BP02B says future schemas should not use it.
       - No schema requirement says what to do. The official check library gives a warning.
     proposal: Keep the warning. Write it in a requirement, together with V3.
+    decision: accepted 2026-12-28

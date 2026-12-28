@@ -18,10 +18,10 @@ code were only read, at the versions named in the overview.
 | `rules` | What must be true before, what is true after, and what happens on an error |
 | `proof` | Tests that show it works, each with its origin (`from`) |
 | `source` | The official requirement numbers |
-| `open_questions` | Where official sources disagree or say nothing, with two sides and our proposal |
+| `open_questions` | Where official sources disagree or say nothing, with two sides, our choice and the decision |
 
 `from` is a requirement number, `interface` (the official interface file), `login-settings` (the official gateway
-settings), or `own` (our own addition, not asked for by an official text).
+settings), `process` (the official process page), or `own` (our own addition, not asked for by an official text).
 
 Files that end in `.00` or `.X1`, `.X2` are not steps on the official process page. They cover something that the
 requirements or the interface have, but that the page gives no step.
@@ -35,7 +35,7 @@ The tests are in words. They come from the official texts and from us, not from 
 - a field is empty, or an official step has no file;
 - a call does not exist in the official interface;
 - a requirement number does not exist, or belongs to another process;
-- a test has no origin, or an open question does not have two sides and a proposal.
+- a test has no origin, or an open question does not have two sides, a proposal and a decision.
 
 It then writes `OVERVIEW.md` again, so the diagrams and lists always match the files. `python3 check.py --check` only checks.
 The arrows in the diagrams are the one part that is written in the script itself (`FLOW`).
@@ -43,4 +43,9 @@ The arrows in the diagrams are the one part that is written in the script itself
 The script compares with `official.json`, a short extract of the official files. To renew it after an official change,
 use `python3 check.py --refresh DIR`, where `DIR` holds local copies in the folders `code/` and `foundations/`.
 
-The script cannot tell whether a rule is right. A person has to read the rules and answer the open questions.
+The script cannot tell whether a rule is right. A person has to read the rules.
+
+## Decisions
+
+All 30 proposals were accepted for this project on 28 December 2026, and the rules and tests follow them. They are not
+official Simpl-Open decisions. Where they differ from the official interface, the overview lists the missing answers.

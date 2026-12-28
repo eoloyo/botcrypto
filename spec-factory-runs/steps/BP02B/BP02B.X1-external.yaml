@@ -22,6 +22,7 @@ rules:
     - An external vocabulary has no versions and no ACTIVE or DEPRECATED status.
     - Delete really removes it. Later checks then give a warning again.
   on_error:
+    - {answer: 401, when: The user is not logged in.}
     - {answer: 403, when: The user is not a vocabulary admin.}
     - {answer: 400, when: A field or the file is wrong.}
     - {answer: 404, when: The name is not registered.}
@@ -44,3 +45,4 @@ open_questions:
       - The process overview says they can be registered and used, and the interface has 7 calls for it.
       - No step and no requirement in BP02B describes registering or deleting one.
     proposal: Write one requirement, including what happens to vocabularies that use a deleted one.
+    decision: accepted 2026-12-28

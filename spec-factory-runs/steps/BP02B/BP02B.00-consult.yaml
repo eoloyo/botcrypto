@@ -27,6 +27,7 @@ rules:
     - {answer: 400, when: "A filter, sort field or page number is not allowed."}
     - {answer: 404, when: The vocabulary or version does not exist.}
     - {answer: 406, when: The caller asks for a format that is not offered.}
+    - {answer: 401, when: The user is not logged in.}
     - {answer: 403, when: The user has neither role.}
     - {answer: 415, when: The search request is not JSON.}
     - {answer: 500, when: The store cannot be reached.}
@@ -45,3 +46,4 @@ open_questions:
       - Requirements SIMPL-18162 and SIMPL-18173 ask for 403.
       - The interface file lists neither 401 nor 403 for any call.
     proposal: Add 401 and 403 to the interface file, and state that the gateway gives them.
+    decision: accepted 2026-12-28

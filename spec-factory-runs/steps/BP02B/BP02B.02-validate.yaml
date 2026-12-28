@@ -18,6 +18,9 @@ rules:
     - Every name used from one of our own vocabularies exists there.
     - Names from outside vocabularies that cannot be checked give a warning, not an error.
     - All errors of the meaning check are reported together, not only the first.
+    - A deprecated version of our own vocabularies must not be used. The error names it and advises the latest active one.
+    - For syntax, only the first error is reported.
+    - There is no manual review. A valid file is ACTIVE at once.
   on_error:
     - {answer: 400, when: Syntax or meaning is wrong. The answer says what and where (BP02B.06).}
     - {state: "Nothing is stored, and no older version is deprecated."}
@@ -36,15 +39,18 @@ open_questions:
       - Requirement SIMPL-18184 says the new version must be refused, naming the deprecated version and advising the latest active one.
       - The official check library only adds a warning (deprecatedVocabularyReference), so the version is created.
     proposal: Follow the requirement and refuse it.
+    decision: accepted 2026-12-28
   - id: V4
     question: Does a person also review the vocabulary?
     sides:
       - The process page says the meaning check may include a manual review.
       - No call, status or role exists for it. A valid file is ACTIVE at once.
-    proposal: Drop the manual review from the process text, or add a DRAFT status. This needs a decision by the process owner.
+    proposal: Drop the manual review from the process text. No DRAFT status is added.
+    decision: accepted 2026-12-28
   - id: V5
     question: Must all syntax errors be listed, or only the first?
     sides:
       - Requirements SIMPL-18181 and SIMPL-18194 ask for the errors, as a list.
       - The reader used in the official code stops at the first syntax error.
     proposal: Accept the first syntax error only, and write that in the requirement.
+    decision: accepted 2026-12-28

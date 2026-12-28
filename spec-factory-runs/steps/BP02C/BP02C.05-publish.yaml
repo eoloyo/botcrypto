@@ -16,6 +16,7 @@ rules:
     - File, details and status are stored completely or not at all.
     - A PUBLISHED schema can be used for new resource descriptions.
     - BP02C.06 follows.
+    - The catalogue fetches the schema after the announcement in BP02C.06.
   on_error:
     - {answer: 500, when: The store fails.}
     - {state: "No half-stored version stays behind and nobody is told."}
@@ -32,3 +33,4 @@ open_questions:
       - The process page says the schema is published in the data space catalogue.
       - The Schema Manager only stores it and announces it. The catalogue must subscribe (BP02C.06).
     proposal: Write in the process that the catalogue fetches the schema after the announcement.
+    decision: accepted 2026-12-28

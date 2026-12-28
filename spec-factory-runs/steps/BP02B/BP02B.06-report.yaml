@@ -32,3 +32,4 @@ open_questions:
       - The process page calls it a notification, which elsewhere in Simpl-Open means an e-mail or a message.
       - The requirements and the interface make it the direct answer to the call.
     proposal: Call it "validation report" everywhere.
+    decision: accepted 2026-12-28

@@ -27,7 +27,7 @@ PROCESSES = {
     "BP02B": ("Manage vocabularies", "bp02b-manage-vocabularies.md"),
     "BP02C": ("Manage resource description schemas", "bp02c-manage-resource-description-schemas.md"),
 }
-OTHER_SOURCES = {"interface", "login-settings", "own"}
+OTHER_SOURCES = {"interface", "login-settings", "process", "own"}
 # What starts what: taken from the process flows, used for the diagrams only.
 FLOW = {
     "BP02B": [("01", "02", ""), ("04", "02", ""), ("02", "03", "passed"), ("02", "06", "errors or warnings"),
@@ -87,9 +87,9 @@ def check_step(path, step, official):
         err("open_questions is missing (use [] for none)")
         questions = []
     for question in questions:
-        if not (question.get("id") and question.get("question") and question.get("proposal")
+        if not (question.get("id") and question.get("question") and question.get("proposal") and question.get("decision")
                 and len(question.get("sides", [])) == 2):
-            err(f"open question {question.get('id')}: needs id, question, two sides and a proposal")
+            err(f"open question {question.get('id')}: needs id, question, two sides, a proposal and a decision")
     for part in ("before", "after", "on_error"):
         if not step["rules"].get(part):
             err(f"rules.{part} is empty")
@@ -192,11 +192,12 @@ def overview(steps, official, gaps):
             out.append(f"| [{step['id']}]({path.relative_to(HERE)}) {step['name']} | "
                        f"{'<br>'.join(step['who'].get('roles') or ['automatic'])} | {calls} | {len(step['proof'])} | "
                        f"{', '.join(q['id'] for q in step['open_questions']) or 'none'} |")
-    out += ["", "## Open questions", "", "Each one needs a decision. The proposal is ours, not official."]
+    out += ["", "## Open questions and decisions", "",
+            "Each choice is ours, made for this project. None of them is an official Simpl-Open decision."]
     for _, step in steps:
         for item in step["open_questions"]:
             out += ["", f"**{item['id']} ({step['id']}). {item['question']}**", ""]
-            out += [f"- {side}" for side in item["sides"]] + [f"- Proposal: {item['proposal']}"]
+            out += [f"- {side}" for side in item["sides"]] + [f"- Choice ({item['decision']}): {item['proposal']}"]
     out += ["", "## Gaps found by the script"]
     for kind, title in GAP_TITLES.items():
         found = [text for group, text in gaps if group == kind]

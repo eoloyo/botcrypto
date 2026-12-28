@@ -17,7 +17,9 @@ rules:
     - Nothing is deleted. The files stay readable.
     - It can be undone by setting the status back to ACTIVE.
     - The screens warn that the vocabulary or version is deprecated.
+    - Deprecating the whole vocabulary deprecates all its versions. Setting it back makes only the latest version ACTIVE.
   on_error:
+    - {answer: 401, when: The user is not logged in.}
     - {answer: 403, when: The user is not a vocabulary admin.}
     - {answer: 400, when: The status is another word than ACTIVE or DEPRECATED.}
     - {answer: 404, when: The vocabulary or version does not exist.}
@@ -33,6 +35,7 @@ proof:
   - {test: "Asking for the status it already has gives 409.", from: interface}
   - {test: "After deprecation the file can still be downloaded.", from: SIMPL-18177}
   - {test: "The list and the version history show a warning at deprecated items.", from: SIMPL-18178}
+  - {test: "Deprecate a vocabulary with 3 versions; all 3 are DEPRECATED. Set it back; only version 3 is ACTIVE.", from: process}
 source:
   requirements: [SIMPL-15935, SIMPL-18174, SIMPL-18175, SIMPL-18176, SIMPL-18177, SIMPL-18178, SIMPL-18559]
 open_questions:
@@ -42,9 +45,11 @@ open_questions:
       - The process page says full deprecation means that all versions are deprecated.
       - The official code changes the vocabulary and its latest version only.
     proposal: Deprecate all versions. For the way back, make only the latest version ACTIVE.
+    decision: accepted 2026-12-28
   - id: V9
     question: Is there an end date for a deprecated vocabulary?
     sides:
       - The process flow mentions an optional "sunset policy".
       - No requirement, field or call describes one.
     proposal: Leave it out until somebody writes a requirement.
+    decision: accepted 2026-12-28

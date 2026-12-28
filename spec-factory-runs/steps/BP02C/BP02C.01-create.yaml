@@ -20,6 +20,7 @@ rules:
     - It is PUBLISHED if no other schema of that resource type is published. Otherwise it is REVOKED and the other one stays published.
     - At most one SEARCH schema is published in the whole data space.
     - The answer is 201 with the address of the new version.
+    - The answer and the screen show the status, so the user sees it when the schema is REVOKED.
   on_error:
     - {answer: 400, when: "A field is missing or wrong, or the check in BP02C.04 fails."}
     - {answer: 403, when: The user is not a schema admin.}
@@ -35,6 +36,7 @@ proof:
   - {test: "A second SEARCH schema gives 409.", from: SIMPL-31098}
   - {test: "The first version number is 1.", from: SIMPL-20528}
   - {test: "Two creates for the same resource type at the same moment give only one PUBLISHED schema.", from: own}
+  - {test: "The answer to a second schema of the same type says REVOKED.", from: own}
 source:
   requirements: [SIMPL-11264, SIMPL-13353, SIMPL-13355, SIMPL-20528, SIMPL-20686, SIMPL-31815, SIMPL-31816, SIMPL-32800, SIMPL-32801, SIMPL-32802, SIMPL-33537, SIMPL-31098]
 open_questions:
@@ -44,9 +46,11 @@ open_questions:
       - Requirement SIMPL-20686 gives a second schema of the same type the status REVOKED.
       - The answer holds only name, version and warnings, so a plain success hides that the schema cannot be used.
     proposal: Put the status in the answer and show it on the screen.
+    decision: accepted 2026-12-28
   - id: S4
     question: Is the first version number "1" or "1.0.0"?
     sides:
       - Older requirement SIMPL-13353 says 1.0.0.
       - Newer requirement SIMPL-20528 and the interface use whole numbers.
     proposal: Whole numbers. Mark the older text as replaced.
+    decision: accepted 2026-12-28

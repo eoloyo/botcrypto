@@ -17,8 +17,10 @@ rules:
     - Every Provider gets an e-mail with the schema name, version, change and time. Only for RESOURCE schemas.
     - Every subscribed system gets the message SchemaPublished or SchemaRevoked.
     - E-mail and messages are sent afterwards. The admin does not wait for them.
+    - The e-mail has a link to the schema version.
+    - A new schema that is REVOKED at once sends no e-mail.
   on_error:
-    - {answer: 400, when: The address in a subscription is not a valid web address.}
+    - {answer: 400, when: The address in a subscription is not a valid web address or cannot be reached.}
     - {answer: 403, when: The user may not manage subscriptions.}
     - {answer: 404, when: The subscription does not exist.}
     - {answer: 406, when: The caller does not accept JSON.}
@@ -32,6 +34,8 @@ proof:
   - {test: "A SEARCH schema sends no e-mail.", from: SIMPL-33694}
   - {test: "A subscribed test system gets SchemaPublished and SchemaRevoked.", from: SIMPL-19992}
   - {test: "With the mail service stopped, publishing still gives 201.", from: own}
+  - {test: "Creating a second schema of the same type, which is REVOKED at once, sends no e-mail.", from: own}
+  - {test: "Subscribing with an address that does not answer gives 400.", from: SIMPL-21835}
 source:
   requirements: [SIMPL-11271, SIMPL-14709, SIMPL-14712, SIMPL-14791, SIMPL-19992, SIMPL-21835, SIMPL-33694]
 open_questions:
@@ -41,21 +45,25 @@ open_questions:
       - Requirement SIMPL-33694 asks for the mail when a schema is successfully published.
       - "The official code sends that mail always, also when the status is REVOKED, and then a second one: revoked."
     proposal: Send no mail, because nothing changes for Providers.
+    decision: accepted 2026-12-28
   - id: S16
     question: Who gets the e-mail?
     sides:
       - Requirement SIMPL-14712 says the address comes from a setting.
       - The official code looks up all participants with a Provider role and mails each of them.
     proposal: Keep the lookup, because SIMPL-33694 asks for all Providers.
+    decision: accepted 2026-12-28
   - id: S17
     question: Must a subscription with an unreachable address be refused?
     sides:
       - Requirement SIMPL-21835 says yes.
       - The official code checks only that it looks like a web address.
     proposal: Follow the requirement, with a short test call.
+    decision: accepted 2026-12-28
   - id: S18
     question: Must the e-mail hold instructions and links?
     sides:
       - Requirements SIMPL-14712 and SIMPL-33694 ask for relevant instructions or links.
       - The mail in the official code has none.
     proposal: Add one link to the schema version.
+    decision: accepted 2026-12-28

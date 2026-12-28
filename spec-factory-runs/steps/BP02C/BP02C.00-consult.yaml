@@ -18,6 +18,7 @@ rules:
     - A version is returned as the schema file itself (Turtle).
     - Revoked schemas stay readable and show their status.
     - Reading changes nothing.
+    - The latest schema means the latest published version. If nothing is published, the answer is 404.
   on_error:
     - {answer: 400, when: A filter or page number is not allowed.}
     - {answer: 403, when: The user has neither role.}
@@ -30,6 +31,7 @@ proof:
   - {test: "One version can be downloaded as a file.", from: SIMPL-13364}
   - {test: "A revoked schema can still be downloaded.", from: SIMPL-14354}
   - {test: "Asking for the latest gives the latest published schema.", from: SIMPL-13347}
+  - {test: "Asking for the latest of a revoked schema gives 404.", from: own}
 source:
   requirements: [SIMPL-11209, SIMPL-13343, SIMPL-13345, SIMPL-13346, SIMPL-13347, SIMPL-13364, SIMPL-13365, SIMPL-15837, SIMPL-20067, SIMPL-32258, SIMPL-32259, SIMPL-32786, SIMPL-32787, SIMPL-32788, SIMPL-32790, SIMPL-32797, SIMPL-32798, SIMPL-14354]
 open_questions:
@@ -39,9 +41,11 @@ open_questions:
       - Requirements SIMPL-13347, SIMPL-20067 and SIMPL-32788 use GET /schemas/{schemaName}, and the official code has it.
       - None of the three official interface files contains it.
     proposal: Add it to the interface file.
+    decision: accepted 2026-12-28
   - id: S2
     question: Which version is "the latest"?
     sides:
       - The requirements say the latest PUBLISHED version.
       - The official code returns the highest version, also when the schema is revoked.
     proposal: Follow the requirement. Give 404 when nothing is published.
+    decision: accepted 2026-12-28

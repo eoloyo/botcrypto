@@ -16,6 +16,7 @@ rules:
     - It is the answer to the same call. No separate message is sent.
     - "With errors: 400. The text starts with the kind of error: syntax, mandatory properties or meaning."
     - "Without errors: 201, with a list of warnings that may be empty."
+    - A missing property always gives "Mandatory properties error", on the screen too.
   on_error:
     - {answer: 400, when: This is the report itself.}
     - {state: "The report never shows internal details such as program errors."}
@@ -33,3 +34,4 @@ open_questions:
       - Requirement SIMPL-14796 says "Mandatory properties error".
       - Requirement SIMPL-24173 says "Default Properties Error" for the same case on the screen. The official code uses both texts.
     proposal: Use "Mandatory properties error" in both. A separate field with a fixed code would be better than text.
+    decision: accepted 2026-12-28

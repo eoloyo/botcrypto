@@ -9,12 +9,13 @@ calls:
   - {interface: schema, call: "PATCH /schemas/{schemaName}"}
 rules:
   before:
-    - The schema exists and is PUBLISHED.
+    - The schema exists and is PUBLISHED (to revoke it) or REVOKED (to publish it again).
   after:
-    - The schema is REVOKED. The answer shows its name and status.
-    - It cannot be used for new resource descriptions.
+    - The schema has the requested status. The answer is 200 and shows its name and status.
+    - A revoked schema cannot be used for new resource descriptions.
     - Existing resource descriptions that use it stay valid, and the schema stays readable.
     - BP02C.06 follows.
+    - Publishing again is allowed when no other schema of the type is published.
   on_error:
     - {answer: 400, when: The status word is not allowed.}
     - {answer: 403, when: The user is not a schema admin.}
@@ -40,9 +41,11 @@ open_questions:
       - Requirements SIMPL-20529 and SIMPL-20530 say yes, and the official code does it.
       - The process page and the interface only know revoking. The interface allows no other status word.
     proposal: Yes. Add PUBLISHED and answer 409 to the interface, and add a line to the process page.
+    decision: accepted 2026-12-28
   - id: S9
     question: Does publishing again answer 200 or 201?
     sides:
       - Requirement SIMPL-20529 says 200.
       - Requirement SIMPL-31098 says 201 for a search schema.
     proposal: 200 for both, because nothing new is created.
+    decision: accepted 2026-12-28
