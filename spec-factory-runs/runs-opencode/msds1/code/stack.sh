@@ -149,7 +149,7 @@ case "$cmd" in
     ensure_runtime
     ensure_fuseki_image
     build_host_artifacts
-    compose up -d --build --wait --scale backend=2
+    compose up -d --build --wait
     wait_usable
     ;;
   down)

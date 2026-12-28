@@ -1,0 +1,42 @@
+{
+  "achieved_requests_per_second": {
+    "read": 0.0,
+    "write": 0.01664233440635148
+  },
+  "concurrent_users": 1,
+  "duration_seconds": 60.08772420883179,
+  "full_duration_met": true,
+  "offered_rate_met": true,
+  "offered_requests_per_second": {
+    "read": 0,
+    "write": 0
+  },
+  "operations": {
+    "POST /vocabularies (5 MB)": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "write",
+      "p50_ms": 18278.540759999487,
+      "p95_ms": 18278.540759999487,
+      "p99_ms": 18278.540759999487,
+      "requests": 1,
+      "requests_per_second": 0.01664233440635148,
+      "target_met": true,
+      "target_p95_ms": 30000
+    },
+    "POST /vocabularies/{vocabularyName}/versions (5 MB)": {
+      "error_rate": 1.0,
+      "failures": 0,
+      "kind": "write",
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "requests": 0,
+      "requests_per_second": 0.0,
+      "target_met": false,
+      "target_p95_ms": 30000
+    }
+  },
+  "profile": "large",
+  "targets_met": false
+}

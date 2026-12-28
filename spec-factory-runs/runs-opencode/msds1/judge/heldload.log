@@ -1,0 +1,62 @@
+Mon Dec 28 13:01:47 UTC 2026
+up 0
+start 1 MB
+compaction 1: 2073 -> 62 MB, exit 0, 119 s
+compaction 2: 2130 -> 113 MB, exit 0, 203 s
+compaction 3: 2167 -> 160 MB, exit 0, 279 s
+compaction 4: 2182 -> 204 MB, exit 0, 345 s
+compaction 5: 2264 -> 246 MB, exit 0, 412 s
+compaction 6: 2343 -> 288 MB, exit 0, 476 s
+compaction 7: 2408 -> 327 MB, exit 0, 546 s
+compaction 8: 2424 -> 365 MB, exit 0, 616 s
+measuring starts after 658 s, store 2142 MB, free 6370 MB
+[2026-12-28 13:14:40,751] vm/INFO/locust.main: Starting Locust 2.47.0
+[2026-12-28 13:14:40,753] vm/INFO/locust.main: Run time limit set to 330 seconds
+[2026-12-28 13:14:40,755] vm/INFO/locust.runners: Ramping to 23 users at a rate of 23.00 per second
+[2026-12-28 13:14:40,757] vm/INFO/locust.runners: All users spawned: {"Reader": 20, "Writer": 3} (23 total users)
+[2026-12-28 13:20:10,753] vm/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-28 13:20:12,244] vm/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     createVocabularyVersion                                                          299     0(0.00%) |   1013      52    4388    380 |    0.99        0.00
+GET      downloadVocabulary                                                               727     0(0.00%) |     42       8     639     22 |    2.41        0.00
+GET      downloadVocabularyVersion                                                        743     0(0.00%) |     39      11     246     27 |    2.46        0.00
+GET      getExternalVocabularies                                                          743     0(0.00%) |     18       4     204     11 |    2.46        0.00
+GET      getVocabularies                                                                  713     0(0.00%) |    198      49     837    140 |    2.36        0.00
+GET      getVocabulary                                                                    730     0(0.00%) |     19       5     200     12 |    2.42        0.00
+GET      getVocabularyVersion                                                             725     0(0.00%) |     30       8     258     20 |    2.40        0.00
+GET      getVocabularyVersions                                                            814     0(0.00%) |     48      12     295     35 |    2.70        0.00
+POST     searchVocabularies                                                               734     0(0.00%) |    705     213    2860    550 |    2.43        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      6228     0(0.00%) |    178       4    4388     34 |   20.66        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     createVocabularyVersion                                                               380    850   2100   2200   2700   2900   3400   3500   4400   4400   4400    299
+GET      downloadVocabulary                                                                     22     32     45     54     83    130    290    360    640    640    640    727
+GET      downloadVocabularyVersion                                                              27     40     52     59     83    100    140    160    250    250    250    743
+GET      getExternalVocabularies                                                                11     16     20     25     41     57     72     97    200    200    200    743
+GET      getVocabularies                                                                       140    210    260    300    410    510    600    630    840    840    840    713
+GET      getVocabulary                                                                          12     16     21     25     44     55     76    120    200    200    200    730
+GET      getVocabularyVersion                                                                   20     28     37     44     65     79    120    160    260    260    260    725
+GET      getVocabularyVersions                                                                  35     52     66     75     95    120    160    190    300    300    300    814
+POST     searchVocabularies                                                                    550    730    900   1000   1300   1800   2100   2400   2900   2900   2900    734
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                             34     72    120    200    470    830   1800   2300   3300   4400   4400   6228
+
+{"met": false, "achieved": {"reads_per_second": 19.763, "writes_per_second": 0.993}}
+heldload: done, exit 0 1048 s
+total 1864
+drwxr-xr-x 3 root root    4096 Dec 28 13:21 .
+drwxr-xr-x 8 root root    4096 Dec 28 12:15 ..
+-rw-r--r-- 1 root root 1569564 Dec 28 12:15 api.json
+drwxr-xr-x 2 root root    4096 Dec 28 12:16 axe
+-rw-r--r-- 1 root root    3858 Dec 28 13:21 load.json
+-rw-r--r-- 1 root root      31 Dec 28 13:20 load_exceptions.csv
+-rw-r--r-- 1 root root      52 Dec 28 13:20 load_failures.csv
+-rw-r--r-- 1 root root    1912 Dec 28 13:20 load_stats.csv
+-rw-r--r-- 1 root root   58116 Dec 28 13:20 load_stats_history.csv
+-rw-r--r-- 1 root root   35188 Dec 28 12:15 store-down.json
+-rw-r--r-- 1 root root  204646 Dec 28 12:20 ui.json
+all: done

@@ -107,12 +107,14 @@ class ApiIntegrationTest {
       String allow,
       String location,
       String retryAfter,
+      String vary,
       String body) {
     String header(String name) {
       return switch (name.toLowerCase()) {
         case "allow" -> allow;
         case "location" -> location;
         case "retry-after" -> retryAfter;
+        case "vary" -> vary;
         default -> null;
       };
     }
@@ -144,6 +146,7 @@ class ApiIntegrationTest {
         r.headers().firstValue("Allow").orElse(null),
         r.headers().firstValue("Location").orElse(null),
         r.headers().firstValue("Retry-After").orElse(null),
+        r.headers().firstValue("Vary").orElse(null),
         new String(r.body(), StandardCharsets.UTF_8));
   }
 
@@ -482,7 +485,9 @@ class ApiIntegrationTest {
   @Test
   void mediaTypesSizesAndHeaders() throws Exception {
     assertThat(getAccept("/v1/vocabularies", admin(), "text/plain").status()).isEqualTo(406);
-    assertThat(getAccept("/v1/vocabularies", admin(), "application/*").status()).isEqualTo(200);
+    Resp negotiated = getAccept("/v1/vocabularies", admin(), "application/*");
+    assertThat(negotiated.status()).isEqualTo(200);
+    assertThat(negotiated.header("vary")).contains("Accept");
     Resp badContentType =
         send("POST", "/v1/vocabularies", admin(), "text/plain", null, new byte[0]);
     assertThat(badContentType.status()).isEqualTo(415);
@@ -524,6 +529,22 @@ class ApiIntegrationTest {
     Resp manyResp = multipartPost("/v1/vocabularies", admin(), many);
     assertThat(manyResp.status()).isEqualTo(400);
     assertThat(manyResp.body()).contains("\"name\":\"body\"");
+    // 65 small parts plus an unknown field: part count wins over unknown-field checks (D169)
+    List<Part> manyWithUnknown = new ArrayList<>(many);
+    manyWithUnknown.add(field("unknown", "x"));
+    Resp manyUnknownResp = multipartPost("/v1/vocabularies", admin(), manyWithUnknown);
+    assertThat(manyUnknownResp.status()).isEqualTo(400);
+    assertThat(manyUnknownResp.body())
+        .contains("\"name\":\"body\"")
+        .doesNotContain("is not supported");
+    // more than 1000 parts must still be a 400 body issue, never a 5xx
+    List<Part> thousand = new ArrayList<>();
+    for (int i = 0; i < 1001; i++) {
+      thousand.add(field("p" + i, "x"));
+    }
+    Resp thousandResp = multipartPost("/v1/vocabularies", admin(), thousand);
+    assertThat(thousandResp.status()).isEqualTo(400);
+    assertThat(thousandResp.body()).contains("\"name\":\"body\"");
     // malformed JSON / array / unknown query
     Resp malformed =
         send(

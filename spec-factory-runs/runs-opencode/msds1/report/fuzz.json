@@ -1,0 +1,323 @@
+{
+ "summary": {
+  "operations": 20,
+  "failed_checks": 35,
+  "explained": 12,
+  "findings": 23,
+  "server_errors": 9,
+  "by_check": {
+   "ST202": 13,
+   "ST101": 3,
+   "ST201": 4,
+   "ST103": 9,
+   "ST102": 6
+  },
+  "schemathesis_exit": 1
+ },
+ "failures": [
+  {
+   "operation": "POST /external-vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Encountered invalid Turtle syntax: Out of place: [KEYWORD:�PNG]",
+   "verdict": "explained",
+   "decision": "D9",
+   "reason": "the OpenAPI types the file as binary; the decisions require valid Turtle"
+  },
+  {
+   "operation": "POST /external-vocabularies",
+   "check": "ST101",
+   "title": "Server error",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /external-vocabularies",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "413",
+   "detail": "The request body is larger than 6 MB.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /external-vocabularies/content",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Field 'ÅÜ񯽁' is not supported.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Encountered invalid Turtle syntax: Out of place: [KEYWORD:�PNG]",
+   "verdict": "explained",
+   "decision": "D9",
+   "reason": "the OpenAPI types the file as binary; the decisions require valid Turtle"
+  },
+  {
+   "operation": "POST /vocabularies",
+   "check": "ST101",
+   "title": "Server error",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "413",
+   "detail": "The request body is larger than 6 MB.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies/searches",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Field 'version' must be an integer.",
+   "verdict": "explained",
+   "decision": "D91",
+   "reason": "integers are 32-bit, 1 to 2147483647; larger values give 400"
+  },
+  {
+   "operation": "POST /vocabularies/{vocabularyName}/versions",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Field 'description' must be at most 1000 characters.",
+   "verdict": "explained",
+   "decision": "D37",
+   "reason": "description 1 to 1000 characters after trimming"
+  },
+  {
+   "operation": "POST /vocabularies/{vocabularyName}/versions",
+   "check": "ST101",
+   "title": "Server error",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies/{vocabularyName}/versions",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "413",
+   "detail": "The request body is larger than 6 MB.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "POST /vocabularies/{vocabularyName}/versions",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /content/{vocabularyName}",
+   "check": "ST102",
+   "title": "Server error on undeclared request Content-Type",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /content/{vocabularyName}",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /content/{vocabularyName}/versions/{version}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Path parameter 'version' must be a positive 32-bit integer.",
+   "verdict": "explained",
+   "decision": "D49",
+   "reason": "a version in the path must be a positive integer"
+  },
+  {
+   "operation": "GET /content/{vocabularyName}/versions/{version}",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /external-vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Query parameter 'pageSize' must be an integer between 1 and 100.",
+   "verdict": "explained",
+   "decision": "D22",
+   "reason": "page at least 1, pageSize 1 to 100"
+  },
+  {
+   "operation": "GET /health",
+   "check": "ST102",
+   "title": "Server error on undeclared request Content-Type",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /vocabularies",
+   "check": "ST201",
+   "title": "Schema-violating request accepted",
+   "status": "200",
+   "detail": "Invalid data should have been rejected",
+   "verdict": "explained",
+   "decision": "D19",
+   "reason": "the name filter pattern is relaxed to ^[A-Za-z0-9]+$"
+  },
+  {
+   "operation": "GET /vocabularies",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Query parameter 'page' must be an integer of at least 1.",
+   "verdict": "explained",
+   "decision": "D22",
+   "reason": "page at least 1, pageSize 1 to 100"
+  },
+  {
+   "operation": "GET /vocabularies/{vocabularyName}/versions",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Query parameter 'pageSize' must be an integer between 1 and 100.",
+   "verdict": "explained",
+   "decision": "D22",
+   "reason": "page at least 1, pageSize 1 to 100"
+  },
+  {
+   "operation": "GET /external-vocabularies/{name}",
+   "check": "ST102",
+   "title": "Server error on undeclared request Content-Type",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /vocabularies/{vocabularyName}",
+   "check": "ST102",
+   "title": "Server error on undeclared request Content-Type",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "GET /vocabularies/{vocabularyName}/versions/{version}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Path parameter 'version' must be a positive 32-bit integer.",
+   "verdict": "explained",
+   "decision": "D49",
+   "reason": "a version in the path must be a positive integer"
+  },
+  {
+   "operation": "PATCH /vocabularies/{vocabularyName}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Field '' is not supported.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "PATCH /vocabularies/{vocabularyName}/versions/{version}",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Path parameter 'version' must be a positive 32-bit integer.",
+   "verdict": "explained",
+   "decision": "D49",
+   "reason": "a version in the path must be a positive integer"
+  },
+  {
+   "operation": "GET /external-vocabularies/{name}/content",
+   "check": "ST102",
+   "title": "Server error on undeclared request Content-Type",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "DELETE /external-vocabularies/{name}",
+   "check": "ST102",
+   "title": "Server error on undeclared request Content-Type",
+   "status": "500",
+   "detail": "Internal Server Error",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST202",
+   "title": "Schema-valid request rejected",
+   "status": "400",
+   "detail": "Field 'namespaceUris' must contain at least one URI.",
+   "verdict": "explained",
+   "decision": "D38",
+   "reason": "each search array has at least 1 entry when present; at most 100 URIs in total"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  },
+  {
+   "operation": "Stateful tests",
+   "check": "ST103",
+   "title": "Undocumented status code",
+   "status": "401",
+   "detail": "Authentication is required.",
+   "verdict": "finding"
+  }
+ ]
+}

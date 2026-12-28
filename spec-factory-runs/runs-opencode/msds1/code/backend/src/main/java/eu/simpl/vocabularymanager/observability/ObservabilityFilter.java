@@ -61,6 +61,7 @@ public class ObservabilityFilter extends OncePerRequestFilter {
     MDC.put(TRACE_ID, traceId);
     MDC.put(SPAN_ID, spanId);
     response.setHeader("X-Correlation-Id", correlationId);
+    response.setHeader("Vary", "Accept");
     try (Tracer.SpanInScope scope = tracer.withSpan(span)) {
       filterChain.doFilter(request, response);
     } finally {

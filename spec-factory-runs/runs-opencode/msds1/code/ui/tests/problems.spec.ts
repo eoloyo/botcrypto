@@ -42,9 +42,13 @@ describe('mapProblem per problem type', () => {
     expect(UNAUTHORIZED_TEXT).toBe('You are not authorized to perform this action.');
   });
 
-  it('maps 404 on status change to the decided text', () => {
-    const view = mapProblem({ type: PROBLEM_TYPES.resourceNotFound, status: 404 }, 'statusChange');
+  it('maps 404 on status change to the decided text and keeps the server detail', () => {
+    const view = mapProblem(
+      { type: PROBLEM_TYPES.resourceNotFound, status: 404, detail: 'No vocabulary named X.' },
+      'statusChange',
+    );
     expect(view.text).toBe(STATUS_CHANGE_NOT_FOUND_TEXT);
+    expect(view.detail).toBe('No vocabulary named X.');
     expect(STATUS_CHANGE_NOT_FOUND_TEXT).toBe('Vocabulary not found. The status was not changed.');
   });
 

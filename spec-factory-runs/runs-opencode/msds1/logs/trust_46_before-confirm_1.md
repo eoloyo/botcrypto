@@ -1,0 +1,1 @@
+{"id": "T012", "verdict": "build_wrong", "why": "D65 specifies the S4 location as resource '<subject IRI>' with the IRI in angle brackets, but the app emits resource 'http://example.org/.../first' without brackets."}

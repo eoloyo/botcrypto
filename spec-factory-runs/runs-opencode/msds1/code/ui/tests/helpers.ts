@@ -10,16 +10,19 @@ export const ButtonStub = defineComponent({
     disabled: { type: Boolean, default: false },
     type: { type: String, default: 'button' },
     ariaLabel: { type: String, default: undefined },
+    autofocus: { type: Boolean, default: false },
   },
   emits: ['click'],
-  setup(props, { emit, slots }) {
+  setup(props, { emit, slots, attrs }) {
     return () =>
       h(
         'button',
         {
+          ...attrs,
           type: props.type,
           disabled: props.disabled,
           'aria-label': props.ariaLabel,
+          autofocus: props.autofocus ? '' : undefined,
           onClick: (event: MouseEvent) => emit('click', event),
         },
         [props.label, slots.default ? slots.default() : undefined],

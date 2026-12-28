@@ -15,7 +15,7 @@ info:
     url: https://interoperable-europe.ec.europa.eu/sites/default/files/custom-page/attachment/eupl_v1.2_en.pdf
   contact:
     name: Simpl Programme
-    email: cnect-simpl@ec.europa.eu
+    email: removed@example.com
     url: https://simpl-programme.ec.europa.eu/
 servers:
 - url: https://vocabulary-manager.dev.simpl-europe.eu/v1

@@ -1,0 +1,22 @@
+{
+ "stack": {
+  "ok": true,
+  "line": "no technology_stack in project.yaml: not checked"
+ },
+ "coverage": {
+  "ok": true,
+  "line": "no quality.line_coverage_min: not checked"
+ },
+ "size": {
+  "ok": true,
+  "line": "9145 own lines, 85 criteria, 107.6 lines per criterion (no target: not checked, reported only)"
+ },
+ "interfaces": {
+  "ok": true,
+  "line": "not checked: no WireMock mappings, no stub journal read (0 tried) and no neighbour contract in the input"
+ },
+ "runtime_errors": {
+  "ok": false,
+  "line": "1 different errors (70 log lines) and 1 repeated warnings in the service logs during api, ui, fuzz (report/runtime-errors.md)"
+ }
+}

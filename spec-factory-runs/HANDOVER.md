@@ -52,6 +52,7 @@ Claude's test suite from run 14 (668 scenarios), and most also by a second suite
 |---|---|
 | DeepSeek V4.1 Flash, then one repair from the judge's own failure list (not a fair score: it saw the exam results) | 667 |
 | Claude Sonnet 5.5, and Claude in Barry's run 14 | 664 |
+| DeepSeek V4.1 Flash, whole factory, through mini-SWE-agent, with checks on the tests (msds1) | 658 |
 | DeepSeek V4.1 Flash, 14 December version, with our checks in its prompt | 657 |
 | Claude Haiku 5.5 | 651 |
 | Mistral 5 Flash, whole factory through OpenCode (ocmi1) | 651 |
@@ -73,7 +74,10 @@ What it taught us:
 
 `agents.runner: opencode` makes the factory start its agents through OpenCode. A new command, `agent_step`, runs the
 single agents of steps 10 to 30 and 80. All 254 engine tests pass, and one small review ran for real on DeepSeek.
-**First complete run done on 27 December 2026 (`runs-opencode/ocds1/RESULT.md`): verdict NOT GOOD ENOUGH, 591 of 668 on the hidden suite; the mirror run `ocmi1` (Mistral writes) got 651. Both compared in `COMPARISON.md`.** The change is in `opencode-runner/`, not in Barry's repository.
+**First complete run done on 27 December 2026 (`runs-opencode/ocds1/RESULT.md`): verdict NOT GOOD ENOUGH, 591 of 668 on the hidden suite; the mirror run `ocmi1` (Mistral writes) got 651. Both compared in `COMPARISON.md`.**
+**Third run on 28 December (`runs-opencode/msds1/RESULT.md`):** DeepSeek through mini-SWE-agent (`agents.mini_swe`), with step 46, which checks
+the tests themselves (`agents.suite_trust`): 658 of 668. Verdict NOT GOOD ENOUGH because of one bug: 500 on malformed uploads. Ideas for
+step 46: try every part of the load test, and search the rest of the suite for a mistake once it is confirmed. The change is in `opencode-runner/`, not in Barry's repository.
 
 ### What to do next
 

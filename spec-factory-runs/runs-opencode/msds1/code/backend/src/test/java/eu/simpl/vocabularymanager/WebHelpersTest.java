@@ -280,6 +280,7 @@ class WebHelpersTest {
     assertThat(corr.get()).isEqualTo("corr-123");
     assertThat(spanId.get()).isEqualTo("0123456789abcdef");
     assertThat(res.getHeader("X-Correlation-Id")).isEqualTo("corr-123");
+    assertThat(res.getHeader("Vary")).isEqualTo("Accept");
     assertThat(MDC.get("traceId")).isNull();
     assertThat(MDC.get("correlationId")).isNull();
 

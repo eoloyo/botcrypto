@@ -465,14 +465,165 @@
    "seconds": 77
   },
   "ui": {
+   "status": "done",
+   "start": "2026-12-28T10:40:59",
+   "end": "2026-12-28T11:01:33",
+   "error": null,
+   "ui_60": {
+    "model": "ollama-cloud/glm-5.3-flash",
+    "role": "tests_ui",
+    "model_set_by": "agents.models.ui_60",
+    "provider": "ollama-cloud",
+    "runner": "opencode",
+    "cost_usd": 0.32698384999999996,
+    "usage": {
+     "input_tokens": 298541,
+     "output_tokens": 10255,
+     "reasoning_tokens": 0,
+     "cache_read_input_tokens": 9235840,
+     "cache_creation_input_tokens": 0
+    },
+    "turns": 34,
+    "seconds": 482,
+    "session_id": "ses_d45acdd53ffeVtzy9AaZlFXsFn",
+    "is_error": false,
+    "exit_code": 0
+   },
+   "note": "finished by resume-ui.py; the test writer changed from Mistral 5 Flash to GLM 5.3 Flash"
+  },
+  "fix": {
+   "status": "done",
+   "start": "2026-12-28T11:14:55",
+   "end": "2026-12-28T11:50:14",
+   "error": "the suite changed after it was sealed (bug_test, 2026-12-28T01:44:21), before fix:\n  changed: COVERAGE.md\n  changed: README.md\n  changed: features/environment.py\n  changed: generate_coverage.py\n  changed: requirements.txt\n  changed: run.sh\n  added: features/status_access_external_ui.feature\n  added: features/steps/ui_steps.py\n  added: features/support/ui.py\n  added: features/vocabulary_forms_ui.feature\n  added: features/vocabulary_list_ui.feature\n  added: package-lock.json\n  added: package.json\nOnly the test side and a person may change the suite. If a person made this change, resume with --reseal \"why\"; otherwise treat the build as untrusted.",
+   "trust_46_before": {
+    "calls": 2,
+    "cost_usd": 0.01710855,
+    "model": "ollama-cloud/glm-5.3-flash"
+   },
+   "fix_55": {
+    "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "role": "code_backend",
+    "model_set_by": "agents.model",
+    "provider": "ollama-cloud",
+    "runner": "mini-swe-agent",
+    "cost_usd": null,
+    "usage": {
+     "input_tokens": 538668,
+     "output_tokens": 122670,
+     "reasoning_tokens": 72979,
+     "cache_read_input_tokens": 32619136,
+     "cache_creation_input_tokens": 0
+    },
+    "turns": 201,
+    "seconds": 1803,
+    "session_id": "d73a823e5a3240ec",
+    "is_error": false,
+    "exit_code": 0
+   },
+   "failed_before": 13,
+   "replaced_cited_after": 0,
+   "security_new_findings": 0,
+   "seconds": 2119
+  },
+  "rerun": {
+   "status": "done",
+   "start": "2026-12-28T11:50:14",
+   "end": "2026-12-28T11:53:42",
+   "seconds": 208
+  },
+  "store_down": {
+   "status": "done",
+   "start": "2026-12-28T11:53:42",
+   "end": "2026-12-28T11:53:58",
+   "seconds": 16
+  },
+  "scans": {
+   "status": "done",
+   "start": "2026-12-28T11:53:58",
+   "end": "2026-12-28T12:01:23",
+   "seconds": 445
+  },
+  "fuzz": {
+   "status": "done",
+   "start": "2026-12-28T12:01:23",
+   "end": "2026-12-28T12:06:28",
+   "seconds": 305
+  },
+  "load": {
    "status": "failed",
-   "start": "2026-12-28T01:45:39",
-   "end": "2026-12-28T02:04:57",
-   "error": "agent ui_60 ended with an error (exit 1): rigin\": \"*\", \"alt-svc\": \"h3=\\\":443\\\"; ma=86400\", \"cf-cache-status\": \"DYNAMIC\", \"cf-ray\": \"a70cff44fff7b16e-ORD\", \"connection\": \"close, keep-alive\", \"content-length\": \"235\", \"content-type\": \"application/json\", \"date\": \"Mon, 28 Dec 2026 02:04:56 GMT\", \"mistral-correlation-id\": \"01a2ba64-c769-7311-9a2c-471d4af9c229\", \"server\": \"cloudflare\", \"strict-transport-security\": \"max-age=15552000; includeSubDomains; preload\", \"x-content-type-options\": \"nosniff\", \"x-envoy-upstream-service-time\": \"86\", \"x-kong-proxy-latency\": \"12\", \"x-kong-request-id\": \"01a2ba64-c769-7311-9a2c-471d4af9c229\", \"x-kong-upstream-latency\": \"339\", \"set-cookie\": \"__cf_bm=Pjf9Q36rrRYB5fLf3kRbUOj_Y0ZjclifXsYugHNrx8c-1798423496.478411-1.0.1.1-.GYVbi7774E9Yo4TVpqe.apa3jzT5OtV5Cc.k5NgsALlLs0MZJrssWRYiNSgcoodIMN239eGBhK5vOMuBhZ2gpMwTKxBDm8vsa1xtlZSEqix.1efKy_0Vp9zJJxItBgV; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=mistral.ai; Expires=Mon, 28 Dec 2026 02:34:56 GMT\"}, \"responseBody\": \"{\\\"object\\\":\\\"error\\\",\\\"message\\\":\\\"Your plan's monthly included API usage is used up \\u00b7 resets 2027-01-18 00:00 UTC. Enable pay-as-you-go to keep going.\\\",\\\"type\\\":\\\"billing_api_budget_exhausted\\\",\\\"param\\\":null,\\\"code\\\":\\\"2303\\\",\\\"raw_status_code\\\":402}\", \"metadata\": {\"ur\nThe rerun has 48 passing scenarios. The two known build differences remain. A third failure appeared in the external viewer scenario, likely because its unique row moved to another page as data grew. I’ll confirm and make row lookup pagination-safe.\n"
+   "start": "2026-12-28T12:22:34",
+   "end": "2026-12-28T12:43:04",
+   "error": "the load test wrote no reports/load.json (run.sh exit 1)\n\n self.user.wait_time()\n           ~~~~~~~~~~~~~~~~~~~^^\nTypeError: 'int' object is not callable\n2026-12-28T12:42:22Z <Greenlet at 0x7fb51b30e480: run_user(<locustfile.LargeUser object at 0x7fb51b486510>)> failed with TypeError\n\nType     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s\n--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------\nPOST     POST /vocabularies (5 MB)                                                          1     0(0.00%) |  18278   18278   18278  18278 |    0.05        0.00\n--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------\n         Aggregated                                                                         1     0(0.00%) |  18278   18278   18278  18278 |    0.05        0.00\n\nResponse time percentiles (approximated)\nType     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs\n--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------\nPOST     POST /vocabularies (5 MB)                                                           18278  18278  18278  18278  18278  18278  18278  18278  18278  18278  18278      1\n--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------\n         Aggregated                                                                          18278  18278  18278  18278  18278  18278  18278  18278  18278  18278  "
+  },
+  "verify": {
+   "status": "done",
+   "start": "2026-12-28T12:44:50",
+   "verdict": "NOT GOOD ENOUGH",
+   "end": "2026-12-28T12:44:55",
+   "seconds": 5
+  },
+  "design": {
+   "status": "done",
+   "start": "2026-12-28T12:44:55",
+   "design_70c": {
+    "model": "ollama-cloud/glm-5.3-flash",
+    "role": "review_design",
+    "model_set_by": "agents.models.design_70c",
+    "provider": "ollama-cloud",
+    "runner": "opencode",
+    "cost_usd": 0.13649429,
+    "usage": {
+     "input_tokens": 157859,
+     "output_tokens": 26116,
+     "reasoning_tokens": 0,
+     "cache_read_input_tokens": 3325248,
+     "cache_creation_input_tokens": 0
+    },
+    "turns": 33,
+    "seconds": 208,
+    "session_id": "ses_d43514320ffeAHEVsaEEV6qlGH",
+    "is_error": false,
+    "exit_code": 0
+   },
+   "end": "2026-12-28T12:48:24",
+   "seconds": 209
+  },
+  "report": {
+   "status": "done",
+   "start": "2026-12-28T12:48:24",
+   "report_70b": {
+    "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "role": "report",
+    "model_set_by": "agents.models.report_70b",
+    "provider": "ollama-cloud",
+    "runner": "mini-swe-agent",
+    "cost_usd": null,
+    "usage": {
+     "input_tokens": 341851,
+     "output_tokens": 130953,
+     "reasoning_tokens": 96394,
+     "cache_read_input_tokens": 20484492,
+     "cache_creation_input_tokens": 0
+    },
+    "turns": 136,
+    "seconds": 800,
+    "session_id": "b6dbb20287134b2d",
+    "is_error": false,
+    "exit_code": 0
+   },
+   "end": "2026-12-28T13:01:44",
+   "seconds": 800
+  },
+  "export": {
+   "status": "done",
+   "start": "2026-12-28T13:01:44",
+   "end": "2026-12-28T13:01:45",
+   "seconds": 0
   }
  },
  "engine_seal": {
-  "at": "2026-12-28T01:04:14",
+  "at": "2026-12-28T12:44:50",
   "engine": "a90e9d6",
   "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
   "file_count": 235,
@@ -725,6 +876,42 @@
     "engine": "a90e9d6",
     "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
     "file_count": 235
+   },
+   {
+    "at": "2026-12-28T01:04:14",
+    "engine": "a90e9d6",
+    "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
+    "file_count": 235
+   },
+   {
+    "at": "2026-12-28T10:36:55",
+    "engine": "a90e9d6",
+    "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
+    "file_count": 235
+   },
+   {
+    "at": "2026-12-28T10:40:59",
+    "engine": "a90e9d6",
+    "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
+    "file_count": 235
+   },
+   {
+    "at": "2026-12-28T11:01:34",
+    "engine": "a90e9d6",
+    "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
+    "file_count": 235
+   },
+   {
+    "at": "2026-12-28T11:14:55",
+    "engine": "a90e9d6",
+    "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
+    "file_count": 235
+   },
+   {
+    "at": "2026-12-28T12:22:34",
+    "engine": "a90e9d6",
+    "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
+    "file_count": 235
    }
   ]
  },
@@ -733,19 +920,18 @@
   "data_level": 1,
   "data_level_name": "Publicly available (PA)",
   "providers": {
-   "ollama-cloud": "external-corporate",
-   "mistral-api": "external-corporate"
+   "ollama-cloud": "external-corporate"
   },
   "models": [
    "default=ollama-cloud/deepseek-v4.1-flash:1214",
+   "design_70c=ollama-cloud/glm-5.3-flash",
+   "fix_45b=ollama-cloud/glm-5.3-flash",
    "report_70b=ollama-cloud/deepseek-v4.1-flash:1214",
    "review_45a=ollama-cloud/deepseek-v4.1-flash:1214",
    "review_45a_again=ollama-cloud/deepseek-v4.1-flash:1214",
    "trust_46=ollama-cloud/glm-5.3-flash",
-   "design_70c=mistral/mistral-5-flash",
-   "fix_45b=mistral/mistral-5-flash",
-   "ui_60=mistral/mistral-5-flash",
-   "write_tests=mistral/mistral-5-flash"
+   "ui_60=ollama-cloud/glm-5.3-flash",
+   "write_tests=ollama-cloud/glm-5.3-flash"
   ],
   "confirmed_by": "Barry Nauta, 9 Dec 2026",
   "account": "personal",
@@ -768,14 +954,14 @@
     "family": "deepseek"
    },
    "tests_api": {
-    "model": "mistral/mistral-5-flash",
+    "model": "ollama-cloud/glm-5.3-flash",
     "set_by": "agents.models.write_tests",
-    "family": "mistral"
+    "family": "zhipu"
    },
    "tests_ui": {
-    "model": "mistral/mistral-5-flash",
+    "model": "ollama-cloud/glm-5.3-flash",
     "set_by": "agents.models.ui_60",
-    "family": "mistral"
+    "family": "zhipu"
    },
    "review_suite": {
     "model": "ollama-cloud/deepseek-v4.1-flash:1214",
@@ -788,9 +974,9 @@
     "family": "zhipu"
    },
    "review_design": {
-    "model": "mistral/mistral-5-flash",
+    "model": "ollama-cloud/glm-5.3-flash",
     "set_by": "agents.models.design_70c",
-    "family": "mistral"
+    "family": "zhipu"
    },
    "report": {
     "model": "ollama-cloud/deepseek-v4.1-flash:1214",
@@ -800,7 +986,10 @@
   },
   "independence": {
    "mode": "warn",
-   "problems": []
+   "problems": [
+    "suite_trust and tests_api both use the zhipu family (ollama-cloud/glm-5.3-flash, ollama-cloud/glm-5.3-flash)",
+    "suite_trust and tests_ui both use the zhipu family (ollama-cloud/glm-5.3-flash, ollama-cloud/glm-5.3-flash)"
+   ]
   }
  },
  "agents_overlay": {
@@ -840,6 +1029,13 @@
     "/root/vm/after-restart.sh",
     "/root/vm/ollama-guard.log",
     "/root/vm/run.sh.sealed",
+    "/root/vm/judge-msds1",
+    "/root/vm/judge2.sh",
+    "/root/vm/judge2.log",
+    "/root/vm/janitor.log",
+    "/root/vm/judge2-after.log",
+    "/root/vm/compactor.sh",
+    "/root/vm/compactor.log",
     "/root/vm/project2/.git"
    ],
    "mini_swe": {
@@ -866,10 +1062,10 @@
    "runner": "opencode",
    "model": "ollama-cloud/deepseek-v4.1-flash:1214",
    "models": {
-    "write_tests": "mistral/mistral-5-flash",
-    "fix_45b": "mistral/mistral-5-flash",
-    "ui_60": "mistral/mistral-5-flash",
-    "design_70c": "mistral/mistral-5-flash",
+    "write_tests": "ollama-cloud/glm-5.3-flash",
+    "fix_45b": "ollama-cloud/glm-5.3-flash",
+    "ui_60": "ollama-cloud/glm-5.3-flash",
+    "design_70c": "ollama-cloud/glm-5.3-flash",
     "review_45a": "ollama-cloud/deepseek-v4.1-flash:1214",
     "review_45a_again": "ollama-cloud/deepseek-v4.1-flash:1214",
     "report_70b": "ollama-cloud/deepseek-v4.1-flash:1214",
@@ -908,10 +1104,11 @@
         }
        },
        "glm-5.3-flash": {
-        "attachment": false,
+        "attachment": true,
         "modalities": {
          "input": [
-          "text"
+          "text",
+          "image"
          ],
          "output": [
           "text"
@@ -920,7 +1117,7 @@
         "tool_call": true,
         "reasoning": true,
         "limit": {
-         "context": 200000,
+         "context": 400000,
          "output": 64000
         },
         "options": {
@@ -963,36 +1160,50 @@
   }
  },
  "suite_seal": {
-  "after": "bug_test",
-  "at": "2026-12-28T01:44:21",
-  "digest": "822084cc7bd00dd012b46c5d37ec64012d1d70ff10b4694bce9484de18764f24",
-  "file_count": 20,
+  "after": "reseal by a person",
+  "at": "2026-12-28T11:14:55",
+  "digest": "12c4dbe919001b40297eeefde8703de02204e78c13deb01242b972e4d23253c6",
+  "file_count": 27,
+  "reason": "approved by the owner on 28 Dec 2026: resume-ui.py finished step ui outside the engine's loop and skipped its normal seal; the suite is as the test side left it, no scenario was edited by hand",
   "files": {
-   "COVERAGE.md": "c2c8590c49e33f61676698d5963859d7b3605c4524e5af30276c43d2e661579f",
-   "README.md": "1978df66df286ba07ca9575187c7c4e78c7f0da08a0db445932d1e8c2194fda9",
-   "features/environment.py": "14688be9dbcaf8568c6a7bbe193bf2cc08328e07d029a1198fb244e95d46b1c2",
+   "COVERAGE.md": "16a286a1286a243864b2d5ef6c6a8906d691cee6191596cdd8d76353b3952bb7",
+   "README.md": "1a700570e85aa1a49014d27a16528ff866f245855c883aa2878d6366990ef322",
+   "features/environment.py": "64b69d0fecbf2bd54b3ce345ff03de361b71464c9abbcfed674a319be4bd9589",
    "features/external_vocabularies.feature": "495883bd7e8be421f9f2d608685ba7ac5fef2ca50a7ec036bdac3ae1213451f6",
    "features/limits.feature": "ac19f2edc96d83df285e49be3c12c4cdfe43d35a989b1a43683d0e182ce1d57a",
    "features/security_health_routing.feature": "a534221769888ad6deb556cd616e97f53b814400a82b2adf51a10cf74d7915be",
+   "features/status_access_external_ui.feature": "3c3bc24f2f8805b722a7035dbd2c7c550826d8249a78ce43cde89f8facb7d169",
    "features/steps/api_steps.py": "31dbbe3a2827acf16e966da276cf638e5d74f6c2d8ee80abd86dc07ac63a6aab",
+   "features/steps/ui_steps.py": "d5000030b3c7d2c6f7dfd78cb433186bd0a51c3073c0d2b02e8ff1c398926678",
    "features/store_down.feature": "e6cf26b786ec830ed21533e12fdfb953431528e4758c358b53571452109258ae",
    "features/support/api_client.py": "d7b4bd404841cd63a808042bd47d568bf5fd16f89a114f73484074021224b15e",
+   "features/support/ui.py": "fa31c18f1c020f18cf57231da5106251acaeb71b336344d251c81076d90cfc34",
    "features/validation.feature": "eaafd330f03992422643ec2a8b360c6aa8a8207d731b5bc7f7204649917eff3a",
    "features/vocabulary_creation.feature": "94dec1b8e5aef1fd97d550facb0802953f1bda4778feafb806f7759c83be31f6",
+   "features/vocabulary_forms_ui.feature": "905342cfbba4869182ced9e8b3f7d7f9e0b2b8c16b2a43fe58fec9c8c413fd43",
+   "features/vocabulary_list_ui.feature": "74e4f3f23d105fac4d5d8bd43a30feb1a59ca79150ba73fe8556a264853a53bb",
    "features/vocabulary_queries.feature": "f981cc7701d4a0ef3bf73cc241e0fb5f86b38777ff899babc885b746ca8879c9",
    "features/vocabulary_versions.feature": "128dc6d7af8a228f14dee6a02bbf22cb509313c7d294a576c2f4fb978b384281",
    "fixtures/invalid.ttl": "3f4e4c4c1be6cba0f1cb0d7701d5acabbcc414a51d3f032f266163ad50dc8e77",
    "fixtures/valid.ttl": "28381e6b3d31c87b1e8118c3c1bf2c4e3b88dd85b5e6efa22b5c6696e997f1ec",
-   "generate_coverage.py": "6fdb91fa5d47119ab9f29a92a6b027aff170d110844724efc140ccb4d85aad77",
+   "generate_coverage.py": "6ee465618ed6b7846546cf7c8fd92f40e6f23d4a726b054a617124948f06a580",
    "load/locustfile.py": "38ff6ff198025c5a1cfaef6dc4ecaed975cfb3e2d1e30ede010a6d9e61023e66",
    "load/run_load.py": "968389e1a252a8363ecb4fa30e576278a59aa329637b6a8a330fdc69b49657a7",
-   "requirements.txt": "ffa6ced86f7b3ca0a847d1ed3c2734bce7c1d0169e6d9bdacca89364d386b1b3",
-   "run.sh": "8d3034dc2c279ccffea0c8e3a97d1203e609a6b85ca1430a5986acfce5f5f8e3"
+   "package-lock.json": "567f39d519dcc8b7088eec7f3f823e9dd268df92d5096cc399dcb95f1af032e0",
+   "package.json": "776d210a9080a380507ad9a70c040194b52f4912c550bc32348365992ce8317b",
+   "requirements.txt": "217953de5609df1e6a683582287d967868b2f9a0175fcc79205245ca7b77ba4c",
+   "run.sh": "d621a7d195512fa2e0342c74195c73326acd969d5c97d40867782f6b85ffc91f"
   },
   "history": [
    {
     "after": "review",
     "at": "2026-12-28T01:44:20",
+    "digest": "822084cc7bd00dd012b46c5d37ec64012d1d70ff10b4694bce9484de18764f24",
+    "file_count": 20
+   },
+   {
+    "after": "bug_test",
+    "at": "2026-12-28T01:44:21",
     "digest": "822084cc7bd00dd012b46c5d37ec64012d1d70ff10b4694bce9484de18764f24",
     "file_count": 20
    }

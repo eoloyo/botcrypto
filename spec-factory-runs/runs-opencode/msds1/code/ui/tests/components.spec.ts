@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import ProblemAlert from '../src/components/ProblemAlert.vue';
@@ -123,6 +124,21 @@ describe('ConfirmDialog', () => {
     await buttons[1].trigger('click');
     expect(wrapper.emitted('cancel')).toHaveLength(1);
     expect(wrapper.emitted('confirm')).toHaveLength(1);
+  });
+
+  it('marks Cancel for autofocus and focuses it when the dialog shows', async () => {
+    const wrapper = mount(ConfirmDialog, {
+      attachTo: document.body,
+      props: { visible: true, title: 'Update vocabulary status', text: 'Are you sure?' },
+      global: { stubs: { Button: ButtonStub, Dialog: DialogStub } },
+    });
+    const cancel = wrapper.get('button[data-cancel="true"]');
+    expect(cancel.attributes('autofocus')).toBeDefined();
+    wrapper.findComponent(DialogStub).vm.$emit('show');
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(document.activeElement?.textContent).toBe('Cancel');
+    wrapper.unmount();
   });
 
   it('emits cancel when the dialog asks to close', () => {

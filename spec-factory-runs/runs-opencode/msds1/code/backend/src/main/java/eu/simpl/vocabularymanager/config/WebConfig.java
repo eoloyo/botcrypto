@@ -19,8 +19,6 @@ public class WebConfig {
               connector.setEncodedSolidusHandling("passthrough");
               // The filter refuses TRACE itself with the path-specific Allow header (D166, D178).
               connector.setAllowTrace(true);
-              connector.setMaxPartCount(1000);
-              connector.setMaxParameterCount(10000);
               connector.setMaxPostSize(-1);
               connector.setMaxSavePostSize(-1);
               if (connector.getProtocolHandler() instanceof AbstractHttp11Protocol<?> protocol) {

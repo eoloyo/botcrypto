@@ -1,0 +1,6 @@
+{
+ "status": "not run",
+ "key": "simpl-open-vocabulary-manager-msds1",
+ "at": "2026-12-28T11:54:21",
+ "reason": "SonarQube did not come up within 420 s (docker logs sail-sonarqube)"
+}

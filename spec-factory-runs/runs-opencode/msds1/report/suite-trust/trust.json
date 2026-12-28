@@ -1,5 +1,5 @@
 {
- "not_independent": "",
+ "not_independent": "the reader of step 46 and write_tests may be the same model family (zhipu)",
  "first_api": {
   "findings": [
    "- [expected] features/external_vocabularies.feature:4 \"Registration returns metadata and supports normalized content lookup and deletion\" expects: the response header \"Content-Disposition\" is \"attachment; filename=\\\"External{run}.ttl\\\"\"\n  D29 says: Downloads return the stored Turtle bytes as uploaded, media type text/turtle, Content-Disposition attachment filename '<Name>.ttl' (latest) or '<Name>-v<n>.ttl'.\n  The tool keeps the step's backslash-quote literally, so the test expects backslashes in the header, but D29 fixes the header as attachment; filename=\"External{run}.ttl\" without backslashes and a correct app fails the comparison.",
@@ -33,6 +33,17 @@
    },
    "passed_against_wrong": [],
    "passed_against_hollow": []
+  },
+  "ui": {
+   "findings": [],
+   "exit": 0,
+   "scenarios": 51,
+   "requests": {
+    "API_URL": 34,
+    "STORE_DOWN_API_URL": 0,
+    "UI_URL": 34
+   },
+   "passed_against_wrong": []
   }
  },
  "expected": [
@@ -5190,5 +5201,20 @@
    "unproven": "",
    "claim": "the test expects `attachment; filename=\\\"Vocab{run}.ttl\\\"`, a reader of the sources who did not see it wrote `attachment; filename=\"Vocab{run}.ttl\"` (D29)"
   }
- ]
+ ],
+ "first_ui": {
+  "findings": []
+ },
+ "disputes": [],
+ "load": {
+  "seconds": 90,
+  "exit": null,
+  "requests": 2808,
+  "requests_last_third": 1013,
+  "operations": [
+   "POST /external-vocabularies",
+   "POST /vocabularies"
+  ],
+  "findings": []
+ }
 }

@@ -108,6 +108,7 @@ try {
     await adminPage.locator('h1', { hasText: vocabName }).waitFor();
     await waitText(adminPage, `Version 1 of ${vocabName} was created.`);
     assert.equal(await adminPage.locator('.badge').first().innerText(), 'Active');
+    await waitText(adminPage, 'First e2e description');
     assert.ok((await adminPage.locator('body').innerText()).includes('First e2e description'));
   });
 
@@ -118,6 +119,7 @@ try {
       adminPage,
       'Submitting creates version 2 and deprecates every older ACTIVE version.',
     );
+    await waitText(adminPage, `${vocabName}.ttl (current content)`);
     assert.equal(await adminPage.inputValue('#version-description'), 'First e2e description');
     assert.ok(
       (await adminPage.locator('body').innerText()).includes(`${vocabName}.ttl (current content)`),
@@ -134,6 +136,7 @@ try {
     await adminPage.waitForURL(`**/vocabularies/${vocabName}/versions/2`, { timeout: 30000 });
     await waitText(adminPage, `Version 2 of ${vocabName} was created.`);
     await adminPage.locator('h2', { hasText: 'Version 2' }).waitFor();
+    await waitText(adminPage, 'Latest ACTIVE version: 2');
     const bodyText = await adminPage.locator('body').innerText();
     assert.ok(bodyText.includes('This version is deprecated.'));
     assert.ok(bodyText.includes('Latest ACTIVE version: 2'));
@@ -175,7 +178,62 @@ try {
     await waitText(adminPage, 'This vocabulary is deprecated. Its use is discouraged.');
   });
 
+  await test('list status dialog opens with focus on Cancel', async () => {
+    await adminPage.goto(`${UI}/vocabularies`);
+    await adminPage.getByText('Page 1 of', { exact: false }).waitFor({ timeout: 10000 });
+    await adminPage.locator('button[aria-label^="Actions for "]').first().click();
+    const item = adminPage.getByRole('menuitem', { name: /^(Deprecate|Activate)$/ }).first();
+    await item.waitFor({ timeout: 5000 });
+    await item.click();
+    const dialog = adminPage.locator('[role="dialog"]');
+    await dialog.waitFor({ timeout: 5000 });
+    await adminPage.waitForTimeout(200);
+    const focus = await adminPage.evaluate(() => ({
+      tag: document.activeElement?.tagName,
+      cancel: document.activeElement?.getAttribute('data-cancel') === 'true',
+    }));
+    assert.equal(focus.tag, 'BUTTON');
+    assert.equal(focus.cancel, true, 'list status dialog focuses Cancel');
+    await adminPage.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached', timeout: 5000 });
+  });
+
+  await test('filling a filter then immediately paging keeps the new page', async () => {
+    const token = await fetchAdminToken();
+    const prefix = `PageProbe${RUN_ID}`;
+    for (let i = 0; i < 21; i += 1) {
+      const form = new FormData();
+      form.append('name', `${prefix}${String(i).padStart(2, '0')}`);
+      form.append('description', 'Pagination probe');
+      form.append('changelog', 'Initial version');
+      form.append('vocabularyFile', new Blob([turtle], { type: 'text/turtle' }), 'p.ttl');
+      const res = await fetch(`${UI}/v1/vocabularies`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      assert.equal(res.status, 201, 'pagination probe create returns 201');
+    }
+    await adminPage.goto(`${UI}/vocabularies`);
+    await adminPage.getByText('Page 1 of', { exact: false }).waitFor({ timeout: 10000 });
+    await adminPage.fill('#filter-name', prefix);
+    await adminPage.getByRole('button', { name: 'Next page' }).click();
+    await adminPage.waitForFunction(
+      () => {
+        const span = document.querySelector('nav[aria-label="Pagination"] span');
+        return span && /^Page 2 of 2$/.test(span.textContent.trim());
+      },
+      { timeout: 10000 },
+    );
+    assert.equal(
+      (await adminPage.locator('nav[aria-label="Pagination"] span').innerText()).trim(),
+      'Page 2 of 2',
+    );
+  });
+
   await test('download of the selected version uses the decided filename', async () => {
+    await adminPage.goto(`${UI}/vocabularies/${vocabName}/versions/2`);
+    await adminPage.locator('h2', { hasText: 'Version 2' }).waitFor({ timeout: 10000 });
     const [download] = await Promise.all([
       adminPage.waitForEvent('download', { timeout: 15000 }),
       adminPage.getByRole('button', { name: 'Download' }).last().click(),
@@ -210,6 +268,9 @@ try {
     assert.ok((await dialog.innerText()).includes(`Do you want to remove '${extName}'?`));
     await dialog.getByRole('button', { name: 'Confirm' }).click();
     await waitText(adminPage, `External vocabulary ${extName} was removed.`);
+    await adminPage
+      .locator('tr', { hasText: extName })
+      .waitFor({ state: 'detached', timeout: 10000 });
     assert.equal(await adminPage.locator('tr', { hasText: extName }).count(), 0);
   });
 

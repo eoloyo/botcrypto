@@ -1,0 +1,33 @@
+{
+ "semgrep": {
+  "total": 8,
+  "by_severity": {
+   "WARNING": 8
+  },
+  "errors": 0,
+  "configs": [
+   "p/owasp-top-ten",
+   "p/java",
+   "p/typescript"
+  ]
+ },
+ "secrets": null,
+ "opengrep": null,
+ "findings": {
+  "f256fd1fc5f15300": {
+   "tool": "semgrep",
+   "rule": "request-host-used",
+   "severity": "WARNING",
+   "file": "nginx/nginx.conf.template",
+   "line": 166
+  },
+  "98e7a9fb40da6767": {
+   "tool": "semgrep",
+   "rule": "request-host-used",
+   "severity": "WARNING",
+   "file": "runtime/nginx.conf",
+   "line": 166
+  }
+ },
+ "observed": {}
+}

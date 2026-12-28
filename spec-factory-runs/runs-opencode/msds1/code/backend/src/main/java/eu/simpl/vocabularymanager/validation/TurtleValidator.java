@@ -600,7 +600,7 @@ public class TurtleValidator {
 
   private static String resourceText(Node n, Set<String> explicitBlankNodes) {
     if (n.isURI()) {
-      return n.getURI();
+      return "<" + n.getURI() + ">";
     }
     if (n.isBlank()) {
       return blankText(n, explicitBlankNodes);

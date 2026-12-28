@@ -27,8 +27,7 @@ python3 -m pip install pytest pyyaml
 find . -name 'test_*.py' | xargs -P 4 -I{} python3 -m pytest -q -p no:cacheprovider {}
 ```
 
-Expected: every file passes, 269 tests in all (221 were there before; 33 new ones came with the first patch, 15 with the
-second). Without OpenCode the 5 tests that need it are skipped.
+Expected: every file passes, about 285 tests in all. Without OpenCode the 5 tests that need it are skipped.
 
 ## Many runs at the same time
 
@@ -43,3 +42,4 @@ together. Not yet tested with full builds. Runs still share memory, processor, d
 simultaneous calls.
 
 **State:** the first complete run, `ocds1`, ended on 27 December 2026 with the verdict NOT GOOD ENOUGH and 591 of 668 on the hidden suite: see `../runs-opencode/ocds1/RESULT.md`.
+The fourth patch was used in `msds1` on 28 December: 658 of 668, see `../runs-opencode/msds1/RESULT.md`.

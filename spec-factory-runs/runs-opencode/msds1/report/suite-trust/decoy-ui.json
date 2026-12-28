@@ -1,0 +1,13 @@
+{
+ "ui": {
+  "findings": [],
+  "exit": 0,
+  "scenarios": 51,
+  "requests": {
+   "API_URL": 34,
+   "STORE_DOWN_API_URL": 0,
+   "UI_URL": 34
+  },
+  "passed_against_wrong": []
+ }
+}

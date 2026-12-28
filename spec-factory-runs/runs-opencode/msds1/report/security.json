@@ -1,0 +1,15 @@
+{
+ "final": "Semgrep 8 (WARNING 8); gitleaks not run; Opengrep not run",
+ "comparisons": {
+  "before the fix round of this run": 0
+ },
+ "new_findings": 0,
+ "sonar": {
+  "status": "not run",
+  "reason": "SonarQube did not come up within 420 s (docker logs sail-sonarqube)",
+  "quality_gate": null,
+  "measures": null,
+  "hotspots": null,
+  "issues_total": null
+ }
+}

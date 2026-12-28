@@ -1,0 +1,11 @@
+{
+ "stub_lint": [],
+ "outbound": [],
+ "scope": {
+  "wiremock_mappings": 0,
+  "journals_read": 0,
+  "journals_tried": 0,
+  "neighbour_operations": 0,
+  "own_operations": 19
+ }
+}

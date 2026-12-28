@@ -76,8 +76,8 @@ async function confirmRemove() {
   }
   try {
     await deleteExternalVocabulary(row.name);
-    setSuccessFlash('/external-vocabularies', `External vocabulary ${row.name} was removed.`);
     await load();
+    setSuccessFlash('/external-vocabularies', `External vocabulary ${row.name} was removed.`);
   } catch (error) {
     problem.value =
       error instanceof ApiError

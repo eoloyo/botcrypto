@@ -173,8 +173,8 @@ async function confirmStatusChange() {
   try {
     await patchVocabularyStatus(vocab.name, newStatus);
     const display = newStatus === 'ACTIVE' ? 'Active' : 'Deprecated';
-    setSuccessFlash(route.path, `Status of ${vocab.name} changed to ${display}.`);
     await load();
+    setSuccessFlash(route.path, `Status of ${vocab.name} changed to ${display}.`);
   } catch (error) {
     loadProblem.value =
       error instanceof ApiError

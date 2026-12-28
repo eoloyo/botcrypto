@@ -1,0 +1,17 @@
+12:23:53 1568 MB -> 54 MB in 3s: compaction complete: dataset vocabulary, task 1
+12:24:49 1629 MB -> 93 MB in 3s: compaction complete: dataset vocabulary, task 2
+12:25:42 1641 MB -> 148 MB in 5s: compaction complete: dataset vocabulary, task 3
+12:26:29 1646 MB -> 179 MB in 6s: compaction complete: dataset vocabulary, task 4
+12:27:12 1599 MB -> 228 MB in 7s: compaction complete: dataset vocabulary, task 5
+12:27:56 1561 MB -> 233 MB in 7s: compaction complete: dataset vocabulary, task 6
+12:28:41 1659 MB -> 269 MB in 9s: compaction complete: dataset vocabulary, task 7
+12:29:27 1562 MB -> 295 MB in 9s: compaction complete: dataset vocabulary, task 8
+12:30:10 1536 MB -> 317 MB in 11s: compaction complete: dataset vocabulary, task 9
+12:31:04 1602 MB -> 345 MB in 14s: compaction complete: dataset vocabulary, task 10
+12:31:56 1521 MB -> 374 MB in 16s: compaction complete: dataset vocabulary, task 11
+12:32:48 1515 MB -> 388 MB in 16s: compaction complete: dataset vocabulary, task 12
+12:33:36 1520 MB -> 404 MB in 16s: compaction complete: dataset vocabulary, task 13
+12:34:22 1546 MB -> 429 MB in 14s: compaction complete: dataset vocabulary, task 14
+12:35:10 1561 MB -> 442 MB in 15s: compaction complete: dataset vocabulary, task 15
+12:35:54 1515 MB -> 471 MB in 16s: compaction complete: dataset vocabulary, task 16
+12:43:04 run over

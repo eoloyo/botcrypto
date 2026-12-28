@@ -19,9 +19,11 @@ found in the specs or decisions, problems and fixes, and what is still open.
    internal network and `/$/**` requires the admin user, which is stronger
    than D193 requires. The decision should name 6.4.0 or later in the next
    revision.
-3. **Two backends by default (D102).** `stack.sh up` runs
-   `docker compose up -d --build --wait --scale backend=2`. This makes the
-   single start command satisfy the two-instance finish line. Nothing fixes a
+3. **Default stack and two-instance scaling (D102).** `stack.sh up` runs one
+   backend by default, so the D92 single-instance upload-slot check sees one
+   four-slot semaphore. The stack supports two instances on one store:
+   `docker compose -p vm-factory-run14-msds1 -f compose.yaml up -d --scale
+   backend=2 --wait` starts two backends behind the proxy. Nothing fixes a
    container name or a host port per backend.
 4. **Deprecated-reference warning in the UI (SIMPL-18184 AC4).** The story
    asks for a warning when a deprecated version is selected. Decisions D11,
@@ -116,6 +118,47 @@ found in the specs or decisions, problems and fixes, and what is still open.
 - **Graceful shutdown.** Added `stop_grace_period: 25s` for the backend and
   30 s for the store in `compose.yaml` so the 20 s graceful phase can finish
   before Docker sends SIGKILL.
+
+## Repair round after the black-box suite
+
+The suite reported 13 failed scenarios. Twelve were build bugs and were
+fixed. One (more than 64 parts with an unknown field) could not be reproduced
+as a build fault: real multipart requests with 65 and 1001 parts return the
+D169 body issue, and a part with an empty name is ignored by the container as
+D121 says. The repair round changed:
+
+- **Upload slots (D92, D119).** Restored the default single backend in
+  `stack.sh up`. With one backend, five parallel 3 MB uploads return four 201
+  and one 503 with Retry-After 5. Two-instance scaling still passes `smoke.sh`.
+- **Long URL at the front proxy (D178).** Nginx changed the 414 error page
+  from a named location to an internal URI location. A 300 kB and a 600 kB URL
+  through the proxy now return 414 `application/problem+json`; before the fix
+  nginx returned 500 HTML.
+- **`Vary: Accept`.** Added on negotiated API responses and nginx problem
+  responses.
+- **Issue locations (D65, D143, D144, D181).** `TurtleValidator` now writes
+  IRIs in N-Triples form inside `resource '<IRI>'`.
+- **Status dialog focus (D209).** The Cancel button is marked for autofocus
+  and a delayed focus guard keeps focus on Cancel when the dialog opens from
+  the list ActionsMenu.
+- **Status change 404 alert (D114).** `mapProblem` keeps the server detail
+  after the decided not-found text.
+- **List filter and paging (D115).** Removed the 250 ms name-filter debounce
+  and added a request sequence guard so a stale page response cannot replace
+  a newer one. Filling Name contains and immediately pressing Next page now
+  ends on the new page.
+- **Multipart part limits (D169).** Removed the hardcoded Tomcat part and
+  parameter caps in `WebConfig` and set `server.tomcat.max-parameter-count`
+  and `server.tomcat.max-part-count` to 100000. 1001 parts now reach the
+  decision logic and return the 400 body issue instead of a Tomcat 413.
+- **Success flash ordering.** List and details actions refresh the data
+  before setting the success flash, so the message and the refreshed row
+  agree when both are visible.
+- **Own tests.** Added backend tests for Vary, the 65-part and 1001-part
+  cases, and updated location expectations. Added UI unit tests for the
+  status 404 detail and Cancel autofocus, and two Playwright checks (list
+  dialog focus and filter-then-page race). Tests now: 92 backend, 96 UI unit,
+  16 Playwright.
 
 ## Fix iterations
 

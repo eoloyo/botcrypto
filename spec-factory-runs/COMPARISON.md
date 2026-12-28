@@ -18,6 +18,7 @@ passing test); "Mutation" = the build's tests catch bugs planted in each decisio
 | DeepSeek | **V4.1 Flash, 14 Dec snapshot, checks in prompt (dsflash1214)** | **657 (98.4%)** | **PASS (100% tested)** | **PASS** (78% of decision-code bugs caught) | Best non-Claude one-step build; second on run-14 and Nano's suite; 53 min, 2.7% of an Ollama week |
 | DeepSeek | V4.1 Flash, repaired from the judge's failures (by Haiku, Qwen or itself) | **667 (99.9%)** | - | - | Cheap writer + cheap repair reaches Claude, but only with a thorough suite |
 | DeepSeek | V4.1 Flash (14 Dec), whole factory through OpenCode (`runs-opencode/ocds1`) | 591 (88.5%) | - | - | API 590 of 597, but nobody can log in: screens 1 of 71 |
+| DeepSeek | **V4.1 Flash (14 Dec), whole factory, through mini-SWE-agent (`runs-opencode/msds1`)** | **658 (98.5%)** | - | - | Best whole-factory build; one bug (500 on malformed uploads) blocks the verdict; search too slow |
 | Mistral 5 Flash | whole factory through OpenCode (`runs-opencode/ocmi1`) | **651 (97.5%)** | - | - | Best Mistral build; screens 61 of 71, speed target met; 3 h 34 min of writing |
 | Others (Ollama, OpenCode Go, NVIDIA) | MiMo 609, Qwen3.8 577, GLM-5.3 540, MiniMax 485, Hy4 407, DeepSeek V4 Pro 393, gpt-oss 0, Nemotron 0 | 0-609 | - | - | Mostly UI and deployment bugs a smoke test would catch |
 | Mistral Large 4 | one step (low / high / medium in Vibe) | 214 / 340 / 493 | - | - | Needs its own harness (Vibe); slow and costly |
@@ -36,27 +37,31 @@ passing test); "Mutation" = the build's tests catch bugs planted in each decisio
 
 Release gate (19 Dec): no build is ready to deploy; Sonnet fails only on traceability.
 
-## The whole factory without Claude Code (27 December 2026)
+## The whole factory without Claude Code (27 and 28 December 2026)
 
-Two complete runs of the factory through OpenCode, side by side, with the roles swapped: one model writes the code, the
-other writes the tests. Details: `runs-opencode/ocds1/RESULT.md` and `runs-opencode/ocmi1/RESULT.md`.
+Two complete runs of the factory through OpenCode, with the roles swapped: one model writes the code, the other writes the
+tests. Then a third, `msds1`: DeepSeek through mini-SWE-agent, with checks on the tests themselves. Details: `RESULT.md` in
+`runs-opencode/ocds1`, `ocmi1` and `msds1`.
 
-| | ocds1: DeepSeek writes | ocmi1: Mistral writes |
-|---|---|---|
-| Held-out suite (668) | 591 | **651** |
-| API / store down / screens | 575/582, 15/15, 1/71 | 575/582, 15/15, 61/71 |
-| Factory's verdict | not good enough: 41 of 85 criteria, 9 server errors | not good enough: 74 of 85 criteria (90 % needed), 0 server errors |
-| Speed target Q1 (same load test) | not met: main list 540 ms, 5 MB uploads fail | **met**: reads 49 to 94 ms, 5 MB in 8 s |
-| HIGH/CRITICAL in all images | 94 / 30 | 1 / 0 |
-| Start to finish / writing the code | 3 h 30 min / 61 min | 5 h 15 min / 3 h 34 min |
-| Cost at the engine's prices, all models | about 3.93 USD | about 9.43 USD |
+| | ocds1: DeepSeek writes | ocmi1: Mistral writes | msds1: DeepSeek writes, mini-SWE-agent |
+|---|---|---|---|
+| Held-out suite (668) | 591 | 651 | **658** (655 before the fix round) |
+| API / store down / screens | 575/582, 15/15, 1/71 | 575/582, 15/15, 61/71 | 581/582, 15/15, 62/71 |
+| Factory's verdict | not good enough: 41 of 85 criteria, 9 server errors | not good enough: 74 of 85 criteria (90 % needed), 0 server errors | not good enough: 84 of 85 criteria, 9 server errors from one bug |
+| Speed target Q1 (same load test) | not met: main list 540 ms, 5 MB uploads fail | **met**: reads 49 to 94 ms, 5 MB in 8 s | not met: main list 510 ms, search 1.8 s; 5 MB in 18 s |
+| HIGH/CRITICAL in all images | 94 / 30 | 1 / 0 | 31 / 0 |
+| Start to finish / writing the code | 3 h 30 min / 61 min | 5 h 15 min / 3 h 34 min | interrupted several times / 97 min |
+| Cost at the engine's prices, all models | about 3.93 USD | about 9.43 USD | about 5 USD |
 
 - The APIs score the same. The gap is one login bug in DeepSeek's screens. One run each: earlier DeepSeek builds scored 623 to 657.
 - The factory's own verdicts are not comparable: each build was tested by the other model's suite.
 - **Both test writers wrote tests that tested nothing** (two load tests without requests, one store-down test against a
   working store) and tests against the specification. The factory accepted them. DeepSeek changed correct code to satisfy
   a wrong test; Mistral did not.
-- The suite of `ocds1` was resealed once after a repair of its output format; that of `ocmi1` was not.
+- The suite of `ocds1` was resealed once after a repair of its output format; that of `ocmi1` was not. In `msds1` the owner
+  approved a seal that a resume script had skipped.
+- **The new checks on the tests worked in `msds1`:** three wrong tests were corrected before DeepSeek saw them, and the fix round broke
+  nothing. One run, so a good sign and not proof. The score of `msds1` is within the noise of DeepSeek's earlier builds (623 to 657).
 
 ## Scores
 

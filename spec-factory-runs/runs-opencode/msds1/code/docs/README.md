@@ -32,9 +32,11 @@ bash stack.sh store-down-down
 
 `stack.sh up` creates `.env` with local secrets on first use, regenerates
 the runtime files in `runtime/`, builds the backend jar and UI bundle on the
-host, starts the stack with two backend instances on one store and waits until
-the API and Keycloak answer. It does nothing when the stack is already
-running. The start command is idempotent.
+host, starts the default stack (one backend on one store) and waits until the
+API and Keycloak answer. It does nothing when the stack is already running.
+The start command is idempotent. To run two backends on the same store (D102),
+use `docker compose -p vm-factory-run14-msds1 -f compose.yaml up -d --scale
+backend=2 --wait` and then run `smoke.sh`.
 
 Test users in realm `simpl`, password `Password1!`:
 `ga-admin` (role `GA_VOCABULARY_ADMIN`), `ga-viewer` (role

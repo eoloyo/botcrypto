@@ -60,7 +60,7 @@ http {
         error_page 400 = /__problem400;
         error_page 405 = @problem405;
         error_page 413 = @problem413;
-        error_page 414 = @problem414;
+        error_page 414 = /__problem414;
         error_page 431 = @problem431;
 
         location = /app-config.json {
@@ -76,11 +76,13 @@ http {
         }
 
         location = /actuator {
+            add_header Vary Accept always;
             default_type application/problem+json;
             return 404 '{"type":"urn:problem-type:belgif:resourceNotFound","href":"https://www.belgif.be/specification/rest/api-guide/problems/resourceNotFound.html","title":"Resource Not Found","status":404,"detail":"Resource not found."}';
         }
 
         location ^~ /actuator/ {
+            add_header Vary Accept always;
             default_type application/problem+json;
             return 404 '{"type":"urn:problem-type:belgif:resourceNotFound","href":"https://www.belgif.be/specification/rest/api-guide/problems/resourceNotFound.html","title":"Resource Not Found","status":404,"detail":"Resource not found."}';
         }
@@ -121,23 +123,29 @@ http {
 
         location = /__problem400 {
             internal;
+            add_header Vary Accept always;
             default_type application/problem+json;
             return 400 '{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The request is not valid."}';
         }
         location @problem405 {
+            add_header Vary Accept always;
             default_type application/problem+json;
             add_header Allow $trace_allow always;
             return 405 '{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"Method is not allowed."}';
         }
         location @problem413 {
+            add_header Vary Accept always;
             default_type application/problem+json;
             return 413 '{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"The request body is larger than 6 MB."}';
         }
-        location @problem414 {
+        location = /__problem414 {
+            internal;
+            add_header Vary Accept always;
             default_type application/problem+json;
             return 414 '{"type":"urn:problem-type:simpl:uriTooLong","title":"URI Too Long","status":414,"detail":"The request URI is too long."}';
         }
         location @problem431 {
+            add_header Vary Accept always;
             default_type application/problem+json;
             return 431 '{"type":"urn:problem-type:simpl:headersTooLarge","title":"Request Header Fields Too Large","status":431,"detail":"The request headers are too large."}';
         }
@@ -150,7 +158,7 @@ http {
         error_page 400 = /__api_problem400;
         error_page 405 = @api_problem405;
         error_page 413 = @api_problem413;
-        error_page 414 = @api_problem414;
+        error_page 414 = /__api_problem414;
         error_page 431 = @api_problem431;
 
         location = /healthz {
@@ -175,23 +183,29 @@ http {
 
         location = /__api_problem400 {
             internal;
+            add_header Vary Accept always;
             default_type application/problem+json;
             return 400 '{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The request is not valid."}';
         }
         location @api_problem405 {
+            add_header Vary Accept always;
             default_type application/problem+json;
             add_header Allow $trace_allow always;
             return 405 '{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"Method is not allowed."}';
         }
         location @api_problem413 {
+            add_header Vary Accept always;
             default_type application/problem+json;
             return 413 '{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"The request body is larger than 6 MB."}';
         }
-        location @api_problem414 {
+        location = /__api_problem414 {
+            internal;
+            add_header Vary Accept always;
             default_type application/problem+json;
             return 414 '{"type":"urn:problem-type:simpl:uriTooLong","title":"URI Too Long","status":414,"detail":"The request URI is too long."}';
         }
         location @api_problem431 {
+            add_header Vary Accept always;
             default_type application/problem+json;
             return 431 '{"type":"urn:problem-type:simpl:headersTooLarge","title":"Request Header Fields Too Large","status":431,"detail":"The request headers are too large."}';
         }

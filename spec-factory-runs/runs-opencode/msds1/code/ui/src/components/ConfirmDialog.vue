@@ -20,6 +20,11 @@ function focusCancel() {
     const dialog = document.querySelector('[role="dialog"]');
     const button = dialog?.querySelector('button[data-cancel="true"]') as HTMLButtonElement | null;
     button?.focus();
+    window.setTimeout(() => {
+      if (document.querySelector('[role="dialog"]')) {
+        button?.focus();
+      }
+    }, 0);
   });
 }
 </script>
@@ -44,6 +49,7 @@ function focusCancel() {
       <div class="flex justify-end gap-2">
         <Button
           label="Cancel"
+          autofocus
           data-cancel="true"
           class="btn"
           type="button"

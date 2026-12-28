@@ -1,0 +1,164 @@
+{
+ "verdict": "NOT GOOD ENOUGH",
+ "made_by": "factory alone (no hand fix recorded)",
+ "operator": {
+  "recorded": false,
+  "fixes": 0,
+  "taken_over": 0,
+  "open": 0,
+  "by_kind": {}
+ },
+ "bar": {
+  "cycle": null,
+  "block": [
+   "regressions",
+   "server_errors",
+   "criteria"
+  ],
+  "criteria_min": 90,
+  "regression_block_severity": [
+   "blocker",
+   "major"
+  ],
+  "max_fix_rounds": 2,
+  "cannot_verify": false,
+  "tested_min": 50
+ },
+ "checks": {
+  "regressions": {
+   "blocking": true,
+   "met": true,
+   "detail": "0 of 0 regression scenarios passed"
+  },
+  "server_errors": {
+   "blocking": true,
+   "met": false,
+   "detail": "9 server errors, 23 other fuzz findings"
+  },
+  "criteria": {
+   "blocking": true,
+   "met": true,
+   "detail": "84 of 85 live criteria with a scenario pass all their scenarios (98.8 %, minimum 90 %); 0 live criteria have no scenario"
+  },
+  "stack": {
+   "blocking": false,
+   "met": null,
+   "detail": "technology stack: not checked (no technology_stack in project.yaml: not checked)"
+  },
+  "coverage": {
+   "blocking": false,
+   "met": null,
+   "detail": "own line coverage: not checked (no quality.line_coverage_min: not checked)"
+  },
+  "interfaces": {
+   "blocking": false,
+   "met": null,
+   "detail": "interfaces: not checked (not checked: no WireMock mappings, no stub journal read (0 tried) and no neighbour contract in the input)"
+  },
+  "size": {
+   "blocking": false,
+   "met": null,
+   "detail": "size: not checked (9145 own lines, 85 criteria, 107.6 lines per criterion (no target: not checked, reported only))"
+  },
+  "runtime_errors": {
+   "blocking": false,
+   "met": false,
+   "detail": "runtime errors: 1 different errors (70 log lines) and 1 repeated warnings in the service logs during api, ui, fuzz (report/runtime-errors.md)"
+  },
+  "unstable": {
+   "blocking": false,
+   "met": true,
+   "detail": "0 unstable scenarios"
+  },
+  "security": {
+   "blocking": false,
+   "met": true,
+   "detail": "Semgrep 8 (WARNING 8); gitleaks not run; Opengrep not run; 0 new since the start of the cycle"
+  }
+ },
+ "cannot_verify": {
+  "decides": false,
+  "reasons": []
+ },
+ "known_issues": {
+  "failed_scenarios": 1,
+  "observed_checks_not_met": [
+   "runtime_errors"
+  ],
+  "regressions_of_lower_severity": []
+ },
+ "dod": [
+  {
+   "id": "criteria",
+   "item": "Every acceptance criterion of the story is met",
+   "result": "not met",
+   "detail": "84 of 85 live criteria pass all their tests; 0 have no test and count as not met"
+  },
+  {
+   "id": "regressions",
+   "item": "No known bug comes back",
+   "result": "met",
+   "detail": "from check regressions: 0 of 0 regression scenarios passed"
+  },
+  {
+   "id": "robustness",
+   "item": "Fuzzing the API causes no server error",
+   "result": "not met",
+   "detail": "from check server_errors: 9 server errors, 23 other fuzz findings"
+  },
+  {
+   "id": "security",
+   "item": "No critical or high vulnerability is left in the code or its dependencies",
+   "result": "met",
+   "detail": "from check security: Semgrep 8 (WARNING 8); gitleaks not run; Opengrep not run; 0 new since the start of the cycle"
+  },
+  {
+   "id": "quality_gate",
+   "item": "Static code analysis passes the agreed quality gate",
+   "result": "none",
+   "detail": "not checked by SAIL yet"
+  },
+  {
+   "id": "unit_tests",
+   "item": "Unit tests cover positive, negative and corner cases; own line coverage meets the target",
+   "result": "not measured",
+   "detail": "from check coverage: own line coverage: not checked (no quality.line_coverage_min: not checked)"
+  },
+  {
+   "id": "stack",
+   "item": "The build follows the agreed technology stack",
+   "result": "not measured",
+   "detail": "from check stack: technology stack: not checked (no technology_stack in project.yaml: not checked)"
+  },
+  {
+   "id": "nfr",
+   "item": "The non-functional requirements, accessibility included, are met",
+   "result": "person",
+   "detail": "to confirm by the architect"
+  },
+  {
+   "id": "bugs",
+   "item": "All known bugs are fixed or accepted by the product owner",
+   "result": "person",
+   "detail": "to confirm by the product owner"
+  },
+  {
+   "id": "docs",
+   "item": "User and operator documentation is updated",
+   "result": "person",
+   "detail": "to confirm by the product owner"
+  },
+  {
+   "id": "accepted",
+   "item": "The product owner accepts the stories",
+   "result": "person",
+   "detail": "to confirm by the product owner"
+  },
+  {
+   "id": "checked_in",
+   "item": "Code and documentation are committed and pushed to the shared repository",
+   "result": "person",
+   "detail": "to confirm by the architect"
+  }
+ ]
+}

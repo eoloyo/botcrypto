@@ -78,7 +78,7 @@ class TurtleValidatorTest {
     assertThat(e1)
         .anySatisfy(i -> assertThat(i.location()).startsWith("statement '<http://example.org/a>"));
     assertThat(e1)
-        .anySatisfy(i -> assertThat(i.location()).isEqualTo("resource 'http://example.org/p'"));
+        .anySatisfy(i -> assertThat(i.location()).isEqualTo("resource '<http://example.org/p>'"));
 
     // S4: duplicate language tag case-insensitive; untagged counts as one language (D53, D142)
     ParsedTurtle s4 =
@@ -104,7 +104,7 @@ class TurtleValidatorTest {
     List<Dtos.Issue> e5 = validator.semanticStructureErrors(s5, false);
     assertThat(e5).hasSize(1);
     assertThat(e5.get(0).detail()).isEqualTo("Resource is an instance of disjoint classes");
-    assertThat(e5.get(0).location()).isEqualTo("resource 'http://example.org/x'");
+    assertThat(e5.get(0).location()).isEqualTo("resource '<http://example.org/x>'");
 
     // S6 empty
     ParsedTurtle empty = parse("@prefix ex: <http://example.org/> .\n");

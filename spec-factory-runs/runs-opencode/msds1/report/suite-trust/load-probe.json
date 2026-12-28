@@ -1,0 +1,11 @@
+{
+ "seconds": 90,
+ "exit": null,
+ "requests": 2808,
+ "requests_last_third": 1013,
+ "operations": [
+  "POST /external-vocabularies",
+  "POST /vocabularies"
+ ],
+ "findings": []
+}

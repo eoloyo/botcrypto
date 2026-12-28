@@ -1,0 +1,38 @@
+{
+ "summary": {
+  "windows": [
+   "api",
+   "ui",
+   "fuzz"
+  ],
+  "lines_read": 86383,
+  "errors": 1,
+  "error_lines": 70,
+  "repeated_warnings": 1,
+  "stub_errors": 0,
+  "partly_read": [],
+  "not_read": []
+ },
+ "rows": [
+  {
+   "service": "keycloak",
+   "stub": false,
+   "kind": "warning",
+   "message": "[org.keycloak.protocol.oidc.endpoints.TokenEndpoint.full-scope-allowed] (executor-thread-<n>) Client <value> in the realm <value> has <value> switch enabled. This client switch is deprecated and will ",
+   "count": 262,
+   "windows": {
+    "api": 262
+   }
+  },
+  {
+   "service": "backend",
+   "stub": false,
+   "kind": "error",
+   "message": "ProblemAdvice: Unexpected failure: MultipartException",
+   "count": 70,
+   "windows": {
+    "fuzz": 70
+   }
+  }
+ ]
+}

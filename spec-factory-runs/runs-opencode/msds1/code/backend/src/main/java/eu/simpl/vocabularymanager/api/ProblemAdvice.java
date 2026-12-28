@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 @RestControllerAdvice
 public class ProblemAdvice {
@@ -47,6 +48,12 @@ public class ProblemAdvice {
   public ResponseEntity<Dtos.Problem> handleStoreError(StoreException exception) {
     log.error("Store error: {}", exception.getMessage());
     return from(ProblemFactory.internalServerError());
+  }
+
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<Dtos.Problem> handleUploadTooLarge(
+      MaxUploadSizeExceededException exception) {
+    return from(ProblemFactory.payloadTooLargeRequest());
   }
 
   @ExceptionHandler(Exception.class)

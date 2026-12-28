@@ -2,6 +2,9 @@ server:
   port: 8080
   shutdown: graceful
   max-http-request-header-size: 256KB
+  tomcat:
+    max-parameter-count: 100000
+    max-part-count: 100000
   error:
     whitelabel:
       enabled: false

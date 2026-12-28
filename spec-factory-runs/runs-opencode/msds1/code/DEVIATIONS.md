@@ -42,7 +42,8 @@ its own (D95); the equivalent checks run as local scripts.
 ## Notes that are not deviations
 
 - D81 is withdrawn by D82 and is not implemented. Two backend instances on one
-  store are supported and started by `stack.sh up` (D102).
+  store are supported (D102); `stack.sh up` starts one backend and the finish
+  line scales to two with `docker compose --scale backend=2`.
 - D1 and D61 put SIMPL-28680 and SIMPL-395 out of scope. That is the decision,
   not a deviation.
 - D2 and D207 leave the CDM differences with the CDM owners. The build works

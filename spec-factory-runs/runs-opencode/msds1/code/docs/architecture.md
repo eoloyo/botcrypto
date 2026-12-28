@@ -44,8 +44,9 @@ and replace `vm:lastChangeId` (D82). A losing writer re-reads and retries with
 50, 100, 200, 400 and 800 ms backoff and up to 50 percent jitter inside the
 D71 budget (D157). No in-process lock state exists, so two or more backend
 instances can share one store (D102). The compose service has no container
-name and no host port, so `docker compose -p vm-factory-run14-msds1 up -d
---scale backend=2` runs two instances behind the proxy. Requests that create
+name and no host port, so `docker compose -p vm-factory-run14-msds1 -f
+compose.yaml up -d --scale backend=2 --wait` runs two instances behind the
+proxy (D102). `stack.sh up` starts the default single instance. Requests that create
 or replace content use a per-instance semaphore of four slots; a fifth gets
 503 with `Retry-After: 5` (D92).
 

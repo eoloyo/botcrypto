@@ -79,7 +79,7 @@ export function mapProblem(
   }
   if (type === PROBLEM_TYPES.resourceNotFound) {
     if (context === 'statusChange') {
-      return { kind: 'alert', text: STATUS_CHANGE_NOT_FOUND_TEXT };
+      return { kind: 'alert', text: STATUS_CHANGE_NOT_FOUND_TEXT, detail };
     }
     if (context === 'list' || context === 'details' || context === 'form') {
       return { kind: 'alert', text: VOCABULARY_NOT_FOUND_TEXT };

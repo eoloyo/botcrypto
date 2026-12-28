@@ -44,17 +44,18 @@ const statusOptions = [
 
 const DEPRECATION_TEXT = 'This vocabulary is deprecated. Its use is discouraged.';
 
-let nameTimer: ReturnType<typeof setTimeout> | null = null;
+let requestSeq = 0;
 
 const showSuccess = computed(() => flash.path === '/vocabularies' && flash.success !== '');
 const hasItems = computed(() => !!data.value && data.value.items.length > 0);
 const showEmpty = computed(() => !!data.value && data.value.total === 0 && !problem.value);
 
 async function load() {
+  const seq = ++requestSeq;
   loading.value = true;
   problem.value = null;
   try {
-    data.value = await listVocabularies({
+    const result = await listVocabularies({
       name: nameFilter.value.trim() || undefined,
       status: statusFilter.value || undefined,
       creationDate: createdFilter.value || undefined,
@@ -62,14 +63,23 @@ async function load() {
       page: page.value,
       pageSize,
     });
+    if (seq !== requestSeq) {
+      return;
+    }
+    data.value = result;
   } catch (error) {
+    if (seq !== requestSeq) {
+      return;
+    }
     if (error instanceof ApiError) {
       problem.value = mapProblem(error.problem, 'list');
     } else {
       problem.value = mapProblem(null, 'list');
     }
   } finally {
-    loading.value = false;
+    if (seq === requestSeq) {
+      loading.value = false;
+    }
   }
 }
 
@@ -79,13 +89,8 @@ function applyFilters() {
 }
 
 function onNameInput() {
-  if (nameTimer) {
-    clearTimeout(nameTimer);
-  }
-  nameTimer = setTimeout(() => {
-    page.value = 1;
-    void load();
-  }, 250);
+  page.value = 1;
+  void load();
 }
 
 function onSort(value: string) {
@@ -161,8 +166,8 @@ async function confirmStatusChange() {
   try {
     await patchVocabularyStatus(row.name, newStatus);
     const display = newStatus === 'ACTIVE' ? 'Active' : 'Deprecated';
-    setSuccessFlash('/vocabularies', `Status of ${row.name} changed to ${display}.`);
     await load();
+    setSuccessFlash('/vocabularies', `Status of ${row.name} changed to ${display}.`);
   } catch (error) {
     problem.value =
       error instanceof ApiError

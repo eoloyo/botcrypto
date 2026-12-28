@@ -11,8 +11,8 @@ from the final runs of this build.
 | Q1 response time and throughput | Sample met; full D99 design load not run locally | 60 s load sample, 5 MB upload e2e, see below |
 | Q2 limits | All limits enforced with a defined problem response and tests at the limit and above | Tests listed below |
 | Q3 availability and recovery | `Availability: not measured; needs production monitoring` (D191). RTO 30 minutes and RPO 24 hours stated. Backup and restore round trip passed in 9 s | `ops/test-backup-restore.sh` |
-| Q4 design load and scaling | Two backend instances on one store; `stack.sh up` starts two backends. No lock or session state in the backend | `stack.sh`, `compose.yaml`, `smoke.sh`, `ApiIntegrationTest` |
-| Q5 maintainability | Backend line 94.16 %, branch 84.47 %. UI lines 87.64 %, branches 82.89 %. `trivy fs` 0 HIGH / 0 CRITICAL. One reference query per upload | JaCoCo, Vitest coverage, Trivy, `VocabularyStore.lookupReferences` |
+| Q4 design load and scaling | Two backend instances on one store supported and verified; `stack.sh up` starts the default single backend and the finish line scales to two. No lock or session state in the backend | `stack.sh`, `compose.yaml`, `smoke.sh`, `ApiIntegrationTest` |
+| Q5 maintainability | Backend line 94.16 %, branch 84.47 %. UI lines 88.3 %, branches 82.63 %. `trivy fs` 0 HIGH / 0 CRITICAL. One reference query per upload | JaCoCo, Vitest coverage, Trivy, `VocabularyStore.lookupReferences` |
 | Q6 accessibility | 0 axe violations on 6 pages; keyboard actions tested | Playwright `ui/e2e/ui-e2e.mjs` with axe-core 4.14.1 |
 
 ## Measured results
@@ -23,15 +23,16 @@ from the final runs of this build.
   JaCoCo: line 3000 of 3186 = 94.16 %, branch 1305 of 1545 = 84.47 %.
   The `jacoco:check` gate enforces line at least 80 % and branch at least
   60 %. Spotless checks 58 Java files clean.
-- User interface: `npm run test` runs 95 tests in 12 files, all pass.
-  Vitest v8 coverage: statements 87.34 %, branches 82.89 %, functions 77.31 %,
-  lines 87.64 %. Every view has its own component test file under `ui/tests`.
+- User interface: `npm run test` runs 96 tests in 12 files, all pass.
+  Vitest v8 coverage: statements 88 %, branches 82.63 %, functions 78.86 %,
+  lines 88.3 %. Every view has its own component test file under `ui/tests`.
   ESLint has 0 errors; Prettier `format:check` passes; `npm run build` passes.
-- End to end: `npm run e2e` runs 14 Playwright tests against the real stack
+- End to end: `npm run e2e` runs 16 Playwright tests against the real stack
   and real Keycloak. All pass. It covers the main admin flow, the D209
   confirmation dialog (focus on Cancel, Escape and Cancel send no request),
   viewer restrictions, no-token redirect, every problem type UI text, store
-  down 503, 409/413/400/403 form errors, a 5 MB upload, and axe on six pages.
+  down 503, 409/413/400/403 form errors, a 5 MB upload, list dialog Cancel
+  focus, filter-then-page race, and axe on six pages.
 - RDF shapes: `ShaclValidationTest` validates all four named graphs against
   `shacl/*.ttl` with Apache Jena SHACL and checks that a missing required
   property is reported.
@@ -105,22 +106,23 @@ factory build (D191). Recovery is measured:
 
 - The backend is stateless. No session, no in-process write lock and no
   local cache other than the realm key cache, which any instance can refill.
-- `stack.sh up` starts two backend instances on one store behind the nginx
-  proxy (`--scale backend=2`). Nothing in the stack fixes a container name or
-  a host port per backend.
+- `stack.sh up` starts the default single backend on one store behind the
+  nginx proxy. The stack can run two or more instances on the same store with
+  `docker compose -p vm-factory-run14-msds1 -f compose.yaml up -d --scale
+  backend=2 --wait`. Nothing fixes a container name or a host port per
+  backend. The finish line uses the two-instance form (D102).
 - Every write is a conditional store update with a `vm:lastChangeId` token,
   retried up to five times inside the D71 budget, then 503 (D82, D157).
   `VocabularyStoreTest.concurrentInsertVersionOnlyOneWins` and
   `ApiIntegrationTest.versionsIdenticalSearchPagingAndConcurrency` check the
-  race. `smoke.sh` passes with two backends.
-- Two instances are exercised through the proxy with round-robin DNS. No
-  sticky sessions are used.
+  race. `smoke.sh` passes with one backend and after scaling to two backends
+  through the proxy. No sticky sessions are used.
 
 ### Q5 maintainability
 
 - Backend coverage: line 94.16 % (target at least 80 %) and branch 84.47 %
   (target at least 60 %).
-- UI coverage: lines 87.64 %, branches 82.89 %.
+- UI coverage: lines 88.3 %, branches 82.63 %.
 - `trivy fs --severity HIGH,CRITICAL` on `work/` gives 0 HIGH and
   0 CRITICAL.
 - Image scans and the remaining base image findings with reasons are in
