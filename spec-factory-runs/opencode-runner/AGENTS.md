@@ -13,6 +13,7 @@ is not for the agents a run starts: they get their brief and never see it.
 | `pipeline/run.py` | Steps 40 to 70 in one command. `Run.agent()` starts every agent; the `s_<step>` methods are the steps |
 | `pipeline/opencode_runner.py` | Runs those agents through OpenCode instead of Claude Code |
 | `pipeline/mini_runner.py`, `mini_agent.py` | Runs the models named in `agents.mini_swe` through mini-SWE-agent |
+| `pipeline/vibe_runner.py` | Runs the models named in `agents.vibe` through Mistral Vibe |
 | `pipeline/suite_trust.py`, `46-suite-trust.md` | Checks on the tests themselves (`agents.suite_trust: true`) |
 | `pipeline/agent_step.py` | Runs one agent of steps 12b to 30c, 80a, or any brief file |
 | `pipeline/verify.py`, `acceptance.py`, `dod.py` | Trace results to criteria, give the verdict, fill the Definition of Done |

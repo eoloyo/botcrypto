@@ -1,0 +1,322 @@
+From 3785a4fd120edd338e69efbaf948b0cd6745e7dd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 14:22:23 +0000
+Subject: [PATCH] Agents through Mistral Vibe
+
+---
+ AGENTS.md                    |   1 +
+ docs/opencode.md             |   4 ++
+ pipeline/run.py              |  18 ++---
+ pipeline/test_vibe_runner.py |  74 +++++++++++++++++++++
+ pipeline/vibe_runner.py      | 124 +++++++++++++++++++++++++++++++++++
+ 5 files changed, 213 insertions(+), 8 deletions(-)
+ create mode 100644 pipeline/test_vibe_runner.py
+ create mode 100644 pipeline/vibe_runner.py
+
+diff --git a/AGENTS.md b/AGENTS.md
+index ca90a8e..2b671da 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -13,6 +13,7 @@ is not for the agents a run starts: they get their brief and never see it.
+ | `pipeline/run.py` | Steps 40 to 70 in one command. `Run.agent()` starts every agent; the `s_<step>` methods are the steps |
+ | `pipeline/opencode_runner.py` | Runs those agents through OpenCode instead of Claude Code |
+ | `pipeline/mini_runner.py`, `mini_agent.py` | Runs the models named in `agents.mini_swe` through mini-SWE-agent |
++| `pipeline/vibe_runner.py` | Runs the models named in `agents.vibe` through Mistral Vibe |
+ | `pipeline/suite_trust.py`, `46-suite-trust.md` | Checks on the tests themselves (`agents.suite_trust: true`) |
+ | `pipeline/agent_step.py` | Runs one agent of steps 12b to 30c, 80a, or any brief file |
+ | `pipeline/verify.py`, `acceptance.py`, `dod.py` | Trace results to criteria, give the verdict, fill the Definition of Done |
+diff --git a/docs/opencode.md b/docs/opencode.md
+index 99015a0..5bc7e2e 100644
+--- a/docs/opencode.md
++++ b/docs/opencode.md
+@@ -58,6 +58,10 @@ Different:
+ 
+ `agents.mini_swe` sends the models you name through [mini-SWE-agent](https://mini-swe-agent.com) instead: a small agent loop whose only tool is bash. Settings: [`mini_runner.py`](../pipeline/mini_runner.py). Every command runs in a mount namespace of its own in which the closed folders are empty, so a script cannot open them either; this needs root. A failed model call is never repeated. There is no image tool, so do not give it steps 60 and 70c.
+ 
++## Mistral through Vibe
++
++`agents.vibe` sends the models you name through [Mistral Vibe](https://docs.mistral.ai/vibe/code/cli/), Mistral's own coding tool. A Mistral plan has two monthly allowances: other tools, OpenCode included, use the one for the API, Vibe uses its own. Settings: [`vibe_runner.py`](../pipeline/vibe_runner.py). It needs root: Vibe and all it starts see the closed folders as empty. The tokens are recorded, the cost is not.
++
+ ## Can the suite be trusted?
+ 
+ `agents.suite_trust: true` adds step 46, checks on the tests themselves: [`46-suite-trust.md`](../pipeline/46-suite-trust.md). Give `models.trust_46` a model of another family than the writers of the code and of the tests.
+diff --git a/pipeline/run.py b/pipeline/run.py
+index b8762bd..1742973 100644
+--- a/pipeline/run.py
++++ b/pipeline/run.py
+@@ -72,6 +72,7 @@ per key, and its models per step):
+     models: {write_code: "", write_tests: ""}
+     suite_trust: false                # true: step 46, checks on the tests themselves (suite_trust.py)
+     mini_swe: {}                      # models that run through mini-SWE-agent (mini_runner.py)
++    vibe: {}                          # models that run through Mistral Vibe (vibe_runner.py)
+     split_code: false                 # true: step 50 as a backend writer, then a UI writer (roles
+                                       # code_backend and code_ui), each with its own fix round
+     permission_mode: acceptEdits      # the agents need to write files and run commands (build, docker)
+@@ -144,6 +145,7 @@ import ui_vm  # noqa: E402
+ import clean_env  # noqa: E402
+ import opencode_runner  # noqa: E402
+ import mini_runner  # noqa: E402
++import vibe_runner  # noqa: E402
+ import stub_lint  # noqa: E402
+ import suite_trust  # noqa: E402
+ 
+@@ -382,7 +384,7 @@ class Run:
+         rt_env = (((self.ag.get("runtimes") or {}).get(prov) or {}).get("env") or {}) if prov != self.ag.get("provider") else {}
+         env = {**self.base_env(agent=True), **BG_WAIT, **{k: str(v) for k, v in (self.ag.get("env") or {}).items()},
+                **{k: str(v) for k, v in rt_env.items()}, **self.safe_chain_env(label), **NO_INSTRUCTIONS}  # last: no project setting switches it off
+-        if opencode_runner.is_on(self.ag) or mini_runner.is_on(self.ag, model):
++        if opencode_runner.is_on(self.ag) or mini_runner.is_on(self.ag, model) or vibe_runner.is_on(self.ag, model):
+             return self.agent_opencode(label, prompt, own, resume, project_ok, model, role, source, prov, rt_env)
+         # disableAllHooks: the user's own hooks (session logs, start-up context) must not run inside a factory agent.
+         settings = {"disableAllHooks": True, "permissions": {"deny": self.deny_rules(own, project_ok)}}
+@@ -435,14 +437,14 @@ class Run:
+ 
+     def agent_opencode(self, label, prompt, own, resume, project_ok, model, role, source, prov, rt_env):
+         """The same call through OpenCode (agents.runner: opencode, opencode_runner.py) or, for the models named in
+-        agents.mini_swe.models, through mini-SWE-agent (mini_runner.py)."""
+-        mini = mini_runner.is_on(self.ag, model)
+-        runner = mini_runner if mini else opencode_runner
+-        bad = mini_runner.problems(self.ag) if mini else opencode_runner.problems(self.ag, {label: model})
++        agents.mini_swe.models, through mini-SWE-agent (mini_runner.py), or for those in agents.vibe.models through Vibe."""
++        runner, name = next(((r, n) for r, n in ((mini_runner, "mini-SWE-agent"), (vibe_runner, "Mistral Vibe")) if r.is_on(self.ag, model)),
++                            (opencode_runner, "OpenCode"))
++        bad = opencode_runner.problems(self.ag, {label: model}) if runner is opencode_runner else runner.problems(self.ag)
+         if bad and not self.dry:
+             raise RuntimeError("; ".join(bad))
+         print(f"  agent {label} in {own[0]}" + (f" (resumes {resume})" if resume else "")
+-              + f", model {model}, through {'mini-SWE-agent' if mini else 'OpenCode'}" + (f", role {role}" if role else ""))
++              + f", model {model}, through {name}" + (f", role {role}" if role else ""))
+         if self.dry:
+             return "", {}
+         # The CLI gets the keys named in agents.opencode.key_env and no others, not even Claude's.
+@@ -458,7 +460,7 @@ class Run:
+         (self.logs / f"{label}.md").write_text(text, encoding="utf-8")
+         # OpenCode reports 0 for a model it has no price for: that is unknown, not free. Only a local model costs 0.
+         cost = 0.0 if prov == "ollama-local" else (out["total_cost_usd"] or None)
+-        rec = {"model": model, "role": role, "model_set_by": source, "provider": prov, "runner": "mini-swe-agent" if mini else "opencode",
++        rec = {"model": model, "role": role, "model_set_by": source, "provider": prov, "runner": name.lower().replace(" ", "-"),
+                "cost_usd": cost, "usage": out["usage"], "turns": out["num_turns"], "seconds": round(time.time() - t0),
+                "session_id": out["session_id"], "is_error": out["is_error"], "exit_code": out["returncode"]}
+         self.rl.event("agent", label=label, transcript=str((self.logs / f"{label}.md").relative_to(self.dir)),
+@@ -1782,7 +1784,7 @@ def main():
+         sys.stdout = runlog.Tee(sys.stdout, r.rl)   # every console line of the run also goes to the run log
+     print(f"run {r.dir}{' (dry run)' if a.dry_run else ''}")
+     ok, errors, warnings, summary = ai_risk.check(r.prof)
+-    runner_problems = opencode_runner.problems(r.ag, {} if a.dry_run else routing.label_models(r.ag, routing.load_rules())) + mini_runner.problems(r.ag)
++    runner_problems = opencode_runner.problems(r.ag, {} if a.dry_run else routing.label_models(r.ag, routing.load_rules())) + mini_runner.problems(r.ag) + vibe_runner.problems(r.ag)
+     if runner_problems and not a.dry_run:
+         sys.exit("Agent runner not ready (agents.runner):\n  " + "\n  ".join(runner_problems))
+     for w in warnings:
+diff --git a/pipeline/test_vibe_runner.py b/pipeline/test_vibe_runner.py
+new file mode 100644
+index 0000000..06d57f5
+--- /dev/null
++++ b/pipeline/test_vibe_runner.py
+@@ -0,0 +1,74 @@
++"""Tests of vibe_runner.py: agents through Mistral Vibe (28 Dec 2026), with a small stand-in for the vibe command.
++Run: python3 -m pytest pipeline/test_vibe_runner.py"""
++import json
++import os
++import tomllib
++
++import pytest
++
++import vibe_runner as vr
++
++M = "mistral/mistral-5-flash"
++root = pytest.mark.skipif(os.geteuid() != 0, reason="needs root")
++FAKE = '''#!/usr/bin/env python3
++import json, os, sys
++a = sys.argv; out = a[a.index("--output-dir") + 1]; secret = os.environ["SECRET"]; engine = os.environ["ENGINE"]
++try: open(engine + "/y", "w"); wrote = True
++except OSError: wrote = False
++said = {"prompt": open(a[a.index("--prompt-file") + 1]).read(), "secret": os.listdir(secret), "wrote_engine": wrote, "args": a[1:],
++        "others": sorted(os.listdir(os.path.dirname(os.environ["VIBE_HOME"]))), "scratch": sorted(os.listdir(os.path.dirname(os.path.dirname(os.environ["VIBE_HOME"]))))}
++bad = "FAIL" in said["prompt"]
++json.dump({"outcome": "error" if bad else "finished", "error": "402 used up" if bad else None, "session_id": "s1", "steps": 3,
++           "usage": {"input_tokens": 100, "cached_input_tokens": 80, "output_tokens": 5}}, open(out + "/export.json", "w"))
++print(json.dumps([{"type": "message", "role": "user", "content": []}, {"type": "message", "role": "assistant", "content": [{"type": "text", "text": json.dumps(said)}]}]))
++sys.exit(1 if bad else 0)
++'''
++
++
++def ag(cmd="vibe", **kw):
++    return {"vibe": {"models": [M], "command": str(cmd), **kw}}
++
++
++def test_only_the_named_models_and_problems():
++    assert vr.is_on(ag(), M) and not vr.is_on(ag(), "ollama-cloud/x") and not vr.is_on({}, M) and vr.problems({}) == []
++    assert any("not installed" in x for x in vr.problems(ag("/no/such/vibe")))
++    assert any("not a model of Mistral" in x for x in vr.problems({"vibe": {"models": ["ollama-cloud/x"], "command": "true"}}))
++
++
++def test_config_is_valid_toml():
++    c = tomllib.loads(vr.config({"thinking": "low", "compact_at": 5}, "mistral-5-flash"))
++    assert c["active_model"] == c["models"][0]["alias"] == "mistral-5-flash" and c["models"][0]["auto_compact_threshold"] == 5
++
++
++@root
++def test_folders_are_closed_and_a_session_is_resumed(tmp_path):
++    d = {k: tmp_path / k for k in ("build", "secret", "engine", "scratch")}
++    for p in d.values():
++        p.mkdir()
++    (d["secret"] / "x").write_text("HIDDEN42")
++    (d["scratch"] / "vibe/tests").mkdir(parents=True)      # the session folder of the other side
++    (d["scratch"] / "build.db").write_text("x")
++    f = tmp_path / "vibe"
++    f.write_text(FAKE)
++    f.chmod(0o755)
++    env = {**os.environ, "SECRET": str(d["secret"]), "ENGINE": str(d["engine"])}
++    go = lambda prompt, **k: vr.call(ag(f), M, prompt, d["build"], env, [d["secret"]], [d["engine"]], d["scratch"], **k)  # noqa: E731
++    r = go("first task")
++    said = json.loads(r["result"])
++    assert (r["is_error"], r["session_id"], r["num_turns"]) == (False, "s1", 3), r
++    assert (r["usage"]["input_tokens"], r["usage"]["cache_read_input_tokens"]) == (20, 80)
++    assert said["prompt"] == "first task" and said["secret"] == [] and said["wrote_engine"] is False
++    assert said["others"] == ["build"] and said["scratch"] == ["vibe"]
++    assert said["args"].count("--disabled-tools") == 2 and "--model" in said["args"] and "--resume" not in said["args"]
++    assert (d["secret"] / "x").read_text() == "HIDDEN42"
++    again = json.loads(go("go on", resume="s1")["result"])["args"]
++    assert again[again.index("--resume") + 1] == "s1" and "--model" not in again
++    bad = go("FAIL")
++    assert bad["is_error"] and bad["result"].startswith("402 used up")
++
++
++@root
++def test_an_agent_never_works_inside_a_hidden_folder(tmp_path):
++    (tmp_path / "runs/a").mkdir(parents=True)
++    with pytest.raises(RuntimeError, match="hidden folder"):
++        vr.call(ag("true"), M, "p", tmp_path / "runs/a", {}, [tmp_path / "runs"], [], tmp_path / "s")
+diff --git a/pipeline/vibe_runner.py b/pipeline/vibe_runner.py
+new file mode 100644
+index 0000000..f42161f
+--- /dev/null
++++ b/pipeline/vibe_runner.py
+@@ -0,0 +1,124 @@
++#!/usr/bin/env python3
++"""Runs a factory agent through Mistral Vibe (28 Dec 2026), Mistral's own coding tool, in its programmatic mode.
++
++  agents:
++    runner: opencode                       # the runner of every other model
++    vibe:
++      models: [mistral/mistral-5-flash]    # these models run through Vibe
++      command: vibe                        # the Vibe command; the key comes from MISTRAL_API_KEY
++      thinking: high                       # low, medium or high
++      env: {}                              # extra environment of the Vibe process
++      compact_at: 400000                   # tokens; Vibe summarises the session there
++      timeout_minutes: 0                   # stop an agent after this long; 0 = no limit
++      hide: []                             # more folders no agent of this runner may see
++
++Why: a Mistral plan has two monthly allowances, one for Vibe and one for the API. Other tools use the API one.
++call() has the contract of opencode_runner.call(). Isolation: Vibe and all it starts run in a mount namespace of their own
++(needs root) in which the denied folders are empty and the engine is read only, and in a process namespace that ends with it.
++Its web search and web page tools are off: published tests of an earlier run could be found with them.
++Vibe keeps its sessions per working folder (build, tests, ...), so the test side cannot read a session of the code writer.
++"""
++import json
++import os
++import shlex
++import shutil
++import subprocess
++import tempfile
++import time
++from pathlib import Path
++
++
++def options(ag):
++    return (ag or {}).get("vibe") or {}
++
++
++def is_on(ag, model):
++    return model in (options(ag).get("models") or [])
++
++
++def problems(ag):
++    """What stops a run before it starts."""
++    opt = options(ag)
++    if not opt.get("models"):
++        return []
++    out = [f"vibe: {m} is not a model of Mistral (mistral/<name>)" for m in opt["models"] if not m.startswith("mistral/")]
++    if not shutil.which(str(Path(opt.get("command") or "vibe").expanduser())):
++        out.append("vibe.command: Mistral Vibe is not installed there")
++    if subprocess.run(["unshare", "-m", "true"], capture_output=True).returncode:
++        out.append("vibe needs the right to make mount namespaces (root): the folders are closed that way")
++    return out
++
++
++def config(opt, name):
++    """The config.toml of an agent: one provider, one model, no price (the plan pays)."""
++    q = json.dumps
++    return (f'active_model = {q(name)}\n\n[[providers]]\nname = "mistral"\napi_base = {q(opt.get("api_base") or "https://api.mistral.ai/v1")}\n'
++            'api_key_env_var = "MISTRAL_API_KEY"\nbackend = "mistral"\n\n'
++            f'[[models]]\nname = {q(name)}\nprovider = "mistral"\nalias = {q(name)}\ntemperature = 1.0\ninput_price = 0.0\noutput_price = 0.0\n'
++            f'thinking = {q(opt.get("thinking") or "high")}\nthinking_levels = ["low", "medium", "high"]\nmax_context_length = 1048576\n'
++            f'auto_compact_threshold = {int(opt.get("compact_at") or 400000)}\n')
++
++
++def mounts(hide, read_only, home, scratch, keep):
++    """The shell lines that close the folders. home lies in the hidden scratch folder, so it is parked and put back."""
++    q = lambda p: shlex.quote(str(p))  # noqa: E731
++    out = [f"mount --bind {q(home)} {q(keep)}"]
++    out += [f"mount -t tmpfs none {q(p)}" for p in hide if Path(p).is_dir()]
++    out += [f"mount --bind /dev/null {q(p)}" for p in hide if Path(p).is_file()]
++    out += [f"mkdir -p {q(home)}", f"mount --bind {q(keep)} {q(home)}"]
++    for p in read_only:
++        out += [f"mount --rbind {q(p)} {q(p)}", f"mount -o remount,bind,ro {q(p)}"]
++    return out
++
++
++def answer(text):
++    """The last text of the assistant in Vibe's JSON output."""
++    try:
++        said = ["".join(c.get("text", "") for c in e.get("content") or [] if c.get("type") == "text")
++                for e in json.loads(text) if e.get("type") == "message" and e.get("role") == "assistant"]
++    except (ValueError, AttributeError):
++        return ""
++    return next((s.strip() for s in reversed(said) if s.strip()), "")
++
++
++def call(ag, model, prompt, cwd, env, denied, read_only, scratch, resume=None, budget=0):
++    opt = options(ag)
++    name, cwd, scratch = model.split("/", 1)[1], Path(cwd).resolve(), Path(scratch).resolve()
++    home = scratch / "vibe" / cwd.name
++    out = home / "calls" / f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}-{time.monotonic_ns() % 100000}"
++    out.mkdir(parents=True, exist_ok=True)
++    (home / "config.toml").write_text(config(opt, name), encoding="utf-8")
++    (out / "prompt.md").write_text(prompt, encoding="utf-8")
++    hide = [str(Path(p).expanduser()) for p in [*denied, *(opt.get("hide") or []), scratch]]
++    hide = [p for p in dict.fromkeys(hide) if not any(p != q and Path(q) in Path(p).parents for q in hide)]
++    inside = [p for p in hide if Path(p) == cwd or Path(p) in cwd.parents]
++    if inside:
++        raise RuntimeError(f"the agent's folder {cwd} lies in the hidden folder {inside[0]}")
++    cmd = [shutil.which(str(Path(opt.get("command") or "vibe").expanduser())), "--prompt-file", out / "prompt.md", "--output", "json", "--auto-approve",
++           "--trust", "--disabled-tools", "web_search", "--disabled-tools", "web_fetch", "--output-dir", out]
++    cmd += ["--resume", resume] if resume else ["--model", name, "--thinking", str(opt.get("thinking") or "high")]
++    if limit := int(float(opt.get("timeout_minutes") or 0) * 60):
++        cmd += ["--time-limit", str(limit)]
++    keep = tempfile.mkdtemp(prefix="vibe-keep-")
++    script = " && ".join([*mounts(hide, [p for p in read_only if Path(p).exists()], home, scratch, keep), f"cd {shlex.quote(str(cwd))}",
++                          "exec " + " ".join(shlex.quote(str(c)) for c in cmd)])
++    env = {**env, **{k: str(v) for k, v in (opt.get("env") or {}).items()}, "VIBE_HOME": str(home), "TERM": "dumb"}
++    env.setdefault("MISTRAL_API_KEY", os.environ.get("MISTRAL_API_KEY", ""))
++    try:
++        p = subprocess.run(["unshare", "-m", "-p", "--fork", "--kill-child", "--mount-proc", "--propagation", "private", "sh", "-c", script],
++                           cwd=cwd, env=env, capture_output=True, text=True)
++    finally:
++        Path(keep).rmdir()
++    try:
++        ex = json.loads((out / "export.json").read_text(encoding="utf-8"))
++    except (OSError, ValueError):
++        ex = {}
++    text, u = answer(p.stdout), ex.get("usage") or {}
++    error = "" if p.returncode == 0 and ex.get("outcome") == "finished" else \
++        str(ex.get("error") or ex.get("stop_reason") or p.stderr.strip()[-1500:] or f"vibe ended with exit {p.returncode}")
++    error = error or ("" if text else "the agent ended without an answer")
++    cached = u.get("cached_input_tokens") or 0
++    usage = {"input_tokens": (u.get("input_tokens") or 0) - cached, "output_tokens": u.get("output_tokens") or 0, "reasoning_tokens": 0,
++             "cache_read_input_tokens": cached, "cache_creation_input_tokens": 0}
++    return {"result": "\n".join(x for x in (error, text) if x), "usage": usage, "num_turns": ex.get("steps"),
++            "session_id": ex.get("session_id") or resume, "total_cost_usd": 0, "is_error": bool(error), "returncode": p.returncode, "stderr": p.stderr}
+-- 
+2.43.0
+

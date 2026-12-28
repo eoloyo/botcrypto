@@ -58,6 +58,10 @@ Different:
 
 `agents.mini_swe` sends the models you name through [mini-SWE-agent](https://mini-swe-agent.com) instead: a small agent loop whose only tool is bash. Settings: [`mini_runner.py`](../pipeline/mini_runner.py). Every command runs in a mount namespace of its own in which the closed folders are empty, so a script cannot open them either; this needs root. A failed model call is never repeated. There is no image tool, so do not give it steps 60 and 70c.
 
+## Mistral through Vibe
+
+`agents.vibe` sends the models you name through [Mistral Vibe](https://docs.mistral.ai/vibe/code/cli/), Mistral's own coding tool. A Mistral plan has two monthly allowances: other tools, OpenCode included, use the one for the API, Vibe uses its own. Settings: [`vibe_runner.py`](../pipeline/vibe_runner.py). It needs root: Vibe and all it starts see the closed folders as empty. The tokens are recorded, the cost is not.
+
 ## Can the suite be trusted?
 
 `agents.suite_trust: true` adds step 46, checks on the tests themselves: [`46-suite-trust.md`](../pipeline/46-suite-trust.md). Give `models.trust_46` a model of another family than the writers of the code and of the tests.

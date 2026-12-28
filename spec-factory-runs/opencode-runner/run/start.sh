@@ -11,7 +11,7 @@ for c in git npm java mvn trivy dockerd uv; do command -v $c >/dev/null || { ech
 if [ ! -d sail ]; then
   git clone -q https://github.com/barrynauta/sail sail
   git -C sail checkout -qb opencode-runner 008469f
-  git -C sail -c user.name=run -c user.email=run@example.invalid am -q "$kit"/sail-opencode-runner.patch "$kit"/sail-parallel-runs.patch "$kit"/sail-machine-notes.patch "$kit"/sail-test-checks-mini-swe.patch
+  git -C sail -c user.name=run -c user.email=run@example.invalid am -q "$kit"/sail-opencode-runner.patch "$kit"/sail-parallel-runs.patch "$kit"/sail-machine-notes.patch "$kit"/sail-test-checks-mini-swe.patch "$kit"/sail-vibe.patch
 fi
 if [ ! -d project ]; then
   git clone -q --filter=blob:none --no-checkout https://github.com/barrynauta/simpl-local project

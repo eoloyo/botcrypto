@@ -3,6 +3,7 @@
 The named model writes and fixes the code; the other family writes the tests and reviews the design.
 Two switches (environment): MINI=<python with mini-swe-agent> runs DeepSeek through mini-SWE-agent; TRUST=1 adds step 46, the
 checks on the tests, with GLM as the reader. HIDE=<folder>:<folder> closes more folders to every agent.
+VIBE=<vibe command> runs Mistral 5 Flash through Mistral Vibe, which uses the Vibe allowance of the plan and not the one for the API.
 OTHER=<model>[@effort] replaces the other family's model (when its own API is used up)."""
 import os
 import sys
@@ -34,6 +35,9 @@ if trust:
                                                            "limit": {"context": 200000, "output": 64000}}
 if hide:
     more["deny_paths"] = hide.split(":")
+if vibe := os.environ.get("VIBE"):
+    more["vibe"] = {"models": [MI], "command": vibe, "thinking": "high", "timeout_minutes": 240,
+                    "env": {"MISTRAL_API_KEY": "proxy-injected", "SSL_CERT_FILE": os.environ.get("NODE_EXTRA_CA_CERTS") or "/root/.ccr/ca-bundle.crt"}}
 if mini:
     more["mini_swe"] = {"models": [DS], "python": mini, "context": 400000, "command_timeout": 1200, "timeout_minutes": 240,
                         "providers": {"ollama-cloud": {"litellm": "openai", "api_base": "http://localhost:11435/v1"}},

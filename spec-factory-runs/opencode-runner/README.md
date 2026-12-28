@@ -9,6 +9,7 @@ through [OpenCode](https://opencode.ai). Made on engine version `008469f` (26 De
 | `sail-parallel-runs.patch` | Second change, on top of the first: every run gets its own ports and Docker project name, so many can run at the same time |
 | `sail-machine-notes.patch` | Third change: a text with facts about the machine for every agent (`agents.notes_file`) |
 | `sail-test-checks-mini-swe.patch` | Fourth change: checks on the tests themselves (`agents.suite_trust`) and agents through mini-SWE-agent (`agents.mini_swe`) |
+| `sail-vibe.patch` | Fifth change: Mistral through Mistral Vibe (`agents.vibe`), on the Vibe allowance of a Mistral plan |
 | `run/` | One command to start a run of the Vocabulary Manager on a new machine: `bash run/start.sh deepseek\|mistral <run-name>` |
 | `opencode.md` | How to set it up and what differs from Claude Code (`docs/opencode.md` in the patch) |
 | `AGENTS.md` | The first file a new AI session on the engine reads (`AGENTS.md` in the engine folder, in the patch) |
@@ -22,12 +23,13 @@ git am ../botcrypto/spec-factory-runs/opencode-runner/sail-opencode-runner.patch
 git am ../botcrypto/spec-factory-runs/opencode-runner/sail-parallel-runs.patch
 git am ../botcrypto/spec-factory-runs/opencode-runner/sail-machine-notes.patch
 git am ../botcrypto/spec-factory-runs/opencode-runner/sail-test-checks-mini-swe.patch
+git am ../botcrypto/spec-factory-runs/opencode-runner/sail-vibe.patch
 npm install -g opencode-ai
 python3 -m pip install pytest pyyaml
 find . -name 'test_*.py' | xargs -P 4 -I{} python3 -m pytest -q -p no:cacheprovider {}
 ```
 
-Expected: every file passes, about 285 tests in all. Without OpenCode the 5 tests that need it are skipped.
+Expected: every file passes, about 290 tests in all. Without OpenCode the 5 tests that need it are skipped.
 
 ## Many runs at the same time
 
@@ -43,3 +45,4 @@ simultaneous calls.
 
 **State:** the first complete run, `ocds1`, ended on 27 December 2026 with the verdict NOT GOOD ENOUGH and 591 of 668 on the hidden suite: see `../runs-opencode/ocds1/RESULT.md`.
 The fourth patch was used in `msds1` on 28 December: 658 of 668, see `../runs-opencode/msds1/RESULT.md`.
+The fifth patch was only tried with small tasks, not in a run. Start with `VIBE=/root/.local/bin/vibe bash run/start.sh ...`.
