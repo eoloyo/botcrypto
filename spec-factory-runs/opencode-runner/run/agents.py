@@ -29,7 +29,8 @@ more = {}
 if trust:
     more["suite_trust"] = True
     roles["trust_46"] = "ollama-cloud/glm-5.3-flash"
-    provider["ollama-cloud"]["models"]["glm-5.3-flash"] = {**model, "attachment": False, "modalities": {"input": ["text"], "output": ["text"]},
+    if other != roles["trust_46"]:   # as a test writer it keeps the large context and the images
+        provider["ollama-cloud"]["models"]["glm-5.3-flash"] = {**model, "attachment": False, "modalities": {"input": ["text"], "output": ["text"]},
                                                            "limit": {"context": 200000, "output": 64000}}
 if hide:
     more["deny_paths"] = hide.split(":")
