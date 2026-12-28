@@ -1,0 +1,35 @@
+id: BP02C.07
+name: Send report
+official_step: true
+who:
+  roles: []
+  note: Automatic. Goes to the person who sent the file.
+part: Schema Manager
+needs: [Tier 1 Gateway]
+calls:
+  - {interface: schema, call: POST /schemas}
+  - {interface: schema, call: "POST /schemas/{schemaName}/versions"}
+rules:
+  before:
+    - BP02C.04 finished, with or without errors.
+  after:
+    - It is the answer to the same call. No separate message is sent.
+    - "With errors: 400. The text starts with the kind of error: syntax, mandatory properties or meaning."
+    - "Without errors: 201, with a list of warnings that may be empty."
+  on_error:
+    - {answer: 400, when: This is the report itself.}
+    - {state: "The report never shows internal details such as program errors."}
+proof:
+  - {test: "A syntax error gives an answer that starts with the syntax text.", from: SIMPL-14795}
+  - {test: "A missing default property gives an answer that starts with the mandatory properties text.", from: SIMPL-14796}
+  - {test: "A meaning error gives an answer that names the property, the rule and the vocabulary term.", from: SIMPL-22407}
+  - {test: "The screen shows the same reason as the call.", from: SIMPL-24172}
+source:
+  requirements: [SIMPL-11275, SIMPL-14795, SIMPL-14796, SIMPL-14797, SIMPL-24172, SIMPL-24173, SIMPL-24174, SIMPL-22407]
+open_questions:
+  - id: S19
+    question: What is the text for a missing property?
+    sides:
+      - Requirement SIMPL-14796 says "Mandatory properties error".
+      - Requirement SIMPL-24173 says "Default Properties Error" for the same case on the screen. The official code uses both texts.
+    proposal: Use "Mandatory properties error" in both. A separate field with a fixed code would be better than text.

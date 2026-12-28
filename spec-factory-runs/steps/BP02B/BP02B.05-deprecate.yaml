@@ -1,0 +1,50 @@
+id: BP02B.05
+name: Deprecate vocabulary version
+official_step: true
+who:
+  roles: [GA_VOCABULARY_ADMIN]
+part: Vocabulary Manager
+needs: [Tier 1 Gateway, Fuseki]
+calls:
+  - {interface: vocabulary, call: "PATCH /vocabularies/{vocabularyName}"}
+  - {interface: vocabulary, call: "PATCH /vocabularies/{vocabularyName}/versions/{version}"}
+rules:
+  before:
+    - The vocabulary (or the version) exists and does not already have the requested status.
+    - The requested status is ACTIVE or DEPRECATED.
+  after:
+    - The status is changed. The answer shows the new details.
+    - Nothing is deleted. The files stay readable.
+    - It can be undone by setting the status back to ACTIVE.
+    - The screens warn that the vocabulary or version is deprecated.
+  on_error:
+    - {answer: 403, when: The user is not a vocabulary admin.}
+    - {answer: 400, when: The status is another word than ACTIVE or DEPRECATED.}
+    - {answer: 404, when: The vocabulary or version does not exist.}
+    - {answer: 409, when: It already has this status.}
+    - {answer: 415, when: The body is not JSON.}
+    - {answer: 406, when: The caller does not accept JSON.}
+    - {answer: 500, when: The store cannot be reached.}
+    - {state: "The status stays as it was."}
+proof:
+  - {test: "Set a vocabulary to DEPRECATED, then back to ACTIVE; both give 200.", from: SIMPL-18175}
+  - {test: "An unknown status word gives 400 and nothing changes.", from: SIMPL-18175}
+  - {test: "An unknown vocabulary gives 404.", from: SIMPL-18175}
+  - {test: "Asking for the status it already has gives 409.", from: interface}
+  - {test: "After deprecation the file can still be downloaded.", from: SIMPL-18177}
+  - {test: "The list and the version history show a warning at deprecated items.", from: SIMPL-18178}
+source:
+  requirements: [SIMPL-15935, SIMPL-18174, SIMPL-18175, SIMPL-18176, SIMPL-18177, SIMPL-18178, SIMPL-18559]
+open_questions:
+  - id: V8
+    question: What does deprecating a whole vocabulary do to its versions?
+    sides:
+      - The process page says full deprecation means that all versions are deprecated.
+      - The official code changes the vocabulary and its latest version only.
+    proposal: Deprecate all versions. For the way back, make only the latest version ACTIVE.
+  - id: V9
+    question: Is there an end date for a deprecated vocabulary?
+    sides:
+      - The process flow mentions an optional "sunset policy".
+      - No requirement, field or call describes one.
+    proposal: Leave it out until somebody writes a requirement.

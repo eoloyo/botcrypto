@@ -1,0 +1,28 @@
+id: BP02C.X1
+name: Load default schemas at start-up
+official_step: false   # planned work, no step on the process page
+who:
+  roles: []
+  note: Automatic, when the Schema Manager starts.
+part: Schema Manager
+needs: [Fuseki, Vocabulary Manager]
+calls: []
+no_call_reason: Runs inside the program at start-up. Nobody calls it.
+rules:
+  before:
+    - The Vocabulary Manager is ready and has its default vocabularies (BP02B.X2).
+  after:
+    - Each resource type (data, application, infrastructure) that had no schema has one published default.
+    - A type that already has a schema is left alone, also when that schema is revoked.
+    - Starting again changes nothing.
+  on_error:
+    - {state: "A wrong built-in schema is not published. It is reported with the reason, and the start continues."}
+proof:
+  - {test: "On an empty store, three default schemas are published after the start.", from: SIMPL-36434}
+  - {test: "An existing own schema stays published and no default is added for that type.", from: SIMPL-36434}
+  - {test: "A revoked schema stays revoked and no default is added.", from: SIMPL-36434}
+  - {test: "A wrong built-in schema does not stop the start.", from: SIMPL-36434}
+source:
+  requirements: [SIMPL-36369, SIMPL-36389, SIMPL-36390, SIMPL-36434]
+  note: Planned. The official code that was read (cdfb297, 26 November 2026) does not do this yet.
+open_questions: []

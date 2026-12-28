@@ -1,0 +1,34 @@
+id: BP02C.05
+name: Publish the schema
+official_step: true
+who:
+  roles: []
+  note: Automatic, after BP02C.04 passes.
+part: Schema Manager
+needs: [Fuseki]
+calls:
+  - {interface: schema, call: POST /schemas}
+  - {interface: schema, call: "POST /schemas/{schemaName}/versions"}
+rules:
+  before:
+    - BP02C.04 passed.
+  after:
+    - File, details and status are stored completely or not at all.
+    - A PUBLISHED schema can be used for new resource descriptions.
+    - BP02C.06 follows.
+  on_error:
+    - {answer: 500, when: The store fails.}
+    - {state: "No half-stored version stays behind and nobody is told."}
+proof:
+  - {test: "Right after 201 the schema can be downloaded.", from: SIMPL-13353}
+  - {test: "With the store stopped, create gives an error; after restart no trace of it exists.", from: own}
+source:
+  requirements: [SIMPL-11269, SIMPL-20686, SIMPL-31098, SIMPL-32801, SIMPL-13353]
+  note: The text of this step is missing on the official source page. The mirror kept only its place.
+open_questions:
+  - id: S14
+    question: How does a published schema reach the catalogue?
+    sides:
+      - The process page says the schema is published in the data space catalogue.
+      - The Schema Manager only stores it and announces it. The catalogue must subscribe (BP02C.06).
+    proposal: Write in the process that the catalogue fetches the schema after the announcement.

@@ -1,0 +1,28 @@
+id: BP02B.03
+name: Publish vocabulary
+official_step: true
+who:
+  roles: []
+  note: Automatic, after BP02B.02 passes.
+part: Vocabulary Manager
+needs: [Fuseki]
+calls:
+  - {interface: vocabulary, call: POST /vocabularies}
+  - {interface: vocabulary, call: "POST /vocabularies/{vocabularyName}/versions"}
+rules:
+  before:
+    - BP02B.02 passed.
+  after:
+    - The system gives the version number. The first is 1, each next one is one higher.
+    - The new version is ACTIVE and can be read at once (BP02B.00).
+    - Storing the file, its details and the status happens completely or not at all.
+  on_error:
+    - {answer: 500, when: The store fails.}
+    - {state: "No half-stored version stays behind."}
+proof:
+  - {test: "Right after 201 the file can be downloaded and equals what was sent in meaning.", from: SIMPL-18187}
+  - {test: "First version is 1, the next is 2.", from: SIMPL-18190}
+  - {test: "With the store stopped, create gives an error; after restart no trace of it exists.", from: own}
+source:
+  requirements: [SIMPL-15937, SIMPL-18186, SIMPL-18187, SIMPL-18189, SIMPL-18190]
+open_questions: []

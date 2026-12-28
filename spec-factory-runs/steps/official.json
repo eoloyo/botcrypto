@@ -1,0 +1,1408 @@
+{
+ "interfaces": {
+  "schema": {
+   "DELETE /metadataQualityProfiles/{metadataQualityProfileName}": [
+    "204",
+    "400",
+    "401",
+    "403",
+    "404",
+    "406",
+    "409",
+    "500"
+   ],
+   "DELETE /webhooks/{webhookId}": [
+    "204",
+    "403",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /schemas": [
+    "200",
+    "400",
+    "403",
+    "406",
+    "500"
+   ],
+   "GET /schemas/{schemaName}/qualityProfiles/active": [
+    "200",
+    "400",
+    "403",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /schemas/{schemaName}/versions": [
+    "200",
+    "400",
+    "403",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /schemas/{schemaName}/{version}": [
+    "200",
+    "400",
+    "403",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /vocabularies": [
+    "200",
+    "400",
+    "403",
+    "406",
+    "500"
+   ],
+   "GET /vocabularies/{vocabularyName}/versions": [
+    "200",
+    "400",
+    "403",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /vocabularies/{vocabularyName}/versions/{version}": [
+    "200",
+    "400",
+    "403",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /webhooks": [
+    "200",
+    "403",
+    "406",
+    "500"
+   ],
+   "PATCH /metadataQualityProfiles/{metadataQualityProfileName}": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "406",
+    "415",
+    "500"
+   ],
+   "PATCH /schemas/{schemaName}": [
+    "200",
+    "400",
+    "403",
+    "404",
+    "406",
+    "415",
+    "500"
+   ],
+   "PATCH /vocabularies/{vocabularyName}": [
+    "200",
+    "400",
+    "403",
+    "404",
+    "406",
+    "409",
+    "415",
+    "500"
+   ],
+   "POST /schemas": [
+    "201",
+    "400",
+    "403",
+    "406",
+    "409",
+    "415",
+    "500"
+   ],
+   "POST /schemas/{schemaName}/versions": [
+    "201",
+    "400",
+    "403",
+    "404",
+    "406",
+    "409",
+    "415",
+    "500"
+   ],
+   "POST /vocabularies": [
+    "201",
+    "400",
+    "403",
+    "406",
+    "409",
+    "415",
+    "500"
+   ],
+   "POST /vocabularies/{vocabularyName}/versions": [
+    "201",
+    "400",
+    "403",
+    "404",
+    "406",
+    "415",
+    "500"
+   ],
+   "POST /webhooks": [
+    "201",
+    "400",
+    "403",
+    "406",
+    "409",
+    "415",
+    "500"
+   ]
+  },
+  "vocabulary": {
+   "DELETE /external-vocabularies/{name}": [
+    "204",
+    "400",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /content/{vocabularyName}": [
+    "200",
+    "400",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /content/{vocabularyName}/versions/{version}": [
+    "200",
+    "400",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /external-vocabularies": [
+    "200",
+    "400",
+    "406",
+    "500"
+   ],
+   "GET /external-vocabularies/{name}": [
+    "200",
+    "400",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /external-vocabularies/{name}/content": [
+    "200",
+    "400",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /health": [
+    "200",
+    "503"
+   ],
+   "GET /vocabularies": [
+    "200",
+    "400",
+    "406",
+    "500"
+   ],
+   "GET /vocabularies/{vocabularyName}": [
+    "200",
+    "400",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /vocabularies/{vocabularyName}/versions": [
+    "200",
+    "400",
+    "404",
+    "406",
+    "500"
+   ],
+   "GET /vocabularies/{vocabularyName}/versions/{version}": [
+    "200",
+    "400",
+    "404",
+    "406",
+    "500"
+   ],
+   "PATCH /vocabularies/{vocabularyName}": [
+    "200",
+    "400",
+    "404",
+    "406",
+    "409",
+    "415",
+    "500"
+   ],
+   "PATCH /vocabularies/{vocabularyName}/versions/{version}": [
+    "200",
+    "400",
+    "404",
+    "406",
+    "409",
+    "415",
+    "500"
+   ],
+   "POST /external-vocabularies": [
+    "201",
+    "400",
+    "406",
+    "409",
+    "413",
+    "415",
+    "500"
+   ],
+   "POST /external-vocabularies/content": [
+    "200",
+    "400",
+    "404",
+    "406",
+    "415",
+    "500"
+   ],
+   "POST /external-vocabulary/searches": [
+    "200",
+    "400",
+    "406",
+    "415",
+    "500"
+   ],
+   "POST /vocabularies": [
+    "201",
+    "400",
+    "406",
+    "409",
+    "413",
+    "415",
+    "500"
+   ],
+   "POST /vocabularies/searches": [
+    "200",
+    "400",
+    "406",
+    "415",
+    "500"
+   ],
+   "POST /vocabularies/{vocabularyName}/versions": [
+    "201",
+    "400",
+    "404",
+    "406",
+    "413",
+    "415",
+    "500"
+   ]
+  }
+ },
+ "requirements": {
+  "SIMPL-11209": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – retrieving schemas and their versions",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-11264": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority - creating a new schema",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-11265": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority - creating a new version of an existing schema",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-11267": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority - revoking and retaining a schema",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-11268": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – validating a schema",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-11269": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – publishing a schema",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-11271": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – notifying Providers about schema changes",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-11275": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – receiving feedback about schema validation issues",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-11315": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – retrieving schemas and schema versions",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-11316": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – creating a new schema for a new resource type",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-11318": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – creating a new version of an existing schema for a resource type",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-11320": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – revoking a schema",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-11321": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – retaining a revoked schema for existing resource descriptions",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-11323": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – validating a schema’s syntax, semantics, and default properties",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-11328": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority - publishing a validated schema",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-11333": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – notifying Providers about schema changes",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-11334": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – receiving feedback and report about schema validation issues",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-12187": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority - retrieving schemas and their versions via UI and API",
+   "type": "Epic"
+  },
+  "SIMPL-12881": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority - retrieving details of a schema via UI and API",
+   "type": "Epic"
+  },
+  "SIMPL-12883": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – providing details of a new resource description schema via UI and API",
+   "type": "Epic"
+  },
+  "SIMPL-12884": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – providing details of a new version of an existing resource description schema via UI and API",
+   "type": "Epic"
+  },
+  "SIMPL-12886": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – revoking a schema via UI and API",
+   "type": "Epic"
+  },
+  "SIMPL-12890": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – retaining revoked schema for referencing",
+   "type": "Epic"
+  },
+  "SIMPL-12891": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority - publishing a validated schema",
+   "type": "Epic"
+  },
+  "SIMPL-13343": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority - retrieving a list of all schemas metadata via API",
+   "type": "Story"
+  },
+  "SIMPL-13345": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority - retrieving metadata for all versions of a schema via API",
+   "type": "Story"
+  },
+  "SIMPL-13346": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority - retrieving metadata for all versions of a schema via UI",
+   "type": "Story"
+  },
+  "SIMPL-13347": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority - retrieving the contents of the latest version of a schema via API",
+   "type": "Story"
+  },
+  "SIMPL-13353": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority – providing details of a new schema via an API",
+   "type": "Story"
+  },
+  "SIMPL-13355": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority – providing details of a new schema via a UI",
+   "type": "Story"
+  },
+  "SIMPL-13357": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority – providing details of a new version of an existing schema via API",
+   "type": "Story"
+  },
+  "SIMPL-13358": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority – providing details of a new version of an existing schema via UI",
+   "type": "Story"
+  },
+  "SIMPL-13360": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority – revoking a schema via API",
+   "type": "Story"
+  },
+  "SIMPL-13361": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[UI] Governance Authority revoking a schema via UI",
+   "type": "Story"
+  },
+  "SIMPL-13364": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority - retrieving details of a schema version via API",
+   "type": "Story"
+  },
+  "SIMPL-13365": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority - retrieving details of a schema version via a UI",
+   "type": "Story"
+  },
+  "SIMPL-13598": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – validating a schema’s syntax and ensuring default properties",
+   "type": "Epic"
+  },
+  "SIMPL-13599": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – receiving a schema validation report",
+   "type": "Epic"
+  },
+  "SIMPL-13601": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – notifying Providers about resource description schema changes",
+   "type": "Epic"
+  },
+  "SIMPL-13604": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – receiving feedback about submitting an invalid schema",
+   "type": "Epic"
+  },
+  "SIMPL-14354": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority – retaining revoked schema for referencing where the schema was revoked via API",
+   "type": "Story"
+  },
+  "SIMPL-14701": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority – retaining revoked schema for referencing where the schema was revoked via UI",
+   "type": "Story"
+  },
+  "SIMPL-14703": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority – validating a schema’s syntax and ensuring default properties",
+   "type": "Story"
+  },
+  "SIMPL-14709": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority – notifying Providers about when publishing a new schema",
+   "type": "Story"
+  },
+  "SIMPL-14712": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority – notifying Providers about schema changes - new version of the schema",
+   "type": "Story"
+  },
+  "SIMPL-14791": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority – notifying Providers about schema changes - revoked schema",
+   "type": "Story"
+  },
+  "SIMPL-14795": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "[API] Governance Authority – receiving an error message when submitting a syntactically invalid schema",
+   "type": "Story"
+  },
+  "SIMPL-14796": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "[API] Governance Authority – receiving an error message about submitting an invalid schema - missing mandatory or default property",
+   "type": "Story"
+  },
+  "SIMPL-14797": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[API] Governance Authority – receiving an error message about submitting a schema not complying with its validation rules",
+   "type": "Story"
+  },
+  "SIMPL-15837": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority - retrieving a list of all schemas metadata and displaying them in UI",
+   "type": "Story"
+  },
+  "SIMPL-15931": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority consults vocabularies",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-15933": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority creates a new vocabulary",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-15934": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority creates a new version of a vocabulary",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-15935": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority deprecates a vocabulary",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-15936": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority validates a new vocabulary or a new version of a vocabulary",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-15937": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority publishes a new vocabulary or a new version of a vocabulary",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-16001": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority consults an overview of the existing vocabularies",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-16004": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority creates a new vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-16006": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority creates a new version of a vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-16009": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority deprecates a vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-16011": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority validates the syntax of a new vocabulary or a new version of a vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-16014": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority publishes a new vocabulary or a new version of a vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-16016": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority receives a notification about vocabulary validation errors",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-16581": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority retrieves details of a vocabulary via UI and API",
+   "type": "Epic"
+  },
+  "SIMPL-16584": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority consults the version history of a vocabulary via UI and API",
+   "type": "Epic"
+  },
+  "SIMPL-16591": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority consults an overview of vocabularies via the UI and API",
+   "type": "Epic"
+  },
+  "SIMPL-16592": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority creates a new vocabulary via UI or API",
+   "type": "Epic"
+  },
+  "SIMPL-16625": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority publishes a validated vocabulary",
+   "type": "Epic"
+  },
+  "SIMPL-16628": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority receives a vocabulary validation report",
+   "type": "Epic"
+  },
+  "SIMPL-16631": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority deprecates a vocabulary via UI and API",
+   "type": "Epic"
+  },
+  "SIMPL-16634": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority validates the syntax and structural integrity of vocabularies",
+   "type": "Epic"
+  },
+  "SIMPL-16809": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority consults a vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-16810": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority consults the version history of a vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-16841": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority validates the status of vocabularies used in creation of new vocabulary version",
+   "type": "Epic"
+  },
+  "SIMPL-17391": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority versions a new vocabulary or a new version of a vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-17392": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority deprecates the previously published version of a vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-17432": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority assigns a version to a vocabulary during publication",
+   "type": "Epic"
+  },
+  "SIMPL-17435": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority deprecates previous versions of vocabularies",
+   "type": "Epic"
+  },
+  "SIMPL-17527": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority validates the semantics of a new vocabulary or a new version of a vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-17528": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority verifies the status of the vocabularies used to create a new vocabulary or a new version of a vocabulary",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-17532": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority validates the semantic correctness of vocabularies",
+   "type": "Epic"
+  },
+  "SIMPL-17723": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority creates a new version of a vocabulary via UI and API",
+   "type": "Epic"
+  },
+  "SIMPL-17768": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority retains deprecated vocabularies for referencing",
+   "type": "Epic"
+  },
+  "SIMPL-17812": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "The Governance Authority discourages use of deprecated vocabularies",
+   "type": "Epic"
+  },
+  "SIMPL-18161": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "View All vocabularies and their definitions via UI",
+   "type": "Story"
+  },
+  "SIMPL-18162": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Retrieve metadata of all vocabularies via API",
+   "type": "Story"
+  },
+  "SIMPL-18163": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Sort and filter vocabulary list via UI",
+   "type": "Story"
+  },
+  "SIMPL-18164": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Apply filters and sorting via vocabulary list API",
+   "type": "Story"
+  },
+  "SIMPL-18165": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Download and view full details of the newest vocabulary version in the UI",
+   "type": "Story"
+  },
+  "SIMPL-18166": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Retrieve full details of a vocabulary version via API",
+   "type": "Story"
+  },
+  "SIMPL-18167": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "View version history of a vocabulary in the UI",
+   "type": "Story"
+  },
+  "SIMPL-18168": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Retrieve version history of a vocabulary via API",
+   "type": "Story"
+  },
+  "SIMPL-18169": {
+   "process": "BP02B",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Create a new vocabulary via UI",
+   "type": "Story"
+  },
+  "SIMPL-18170": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Create a new vocabulary via API",
+   "type": "Story"
+  },
+  "SIMPL-18172": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Create a new version of a vocabulary via UI",
+   "type": "Story"
+  },
+  "SIMPL-18173": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Create a new version of a vocabulary via API",
+   "type": "Story"
+  },
+  "SIMPL-18174": {
+   "process": "BP02B",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Update vocabulary status via UI",
+   "type": "Story"
+  },
+  "SIMPL-18175": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Update vocabulary status via API",
+   "type": "Story"
+  },
+  "SIMPL-18176": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Access deprecated vocabulary versions in UI",
+   "type": "Story"
+  },
+  "SIMPL-18177": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Access deprecated vocabulariy versions via API",
+   "type": "Story"
+  },
+  "SIMPL-18178": {
+   "process": "BP02B",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Warning on deprecated vocabularies in Vocabulary Management UI",
+   "type": "Story"
+  },
+  "SIMPL-18180": {
+   "process": "BP02B",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Validate vocabulary syntax and structure via UI",
+   "type": "Story"
+  },
+  "SIMPL-18181": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Validate vocabulary syntax via API",
+   "type": "Story"
+  },
+  "SIMPL-18182": {
+   "process": "BP02B",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Validate vocabulary semantics via UI",
+   "type": "Story"
+  },
+  "SIMPL-18183": {
+   "process": "BP02B",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Validate vocabulary semantics via API",
+   "type": "Story"
+  },
+  "SIMPL-18184": {
+   "process": "BP02B",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Automatic check for deprecated vocabularies during new version creation in UI",
+   "type": "Story"
+  },
+  "SIMPL-18186": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Automatic publication of vocabularies UI",
+   "type": "Story"
+  },
+  "SIMPL-18187": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Publish vocabulary via API",
+   "type": "Story"
+  },
+  "SIMPL-18189": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Automatic versioning of vocabularies via UI",
+   "type": "Story"
+  },
+  "SIMPL-18190": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Automatic versioning of vocabularies via API",
+   "type": "Story"
+  },
+  "SIMPL-18191": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Automatic deprecation of previous vocabulary version UI",
+   "type": "Story"
+  },
+  "SIMPL-18193": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Receive vocabulary validation report via UI",
+   "type": "Story"
+  },
+  "SIMPL-18194": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Receive vocabulary validation report via API",
+   "type": "Story"
+  },
+  "SIMPL-18452": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Download and view full details of all vocabulary versions in the UI",
+   "type": "Story"
+  },
+  "SIMPL-18559": {
+   "process": "BP02B",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Warning on deprecated vocabulary versions in Vocabulary History UI",
+   "type": "Story"
+  },
+  "SIMPL-18786": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "BP02B - Manage vocabularies",
+   "type": "L0 Requirement"
+  },
+  "SIMPL-18787": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "BP02C - Manage resource description schemas",
+   "type": "L0 Requirement"
+  },
+  "SIMPL-19992": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "API for Subscription Management of Publishing Events",
+   "type": "Story"
+  },
+  "SIMPL-20067": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "[UI] Governance Authority retrieving the contents of latest version of a schema via UI",
+   "type": "Story"
+  },
+  "SIMPL-20528": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority automatically assigning an initial version number to new schema based on the applicable versioning algorithm",
+   "type": "Story"
+  },
+  "SIMPL-20529": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[API] Governance Authority -  change the status of a schema via API",
+   "type": "Story"
+  },
+  "SIMPL-20530": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[UI] Governance Authority changes the status of a schema via UI",
+   "type": "Story"
+  },
+  "SIMPL-20534": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Governance Authority automatically assigning the next version number, based on the applicable versioning algorithm",
+   "type": "Story"
+  },
+  "SIMPL-20686": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Automatic status assignment when creating schemas by resourceType",
+   "type": "Story"
+  },
+  "SIMPL-20770": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[UI] Remove version number field from Create Schema Version screen",
+   "type": "Story"
+  },
+  "SIMPL-20871": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "The Governance Authority  - versions a new schema",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-20872": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – automatically assigning initial version number to a new schema using an algorithm",
+   "type": "Epic"
+  },
+  "SIMPL-20873": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "The Governance Authority - versions a new version of a schema",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-20874": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – automatically assigning a version number to new version of a schema using an algorithm",
+   "type": "Epic"
+  },
+  "SIMPL-21835": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "API for Schema Managament Service Notification and Trigger Schema Update (Catalog)",
+   "type": "Story"
+  },
+  "SIMPL-224": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "Integrate the Schema Creation with the Frontend",
+   "type": "Story"
+  },
+  "SIMPL-22407": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "[API] Governance Authority – validating a schema’s semantics",
+   "type": "Story"
+  },
+  "SIMPL-23800": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – validating a schema’s semantics",
+   "type": "Epic"
+  },
+  "SIMPL-24172": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "[UI] Governance Authority – displaying an error message when submitting a syntactically invalid schema",
+   "type": "Story"
+  },
+  "SIMPL-24173": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "[UI] Governance Authority – receiving a notification about submitting an invalid schema - missing mandatory or default property",
+   "type": "Story"
+  },
+  "SIMPL-24174": {
+   "process": "BP02C",
+   "status": "Ready for DG Acceptance",
+   "title": "[UI] Governance Authority – semantic validation message after submitting a schema",
+   "type": "Story"
+  },
+  "SIMPL-26104": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – validating a schema’s syntax and ensuring default properties - Improvement",
+   "type": "Epic"
+  },
+  "SIMPL-26105": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority – validating a schema’s syntax and ensuring UUID and Version default properties - improvement",
+   "type": "Story"
+  },
+  "SIMPL-26926": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – validating a schema’s syntax and ensuring default properties [Improvement]",
+   "type": "Epic"
+  },
+  "SIMPL-27331": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – notifying Providers about schema changes [Improvement]",
+   "type": "Epic"
+  },
+  "SIMPL-29120": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – validating a schema’s syntax and ensuring default properties [Extension]",
+   "type": "Epic"
+  },
+  "SIMPL-29144": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "A Governance Authority provides a new version of a federated search schema",
+   "type": "Epic"
+  },
+  "SIMPL-29148": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "A Governance Authority provides a federated search schema",
+   "type": "Epic"
+  },
+  "SIMPL-29227": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority - publishing a validated federated search schema",
+   "type": "Epic"
+  },
+  "SIMPL-29972": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority – validating a schema’s syntax and ensuring default properties [Extension Consent]",
+   "type": "Epic"
+  },
+  "SIMPL-30838": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority - retrieving schemas and their versions via UI and API [Extension]",
+   "type": "Epic"
+  },
+  "SIMPL-30839": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Governance Authority - retrieving details of a schema via UI and API [Extension]",
+   "type": "Epic"
+  },
+  "SIMPL-30840": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Governance Authority – validating a schema’s syntax and ensuring default properties [Extension]",
+   "type": "Epic"
+  },
+  "SIMPL-30850": {
+   "process": "BP02C",
+   "status": "PBI INTERNAL QA",
+   "title": "[UI] Trusted GA create new version of federated search schema via UI",
+   "type": "Story"
+  },
+  "SIMPL-31098": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority - publishing a validated federated search schema",
+   "type": "Story"
+  },
+  "SIMPL-31815": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "GA defines federated Search Schema via API",
+   "type": "Story"
+  },
+  "SIMPL-31816": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[UI] Trusted GA defines federated Search Schema via UI",
+   "type": "Story"
+  },
+  "SIMPL-31817": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "GA create new version of federated search schema via API",
+   "type": "Story"
+  },
+  "SIMPL-32258": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority - retrieving list of schemas via API [Extension]",
+   "type": "Story"
+  },
+  "SIMPL-32259": {
+   "process": "BP02C",
+   "status": "PBI INTERNAL QA",
+   "title": "[UI] Governance Authority - retrieving list of schemas via UI [Extension]",
+   "type": "Story"
+  },
+  "SIMPL-32786": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "ENHANCE - Governance Authority - retrieving metadata for all versions of a schema via API",
+   "type": "Story"
+  },
+  "SIMPL-32787": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[ENHANCE][UI] - Governance Authority - retrieving metadata for all versions of a schema via UI",
+   "type": "Story"
+  },
+  "SIMPL-32788": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[ENHANCE] - Governance Authority - retrieving the contents of the latest version of a schema via API",
+   "type": "Story"
+  },
+  "SIMPL-32790": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[ENHANCE][UI] - Governance Authority - retrieving a list of all schemas metadata and displaying them in UI",
+   "type": "Story"
+  },
+  "SIMPL-32797": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[ENHANCE][UI] - Governance Authority - retrieving details of a schema version via a UI",
+   "type": "Story"
+  },
+  "SIMPL-32798": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[ENHANCE] - Governance Authority - retrieving details of a schema version via API",
+   "type": "Story"
+  },
+  "SIMPL-32800": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[ENHANCE][UI] - Governance Authority – providing details of a new schema via a UI",
+   "type": "Story"
+  },
+  "SIMPL-32801": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[ENHANCE] - Automatic status assignment when creating schemas by resourceType",
+   "type": "Story"
+  },
+  "SIMPL-32802": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[ENHANCE] - Governance Authority – providing details of a new schema via an API",
+   "type": "Story"
+  },
+  "SIMPL-32807": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[ENHANCE] - Governance Authority – providing details of a new version of an existing schema via API",
+   "type": "Story"
+  },
+  "SIMPL-32808": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[ENHANCE][UI] - Governance Authority – providing details of a new version of an existing schema via UI",
+   "type": "Story"
+  },
+  "SIMPL-33537": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "[API Implementation] - API to manage federated Search Schema",
+   "type": "Story"
+  },
+  "SIMPL-33694": {
+   "process": "BP02C",
+   "status": "DevTeam PBI is ready for Implementation check",
+   "title": "Governance Authority notifies Providers about schema changes only for RESOURCE schemas",
+   "type": "Story"
+  },
+  "SIMPL-36368": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "DCAT-AP conformant baseline schemas for data, application and infrastructure resources",
+   "type": "Epic"
+  },
+  "SIMPL-36369": {
+   "process": "BP02C",
+   "status": "Defined",
+   "title": "Automatic addition of missing default schemas at startup",
+   "type": "Epic"
+  },
+  "SIMPL-36370": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "Automatic loading of the default vocabularies into Vocabulary Manager at startup",
+   "type": "Epic"
+  },
+  "SIMPL-36389": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Simpl-Open provides DCAT-AP conformant schemas for resource descriptions",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-36390": {
+   "process": "BP02C",
+   "status": "In Progress",
+   "title": "Simpl-Open provides DCAT-AP conformant baseline schemas",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-36391": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "Simpl-Open provides the default vocabularies required for schema validation",
+   "type": "L1 Requirement"
+  },
+  "SIMPL-36392": {
+   "process": "BP02B",
+   "status": "Defined",
+   "title": "Simpl-Open loads its default vocabulary bundle into Vocabulary Manager at startup",
+   "type": "L2 Requirement"
+  },
+  "SIMPL-36420": {
+   "process": "BP02C",
+   "status": "PBI INTERNAL QA",
+   "title": "Governance Authority makes DCAT-AP baseline schemas available",
+   "type": "Story"
+  },
+  "SIMPL-36424": {
+   "process": "BP02C",
+   "status": "PBI INTERNAL QA",
+   "title": "Provider publishes a resource description using a DCAT-AP schema",
+   "type": "Story"
+  },
+  "SIMPL-36427": {
+   "process": "BP02C",
+   "status": "PBI INTERNAL QA",
+   "title": "Consumer finds and consumes DCAT-AP resource descriptions",
+   "type": "Story"
+  },
+  "SIMPL-36434": {
+   "process": "BP02C",
+   "status": "PBI Defined",
+   "title": "Default resource description schemas are available after deployment",
+   "type": "Story"
+  },
+  "SIMPL-36435": {
+   "process": "BP02B",
+   "status": "PBI Defined",
+   "title": "Default DCAT-AP vocabularies are available after deployment",
+   "type": "Story"
+  },
+  "SIMPL-393": {
+   "process": "BP02B",
+   "status": "Ready for DG Acceptance",
+   "title": "Provide CPS (Core Public Services) vocabulary",
+   "type": "Story"
+  }
+ },
+ "sources": {
+  "process pages": "foundations/business-processes, commit 027b831 2026-11-30",
+  "requirements": "foundations/requirements, commit 76d687a 2026-12-28",
+  "schema": "schema-be openapi/schema_openapi.yaml version 1.36.3, commit cdfb297 2026-11-26",
+  "vocabulary": "vocab-be openapi/vocabulary_openapi-tier1.yaml version 1.0.0, commit d17eab9 2026-11-26"
+ },
+ "steps": {
+  "BP02B.01": "Create new vocabulary",
+  "BP02B.02": "Validate vocabulary",
+  "BP02B.03": "Publish vocabulary",
+  "BP02B.04": "Create new version of vocabulary",
+  "BP02B.05": "Deprecate vocabulary version",
+  "BP02B.06": "Send validation notification",
+  "BP02C.01": "Create a new schema",
+  "BP02C.02": "Create a new version of the schema",
+  "BP02C.03": "Revoke a schema",
+  "BP02C.04": "Validate the schema",
+  "BP02C.05": "Publish the schema",
+  "BP02C.06": "Inform Providers about changes of the schema",
+  "BP02C.07": "Send report"
+ }
+}

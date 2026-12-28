@@ -1,0 +1,47 @@
+id: BP02C.00
+name: Consult schemas
+official_step: false   # requirement 2C.1 exists, but the process page gives it no step number
+who:
+  roles: [GA_SCHEMA_VIEWER, GA_SCHEMA_ADMIN]
+part: Schema Manager
+needs: [Tier 1 Gateway, Fuseki]
+calls:
+  - {interface: schema, call: GET /schemas}
+  - {interface: schema, call: "GET /schemas/{schemaName}/versions"}
+  - {interface: schema, call: "GET /schemas/{schemaName}/{version}"}
+  - {interface: schema, call: "GET /schemas/{schemaName}", missing_in_interface: S1}
+rules:
+  before:
+    - The user is logged in with one of the two roles.
+  after:
+    - The list can be filtered on status, resource type and schema type, and is given in pages of 20.
+    - A version is returned as the schema file itself (Turtle).
+    - Revoked schemas stay readable and show their status.
+    - Reading changes nothing.
+  on_error:
+    - {answer: 400, when: A filter or page number is not allowed.}
+    - {answer: 403, when: The user has neither role.}
+    - {answer: 404, when: The schema or version does not exist.}
+    - {answer: 406, when: The caller asks for a format that is not offered.}
+    - {answer: 500, when: The store cannot be reached.}
+proof:
+  - {test: "Filter on PUBLISHED returns only published schemas.", from: SIMPL-15837}
+  - {test: "The version list shows number, status, date, creator and changelog.", from: SIMPL-13346}
+  - {test: "One version can be downloaded as a file.", from: SIMPL-13364}
+  - {test: "A revoked schema can still be downloaded.", from: SIMPL-14354}
+  - {test: "Asking for the latest gives the latest published schema.", from: SIMPL-13347}
+source:
+  requirements: [SIMPL-11209, SIMPL-13343, SIMPL-13345, SIMPL-13346, SIMPL-13347, SIMPL-13364, SIMPL-13365, SIMPL-15837, SIMPL-20067, SIMPL-32258, SIMPL-32259, SIMPL-32786, SIMPL-32787, SIMPL-32788, SIMPL-32790, SIMPL-32797, SIMPL-32798, SIMPL-14354]
+open_questions:
+  - id: S1
+    question: Does the call "give me the latest schema" exist?
+    sides:
+      - Requirements SIMPL-13347, SIMPL-20067 and SIMPL-32788 use GET /schemas/{schemaName}, and the official code has it.
+      - None of the three official interface files contains it.
+    proposal: Add it to the interface file.
+  - id: S2
+    question: Which version is "the latest"?
+    sides:
+      - The requirements say the latest PUBLISHED version.
+      - The official code returns the highest version, also when the schema is revoked.
+    proposal: Follow the requirement. Give 404 when nothing is published.

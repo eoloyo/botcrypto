@@ -1,0 +1,50 @@
+id: BP02B.02
+name: Validate vocabulary
+official_step: true
+who:
+  roles: []
+  note: Automatic. Runs inside the calls of BP02B.01 and BP02B.04.
+part: Vocabulary Manager
+needs: [Fuseki]
+calls:
+  - {interface: vocabulary, call: POST /vocabularies}
+  - {interface: vocabulary, call: "POST /vocabularies/{vocabularyName}/versions"}
+rules:
+  before:
+    - A file was sent with BP02B.01 or BP02B.04.
+  after:
+    - Order is fixed. First syntax, then meaning. If syntax fails, meaning is not checked.
+    - The file is Turtle and holds at least one statement.
+    - Every name used from one of our own vocabularies exists there.
+    - Names from outside vocabularies that cannot be checked give a warning, not an error.
+    - All errors of the meaning check are reported together, not only the first.
+  on_error:
+    - {answer: 400, when: Syntax or meaning is wrong. The answer says what and where (BP02B.06).}
+    - {state: "Nothing is stored, and no older version is deprecated."}
+proof:
+  - {test: "Broken Turtle gives 400 with the place of the error; nothing is stored.", from: SIMPL-18181}
+  - {test: "A file with two unknown own terms gives 400 and names both.", from: SIMPL-18183}
+  - {test: "An unknown outside vocabulary gives 201 with a warning.", from: SIMPL-18183}
+  - {test: "A new version that uses a deprecated own vocabulary version is refused and names it.", from: SIMPL-18184}
+  - {test: "A failed new version leaves the current version ACTIVE.", from: SIMPL-18181}
+source:
+  requirements: [SIMPL-15936, SIMPL-18180, SIMPL-18181, SIMPL-18182, SIMPL-18183, SIMPL-18184]
+open_questions:
+  - id: V3
+    question: Is using a deprecated vocabulary an error or a warning?
+    sides:
+      - Requirement SIMPL-18184 says the new version must be refused, naming the deprecated version and advising the latest active one.
+      - The official check library only adds a warning (deprecatedVocabularyReference), so the version is created.
+    proposal: Follow the requirement and refuse it.
+  - id: V4
+    question: Does a person also review the vocabulary?
+    sides:
+      - The process page says the meaning check may include a manual review.
+      - No call, status or role exists for it. A valid file is ACTIVE at once.
+    proposal: Drop the manual review from the process text, or add a DRAFT status. This needs a decision by the process owner.
+  - id: V5
+    question: Must all syntax errors be listed, or only the first?
+    sides:
+      - Requirements SIMPL-18181 and SIMPL-18194 ask for the errors, as a list.
+      - The reader used in the official code stops at the first syntax error.
+    proposal: Accept the first syntax error only, and write that in the requirement.

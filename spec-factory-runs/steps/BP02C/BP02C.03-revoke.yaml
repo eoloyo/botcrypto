@@ -1,0 +1,48 @@
+id: BP02C.03
+name: Revoke a schema
+official_step: true
+who:
+  roles: [GA_SCHEMA_ADMIN]
+part: Schema Manager
+needs: [Tier 1 Gateway, Fuseki]
+calls:
+  - {interface: schema, call: "PATCH /schemas/{schemaName}"}
+rules:
+  before:
+    - The schema exists and is PUBLISHED.
+  after:
+    - The schema is REVOKED. The answer shows its name and status.
+    - It cannot be used for new resource descriptions.
+    - Existing resource descriptions that use it stay valid, and the schema stays readable.
+    - BP02C.06 follows.
+  on_error:
+    - {answer: 400, when: The status word is not allowed.}
+    - {answer: 403, when: The user is not a schema admin.}
+    - {answer: 404, when: The schema does not exist.}
+    - {answer: 409, when: "It already has this status, or another schema of the type is published."}
+    - {answer: 415, when: The body is not JSON.}
+    - {answer: 406, when: The caller does not accept JSON.}
+    - {answer: 500, when: The store cannot be reached.}
+    - {state: "The status stays as it was and nobody is told."}
+proof:
+  - {test: "Revoking a published schema gives 200 and status REVOKED.", from: SIMPL-20529}
+  - {test: "Revoking it again gives 409.", from: SIMPL-20529}
+  - {test: "An unknown status word gives 400.", from: SIMPL-20529}
+  - {test: "An unknown schema gives 404.", from: SIMPL-20529}
+  - {test: "Publishing again works only when no other schema of the type is published; otherwise 409.", from: SIMPL-20529}
+  - {test: "A description that uses the revoked schema can still be read, with its schema.", from: SIMPL-14354}
+source:
+  requirements: [SIMPL-11267, SIMPL-13360, SIMPL-13361, SIMPL-14354, SIMPL-14701, SIMPL-20529, SIMPL-20530]
+open_questions:
+  - id: S8
+    question: Can a revoked schema be published again?
+    sides:
+      - Requirements SIMPL-20529 and SIMPL-20530 say yes, and the official code does it.
+      - The process page and the interface only know revoking. The interface allows no other status word.
+    proposal: Yes. Add PUBLISHED and answer 409 to the interface, and add a line to the process page.
+  - id: S9
+    question: Does publishing again answer 200 or 201?
+    sides:
+      - Requirement SIMPL-20529 says 200.
+      - Requirement SIMPL-31098 says 201 for a search schema.
+    proposal: 200 for both, because nothing new is created.

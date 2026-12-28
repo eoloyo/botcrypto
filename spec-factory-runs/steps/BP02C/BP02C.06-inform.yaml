@@ -1,0 +1,61 @@
+id: BP02C.06
+name: Inform Providers about changes of the schema
+official_step: true
+who:
+  roles: []
+  note: Automatic, after BP02C.03 and BP02C.05. Other systems subscribe through the calls below.
+part: Schema Manager
+needs: [Identity Provider, Authentication Provider, Apprise, Tier 2 Gateway]
+calls:
+  - {interface: schema, call: GET /webhooks}
+  - {interface: schema, call: POST /webhooks}
+  - {interface: schema, call: "DELETE /webhooks/{webhookId}"}
+rules:
+  before:
+    - A schema was published, got a new version, or was revoked, and that is stored.
+  after:
+    - Every Provider gets an e-mail with the schema name, version, change and time. Only for RESOURCE schemas.
+    - Every subscribed system gets the message SchemaPublished or SchemaRevoked.
+    - E-mail and messages are sent afterwards. The admin does not wait for them.
+  on_error:
+    - {answer: 400, when: The address in a subscription is not a valid web address.}
+    - {answer: 403, when: The user may not manage subscriptions.}
+    - {answer: 404, when: The subscription does not exist.}
+    - {answer: 406, when: The caller does not accept JSON.}
+    - {answer: 409, when: The same subscription exists already.}
+    - {answer: 415, when: The body is not JSON.}
+    - {answer: 500, when: The store cannot be reached.}
+    - {state: "A failed e-mail or message never undoes the publication. It is written to the log."}
+proof:
+  - {test: "After publishing, each Provider gets one e-mail.", from: SIMPL-14709}
+  - {test: "After a failed new version nobody gets an e-mail.", from: SIMPL-14712}
+  - {test: "A SEARCH schema sends no e-mail.", from: SIMPL-33694}
+  - {test: "A subscribed test system gets SchemaPublished and SchemaRevoked.", from: SIMPL-19992}
+  - {test: "With the mail service stopped, publishing still gives 201.", from: own}
+source:
+  requirements: [SIMPL-11271, SIMPL-14709, SIMPL-14712, SIMPL-14791, SIMPL-19992, SIMPL-21835, SIMPL-33694]
+open_questions:
+  - id: S15
+    question: Is a "New Schema Published" mail sent when the new schema is REVOKED at once?
+    sides:
+      - Requirement SIMPL-33694 asks for the mail when a schema is successfully published.
+      - "The official code sends that mail always, also when the status is REVOKED, and then a second one: revoked."
+    proposal: Send no mail, because nothing changes for Providers.
+  - id: S16
+    question: Who gets the e-mail?
+    sides:
+      - Requirement SIMPL-14712 says the address comes from a setting.
+      - The official code looks up all participants with a Provider role and mails each of them.
+    proposal: Keep the lookup, because SIMPL-33694 asks for all Providers.
+  - id: S17
+    question: Must a subscription with an unreachable address be refused?
+    sides:
+      - Requirement SIMPL-21835 says yes.
+      - The official code checks only that it looks like a web address.
+    proposal: Follow the requirement, with a short test call.
+  - id: S18
+    question: Must the e-mail hold instructions and links?
+    sides:
+      - Requirements SIMPL-14712 and SIMPL-33694 ask for relevant instructions or links.
+      - The mail in the official code has none.
+    proposal: Add one link to the schema version.

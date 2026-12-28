@@ -1,0 +1,26 @@
+id: BP02B.X2
+name: Load default vocabularies at start-up
+official_step: false   # planned work, no step on the process page
+who:
+  roles: []
+  note: Automatic, when the Vocabulary Manager starts.
+part: Vocabulary Manager
+needs: [Fuseki]
+calls: []
+no_call_reason: Runs inside the program at start-up. Nobody calls it.
+rules:
+  before:
+    - The store is reachable.
+  after:
+    - DCAT, DCAT-AP and Dublin Core Terms are present as external vocabularies.
+    - Starting again changes nothing and makes no doubles.
+  on_error:
+    - {state: "A damaged built-in file is written to the log, and the program still starts."}
+proof:
+  - {test: "On an empty store, all defaults are listed after the start.", from: SIMPL-36370}
+  - {test: "After a second start the list is the same.", from: SIMPL-36370}
+  - {test: "With one damaged built-in file the program starts and logs it.", from: SIMPL-36370}
+source:
+  requirements: [SIMPL-36370, SIMPL-36391, SIMPL-36392, SIMPL-36435]
+  note: Planned. The official code that was read (d17eab9, 26 November 2026) has no built-in vocabularies yet.
+open_questions: []

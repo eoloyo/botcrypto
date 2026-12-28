@@ -1,0 +1,46 @@
+id: BP02B.X1
+name: Register external vocabularies
+official_step: false   # named in the process overview, but it has no step and no requirement
+who:
+  roles: [GA_VOCABULARY_ADMIN]
+  note: The viewer role may read and search them.
+part: Vocabulary Manager
+needs: [Tier 1 Gateway, Fuseki]
+calls:
+  - {interface: vocabulary, call: POST /external-vocabularies}
+  - {interface: vocabulary, call: GET /external-vocabularies}
+  - {interface: vocabulary, call: "GET /external-vocabularies/{name}"}
+  - {interface: vocabulary, call: "GET /external-vocabularies/{name}/content"}
+  - {interface: vocabulary, call: POST /external-vocabulary/searches}
+  - {interface: vocabulary, call: POST /external-vocabularies/content}
+  - {interface: vocabulary, call: "DELETE /external-vocabularies/{name}"}
+rules:
+  before:
+    - The external vocabulary is not registered yet.
+  after:
+    - BP02B.02 can check names from this outside vocabulary.
+    - An external vocabulary has no versions and no ACTIVE or DEPRECATED status.
+    - Delete really removes it. Later checks then give a warning again.
+  on_error:
+    - {answer: 403, when: The user is not a vocabulary admin.}
+    - {answer: 400, when: A field or the file is wrong.}
+    - {answer: 404, when: The name is not registered.}
+    - {answer: 406, when: The caller asks for a format that is not offered.}
+    - {answer: 409, when: It is already registered.}
+    - {answer: 413, when: The file is too large.}
+    - {answer: 415, when: The request has the wrong form.}
+    - {answer: 500, when: The store cannot be reached.}
+    - {state: "Nothing changes."}
+proof:
+  - {test: "Register one, then create a vocabulary that uses it; no warning about it.", from: own}
+  - {test: "Delete it, create another that uses it; the warning is back.", from: own}
+source:
+  requirements: []
+  note: Only the process overview and the interface file describe this. No numbered requirement was found.
+open_questions:
+  - id: V11
+    question: Which requirement covers external vocabularies?
+    sides:
+      - The process overview says they can be registered and used, and the interface has 7 calls for it.
+      - No step and no requirement in BP02B describes registering or deleting one.
+    proposal: Write one requirement, including what happens to vocabularies that use a deleted one.

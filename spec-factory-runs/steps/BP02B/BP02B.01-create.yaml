@@ -1,0 +1,43 @@
+id: BP02B.01
+name: Create new vocabulary
+official_step: true
+who:
+  roles: [GA_VOCABULARY_ADMIN]
+part: Vocabulary Manager
+needs: [Tier 1 Gateway, Fuseki]
+calls:
+  - {interface: vocabulary, call: POST /vocabularies}
+rules:
+  before:
+    - No vocabulary with this name exists.
+    - "All four fields are given: vocabularyFile (.ttl), name, description, changelog."
+    - Name starts with a capital, holds only letters and digits, 3 to 64 characters.
+  after:
+    - BP02B.02 passed, and BP02B.03 happened in the same call.
+    - Exactly one new vocabulary exists, with version 1. Both have status ACTIVE.
+    - The creator is recorded from the login.
+    - The answer is 201 with the address of the new version.
+  on_error:
+    - {answer: 403, when: The user is not a vocabulary admin.}
+    - {answer: 400, when: "A field is missing or wrong, or the check in BP02B.02 fails."}
+    - {answer: 409, when: The name is already used.}
+    - {answer: 413, when: The file is too large (5 MB by default in the official code).}
+    - {answer: 415, when: The request is not a form with a file.}
+    - {answer: 406, when: The caller does not accept JSON.}
+    - {answer: 500, when: The store cannot be reached.}
+    - {state: "On every error nothing is stored."}
+proof:
+  - {test: "Valid file and new name give 201; the list then shows it as ACTIVE, version 1.", from: SIMPL-18170}
+  - {test: "The same name again gives 409 and the first vocabulary is unchanged.", from: interface}
+  - {test: "Leaving out each required field in turn gives 400 and stores nothing.", from: interface}
+  - {test: "A user with only the viewer role gets 403.", from: login-settings}
+  - {test: "Two creates with the same name at the same moment give one 201 and one 409.", from: own}
+source:
+  requirements: [SIMPL-15933, SIMPL-18170, SIMPL-18169, SIMPL-393]
+open_questions:
+  - id: V2
+    question: Must the user write a changelog text for the first version?
+    sides:
+      - The interface makes changelog required.
+      - The screen requirement SIMPL-18169 shows a form without a changelog field, so the screen cannot fill it in.
+    proposal: Make it optional for the first version, with a fixed text "Initial version." (the Schema Manager does this).

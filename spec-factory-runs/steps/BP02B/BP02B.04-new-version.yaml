@@ -1,0 +1,47 @@
+id: BP02B.04
+name: Create new version of vocabulary
+official_step: true
+who:
+  roles: [GA_VOCABULARY_ADMIN]
+part: Vocabulary Manager
+needs: [Tier 1 Gateway, Fuseki]
+calls:
+  - {interface: vocabulary, call: "POST /vocabularies/{vocabularyName}/versions"}
+rules:
+  before:
+    - The vocabulary exists.
+    - vocabularyFile, description and changelog are given. No version number is sent.
+  after:
+    - BP02B.02 passed, and BP02B.03 happened in the same call.
+    - The new version is ACTIVE.
+    - All earlier versions are DEPRECATED, and stay readable.
+  on_error:
+    - {answer: 403, when: The user is not a vocabulary admin.}
+    - {answer: 400, when: "A field is missing, a version number was sent, or the check fails."}
+    - {answer: 404, when: The vocabulary does not exist.}
+    - {answer: 413, when: The file is too large.}
+    - {answer: 415, when: The request is not a form with a file.}
+    - {answer: 406, when: The caller does not accept JSON.}
+    - {answer: 500, when: The store cannot be reached.}
+    - {state: "No version is added and no status changes."}
+proof:
+  - {test: "A new version gives 201; it is ACTIVE and the one before is DEPRECATED.", from: SIMPL-18173}
+  - {test: "Set version 1 back to ACTIVE, then add version 3. Versions 1 and 2 are both DEPRECATED.", from: SIMPL-18191}
+  - {test: "Sending a version number gives 400.", from: SIMPL-18190}
+  - {test: "An unknown vocabulary name gives 404.", from: SIMPL-18173}
+  - {test: "Two new versions at the same moment never get the same number.", from: own}
+source:
+  requirements: [SIMPL-15934, SIMPL-18172, SIMPL-18173, SIMPL-18189, SIMPL-18190, SIMPL-18191]
+open_questions:
+  - id: V6
+    question: Which older versions become deprecated?
+    sides:
+      - Requirement SIMPL-18191 says all previous versions.
+      - The official code changes only the version directly before. An older one that was set back to ACTIVE stays ACTIVE.
+    proposal: Follow the requirement, all previous versions.
+  - id: V7
+    question: What happens when a new version is added to a deprecated vocabulary?
+    sides:
+      - No requirement says anything about it.
+      - The official code makes the whole vocabulary ACTIVE again without asking.
+    proposal: Keep that, but show a warning first and write it in the requirement.

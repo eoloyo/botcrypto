@@ -1,0 +1,34 @@
+id: BP02B.06
+name: Send validation notification
+official_step: true
+who:
+  roles: []
+  note: Automatic. Goes to the person who sent the file.
+part: Vocabulary Manager
+needs: [Tier 1 Gateway]
+calls:
+  - {interface: vocabulary, call: POST /vocabularies}
+  - {interface: vocabulary, call: "POST /vocabularies/{vocabularyName}/versions"}
+rules:
+  before:
+    - BP02B.02 finished, with or without errors.
+  after:
+    - It is the answer to the same call. No e-mail or separate message is sent.
+    - "With errors: 400, a list of issues, each with a title, an explanation and a place."
+    - "Without errors: 201, with a list of warnings that may be empty."
+  on_error:
+    - {answer: 400, when: This is the report itself.}
+    - {state: "The report never shows internal details such as program errors."}
+proof:
+  - {test: "Every issue in a 400 answer has a title, an explanation and a place.", from: SIMPL-18194}
+  - {test: "The screen shows the same issues as the call.", from: SIMPL-18193}
+  - {test: "A file with only warnings gives 201 and lists the warnings.", from: SIMPL-18194}
+source:
+  requirements: [SIMPL-15936, SIMPL-18193, SIMPL-18194]
+open_questions:
+  - id: V10
+    question: Is this a report or a notification?
+    sides:
+      - The process page calls it a notification, which elsewhere in Simpl-Open means an e-mail or a message.
+      - The requirements and the interface make it the direct answer to the call.
+    proposal: Call it "validation report" everywhere.
