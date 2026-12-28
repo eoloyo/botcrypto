@@ -2,7 +2,8 @@
 """Write the agents file of a run: python3 agents.py deepseek|mistral <opencode command> <notes file> > agents.yaml
 The named model writes and fixes the code; the other family writes the tests and reviews the design.
 Two switches (environment): MINI=<python with mini-swe-agent> runs DeepSeek through mini-SWE-agent; TRUST=1 adds step 46, the
-checks on the tests, with GLM as the reader. HIDE=<folder>:<folder> closes more folders to every agent."""
+checks on the tests, with GLM as the reader. HIDE=<folder>:<folder> closes more folders to every agent.
+OTHER=<model>[@effort] replaces the other family's model (when its own API is used up)."""
 import os
 import sys
 
@@ -11,6 +12,7 @@ import yaml
 who, oc, notes = sys.argv[1:4]
 DS, MI = "ollama-cloud/deepseek-v4.1-flash:1214", "mistral/mistral-5-flash"
 me, other = {"deepseek": (DS, MI), "mistral": (MI, DS)}[who]
+other, _, effort = (os.environ.get("OTHER") or other).partition("@")
 model = {"attachment": True, "modalities": {"input": ["text", "image"], "output": ["text"]}, "tool_call": True, "reasoning": True,
          "limit": {"context": 400000, "output": 64000}, "options": {"reasoningEffort": "high"}}
 # Ollama goes through harness/ollama-guard.py on port 11435: it never repeats a failed call, which could be billed twice.
@@ -18,6 +20,8 @@ model = {"attachment": True, "modalities": {"input": ["text", "image"], "output"
 provider = {"ollama-cloud": {"options": {"baseURL": "http://localhost:11435/v1", "apiKey": "proxy-injected"},
                              "models": {DS.split("/")[1]: dict(model)}},
             "mistral": {"npm": "@ai-sdk/mistral", "options": {"apiKey": "proxy-injected"}, "models": {MI.split("/")[1]: dict(model)}}}
+name = other.split("/", 1)
+provider[name[0]]["models"].setdefault(name[1], {**model, "options": {"reasoningEffort": effort or "high"}})
 roles = {**dict.fromkeys(("write_tests", "fix_45b", "ui_60", "design_70c"), other),
          **dict.fromkeys(("review_45a", "review_45a_again", "report_70b"), me)}
 mini, trust, hide = (os.environ.get(k, "") for k in ("MINI", "TRUST", "HIDE"))
