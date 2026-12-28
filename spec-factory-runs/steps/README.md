@@ -28,6 +28,8 @@ requirements or the interface have, but that the page gives no step.
 
 The tests are in words. They come from the official texts and from us, not from the hidden test suite used to judge the builds.
 
+The folder [trial](trial/README.md) holds the preparation of a build from the BP02B files.
+
 ## The check script
 
 `python3 check.py` needs Python 3 and PyYAML. It stops with an error when:

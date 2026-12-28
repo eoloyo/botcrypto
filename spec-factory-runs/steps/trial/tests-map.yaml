@@ -1,0 +1,47 @@
+# Which scenario in code proves which test of the step files. "extra" ones are in extra.feature.
+# prepare-tests.py stops when a test has no entry, or when a scenario does not exist in the suite.
+"BP02B.00":
+  "List with no vocabularies gives 200 and an empty list.": A filter with no matches returns a successful empty page
+  "Filter on status DEPRECATED returns only deprecated vocabularies.": Status filters return only matching vocabulary statuses
+  "Version history shows every version with its number, status and date.": Version history is newest first and status sorts use version descending ties
+  "The file of a deprecated version can still be downloaded.": The file of a deprecated version can still be downloaded
+  "A user without a vocabulary role gets 403 on the list.": A user without a role cannot read the vocabulary list
+"BP02B.01":
+  "Valid file and new name give 201; the list then shows it as ACTIVE, version 1.": A valid vocabulary is published as ACTIVE version 1
+  "The same name again gives 409 and the first vocabulary is unchanged.": Duplicate names are compared case-insensitively before content validation
+  "Leaving out each required field in turn gives 400 and stores nothing.": Incomplete vocabulary data is rejected and nothing is stored
+  "A user with only the viewer role gets 403.": A viewer is forbidden on every write operation
+  "Two creates with the same name at the same moment give one 201 and one 409.": Two overlapping creates for one name produce one vocabulary
+  "Create without a changelog gives 400. (D32)": Incomplete vocabulary data is rejected and nothing is stored
+"BP02B.02":
+  "Broken Turtle gives 400 with the place of the error; nothing is stored.": Invalid Turtle returns one located syntax error and stores nothing
+  "A file that refers to two missing own vocabularies gives 400 and names both. (D9, D12)": Two missing own vocabularies are reported together
+  "An unknown outside vocabulary gives 201 with a warning.": An unregistered external namespace gives a non-blocking warning that is not stored
+  "A new version that uses a deprecated own vocabulary version gives 201 with a warning that names it. (D11)": Deprecated reference warnings apply to a new version
+  "A failed new version leaves the current version ACTIVE.": Semantic validation blocks a new version and leaves history unchanged
+"BP02B.03":
+  "Right after 201 the file can be downloaded and equals what was sent in meaning.": Full version details include metadata and the exact vocabulary content
+  "First version is 1, the next is 2.": A valid new version gets the next number and deprecates every older ACTIVE version
+  "With the store stopped, create gives an error; after restart no trace of it exists.": A create returns the decided store unavailable problem
+"BP02B.04":
+  "A new version gives 201; it is ACTIVE and the one before is DEPRECATED.": A valid new version gets the next number and deprecates every older ACTIVE version
+  "Set version 1 back to ACTIVE, then add version 3. Versions 1 and 2 are both DEPRECATED.": Manual reactivation allows two ACTIVE versions and the next version deprecates both
+  "Sending a version number gives 400.": A manual version form field is rejected and creates nothing
+  "An unknown vocabulary name gives 404.": A new version for a valid unknown name gets the decided 404
+  "Two new versions at the same moment never get the same number.": Four overlapping version creations all succeed with distinct sequential numbers
+  "A new version of a deprecated vocabulary leaves the vocabulary DEPRECATED. (D3)": A new version of a DEPRECATED vocabulary leaves the vocabulary status unchanged
+"BP02B.05":
+  "Set a vocabulary to DEPRECATED, then back to ACTIVE; both give 200.": A created vocabulary can be deprecated and reactivated without changing version status
+  "An unknown status word gives 400 and nothing changes.": An unsupported vocabulary status is rejected and leaves the status unchanged
+  "An unknown vocabulary gives 404.": A status change for an unknown vocabulary gets the decided 404
+  "Asking for the status it already has gives 409.": A vocabulary PATCH requesting its current status gets 409
+  "After deprecation the file can still be downloaded.": The file of a deprecated version can still be downloaded
+  "The list and the version history show a warning at deprecated items.": Deprecated vocabularies have list and details warnings
+  "Deprecate a vocabulary with 3 versions; the stored version statuses do not change. (D3)": A created vocabulary can be deprecated and reactivated without changing version status
+"BP02B.06":
+  "Every issue in a 400 answer has a title, an explanation and a place.": Semantic validation returns all errors and stores nothing
+  "The screen shows the same issues as the call.": Semantic submit reports every error and allows correction
+  "A file with only warnings gives 201 and lists the warnings.": An unregistered external namespace gives a non-blocking warning that is not stored
+"BP02B.X1":
+  "Register one, then create a vocabulary that uses it; no warning about it.": Registration order changes only the warning on later internal creations
+  "Delete it, create another that uses it; the warning is back.": After removing an external vocabulary the warning is back

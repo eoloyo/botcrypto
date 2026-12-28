@@ -1,0 +1,102 @@
+# Which decisions of the project's decision book (D, E, Q) and which stories belong to which sheet.
+# make-input.py stops when a decision or story in the book is in no sheet. One may be in several.
+sheets:
+  "G1 scope and words":
+    decisions: [D1, D2, D31, D42, D45, D61, D79, D87, D97, D116, D117, D203, D207]
+    stories: [SIMPL-28680, SIMPL-393, SIMPL-395]
+  "G2 login and roles":
+    decisions: [D16, D17, D40, D84, D88, D94, D108, D129, D132, D164, D174, D197, E1, E5, E7, E8]
+    stories: [SIMPL-18195, SIMPL-18196]
+  "G3 rules for every call":
+    decisions: [D21, D24, D39, D48, D49, D51, D52, D54, D55, D58, D63, D67, D77, D91, D93, D104, D110, D112, D122, D126, D127, D133, D138, D139, D149, D150, D151, D155, D158, D162, D166, D168, D172, D178, D179, D182, D204, D206]
+    stories: []
+  "G4 store and failures":
+    decisions: [D8, D43, D44, D71, D81, D82, D83, D85, D92, D102, D103, D106, D107, D119, D134, D152, D156, D157, D170, D176, D193, D201, E3]
+    stories: []
+  "G5 running, quality and security":
+    decisions: [D80, D86, D89, D95, D96, D98, D99, D105, D120, D131, D135, D136, D165, D173, D175, D183, D185, D186, D187, D188, D189, D190, D191, D202, E2, E4, E6, Q1, Q2, Q3, Q4, Q5, Q6]
+    stories: []
+  "BP02B.00":
+    decisions: [D5, D19, D20, D22, D23, D25, D26, D27, D28, D29, D38, D59, D66, D68, D70, D78, D111, D128, D130, D137, D153, D154, D184, D196, D205]
+    stories: [SIMPL-18161, SIMPL-18162, SIMPL-18163, SIMPL-18164, SIMPL-18165, SIMPL-18166, SIMPL-18167, SIMPL-18168, SIMPL-18452, SIMPL-18176]
+  "BP02B.01":
+    decisions: [D8, D15, D27, D28, D32, D37, D76, D121, D169, D195]
+    stories: [SIMPL-18169, SIMPL-18170]
+  "BP02B.02":
+    decisions: [D9, D10, D11, D12, D47, D53, D57, D69, D142, D143, D144, D145, D146, D171, D192, D198, D200]
+    stories: [SIMPL-18180, SIMPL-18181, SIMPL-18182, SIMPL-18183, SIMPL-18184]
+  "BP02B.03":
+    decisions: [D6, D7, D8]
+    stories: [SIMPL-18186, SIMPL-18187, SIMPL-18189, SIMPL-18190]
+  "BP02B.04":
+    decisions: [D3, D4, D7, D33, D43, D46, D194]
+    stories: [SIMPL-18172, SIMPL-18173, SIMPL-18191]
+  "BP02B.05":
+    decisions: [D3, D4, D160, D208]
+    stories: [SIMPL-18174, SIMPL-18175, SIMPL-18178, SIMPL-18559]
+  "BP02B.06":
+    decisions: [D10, D14, D65, D125, D140, D181, D199]
+    stories: [SIMPL-18193, SIMPL-18194]
+  "BP02B.X1":
+    decisions: [D30, D41, D42, D56, D66, D73, D124, D147, D148]
+    stories: []
+  "S1 all screens":
+    decisions: [D18, D31, D60, D72, D75, D109, D114, D123, D141, D167, D177, Q6]
+    stories: []
+  "S2 screen: vocabulary list":
+    decisions: [D34, D36, D50, D72, D100, D115, D128, D159, D163, D209]
+    stories: [SIMPL-18161, SIMPL-18163, SIMPL-18174, SIMPL-18178]
+  "S3 screen: vocabulary details":
+    decisions: [D35, D36, D64, D115, D118, D163]
+    stories: [SIMPL-18165, SIMPL-18167, SIMPL-18176, SIMPL-18452, SIMPL-18559]
+  "S4 screen: create and new version":
+    decisions: [D13, D14, D32, D33, D37, D46, D62, D74, D76, D90, D101, D113, D161, D180, D200]
+    stories: [SIMPL-18169, SIMPL-18172, SIMPL-18180, SIMPL-18182, SIMPL-18184, SIMPL-18193]
+  "S5 screen: external vocabularies":
+    decisions: [D210]
+    stories: []
+
+# BP02B.X2 (default vocabularies at start-up) is left out: the book says the component starts empty (D1).
+leave_out: [BP02B.X2]
+
+# Our accepted choices that go against the book. With --as book the text below replaces ours, so that the
+# result can be compared with earlier builds on the same hidden suite. With --as today ours stay, and win.
+against_the_book:
+  V2:
+    - file: BP02B.01
+      ours: "Given are: vocabularyFile (.ttl), name and description. A changelog is optional."
+      book: "All four fields are given: vocabularyFile (.ttl), name, description, changelog. (D32, D37)"
+    - file: BP02B.01
+      ours: Without a changelog, the text "Initial version." is stored.
+      book: The create screen has no changelog field and sends "Initial version." (D32)
+    - file: BP02B.01
+      ours: Create without a changelog gives 201 and stores the text Initial version.
+      book: Create without a changelog gives 400. (D32)
+  V3:
+    - file: BP02B.02
+      ours: A deprecated version of our own vocabularies must not be used. The error names it and advises the latest active one.
+      book: Using a deprecated version of our own vocabularies gives a warning, not an error. (D11, D47)
+    - file: BP02B.02
+      ours: A new version that uses a deprecated own vocabulary version is refused and names it.
+      book: A new version that uses a deprecated own vocabulary version gives 201 with a warning that names it. (D11)
+  V7:
+    - file: BP02B.04
+      ours: If the vocabulary was deprecated, it becomes ACTIVE again. The screen warns about this first.
+      book: If the vocabulary was deprecated, it stays DEPRECATED. (D3)
+    - file: BP02B.04
+      ours: A new version of a deprecated vocabulary makes it ACTIVE again.
+      book: A new version of a deprecated vocabulary leaves the vocabulary DEPRECATED. (D3)
+  V8:
+    - file: BP02B.05
+      ours: Deprecating the whole vocabulary deprecates all its versions. Setting it back makes only the latest version ACTIVE.
+      book: Deprecating the whole vocabulary does not change the stored status of its versions, but they count as deprecated. (D3, D208)
+    - file: BP02B.05
+      ours: Deprecate a vocabulary with 3 versions; all 3 are DEPRECATED. Set it back; only version 3 is ACTIVE.
+      book: Deprecate a vocabulary with 3 versions; the stored version statuses do not change. (D3)
+  R1:   # not one of the 30 choices: our rule follows the official check library, the book checks less
+    - file: BP02B.02
+      ours: Every name used from one of our own vocabularies exists there.
+      book: Every one of our own vocabularies and versions that the file refers to exists. (D9, D12)
+    - file: BP02B.02
+      ours: A file with two unknown own terms gives 400 and names both.
+      book: A file that refers to two missing own vocabularies gives 400 and names both. (D9, D12)
