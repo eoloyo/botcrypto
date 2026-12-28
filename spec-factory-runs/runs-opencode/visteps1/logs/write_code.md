@@ -1,0 +1,15 @@
+All gates pass and the stack is left running. Final report:
+
+---
+
+**What was built.** The Vocabulary Manager of the Simpl-Open programme: a Spring Boot 4.1.2 / Java 21 backend (19 operations of `INTERFACES.md`), Apache Jena Fuseki 6.4.0 as the store (dataset `vocabulary`, no host port), Keycloak 26.8.4 (realms `simpl`, `simpl-other`), an nginx front proxy, and a Vue 3 + PrimeVue unstyled + Tailwind UI behind nginx. Content is stored as 256 KB chunks in the store after a measured superlinear-write problem. Delivered in `work/`: `stack.sh`, `smoke.sh`, `compose.yaml`, backend and UI with own tests, `docs/`, `TRACEABILITY.md` (all 33 stories with ACs and all 224 decisions mapped), `REUSE.md`, `QUALITY.md`, `DEVIATIONS.md`, `BUILD-LOG.md`, `SECURITY-SCAN.md`, `THREATS.md`, `LICENSE` (EUPL 1.2), `sbom.json` (CycloneDX 1.6, 91 components), the decided OpenAPI served at `/v1/openapi.yaml`, and backup/restore/compaction scripts.
+
+**Finish line.** Clean-state `stack.sh up` (volumes removed first) returned with all six containers healthy; idempotent on re-run. `smoke.sh` 13/13 (including 401 without token, 403 for the viewer role). Own API script 129/129, edge script 30/30, browser script all pass (login, main pages, axe WCAG 2.1 AA clean, no CSP violations). `store-down-up` answers 503 as decided. Stack left running with an empty store.
+
+**Coverage.** Backend: 370 tests, `mvn clean verify` green, JaCoCo 98.0% line, 93.5% branch (gates 80/60), report kept. UI: 115 Vitest tests in 16 files, plus ESLint and Prettier gates in the build.
+
+**Scans (Trivy 0.69.3).** Filesystem: 1 CRITICAL before (Tomcat CVE-2026-118028), fixed by overriding Tomcat to 11.0.29, 0 HIGH/CRITICAL after on the whole tree. Images after fixes: backend 2 HIGH, proxy 9 HIGH, ui 9 HIGH, Keycloak 1 HIGH, Fuseki 51 HIGH + 21 CRITICAL. All open findings are listed with reasons in `SECURITY-SCAN.md`: no reachable fix (newest published base digests verified still carry them; newest Fuseki build scanned, identical counts; package upgrades inside Dockerfiles are forbidden here). The 20 HIGH in own images are a shortfall against Q5, recorded in `DEVIATIONS.md` and `QUALITY.md`.
+
+**Gaps, deviations, not implemented.** New gaps found: Fuseki MOVE/COPY lose triples on TDB2 (restore uses a single DELETE/INSERT), PrimeVue injects inline styles even unstyled (CSP fix), nginx cannot render custom error pages for request-line-stage rejections. Deviations (each with reason in `DEVIATIONS.md`): D166 allowTrace, D158/D178 beyond raised limits, D105 log format, D135 interfaces, D164 token-failure limiting, D185 platform items, Q5 own-image HIGHs. Q1 throughput at full design load and Q4 remain open measurements in `QUALITY.md`. SIMPL-28680, SIMPL-393, SIMPL-395 are out of scope per D1/D61.
+
+**Fix iterations.** Eleven problems found and fixed, numbered in `BUILD-LOG.md`; the last three (UI CSP, UI invalid-name request, axe link contrast) were fixed and re-verified in this final pass.

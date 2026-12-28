@@ -1,0 +1,1277 @@
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/BUILD-LOG.md after/BUILD-LOG.md
+--- before/BUILD-LOG.md	2026-12-28 19:09:47.000000000 +0000
++++ after/BUILD-LOG.md	2026-12-28 19:56:18.455438934 +0000
+@@ -100,34 +100,111 @@
+     color. Fix: both links carry a permanent underline (WCAG 1.4.1); text and
+     behavior per D36, D64 and D118 are unchanged.
+ 
++## Fix round after the first black-box suite run (2026-12-28, run 14 session 3)
++
++The suite ran against the stack and 43 scenarios failed. Root causes and fixes,
++all verified live against the rebuilt stack:
++
++1. Sixteen UI scenarios failed at the "Apply filters" button: the list filter
++   form had no such button (filters applied on change only). Fix: a submit
++   button labelled exactly "Apply filters" (D177 leaves the label to the build).
++2. The alias URI issue was named `aliasUris[0]`; the contract names the issue
++   `aliasUris` (D56, D73; the `[index]` form of D182 is for JSON search arrays
++   only). Fix in ExternalVocabularyController.
++3. Large non-file parts inside the 6 MB request limit got 413: the Tomcat
++   default form post size (2 MB) cut the multipart body. Fix: connector
++   maxPostSize 12 MB and `server.tomcat.max-http-form-post-size` 12 MB, so the
++   field rules of D37 answer 400 as D169 requires.
++4. Issue locations missed the angle brackets of the OpenAPI examples and wrote
++   Jena internal blank node labels. Fix: `resource '<IRI>'`,
++   `statement '<s> <p> <o>'`, anonymous blank nodes as `[]`, named blank nodes
++   as `_:label` with the label from the file (D65, D199, D142, D143, D144).
++   This also fixed the UI validation report and the 1000-issue truncation
++   order (D125), which now keeps the first 1000 issues in file order with
++   `"truncated": true`.
++5. More than 64 parts returned the unknown-field issue instead of the parts
++   issue: the count skipped parts with an empty name. Fix: every part the
++   container returns counts toward the 64 limit, checked before the
++   unknown-field check (D169); empty-named parts are still ignored as fields
++   (D121).
++6. Five simultaneous large uploads all succeeded: the compose default ran two
++   backend instances, and the D92 slot limit is per instance. Fix: the
++   delivered default is one instance (D92, D119), so the fifth upload gets the
++   decided 503 with Retry-After 5. D102 is still met: scaled to two instances
++   smoke.sh passes and four parallel new versions get distinct numbers
++   (conditional store updates per D82). Note: D81, which earlier sessions
++   cited for the one-instance default, is withdrawn by D82 and is no longer
++   cited anywhere.
++7. Accept negotiation echoed `application/problem+json` on success and sent no
++   `Vary: Accept`. Fix: success always carries `application/json` (D151), the
++   filter sets `Vary: Accept`, `application/*` is accepted like `*/*` (D127),
++   and anything else gets the decided 406 (D63).
++8. Firewall and extreme-input rejections came back as nginx HTML pages. Fix:
++   the proxies answer request-line rejections (encoded control characters,
++   over-long URLs) as problem+json through URI-form error pages, raise their
++   header buffers to 2 MB so large headers reach the backend, which answers
++   431 as problem+json; the backend firewall also detects encoded control
++   characters (D67, D122, D158, D178). The proxy `resolver` was fixed from
++   127.0.0.1 to 127.0.0.11 (Docker DNS), which would have broken proxying on
++   any rebuild.
++9. Relative prefix IRIs resolved against a base without trailing slash, so
++   `@prefix ex: <./>.` pointed at the wrong namespace and the reference check
++   failed. Fix: the base IRI ends with a slash, so `./` resolves under the
++   version content URL (D57, D171).
++10. External search returned results in the wrong order: the repository kept
++    only the last matched key per vocabulary. Fix: a vocabulary is mapped
++    under every matched key, so first-match order and deduplication hold
++    (D38, D153).
++11. The external list hid Download and Remove in an actions menu. Fix: direct
++    row buttons named exactly "Download" (all roles) and "Remove" (admin only)
++    (D210, D18); Remove still asks for confirmation and Cancel sends nothing.
++12. Form fields had no `aria-invalid` after a failed submit. Fix: the create,
++    new-version and external-create forms bind `aria-invalid` (D62, D101).
++13. The new-version form showed no syntax result at open. Fix: the form
++    fetches the current content at mount and runs the browser syntax check on
++    it, so "Syntax check passed." shows before the user chooses a file
++    (D33 with D13).
++
+ ## What does not work at the end
+ 
+-- Requests beyond the raised server limits (request head over 64 KB at the
+-  proxies, over 1 MB at the backend) get the server's default answer instead of
+-  problem+json (nginx limitation, see DEVIATIONS.md).
++- Requests beyond the raised server limits (one single header over 2 MB at the
++  proxies, a request head over 8 MB at the backend) get the server's default
++  answer instead of problem+json (nginx limitation, see DEVIATIONS.md).
+ - The 414 and 431 thresholds are the build's choice; no decision fixes them.
+ - Browser verification of the UI covers login, the main pages and axe checks;
+   the full decided UI scenario list is covered by the component tests, not by
+   browser runs.
+ 
+-## Final verification (2026-12-28, from a clean state)
++## Final verification (2026-12-28, after the fix round)
+ 
+-- `bash stack.sh down`, project volumes removed, then `bash stack.sh up`:
+-  the start command built the jar and the UI bundle on the host and returned
+-  when all six containers were healthy. `bash stack.sh up` again does nothing
+-  (idempotent).
++- `bash stack.sh down`, then `bash stack.sh up`: the start command rebuilt the
++  jar and the UI bundle on the host and returned when all containers were
++  healthy, with one backend instance (the delivered default).
+ - `bash smoke.sh`: 13 of 13 checks pass (tokens, 401 without token, 403 for
+   the viewer role, create, new version, list, download byte match, search).
+-- `mvn clean verify` in `backend/`: BUILD SUCCESS, 370 tests, 0 failures,
+-  JaCoCo 98.0 % line and 93.5 % branch (gates 80/60), Spotless clean.
++- `mvn clean verify` in `backend/`: BUILD SUCCESS, 374 tests, 0 failures,
++  JaCoCo 97.8 % line and 93.5 % branch (gates 80/60), Spotless clean.
+ - UI build inside `stack.sh up`: ESLint, Prettier, 115 of 115 Vitest tests,
+   Vite build, all green.
+ - Own API script: 129 of 129 checks pass. Own edge script (methods, headers,
+-  limits, concurrency, metrics): 30 of 30 pass. Browser script (login, main
++  limits, concurrency, metrics): 38 of 38 pass. Browser script (login, main
+   pages, axe WCAG 2.1 AA, CSP, page errors): all pass.
+-- `bash stack.sh store-down-up`: the second backend answers 503 on health and
+-  on the list operation while its store is unreachable; `store-down-down`
+-  removes it.
++- Live probes of every fix of the fix round: multipart limits (400 shape
++  errors inside 6 MB, one body issue over 64 parts, issue named `aliasUris`),
++  issue locations with angle brackets and file blank node labels, 1000-issue
++  truncation in file order, Accept negotiation with `Vary: Accept`, firewall
++  and extreme inputs as problem+json, relative prefix IRIs (201), external
++  search order, five parallel large uploads with exactly one 503, and the UI
++  fixes in a real browser (Apply filters, row Download and Remove buttons,
++  Remove confirmation with no request on Cancel, viewer without Remove,
++  aria-invalid, syntax check at form open, bracketed locations in the
++  validation report).
++- D102 verified live: `docker compose up -d --scale backend=2 --wait`, then
++  smoke.sh passes and four parallel new versions on one vocabulary get
++  version numbers 2, 3, 4 and 5 with no duplicates; scaled back to one.
++- `bash stack.sh store-down-up`: the second backend answers 503 with the D44
++  body on the list operation while its store is unreachable;
++  `store-down-down` removes it.
+ - Trivy 0.69.3: `trivy fs` on the whole `work/` tree after all fixes gives
+   0 HIGH and 0 CRITICAL. Image scans and the findings left open are in
+   SECURITY-SCAN.md.
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/DEVIATIONS.md after/DEVIATIONS.md
+--- before/DEVIATIONS.md	2026-12-28 19:09:04.000000000 +0000
++++ after/DEVIATIONS.md	2026-12-28 19:56:01.526049787 +0000
+@@ -24,7 +24,7 @@
+ |---|---|---|---|
+ | D94 (trace context part) | W3C trace context and the correlation id run through Micrometer Tracing | Own `TraceContextFilter` with MDC: reads `traceparent` and `X-Correlation-Id`, creates them when absent, returns `X-Correlation-Id`, writes both in every log line and forwards them to the store | D94 allows this "unless REUSE.md says why not": Micrometer Tracing is not part of the build input stack and no tracing backend is part of the build (the filter carries the note NO_TRACING_BACKEND). See REUSE.md |
+ | D166 | "allowTrace stays off" | The Tomcat connector runs with `allowTrace=true` so TRACE reaches the service's own check, which answers 405 with the Allow header of the path as problem+json | With `allowTrace` off, Tomcat 11 rejects TRACE before the filter chain and the answer is the container's default error body, not the decided 405 with Allow as problem+json (D178). The service never echoes TRACE, so the security intent of D166 is preserved; only the literal attribute setting differs |
+-| D158, D178 (extreme inputs) | Every answer is problem+json; URL too long gets 414, headers too large get 431 | Within the raised limits (request head up to 64 KB at the proxies, 1 MB at the backend) the service answers 414 and 431 as problem+json. Beyond those limits the server's own default answer applies (nginx HTML page), because nginx cannot render a custom error page for rejections raised while reading the request line (the internal redirect fails with a 500) | Platform limitation of nginx; the decided codes are met for every input up to the raised limits. The thresholds themselves (request target over 8192 bytes gives 414, request head over 8192 bytes gives 431) are not fixed by any decision; they are recorded as an assumption in BUILD-LOG.md |
++| D158, D178 (extreme inputs) | Every answer is problem+json; URL too long gets 414, headers too large get 431 | The proxies raise their buffers (request line and headers up to 2 MB) and answer request-line rejections (400 on an encoded control character, 414) themselves as problem+json through URI-form error pages. Within those limits every answer is problem+json: the backend answers 414 and 431 as problem+json. Residual: one single header over 2 MB at a proxy, or a request head over 8 MB at the backend, still gets the server's default HTML answer, because nginx cannot render a custom error page for a header that overflows its buffers | Platform limitation of nginx; the decided codes are met for every input up to the raised limits. The thresholds themselves (request target over 8192 bytes gives 414, request head over 8192 bytes gives 431) are not fixed by any decision; they are recorded as an assumption in BUILD-LOG.md |
+ 
+ ## Assumptions recorded (not deviations)
+ 
+@@ -37,8 +37,12 @@
+ - The 414 and 431 thresholds (8192 bytes) are the build's choice; no decision
+   fixes a number.
+ - Upload slots are per backend instance (D92 says "one backend instance
+-  handles at most 4"), so with two instances behind the proxy up to 8 uploads
+-  run at once.
++  handles at most 4"). The delivered stack therefore runs one backend instance
++  by default, so the decided 503 for a fifth simultaneous upload is observable
++  through the proxy. D102 is met separately: the stack works scaled to two
++  instances (writes are conditional store updates per D82, so no instance holds
++  lock state); smoke.sh passes on two instances and four parallel new versions
++  get distinct version numbers (verified live, see BUILD-LOG.md).
+ - The proxy answers TRACE itself with an Allow map that mirrors the operation
+   table, because nginx cannot proxy TRACE; the values match the service's own
+   answers exactly.
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/QUALITY.md after/QUALITY.md
+--- before/QUALITY.md	2026-12-28 19:09:07.000000000 +0000
++++ after/QUALITY.md	2026-12-28 19:56:26.878610805 +0000
+@@ -9,7 +9,7 @@
+ 300 ms; create or new version p95 at most 3 s for files up to 1 MB and at most
+ 30 s at the 5 MB limit (D71); throughput 20 reads/s and 1 write/s sustained.
+ 
+-Measured on the running stack (two backend replicas, warm):
++Measured on the running stack (warm):
+ 
+ - Create 1 MB: 10 runs, 1.03 to 1.12 s, p95 1.1 s. Target 3 s. Met.
+ - Create 2 MB: 2.4 s. Create 5 MB: 10.0 s. Target 30 s at 5 MB. Met.
+@@ -56,16 +56,21 @@
+ 
+ ## Q4 Design load
+ 
+-Two backend replicas on one store (D102) is the delivered default and smoke.sh
+-passes on it. The full design load (20 concurrent users, 1000 vocabularies with
+-20 versions each, files up to 5 MB, 10 consuming services) was not driven
+-end to end; see Q1 for what was measured. Recorded as an open measurement.
++The stack works with two backend instances on one store (D102): verified live
++with `docker compose up -d --scale backend=2`, smoke.sh passing and four
++parallel new versions getting distinct version numbers (conditional store
++updates per D82, no instance holds lock state). The delivered default runs one
++instance, because the D92 upload slot limit is per instance and the decided
++503 for a fifth simultaneous upload must be observable through the proxy. The
++full design load (20 concurrent users, 1000 vocabularies with 20 versions each,
++files up to 5 MB, 10 consuming services) was not driven end to end; see Q1 for
++what was measured. Recorded as an open measurement.
+ 
+ ## Q5 Coverage and scans
+ 
+-- Backend own tests: 370 tests, `mvn clean verify` green including the JaCoCo
+-  check and the Spotless check. Coverage of the gated bundle: 98.0 % line
+-  (2538 of 2590 lines), 93.5 % branch (1091 of 1167) (gates: 80 % line, 60 %
++- Backend own tests: 374 tests, `mvn clean verify` green including the JaCoCo
++  check and the Spotless check. Coverage of the gated bundle: 97.8 % line
++  (2568 of 2626 lines), 93.5 % branch (1113 of 1191) (gates: 80 % line, 60 %
+   branch). Report kept at `backend/target/site/jacoco/index.html`.
+ - UI own tests: 115 Vitest tests in 16 files, all passing in the UI build
+   (D95), plus ESLint and a Prettier check that fail the build on errors.
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/TRACEABILITY.md after/TRACEABILITY.md
+--- before/TRACEABILITY.md	2026-12-28 18:46:15.000000000 +0000
++++ after/TRACEABILITY.md	2026-12-28 19:55:50.118966828 +0000
+@@ -117,7 +117,7 @@
+ | D54 | Case of names in paths | domain/Names.java (case of names in paths) | NamesTest |
+ | D55 | Problem texts the decisions do not give | error/Problems.java (free problem texts where decisions give none) | ProblemsTest |
+ | D56 | External vocabulary registration details | api/ExternalVocabularyController.java (external registration details) | ExternalVocabularyControllerTest |
+-| D57 | Base IRI of uploaded content | store/VocabularyRepository.java, store/Sparql.java (base IRI of uploaded content) | VocabularyRepositoryTest, store/SparqlTest.java |
++| D57 | Base IRI of uploaded content | domain/VocabularyService.java (base IRI with trailing slash, relative IRIs resolve against the version content URL), store/VocabularyRepository.java | VocabularyServiceTest, VocabularyRepositoryTest |
+ | D58 | Times and name order | store/VocabularyRepository.java (times and name order) | VocabularyRepositoryTest |
+ | D59 | prev link beyond the last page | api/ApiSupport.java (prev link beyond the last page) | ApiSupportTest |
+ | D60 | UI texts and steps | ui/src/views and components (UI texts and steps) | ui/tests/*.spec.ts |
+@@ -129,7 +129,7 @@
+ | D62 | Submit with field errors | ui/src/views form views (submit with field errors) | ui/tests/VocabularyCreateView.spec.ts, ui/tests/VocabularyVersionCreateView.spec.ts |
+ | D63 | 406 Not Acceptable | security/RequestPipelineFilter.java (406 Not Acceptable) | RequestPipelineFilterTest |
+ | D64 | Latest ACTIVE version link in the UI | ui/src/views/VocabularyDetailsView.vue (latest ACTIVE version link) | ui/tests/VocabularyDetailsView.spec.ts |
+-| D65 | Location texts of issues and warnings | domain/ValidationEngine.java (location texts of issues and warnings) | ValidationEngineTest |
++| D65 | Location texts of issues and warnings | domain/TurtleDocument.java, domain/ValidationEngine.java (location texts with angle-bracketed IRIs) | ValidationEngineTest, TurtleDocumentTest |
+ | D66 | Not-found and conflict texts | error/Problems.java (not-found and conflict texts) | ProblemsTest |
+ | D67 | Requests rejected before routing | security/RequestPipelineFilter.java check 0 (rejections before routing: 414, 431, method, content type) | RequestPipelineFilterTest |
+ | D68 | Issue names in search requests | api/SearchController.java, error/Problems.java (issue names in search requests) | SearchControllerTest, ProblemsTest |
+@@ -145,7 +145,6 @@
+ | D78 | Paging links keep the request | api/ApiSupport.java (paging links keep the request) | ApiSupportTest |
+ | D79 | Contract changes | openapi-decided.yaml and scripts/build-decided-openapi.py (contract changes) | OpenApiControllerTest |
+ | D80 | Personal data in logs | src/main/resources/logback-spring.xml (personal data in logs) | n/a (logging configuration, reviewed in DEVIATIONS.md) |
+-| D81 | Several backend instances | compose.yaml, stack.sh (several backend instances, stateless) | n/a (deployment, verified with store-down-up) |
+ | Q1 | Response time and throughput | QUALITY.md; performance fix: content stored as chunks in store/VocabularyRepository.java | VocabularyRepositoryTest, measured with curl (BUILD-LOG.md) |
+ | Q2 | Limits | config/WebConfig.java, security/UploadSlots.java, error/Problems.java (limits) | WebConfigTest, UploadSlotsTest, ProblemsTest, QUALITY.md |
+ | Q3 | Availability and recovery | scripts/backup.sh, scripts/restore.sh, health checks in compose.yaml | QUALITY.md, exercised manually |
+@@ -166,7 +165,7 @@
+ | D89 | Restore and later writes | scripts/restore.sh (restore and later writes) | n/a (script, exercised manually, see BUILD-LOG.md) |
+ | D90 | Validation report semantics | domain/ValidationEngine.java, domain/ValidationResult.java (validation report semantics) | ValidationEngineTest, ValidationResultTest |
+ | D91 | Integer range | api/ApiSupport.java (integer range) | ApiSupportTest |
+-| D92 | Concurrent uploads | security/UploadSlots.java (concurrent uploads) | UploadSlotsTest |
++| D92 | Concurrent uploads | security/UploadSlots.java (concurrent uploads); compose.yaml runs one backend instance by default so the decided 503 for a fifth simultaneous upload is observable | UploadSlotsTest, verified live: 5 parallel large uploads give exactly one 503 |
+ | D93 | Request validation against the contract | api/ApiSupport.java, security/RequestPipelineFilter.java (request validation against the contract) | ApiSupportTest, RequestPipelineFilterTest |
+ | D94 | Library choices | backend/pom.xml, ui/package.json (library choices) | n/a (build files, see REUSE.md) |
+ | D95 | Lint, format and UI tests | ui/package.json scripts (lint, format, UI tests) | npm run build runs lint, format:check, test:run, vite build |
+@@ -176,7 +175,7 @@
+ | D99 | Load test shape | QUALITY.md (load test shape and measurements) | n/a (measurement) |
+ | D100 | List columns | ui/src/views/VocabularyListView.vue (list columns) | ui/tests/VocabularyListView.spec.ts |
+ | D101 | Errors on Submit | ui/src/components/ProblemAlert.vue (errors on Submit) | ui/tests/VocabularyCreateView.spec.ts, ui/tests/errorTexts.spec.ts |
+-| D102 | Two backend instances | compose.yaml, stack.sh store-down-up (two backend instances) | n/a (deployment) |
++| D102 | Two backend instances | compose.yaml (scales with --scale backend=2), stateless writes per D82 | n/a (deployment); verified live: smoke.sh passes with two backends and 4 parallel new versions get distinct numbers |
+ | D103 | Circuit breaking | config/ResilienceConfig.java (circuit breaking) | ResilienceConfigTest |
+ | D104 | Exception model | error/ package (exception model) | GlobalExceptionHandlerTest, ProblemsTest |
+ | D105 | Simpl log format | src/main/resources/logback-spring.xml; deviation from the simpl log format recorded in DEVIATIONS.md | n/a (see DEVIATIONS.md) |
+@@ -201,7 +200,7 @@
+ | D124 | Base IRI of external files | api/ExternalVocabularyController.java, store/VocabularyRepository.java (base IRI of external files) | ExternalVocabularyControllerTest, VocabularyRepositoryTest |
+ | D125 | Size of the validation report | domain/ValidationEngine.java (size of the validation report) | ValidationEngineTest |
+ | D126 | HEAD and OPTIONS | security/OperationTable.java, security/RequestPipelineFilter.java (HEAD and OPTIONS) | OperationTableTest, RequestPipelineFilterTest |
+-| D127 | Accept ranges | api/ContentController.java (Accept ranges) | ContentControllerTest |
++| D127 | Accept ranges | security/RequestPipelineFilter.java (application/* accepted like */*) | RequestPipelineFilterTest |
+ | D128 | Status sort order | store/VocabularyRepository.java, api/SearchController.java (status sort order) | VocabularyRepositoryTest, SearchControllerTest |
+ | D129 | Unknown key after a failed fetch | security/RealmKeyProvider.java (unknown key after a failed fetch) | RealmKeyProviderTest |
+ | D130 | Date-time offsets | api/ApiSupport.java, store/VocabularyRepository.java (date-time offsets) | ApiSupportTest, VocabularyRepositoryTest |
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/main/java/eu/simpl/vocabularymanager/api/ApiSupport.java after/backend/src/main/java/eu/simpl/vocabularymanager/api/ApiSupport.java
+--- before/backend/src/main/java/eu/simpl/vocabularymanager/api/ApiSupport.java	2026-12-28 18:33:44.000000000 +0000
++++ after/backend/src/main/java/eu/simpl/vocabularymanager/api/ApiSupport.java	2026-12-28 19:42:18.105060212 +0000
+@@ -223,19 +223,20 @@
+     }
+ 
+     /**
+-     * Reads the multipart request. Parts with an empty name are ignored (D121). The part count limit
+-     * (D169) and the file size limit (D15, D76) are enforced here, size before shape (D51).
++     * Reads the multipart request. Parts with an empty name are ignored as fields (D121). The part
++     * count limit (D169) counts every part the container returns, and the file size limit
++     * (D15, D76) is enforced here, size before shape (D51).
+      */
+     public static MultipartData readMultipart(HttpServletRequest request) throws Exception {
+         Map<String, List<Part>> parts = new LinkedHashMap<>();
+         Map<String, byte[]> bytes = new LinkedHashMap<>();
+         int count = 0;
+         for (Part part : request.getParts()) {
++            count++;
+             String name = part.getName();
+             if (name == null || name.isEmpty()) {
+                 continue; // D121: the container ignores a part with an empty name.
+             }
+-            count++;
+             byte[] data = part.getInputStream().readAllBytes();
+             parts.computeIfAbsent(name, k -> new ArrayList<>()).add(part);
+             bytes.put(name + "#" + (parts.get(name).size() - 1), data);
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/main/java/eu/simpl/vocabularymanager/api/ExternalVocabularyController.java after/backend/src/main/java/eu/simpl/vocabularymanager/api/ExternalVocabularyController.java
+--- before/backend/src/main/java/eu/simpl/vocabularymanager/api/ExternalVocabularyController.java	2026-12-28 18:33:44.000000000 +0000
++++ after/backend/src/main/java/eu/simpl/vocabularymanager/api/ExternalVocabularyController.java	2026-12-28 19:38:59.187100678 +0000
+@@ -128,8 +128,9 @@
+         List<ProblemIssue> issues = new ArrayList<>();
+         for (int i = 0; i < aliasUris.size(); i++) {
+             if (!Names.isAbsoluteUri(aliasUris.get(i))) {
+-                issues.add(ProblemIssue.schemaViolation(
+-                        "body", "aliasUris[" + i + "]", "The alias must be an absolute URI.", null));
++                // D56, D73: the issue is named after the field, not the part index.
++                issues.add(
++                        ProblemIssue.schemaViolation("body", "aliasUris", "The alias must be an absolute URI.", null));
+             }
+         }
+         if (!issues.isEmpty()) {
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/main/java/eu/simpl/vocabularymanager/config/WebConfig.java after/backend/src/main/java/eu/simpl/vocabularymanager/config/WebConfig.java
+--- before/backend/src/main/java/eu/simpl/vocabularymanager/config/WebConfig.java	2026-12-28 18:33:44.000000000 +0000
++++ after/backend/src/main/java/eu/simpl/vocabularymanager/config/WebConfig.java	2026-12-28 19:33:57.494497725 +0000
+@@ -32,9 +32,14 @@
+                 // Raised above the decided 64-part limit (D110, D169) so the service's own part
+                 // count check answers 400 instead of the container refusing the request.
+                 connector.setMaxPartCount(10_000);
++                // Raised above the decided 6 MB multipart request limit (D76) so large non-file
++                // parts reach the service's own shape checks instead of being cut by the
++                // container's default 2 MB form post limit (D169).
++                connector.setMaxPostSize(12_582_912);
+                 // Raised so long URLs and large headers reach the service's own checks, which
+-                // answer 414 and 431 as problem+json (D158, D178).
+-                connector.setProperty("maxHttpRequestHeaderSize", "1048576");
++                // answer 414 and 431 as problem+json (D158, D178). Aligned with the front
++                // proxy's raised header buffers.
++                connector.setProperty("maxHttpRequestHeaderSize", "8388608");
+                 // Let TRACE reach the service's own check, which answers 405 with the Allow
+                 // header of the path as problem+json (D67, D178). The service never echoes
+                 // TRACE, so the intent of D166 (no TRACE echo) is preserved; the literal
+@@ -49,6 +54,24 @@
+         };
+     }
+ 
++    /**
++     * D151: a success carries application/json whatever the accepted Accept value; only errors
++     * carry application/problem+json. The Accept check itself runs in RequestPipelineFilter
++     * (D63, D127), so the negotiation here always uses the operation's normal media type.
++     */
++    @Bean
++    public org.springframework.web.servlet.config.annotation.WebMvcConfigurer contentNegotiationConfig() {
++        return new org.springframework.web.servlet.config.annotation.WebMvcConfigurer() {
++            @Override
++            public void configureContentNegotiation(
++                    org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer configurer) {
++                configurer
++                        .ignoreAcceptHeader(true)
++                        .defaultContentType(org.springframework.http.MediaType.APPLICATION_JSON);
++            }
++        };
++    }
++
+     /**
+      * Writes problem+json when the HTTP server itself refuses a request (D158). Instantiated by
+      * Tomcat by class name, so it carries its own mapper.
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/main/java/eu/simpl/vocabularymanager/domain/TurtleDocument.java after/backend/src/main/java/eu/simpl/vocabularymanager/domain/TurtleDocument.java
+--- before/backend/src/main/java/eu/simpl/vocabularymanager/domain/TurtleDocument.java	2026-12-28 18:33:45.000000000 +0000
++++ after/backend/src/main/java/eu/simpl/vocabularymanager/domain/TurtleDocument.java	2026-12-28 19:38:59.747100691 +0000
+@@ -4,6 +4,7 @@
+ import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
++import java.util.Set;
+ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
+ import org.apache.jena.graph.Node;
+@@ -27,17 +28,21 @@
+ 
+     private static final Pattern PREFIX_DIRECTIVE =
+             Pattern.compile("(?i)(?:@prefix|prefix)\\s+([A-Za-z][A-Za-z0-9_-]*):\\s*<([^>]*)>");
++    private static final Pattern BLANK_LABEL = Pattern.compile("_:([A-Za-z0-9_][A-Za-z0-9._-]*)");
+ 
+     public record PrefixDecl(String prefix, String declared, String resolved, long position) {}
+ 
+     private final List<Triple> triples;
+     private final List<PrefixDecl> prefixes;
+     private final RiotException syntaxError;
++    private final Set<String> fileBlankLabels;
+ 
+-    private TurtleDocument(List<Triple> triples, List<PrefixDecl> prefixes, RiotException syntaxError) {
++    private TurtleDocument(
++            List<Triple> triples, List<PrefixDecl> prefixes, RiotException syntaxError, Set<String> fileBlankLabels) {
+         this.triples = triples;
+         this.prefixes = prefixes;
+         this.syntaxError = syntaxError;
++        this.fileBlankLabels = fileBlankLabels;
+     }
+ 
+     public List<Triple> triples() {
+@@ -60,6 +65,7 @@
+     public static TurtleDocument parse(byte[] bytes, String baseIri) {
+         List<Triple> triples = new ArrayList<>();
+         RiotException error = null;
++        String text = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+         try {
+             StreamRDF collector = new StreamRDF() {
+                 @Override
+@@ -91,12 +97,24 @@
+                     .source(new java.io.ByteArrayInputStream(bytes))
+                     .lang(Lang.TURTLE)
+                     .base(baseIri)
++                    // D199: a named blank node keeps the label as written in the file.
++                    .labelToNode(org.apache.jena.riot.lang.LabelToNode.createUseLabelAsGiven())
+                     .parse(collector);
+         } catch (RiotException e) {
+             error = e;
+         }
+-        List<PrefixDecl> prefixes = scanPrefixes(new String(bytes, java.nio.charset.StandardCharsets.UTF_8), baseIri);
+-        return new TurtleDocument(triples, prefixes, error);
++        List<PrefixDecl> prefixes = scanPrefixes(text, baseIri);
++        return new TurtleDocument(triples, prefixes, error, scanBlankLabels(text));
++    }
++
++    /** The blank node labels written in the file (D199); anonymous nodes are not in this set. */
++    static Set<String> scanBlankLabels(String text) {
++        Set<String> labels = new java.util.HashSet<>();
++        Matcher m = BLANK_LABEL.matcher(text);
++        while (m.find()) {
++            labels.add(m.group(1));
++        }
++        return labels;
+     }
+ 
+     /**
+@@ -146,12 +164,18 @@
+ 
+     // ---------------------------------------------------------------- locations (D65, D140, D181, D199)
+ 
+-    public static String nodeText(Node node) {
++    /**
++     * Renders a node as in the OpenAPI examples: an IRI in angle brackets, a literal as written,
++     * a named blank node as _:label with the label from the file, an anonymous blank node as []
++     * (D199).
++     */
++    static String nodeText(Node node, Set<String> fileBlankLabels) {
+         if (node.isURI()) {
+             return "<" + node.getURI() + ">";
+         }
+         if (node.isBlank()) {
+-            return "_:" + node.getBlankNodeLabel();
++            String label = node.getBlankNodeLabel();
++            return label != null && fileBlankLabels.contains(label) ? "_:" + label : "[]";
+         }
+         return literalText(node);
+     }
+@@ -186,18 +210,20 @@
+         return sb.toString();
+     }
+ 
+-    public static String statementLocation(Triple t) {
++    /** The location of an offending statement (D65): statement '<subject> <predicate> <object>'. */
++    public String statementLocation(Triple t) {
+         return "statement '"
+-                + nodeText(t.getSubject())
++                + nodeText(t.getSubject(), fileBlankLabels)
+                 + " "
+-                + nodeText(t.getPredicate())
++                + nodeText(t.getPredicate(), fileBlankLabels)
+                 + " "
+-                + nodeText(t.getObject())
++                + nodeText(t.getObject(), fileBlankLabels)
+                 + "'";
+     }
+ 
++    /** The location of an offending resource (D65): resource '<IRI>'. */
+     public static String resourceLocation(String iri) {
+-        return "resource '" + iri + "'";
++        return "resource '<" + iri + ">'";
+     }
+ 
+     public static String prefixLocation(PrefixDecl decl) {
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/main/java/eu/simpl/vocabularymanager/domain/ValidationEngine.java after/backend/src/main/java/eu/simpl/vocabularymanager/domain/ValidationEngine.java
+--- before/backend/src/main/java/eu/simpl/vocabularymanager/domain/ValidationEngine.java	2026-12-28 18:33:45.000000000 +0000
++++ after/backend/src/main/java/eu/simpl/vocabularymanager/domain/ValidationEngine.java	2026-12-28 19:33:32.350857326 +0000
+@@ -72,11 +72,11 @@
+             }
+             String predicate = t.getPredicate().getURI();
+             if (objectProperties.containsKey(predicate) && t.getObject().isLiteral()) {
+-                result.addIssue("Literal value for object property", TurtleDocument.statementLocation(t), base + i);
++                result.addIssue("Literal value for object property", doc.statementLocation(t), base + i);
+             }
+             if (datatypeProperties.containsKey(predicate)
+                     && (t.getObject().isURI() || t.getObject().isBlank())) {
+-                result.addIssue("Resource value for datatype property", TurtleDocument.statementLocation(t), base + i);
++                result.addIssue("Resource value for datatype property", doc.statementLocation(t), base + i);
+             }
+         }
+ 
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/main/java/eu/simpl/vocabularymanager/domain/VocabularyService.java after/backend/src/main/java/eu/simpl/vocabularymanager/domain/VocabularyService.java
+--- before/backend/src/main/java/eu/simpl/vocabularymanager/domain/VocabularyService.java	2026-12-28 18:33:45.000000000 +0000
++++ after/backend/src/main/java/eu/simpl/vocabularymanager/domain/VocabularyService.java	2026-12-28 19:33:32.361565692 +0000
+@@ -98,7 +98,9 @@
+         if (repository.findVocabularyNameCaseInsensitive(name).isPresent()) {
+             throw Problems.conflict("Vocabulary with name '" + name + "' already exists.");
+         }
+-        String baseIri = contentBase() + "/content/" + name + "/versions/1";
++        // D57: relative IRIs resolve against the content URL of the new version, treated as a
++        // directory base (trailing slash) so that './' resolves under the version URL (D171).
++        String baseIri = contentBase() + "/content/" + name + "/versions/1/";
+         ValidationResult validation = validate(file, baseIri, name);
+         if (validation.hasErrors()) {
+             throw validationProblem(validation);
+@@ -137,7 +139,7 @@
+                     + name
+                     + "' already has this content and description.");
+         }
+-        String baseIri = contentBase() + "/content/" + name + "/versions/" + (latest.version() + 1);
++        String baseIri = contentBase() + "/content/" + name + "/versions/" + (latest.version() + 1) + "/";
+         ValidationResult validation = validate(file, baseIri, name);
+         if (validation.hasErrors()) {
+             throw validationProblem(validation);
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/main/java/eu/simpl/vocabularymanager/security/RequestPipelineFilter.java after/backend/src/main/java/eu/simpl/vocabularymanager/security/RequestPipelineFilter.java
+--- before/backend/src/main/java/eu/simpl/vocabularymanager/security/RequestPipelineFilter.java	2026-12-28 18:33:45.000000000 +0000
++++ after/backend/src/main/java/eu/simpl/vocabularymanager/security/RequestPipelineFilter.java	2026-12-28 19:33:57.509586444 +0000
+@@ -61,6 +61,8 @@
+     @Override
+     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+             throws ServletException, IOException {
++        // D63, D151: negotiated responses carry Vary: Accept.
++        response.setHeader("Vary", "Accept");
+         String method = request.getMethod();
+         String uri = request.getRequestURI();
+         String path = uri.substring(request.getContextPath().length());
+@@ -265,6 +267,20 @@
+                 return true;
+             }
+         }
++        // D67: an encoded control character in the path is refused too (for example %00, %01,
++        // %7f); the request target arrives encoded, so the raw character check above is not enough.
++        for (int i = 0; i + 2 < lower.length(); i++) {
++            if (lower.charAt(i) == '%') {
++                int hi = Character.digit(lower.charAt(i + 1), 16);
++                int lo = Character.digit(lower.charAt(i + 2), 16);
++                if (hi >= 0 && lo >= 0) {
++                    int decoded = hi * 16 + lo;
++                    if (decoded < 0x20 || decoded == 0x7F) {
++                        return true;
++                    }
++                }
++            }
++        }
+         return false;
+     }
+ 
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java after/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java
+--- before/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java	2026-12-28 18:33:45.000000000 +0000
++++ after/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java	2026-12-28 19:38:59.619100688 +0000
+@@ -569,16 +569,27 @@
+                 + " } }");
+         Sparql.setStrings(pss, "p_k", keys);
+         List<Map<String, String>> rows = Sparql.bindings(fuseki.query(Sparql.withLimit(pss, keys.size() + 1L, 0)));
+-        Map<String, String> keyOfIri = new LinkedHashMap<>();
++        // A vocabulary can match several of the requested keys (its namespace and its aliases).
++        // Keep every matched key so the service can order results by first matching URI (D38).
++        Map<String, List<String>> keysByIri = new LinkedHashMap<>();
+         List<String> iris = new ArrayList<>();
+         for (Map<String, String> row : rows) {
+-            iris.add(row.get("e"));
+-            keyOfIri.put(row.get("e"), row.get("key"));
++            String iri = row.get("e");
++            if (!keysByIri.containsKey(iri)) {
++                iris.add(iri);
++            }
++            keysByIri.computeIfAbsent(iri, k -> new ArrayList<>()).add(row.get("key"));
+         }
+         Map<String, List<String>> aliases = aliasesOf(iris);
++        Map<String, ExternalRow> rowByIri = new LinkedHashMap<>();
+         for (Map<String, String> row : rows) {
+-            String iri = row.get("e");
+-            result.putIfAbsent(keyOfIri.get(iri), externalRow(row, aliases.getOrDefault(iri, List.of())));
++            rowByIri.putIfAbsent(row.get("e"), externalRow(row, aliases.getOrDefault(row.get("e"), List.of())));
++        }
++        for (Map.Entry<String, List<String>> entry : keysByIri.entrySet()) {
++            ExternalRow row = rowByIri.get(entry.getKey());
++            for (String key : entry.getValue()) {
++                result.putIfAbsent(key, row);
++            }
+         }
+         return result;
+     }
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/main/resources/application.yaml after/backend/src/main/resources/application.yaml
+--- before/backend/src/main/resources/application.yaml	2026-12-28 17:44:16.000000000 +0000
++++ after/backend/src/main/resources/application.yaml	2026-12-28 19:32:49.464343070 +0000
+@@ -2,7 +2,10 @@
+   port: ${API_PORT:8080}
+   shutdown: graceful
+   tomcat:
+-    max-http-request-header-size: 65536
++    # Raised above the decided limits so the service's own checks answer (D158, D169);
++    # aligned with WebConfig, which sets the same values on the connector.
++    max-http-request-header-size: 8388608
++    max-http-form-post-size: 12MB
+     max-parameter-count: 50000
+     relaxed-path-chars: ["[", "]", "{", "}", "|", "^", "`", "<", ">", "\""]
+     relaxed-query-chars: ["[", "]", "{", "}", "|", "^", "`", "<", ">", "\""]
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/test/java/eu/simpl/vocabularymanager/api/ApiSupportTest.java after/backend/src/test/java/eu/simpl/vocabularymanager/api/ApiSupportTest.java
+--- before/backend/src/test/java/eu/simpl/vocabularymanager/api/ApiSupportTest.java	2026-12-28 18:33:43.000000000 +0000
++++ after/backend/src/test/java/eu/simpl/vocabularymanager/api/ApiSupportTest.java	2026-12-28 19:38:51.587051998 +0000
+@@ -202,6 +202,20 @@
+     }
+ 
+     @Test
++    void readMultipartCountsEveryPartTowardTheLimit() {
++        // D169: more than 64 parts gives one body issue; a part with an empty name is not a
++        // field (D121) but still counts as a part of the request.
++        MockHttpServletRequest request = new MockHttpServletRequest();
++        for (int i = 0; i < 64; i++) {
++            request.addPart(TestSupport.part("p" + i, "v"));
++        }
++        request.addPart(TestSupport.part("", "ignored as a field"));
++        ProblemException ex = assertThrows(ProblemException.class, () -> ApiSupport.readMultipart(request));
++        assertEquals(400, ex.status());
++        assertEquals("body", ex.issues().get(0).name());
++    }
++
++    @Test
+     void readMultipartEnforcesTheFileSize() {
+         MockHttpServletRequest request = new MockHttpServletRequest();
+         request.addPart(TestSupport.filePart("vocabularyFile", new byte[5_242_881]));
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/test/java/eu/simpl/vocabularymanager/api/ExternalVocabularyControllerTest.java after/backend/src/test/java/eu/simpl/vocabularymanager/api/ExternalVocabularyControllerTest.java
+--- before/backend/src/test/java/eu/simpl/vocabularymanager/api/ExternalVocabularyControllerTest.java	2026-12-28 18:33:42.000000000 +0000
++++ after/backend/src/test/java/eu/simpl/vocabularymanager/api/ExternalVocabularyControllerTest.java	2026-12-28 19:38:15.722520024 +0000
+@@ -281,7 +281,7 @@
+                                 TestSupport.part("aliasUris", "not-a-uri")))
+                         .contentType(MediaType.MULTIPART_FORM_DATA))
+                 .andExpect(status().isBadRequest())
+-                .andExpect(jsonPath("$.issues[0].name").value("aliasUris[0]"));
++                .andExpect(jsonPath("$.issues[0].name").value("aliasUris"));
+ 
+         mvc.perform(post("/v1/external-vocabularies")
+                         .with(TestSupport.auth())
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/test/java/eu/simpl/vocabularymanager/domain/TurtleDocumentTest.java after/backend/src/test/java/eu/simpl/vocabularymanager/domain/TurtleDocumentTest.java
+--- before/backend/src/test/java/eu/simpl/vocabularymanager/domain/TurtleDocumentTest.java	2026-12-28 18:33:44.000000000 +0000
++++ after/backend/src/test/java/eu/simpl/vocabularymanager/domain/TurtleDocumentTest.java	2026-12-28 19:38:58.935100672 +0000
+@@ -8,6 +8,7 @@
+ 
+ import java.nio.charset.StandardCharsets;
+ import java.util.List;
++import java.util.Set;
+ import org.apache.jena.datatypes.xsd.XSDDatatype;
+ import org.apache.jena.graph.Node;
+ import org.apache.jena.graph.NodeFactory;
+@@ -130,11 +131,29 @@
+ 
+     @Test
+     void nodeTextRendersUriBlankAndLiteral() {
+-        assertEquals("<http://example.com/A>", TurtleDocument.nodeText(NodeFactory.createURI("http://example.com/A")));
++        Set<String> fileLabels = Set.of("b1");
++        assertEquals(
++                "<http://example.com/A>",
++                TurtleDocument.nodeText(NodeFactory.createURI("http://example.com/A"), fileLabels));
+         Node blank = NodeFactory.createBlankNode("b1");
+-        assertEquals("_:b1", TurtleDocument.nodeText(blank));
++        assertEquals("_:b1", TurtleDocument.nodeText(blank, fileLabels));
++        // D199: a blank node whose label is not written in the file is anonymous: [].
++        Node anonymous = NodeFactory.createBlankNode("generated123");
++        assertEquals("[]", TurtleDocument.nodeText(anonymous, fileLabels));
+         Node literal = NodeFactory.createLiteralString("hello");
+-        assertEquals("\"hello\"", TurtleDocument.nodeText(literal));
++        assertEquals("\"hello\"", TurtleDocument.nodeText(literal, fileLabels));
++    }
++
++    @Test
++    void parseKeepsFileBlankNodeLabelsAndMarksAnonymous() {
++        String text = "@prefix ex: <http://example.com/> .\nex:s ex:p _:b0, [] .\n";
++        TurtleDocument doc = TurtleDocument.parse(text.getBytes(StandardCharsets.UTF_8), "http://base.example/");
++        assertFalse(doc.hasSyntaxError());
++        assertEquals(2, doc.triples().size());
++        Triple named = doc.triples().get(0);
++        Triple anon = doc.triples().get(1);
++        assertEquals("statement '<http://example.com/s> <http://example.com/p> _:b0'", doc.statementLocation(named));
++        assertEquals("statement '<http://example.com/s> <http://example.com/p> []'", doc.statementLocation(anon));
+     }
+ 
+     @Test
+@@ -162,18 +181,31 @@
+ 
+     @Test
+     void statementLocationRendersTriple() {
++        TurtleDocument doc = TurtleDocument.parse("".getBytes(StandardCharsets.UTF_8), "http://base.example/");
+         Triple triple = Triple.create(
+                 NodeFactory.createURI("http://example.com/A"),
+                 NodeFactory.createURI("http://example.com/p"),
+                 NodeFactory.createLiteralString("v"));
++        assertEquals("statement '<http://example.com/A> <http://example.com/p> \"v\"'", doc.statementLocation(triple));
++    }
++
++    @Test
++    void relativePrefixResolvesUnderTheVersionUrlWithDirectoryBase() {
++        // D57, D171: with the new version content URL as a directory base, './' resolves under
++        // the version URL, so the reference is the vocabulary itself and is ignored (D12).
++        TurtleDocument doc = TurtleDocument.parse(
++                "@prefix ex: <./>. \nex:s ex:p ex:o .\n".getBytes(StandardCharsets.UTF_8),
++                "http://base.example/content/N/versions/2/");
++        assertFalse(doc.hasSyntaxError());
+         assertEquals(
+-                "statement '<http://example.com/A> <http://example.com/p> \"v\"'",
+-                TurtleDocument.statementLocation(triple));
++                "http://base.example/content/N/versions/2/",
++                doc.prefixes().get(0).resolved());
+     }
+ 
+     @Test
+     void resourceAndPrefixLocations() {
+-        assertEquals("resource 'http://example.com/A'", TurtleDocument.resourceLocation("http://example.com/A"));
++        // D65: the resource location wraps the IRI in angle brackets.
++        assertEquals("resource '<http://example.com/A>'", TurtleDocument.resourceLocation("http://example.com/A"));
+         TurtleDocument.PrefixDecl decl =
+                 new TurtleDocument.PrefixDecl("ex", "http://example.com/ns#", "http://example.com/ns#", 0);
+         assertEquals("prefix 'ex' -> 'http://example.com/ns#'", TurtleDocument.prefixLocation(decl));
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/test/java/eu/simpl/vocabularymanager/domain/ValidationEngineTest.java after/backend/src/test/java/eu/simpl/vocabularymanager/domain/ValidationEngineTest.java
+--- before/backend/src/test/java/eu/simpl/vocabularymanager/domain/ValidationEngineTest.java	2026-12-28 18:33:44.000000000 +0000
++++ after/backend/src/test/java/eu/simpl/vocabularymanager/domain/ValidationEngineTest.java	2026-12-28 19:38:15.722143668 +0000
+@@ -80,7 +80,7 @@
+                 "Property declared as both object and datatype property",
+                 result.issues().get(0).detail());
+         assertEquals(
+-                "resource 'http://example.com/ns#r'", result.issues().get(0).location());
++                "resource '<http://example.com/ns#r>'", result.issues().get(0).location());
+     }
+ 
+     @Test
+@@ -125,7 +125,7 @@
+                 "Resource is an instance of disjoint classes",
+                 result.issues().get(0).detail());
+         assertEquals(
+-                "resource 'http://example.com/ns#A'", result.issues().get(0).location());
++                "resource '<http://example.com/ns#A>'", result.issues().get(0).location());
+     }
+ 
+     @Test
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/test/java/eu/simpl/vocabularymanager/domain/VocabularyServiceTest.java after/backend/src/test/java/eu/simpl/vocabularymanager/domain/VocabularyServiceTest.java
+--- before/backend/src/test/java/eu/simpl/vocabularymanager/domain/VocabularyServiceTest.java	2026-12-28 18:33:43.000000000 +0000
++++ after/backend/src/test/java/eu/simpl/vocabularymanager/domain/VocabularyServiceTest.java	2026-12-28 19:38:51.588655052 +0000
+@@ -194,6 +194,20 @@
+     }
+ 
+     @Test
++    void createVocabularyAcceptsRelativePrefixes() {
++        // D57, D171: a relative namespace resolves under the new version content URL and is the
++        // vocabulary itself, so it is ignored instead of raising an S7 reference error.
++        when(repository.findVocabularyNameCaseInsensitive("Alpha")).thenReturn(Optional.empty());
++        when(repository.createVocabulary(any(), any(), any(), any(), any(), any(), any(), any()))
++                .thenReturn(Optional.of(new ReceiptTarget("Alpha", 1)));
++        VersionRow row = versionRow("Alpha", 1, "ACTIVE");
++        when(repository.getVersion("Alpha", 1)).thenReturn(Optional.of(row));
++        byte[] file = "@prefix ex: <./>. \nex:s ex:p ex:o .\n".getBytes(StandardCharsets.UTF_8);
++        VocabularyService.CreatedVersion created = service.createVocabulary("Alpha", "d", "c", file, "tester");
++        assertEquals(row, created.version());
++    }
++
++    @Test
+     void createVocabularySucceeds() {
+         when(repository.findVocabularyNameCaseInsensitive("Alpha")).thenReturn(Optional.empty());
+         when(repository.createVocabulary(any(), any(), any(), any(), any(), any(), any(), any()))
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/test/java/eu/simpl/vocabularymanager/security/RequestPipelineFilterTest.java after/backend/src/test/java/eu/simpl/vocabularymanager/security/RequestPipelineFilterTest.java
+--- before/backend/src/test/java/eu/simpl/vocabularymanager/security/RequestPipelineFilterTest.java	2026-12-28 18:33:44.000000000 +0000
++++ after/backend/src/test/java/eu/simpl/vocabularymanager/security/RequestPipelineFilterTest.java	2026-12-28 19:38:51.587435009 +0000
+@@ -429,6 +429,12 @@
+         assertTrue(RequestPipelineFilter.firewallRefuses("/v1/content/A%5CB"));
+         assertTrue(RequestPipelineFilter.firewallRefuses("/v1/content/A\u0001B"));
+         assertTrue(RequestPipelineFilter.firewallRefuses("/v1/content/A\u007FB"));
++        // D67: encoded control characters are refused too (the target arrives encoded).
++        assertTrue(RequestPipelineFilter.firewallRefuses("/v1/content/A%00B"));
++        assertTrue(RequestPipelineFilter.firewallRefuses("/v1/content/A%01B"));
++        assertTrue(RequestPipelineFilter.firewallRefuses("/v1/content/A%1fB"));
++        assertTrue(RequestPipelineFilter.firewallRefuses("/v1/content/A%7fB"));
++        assertFalse(RequestPipelineFilter.firewallRefuses("/v1/content/A%20B"));
+         assertFalse(RequestPipelineFilter.firewallRefuses("/v1/content/Alpha"));
+     }
+ }
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/backend/src/test/java/eu/simpl/vocabularymanager/store/VocabularyRepositoryTest.java after/backend/src/test/java/eu/simpl/vocabularymanager/store/VocabularyRepositoryTest.java
+--- before/backend/src/test/java/eu/simpl/vocabularymanager/store/VocabularyRepositoryTest.java	2026-12-28 18:33:43.000000000 +0000
++++ after/backend/src/test/java/eu/simpl/vocabularymanager/store/VocabularyRepositoryTest.java	2026-12-28 19:38:51.587814766 +0000
+@@ -413,11 +413,12 @@
+ 
+         Map<String, ExternalRow> byKeys =
+                 repository.findExternalByKeys(List.of("http://example.com/ext1", "http://alias.example/e1"));
+-        // One external matches both keys. The map holds the row under the keys the store returned,
+-        // callers deduplicate by name, so the row must be reachable under at least one key.
++        // One external matches both keys (D38): the row must be reachable under every matched
++        // key so the service can order results by first matching URI.
+         assertFalse(byKeys.isEmpty());
+         assertTrue(byKeys.values().stream().allMatch(r -> r.name().equals("ExtOne")));
+-        assertTrue(byKeys.containsKey("http://example.com/ext1") || byKeys.containsKey("http://alias.example/e1"));
++        assertTrue(byKeys.containsKey("http://example.com/ext1"));
++        assertTrue(byKeys.containsKey("http://alias.example/e1"));
+         assertTrue(repository.findExternalByKeys(List.of()).isEmpty());
+         assertTrue(repository
+                 .findExternalByKeys(List.of("http://unknown.example/"))
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/compose.yaml after/compose.yaml
+--- before/compose.yaml	2026-12-28 17:41:39.000000000 +0000
++++ after/compose.yaml	2026-12-28 19:49:55.528843680 +0000
+@@ -78,7 +78,12 @@
+       VOCABULARY_CONTENT_BASE_URL: ${VOCABULARY_CONTENT_BASE_URL:-https://authority.example/vocabulary-manager}
+       TOKEN_AUDIENCE: vocabulary-manager-be
+     deploy:
+-      replicas: ${BACKEND_REPLICAS:-2}
++      # D92 and D119: the upload slot limit (4) is per instance and in heap, so the
++      # delivered stack runs one instance and the decided 503 for a fifth
++      # simultaneous upload is observable. D102: the stack also works scaled to
++      # two (docker compose up --scale backend=2, smoke.sh passes on it); writes
++      # are conditional store updates (D82), so no instance holds lock state.
++      replicas: ${BACKEND_REPLICAS:-1}
+       resources:
+         limits:
+           cpus: "${BACKEND_CPUS:-2}"
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/docs/README.md after/docs/README.md
+--- before/docs/README.md	2026-12-28 18:39:54.000000000 +0000
++++ after/docs/README.md	2026-12-28 19:56:34.563068402 +0000
+@@ -13,7 +13,7 @@
+ | Service | What it is | Host port |
+ |---|---|---|
+ | proxy | nginx in front of the API, answers TRACE and oversized bodies itself | 8196 (API base `http://localhost:8196/v1`) |
+-| backend | Java 21, Spring Boot 4.1.2, two replicas on one store | none (behind the proxy) |
++| backend | Java 21, Spring Boot 4.1.2, one instance by default, scales to two on one store (D102) | none (behind the proxy) |
+ | backend-store-down | second backend whose store is unreachable, for the 503 tests | 8199 |
+ | fuseki | Apache Jena Fuseki 6.4.0, dataset `vocabulary`, TDB2, internal network only | none |
+ | keycloak | Keycloak 26.8.4, realms `simpl` and `simpl-other`, imported at startup | 8193 |
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/docs/architecture.md after/docs/architecture.md
+--- before/docs/architecture.md	2026-12-28 18:40:06.000000000 +0000
++++ after/docs/architecture.md	2026-12-28 19:56:34.563460212 +0000
+@@ -10,7 +10,7 @@
+    |  \/v1               |
+    |  \----------------->|
+    v                     v
+-   +-------> backend (2 replicas, Spring Boot 4.1.2, Java 21) -------+
++   +-------> backend (1 instance by default, scales to 2; Spring Boot 4.1.2, Java 21) --+
+    |                          |                                     |
+    |                          | SPARQL over HTTP                    | JWKS + token endpoint
+    |                          v                                     v
+@@ -21,8 +21,10 @@
+ ```
+ 
+ - The backend is stateless (ARCH-07, D82): all state lives in the Fuseki store,
+-  so several replicas run on one store. Every write is a conditional store
+-  update guarded on the state the request read (D82).
++  so several instances run on one store. Every write is a conditional store
++  update guarded on the state the request read (D82). The delivered default is
++  one instance because the D92 upload slot limit is per instance; the stack is
++  verified working scaled to two (D102).
+ - The store is on the internal compose network only (D83); no host port.
+ - The identity provider is Keycloak with the realms, clients and users of
+   decision E1, imported at startup from `keycloak/`.
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/proxy/nginx.conf after/proxy/nginx.conf
+--- before/proxy/nginx.conf	2026-12-28 18:34:08.000000000 +0000
++++ after/proxy/nginx.conf	2026-12-28 19:36:50.344888899 +0000
+@@ -36,20 +36,26 @@
+     ~^/v1/vocabularies$ "GET, POST";
+   }
+ 
++  # UUID-shaped instance id for the problem answers the proxy gives itself (D122).
++  map $request_id $problem_uuid {
++    default "00000000-0000-4000-8000-000000000000";
++    ~"^(?<u1>........)(?<u2>....)(?<u3>....)(?<u4>....)(?<u5>............)$" $u1-$u2-$u3-$u4-$u5;
++  }
++
+   # The proxy passes almost everything to the backend, which answers 414, 431 and
+   # 405 with Allow as problem+json (D158, D178). Its own limits are raised above
+   # the service's checks so the service decides (D158); the body limit stays at
+   # 7 MB, above the decided 6 MB, so the service decides on sizes too (D122).
+-  # nginx cannot render a custom error page for rejections raised while reading
+-  # the request line (the internal redirect fails with a 500), so no error_page
+-  # is configured for those; requests beyond these raised limits are extreme
+-  # and get the nginx default answer (recorded in DEVIATIONS.md).
++  # Where the proxy answers itself (D122): TRACE and oversize bodies as above, and
++  # malformed requests (400) and over-long request lines (414) through error_page.
++  # The URI form of error_page works for rejections raised while reading the
++  # request line; the named-location form does not (empty URI in redirect).
+   server {
+     listen 8196;
+     server_name _;
+ 
+     client_max_body_size 7m;
+-    large_client_header_buffers 4 64k;
++    large_client_header_buffers 4 2m;
+     resolver 127.0.0.11 valid=5s ipv6=off;
+     set $backend "http://backend:8080";
+ 
+@@ -67,9 +73,23 @@
+       proxy_request_buffering on;
+     }
+ 
++    error_page 400 /problem400;
++    error_page 414 /problem414;
+     error_page 405 = @method405;
+     error_page 413 = @problem413;
+ 
++    # D67, D122: a path the firewall refuses (for example an encoded null byte,
++    # which nginx rejects while reading the request line) gets 400 problem+json
++    # with the belgif badRequest type, as the service answers it.
++    location = /problem400 {
++      default_type application/problem+json;
++      return 400 "{\"type\":\"urn:problem-type:belgif:badRequest\",\"href\":\"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"The request could not be read.\",\"instance\":\"urn:uuid:$problem_uuid\"}";
++    }
++    # D158, D178: a URL too long for the raised buffers still gets 414 problem+json.
++    location = /problem414 {
++      default_type application/problem+json;
++      return 414 "{\"type\":\"urn:problem-type:simpl:uriTooLong\",\"title\":\"URI Too Long\",\"status\":414,\"detail\":\"The request URL is too long.\",\"instance\":\"urn:uuid:$problem_uuid\"}";
++    }
+     location @method405 {
+       default_type application/problem+json;
+       add_header Allow $trace_allow always;
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/ui/nginx.conf after/ui/nginx.conf
+--- before/ui/nginx.conf	2026-12-28 19:10:21.000000000 +0000
++++ after/ui/nginx.conf	2026-12-28 20:25:20.577477322 +0000
+@@ -36,14 +36,20 @@
+     ~^/v1/vocabularies$ "GET, POST";
+   }
+ 
++  # UUID-shaped instance id for the problem answers the proxy gives itself (D122).
++  map $request_id $problem_uuid {
++    default "00000000-0000-4000-8000-000000000000";
++    ~"^(?<u1>........)(?<u2>....)(?<u3>....)(?<u4>....)(?<u5>............)$" $u1-$u2-$u3-$u4-$u5;
++  }
++
+   # The UI is served same-origin and proxies the API under /v1 (D126). The CSP of D123
+   # is rendered by stack.sh with the identity provider URL of the run (http://localhost:8193).
+   # API calls pass to the backend, which answers 414, 431 and 405 with Allow as
+   # problem+json (D158, D178); the header buffers are raised so the backend decides.
+-  # nginx cannot render a custom error page for rejections raised while reading the
+-  # request line (the internal redirect fails with a 500), so no error_page is
+-  # configured for those; extreme requests get the nginx default answer
+-  # (recorded in DEVIATIONS.md).
++  # Where the proxy answers itself (D122): TRACE and oversize bodies as below, and
++  # malformed requests (400) and over-long request lines (414) through error_page.
++  # The URI form of error_page works for rejections raised while reading the
++  # request line; the named-location form does not (empty URI in redirect).
+   server {
+     listen 4433;
+     server_name _;
+@@ -52,7 +58,7 @@
+     index index.html;
+ 
+     client_max_body_size 7m;
+-    large_client_header_buffers 4 64k;
++    large_client_header_buffers 4 2m;
+     resolver 127.0.0.11 valid=5s ipv6=off;
+     set $backend "http://backend:8080";
+ 
+@@ -76,9 +82,23 @@
+       try_files $uri $uri/ /index.html;
+     }
+ 
++    error_page 400 /problem400;
++    error_page 414 /problem414;
+     error_page 405 = @method405;
+     error_page 413 = @problem413;
+ 
++    # D67, D122: a path the firewall refuses (for example an encoded null byte,
++    # which nginx rejects while reading the request line) gets 400 problem+json
++    # with the belgif badRequest type, as the service answers it.
++    location = /problem400 {
++      default_type application/problem+json;
++      return 400 "{\"type\":\"urn:problem-type:belgif:badRequest\",\"href\":\"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"The request could not be read.\",\"instance\":\"urn:uuid:$problem_uuid\"}";
++    }
++    # D158, D178: a URL too long for the raised buffers still gets 414 problem+json.
++    location = /problem414 {
++      default_type application/problem+json;
++      return 414 "{\"type\":\"urn:problem-type:simpl:uriTooLong\",\"title\":\"URI Too Long\",\"status\":414,\"detail\":\"The request URL is too long.\",\"instance\":\"urn:uuid:$problem_uuid\"}";
++    }
+     location @method405 {
+       default_type application/problem+json;
+       add_header Allow $trace_allow always;
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/ui/nginx.conf.template after/ui/nginx.conf.template
+--- before/ui/nginx.conf.template	2026-12-28 18:34:14.000000000 +0000
++++ after/ui/nginx.conf.template	2026-12-28 19:35:29.487870696 +0000
+@@ -36,14 +36,20 @@
+     ~^/v1/vocabularies$ "GET, POST";
+   }
+ 
++  # UUID-shaped instance id for the problem answers the proxy gives itself (D122).
++  map $request_id $problem_uuid {
++    default "00000000-0000-4000-8000-000000000000";
++    ~"^(?<u1>........)(?<u2>....)(?<u3>....)(?<u4>....)(?<u5>............)$" $u1-$u2-$u3-$u4-$u5;
++  }
++
+   # The UI is served same-origin and proxies the API under /v1 (D126). The CSP of D123
+   # is rendered by stack.sh with the identity provider URL of the run (__KEYCLOAK_URL__).
+   # API calls pass to the backend, which answers 414, 431 and 405 with Allow as
+   # problem+json (D158, D178); the header buffers are raised so the backend decides.
+-  # nginx cannot render a custom error page for rejections raised while reading the
+-  # request line (the internal redirect fails with a 500), so no error_page is
+-  # configured for those; extreme requests get the nginx default answer
+-  # (recorded in DEVIATIONS.md).
++  # Where the proxy answers itself (D122): TRACE and oversize bodies as below, and
++  # malformed requests (400) and over-long request lines (414) through error_page.
++  # The URI form of error_page works for rejections raised while reading the
++  # request line; the named-location form does not (empty URI in redirect).
+   server {
+     listen 4433;
+     server_name _;
+@@ -52,7 +58,7 @@
+     index index.html;
+ 
+     client_max_body_size 7m;
+-    large_client_header_buffers 4 64k;
++    large_client_header_buffers 4 2m;
+     resolver 127.0.0.11 valid=5s ipv6=off;
+     set $backend "http://backend:8080";
+ 
+@@ -76,9 +82,23 @@
+       try_files $uri $uri/ /index.html;
+     }
+ 
++    error_page 400 /problem400;
++    error_page 414 /problem414;
+     error_page 405 = @method405;
+     error_page 413 = @problem413;
+ 
++    # D67, D122: a path the firewall refuses (for example an encoded null byte,
++    # which nginx rejects while reading the request line) gets 400 problem+json
++    # with the belgif badRequest type, as the service answers it.
++    location = /problem400 {
++      default_type application/problem+json;
++      return 400 "{\"type\":\"urn:problem-type:belgif:badRequest\",\"href\":\"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"The request could not be read.\",\"instance\":\"urn:uuid:$problem_uuid\"}";
++    }
++    # D158, D178: a URL too long for the raised buffers still gets 414 problem+json.
++    location = /problem414 {
++      default_type application/problem+json;
++      return 414 "{\"type\":\"urn:problem-type:simpl:uriTooLong\",\"title\":\"URI Too Long\",\"status\":414,\"detail\":\"The request URL is too long.\",\"instance\":\"urn:uuid:$problem_uuid\"}";
++    }
+     location @method405 {
+       default_type application/problem+json;
+       add_header Allow $trace_allow always;
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/ui/src/views/ExternalVocabularyCreateView.vue after/ui/src/views/ExternalVocabularyCreateView.vue
+--- before/ui/src/views/ExternalVocabularyCreateView.vue	2026-12-28 18:23:55.000000000 +0000
++++ after/ui/src/views/ExternalVocabularyCreateView.vue	2026-12-28 19:37:57.790765523 +0000
+@@ -178,6 +178,7 @@
+           v-model="name"
+           type="text"
+           aria-required="true"
++          :aria-invalid="fieldErrors.name ? 'true' : undefined"
+           class="w-full rounded border border-gray-400 px-2 py-1"
+         />
+       </FormField>
+@@ -193,6 +194,7 @@
+           v-model="namespaceUri"
+           type="text"
+           aria-required="true"
++          :aria-invalid="fieldErrors.namespaceUri ? 'true' : undefined"
+           class="w-full rounded border border-gray-400 px-2 py-1"
+         />
+       </FormField>
+@@ -208,6 +210,7 @@
+           ref="aliasUrisInput"
+           v-model="aliasUrisText"
+           rows="3"
++          :aria-invalid="fieldErrors.aliasUris ? 'true' : undefined"
+           class="w-full rounded border border-gray-400 px-2 py-1"
+           placeholder="One alias URI per line"
+         ></textarea>
+@@ -222,6 +225,7 @@
+           id="description"
+           v-model="description"
+           rows="3"
++          :aria-invalid="fieldErrors.description ? 'true' : undefined"
+           class="w-full rounded border border-gray-400 px-2 py-1"
+         ></textarea>
+       </FormField>
+@@ -238,6 +242,7 @@
+           type="file"
+           accept=".ttl,text/turtle"
+           aria-required="true"
++          :aria-invalid="fileMessageKind === 'error' && fileMessage ? 'true' : undefined"
+           class="w-full"
+           @change="onFileChange"
+         />
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/ui/src/views/ExternalVocabularyListView.vue after/ui/src/views/ExternalVocabularyListView.vue
+--- before/ui/src/views/ExternalVocabularyListView.vue	2026-12-28 18:49:07.000000000 +0000
++++ after/ui/src/views/ExternalVocabularyListView.vue	2026-12-28 19:37:33.243911014 +0000
+@@ -9,7 +9,6 @@
+ } from '@/api/endpoints';
+ import type { ExternalVocabulary } from '@/api/types';
+ import { isAdmin } from '@/auth';
+-import ActionsMenu from '@/components/ActionsMenu.vue';
+ import ConfirmDialog from '@/components/ConfirmDialog.vue';
+ import NoticeMessage from '@/components/NoticeMessage.vue';
+ import PagerControls from '@/components/PagerControls.vue';
+@@ -112,15 +111,6 @@
+   }
+ }
+ 
+-function rowActions(vocabulary: ExternalVocabulary): { label: string; action: () => void }[] {
+-  const actions = [{ label: 'Download', action: () => void download(vocabulary) }];
+-  // D210, D18: a viewer does not see register or remove.
+-  if (isAdmin.value) {
+-    actions.push({ label: 'Remove', action: () => askRemove(vocabulary) });
+-  }
+-  return actions;
+-}
+-
+ onMounted(() => {
+   const flash = consumeFlash();
+   if (flash.notice) notice.value = flash.notice;
+@@ -176,7 +166,25 @@
+             <td class="px-3 py-2 text-sm">{{ vocabulary.createdBy }}</td>
+             <td class="px-3 py-2 text-sm">{{ formatDateTime(vocabulary.creationDate) }}</td>
+             <td class="px-3 py-2 text-sm">
+-              <ActionsMenu :label="vocabulary.name" :items="rowActions(vocabulary)" />
++              <!-- D210: every user with a role sees 'Download' per row; an admin also
++                   sees 'Remove'. Direct buttons, not a menu, so the row shows them. -->
++              <div class="flex gap-2">
++                <button
++                  type="button"
++                  class="rounded border border-gray-400 px-2 py-1 text-sm hover:bg-gray-100"
++                  @click="download(vocabulary)"
++                >
++                  Download
++                </button>
++                <button
++                  v-if="isAdmin"
++                  type="button"
++                  class="rounded border border-gray-400 px-2 py-1 text-sm hover:bg-gray-100"
++                  @click="askRemove(vocabulary)"
++                >
++                  Remove
++                </button>
++              </div>
+             </td>
+           </tr>
+         </tbody>
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/ui/src/views/VocabularyCreateView.vue after/ui/src/views/VocabularyCreateView.vue
+--- before/ui/src/views/VocabularyCreateView.vue	2026-12-28 18:23:55.000000000 +0000
++++ after/ui/src/views/VocabularyCreateView.vue	2026-12-28 19:37:37.547351892 +0000
+@@ -155,6 +155,7 @@
+           v-model="name"
+           type="text"
+           aria-required="true"
++          :aria-invalid="fieldErrors.name ? 'true' : undefined"
+           class="w-full rounded border border-gray-400 px-2 py-1"
+           @blur="validateField('name')"
+         />
+@@ -171,6 +172,7 @@
+           v-model="description"
+           rows="4"
+           aria-required="true"
++          :aria-invalid="fieldErrors.description ? 'true' : undefined"
+           class="w-full rounded border border-gray-400 px-2 py-1"
+           @blur="validateField('description')"
+         ></textarea>
+@@ -188,6 +190,7 @@
+           type="file"
+           accept=".ttl,text/turtle"
+           aria-required="true"
++          :aria-invalid="fileMessageKind === 'error' && fileMessage ? 'true' : undefined"
+           class="w-full"
+           @change="onFileChange"
+         />
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/ui/src/views/VocabularyListView.vue after/ui/src/views/VocabularyListView.vue
+--- before/ui/src/views/VocabularyListView.vue	2026-12-28 18:49:07.000000000 +0000
++++ after/ui/src/views/VocabularyListView.vue	2026-12-28 19:37:26.809193718 +0000
+@@ -240,6 +240,11 @@
+           @change="applyFilters"
+         />
+       </div>
++      <Button
++        type="submit"
++        label="Apply filters"
++        class="rounded bg-blue-700 px-3 py-2 text-sm text-white hover:bg-blue-800"
++      />
+     </form>
+ 
+     <NoticeMessage v-if="notice" :message="notice" />
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/ui/src/views/VocabularyVersionCreateView.vue after/ui/src/views/VocabularyVersionCreateView.vue
+--- before/ui/src/views/VocabularyVersionCreateView.vue	2026-12-28 18:49:13.000000000 +0000
++++ after/ui/src/views/VocabularyVersionCreateView.vue	2026-12-28 19:37:46.572775160 +0000
+@@ -80,6 +80,16 @@
+     const found = await getVocabulary(vocabularyName.value);
+     vocabulary.value = found;
+     description.value = found.description;
++    // D33, D13: the latest version's content is attached as the file, so the
++    // browser syntax check runs on it and shows its result under the field.
++    try {
++      const content = await getVocabularyContentText(vocabularyName.value);
++      const syntax = checkTurtleSyntax(content);
++      fileCheck.status = syntax.ok ? 'ok' : 'error';
++      fileCheck.message = syntax.message;
++    } catch {
++      // The content could not be fetched here; the submit path reports it (D33).
++    }
+   } catch (error) {
+     if (error instanceof ApiError && error.status === 404) {
+       notFound.value = true;
+@@ -201,6 +211,7 @@
+           v-model="description"
+           rows="4"
+           aria-required="true"
++          :aria-invalid="fieldErrors.description ? 'true' : undefined"
+           class="w-full rounded border border-gray-400 px-2 py-1"
+         ></textarea>
+       </FormField>
+@@ -216,6 +227,7 @@
+           v-model="changelog"
+           type="text"
+           aria-required="true"
++          :aria-invalid="fieldErrors.changelog ? 'true' : undefined"
+           class="w-full rounded border border-gray-400 px-2 py-1"
+         />
+       </FormField>
+@@ -235,6 +247,7 @@
+           type="file"
+           accept=".ttl,text/turtle"
+           aria-required="true"
++          :aria-invalid="fileMessageKind === 'error' && fileMessage ? 'true' : undefined"
+           class="w-full"
+           @change="onFileChange"
+         />
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/ui/tests/ExternalVocabularyListView.spec.ts after/ui/tests/ExternalVocabularyListView.spec.ts
+--- before/ui/tests/ExternalVocabularyListView.spec.ts	2026-12-28 18:49:41.000000000 +0000
++++ after/ui/tests/ExternalVocabularyListView.spec.ts	2026-12-28 19:41:24.864672176 +0000
+@@ -18,20 +18,17 @@
+ const mockedGet = vi.mocked(getExternalVocabularies);
+ const mockedDelete = vi.mocked(deleteExternalVocabulary);
+ 
+-async function openRowMenu(
++// D210: the row carries direct 'Download' and 'Remove' buttons, not a menu.
++function rowButton(
+   wrapper: Awaited<ReturnType<typeof mountView>>['wrapper'],
+   name: string,
+-) {
+-  await wrapper.find(`button[aria-label="Actions for ${name}"]`).trigger('click');
+-}
+-
+-async function clickMenuItem(
+-  wrapper: Awaited<ReturnType<typeof mountView>>['wrapper'],
+   label: string,
+ ) {
+-  const item = wrapper.findAll('[role="menuitem"]').find((candidate) => candidate.text() === label);
+-  if (!item) throw new Error(`Menu item '${label}' not found`);
+-  await item.trigger('click');
++  const row = wrapper.findAll('tr').find((candidate) => candidate.text().includes(name));
++  if (!row) throw new Error(`Row '${name}' not found`);
++  const button = row.findAll('button').find((candidate) => candidate.text() === label);
++  if (!button) throw new Error(`Button '${label}' not found in row '${name}'`);
++  return button;
+ }
+ 
+ describe('ExternalVocabularyListView (D210)', () => {
+@@ -105,10 +102,14 @@
+     });
+     await flushPromises();
+     expect(viewerView.wrapper.text()).not.toContain('Register external vocabulary +');
+-    await openRowMenu(viewerView.wrapper, 'DublinCore');
+-    const labels = viewerView.wrapper.findAll('[role="menuitem"]').map((item) => item.text());
+-    expect(labels).toContain('Download');
+-    expect(labels).not.toContain('Remove');
++    // D210, D18: a viewer sees 'Download' per row but no 'Remove'.
++    expect(rowButton(viewerView.wrapper, 'DublinCore', 'Download').exists()).toBe(true);
++    const removeButtons = viewerView.wrapper
++      .findAll('tr')
++      .find((candidate) => candidate.text().includes('DublinCore'))
++      ?.findAll('button')
++      .filter((button) => button.text() === 'Remove');
++    expect(removeButtons ?? []).toHaveLength(0);
+   });
+ 
+   it('removes an external vocabulary after confirmation with the decided messages (D209, D210)', async () => {
+@@ -116,8 +117,7 @@
+       route: '/external-vocabularies',
+     });
+     await flushPromises();
+-    await openRowMenu(wrapper, 'DublinCore');
+-    await clickMenuItem(wrapper, 'Remove');
++    await rowButton(wrapper, 'DublinCore', 'Remove').trigger('click');
+     const dialog = wrapper.find('[role="dialog"]');
+     expect(dialog.text()).toContain("Do you want to remove 'DublinCore'?");
+     await findButton(wrapper, 'Confirm').trigger('click');
+@@ -133,8 +133,7 @@
+       route: '/external-vocabularies',
+     });
+     await flushPromises();
+-    await openRowMenu(wrapper, 'DublinCore');
+-    await clickMenuItem(wrapper, 'Remove');
++    await rowButton(wrapper, 'DublinCore', 'Remove').trigger('click');
+     await findButton(wrapper, 'Cancel').trigger('click');
+     await flushPromises();
+     expect(mockedDelete).not.toHaveBeenCalled();
+diff -ruN -x node_modules -x target -x .env -x .run -x dist -x sbom.json -x coverage before/ui/tests/VocabularyVersionCreateView.spec.ts after/ui/tests/VocabularyVersionCreateView.spec.ts
+--- before/ui/tests/VocabularyVersionCreateView.spec.ts	2026-12-28 18:49:34.000000000 +0000
++++ after/ui/tests/VocabularyVersionCreateView.spec.ts	2026-12-28 19:41:51.450550574 +0000
+@@ -129,7 +129,9 @@
+     expect(wrapper.text()).toContain('Syntax check passed.');
+     await wrapper.find('form').trigger('submit');
+     await flushPromises();
+-    expect(mockedGetContent).not.toHaveBeenCalled();
++    // D33 + D13: the current content was fetched once at mount for the browser
++    // syntax check; choosing a file must not trigger further content fetches.
++    expect(mockedGetContent).toHaveBeenCalledTimes(1);
+     const formData = mockedCreate.mock.calls[0][1] as FormData;
+     expect((formData.get('vocabularyFile') as File).name).toBe('new.ttl');
+   });

@@ -2,7 +2,9 @@
 
 **Question:** does Mistral 5 Flash build better, or with less use, when the same input is sorted per step?
 
-**Status:** started on 28 December 2026 at 17:19 UTC, as run `visteps1`, with `--as book`. The three new tests pass on `msds1-fix2`.
+**Status:** done on 28 December 2026, run `visteps1`, with `--as book`: 664 of 668, and 649 before the repair round. The gain came
+from the repair round, so probably more from the better visible tests than from the sheets. Details:
+[RESULT.md](../../runs-opencode/visteps1/RESULT.md).
 
 ## What stays the same, what changes
 
