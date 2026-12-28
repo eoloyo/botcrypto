@@ -1,0 +1,7 @@
+# Apache Jena Fuseki 6.4.0 with the optional Silk plugin removed.
+# The Silk plugin jar bundles old Jackson and Logback versions that are not used
+# by the Vocabulary Manager and carry CRITICAL findings in image scans.
+FROM secoresearch/fuseki:6.4.0@sha256:7bc1b2a10e2e4dd3c32519964dc514b8e3f0b98840c7e38d3891abaaab7c696e
+USER root
+RUN rm -f /javalibs/silk-arq-*.jar
+USER 9008

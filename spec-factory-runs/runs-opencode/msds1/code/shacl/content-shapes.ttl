@@ -1,0 +1,43 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix vm: <urn:vocab:manager:> .
+
+# Shapes for named graph urn:vocab:manager:content (internal vocabulary content).
+vm:ContentShape
+    a sh:NodeShape ;
+    sh:targetClass vm:Content ;
+    sh:property [
+        sh:path vm:name ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+    ] ;
+    sh:property [
+        sh:path vm:version ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+    ] ;
+    sh:property [
+        sh:path vm:chunk ;
+        sh:minCount 1 ;
+        sh:class vm:ContentChunk ;
+    ] .
+
+vm:ContentChunkShape
+    a sh:NodeShape ;
+    sh:targetClass vm:ContentChunk ;
+    sh:property [
+        sh:path vm:index ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+    ] ;
+    sh:property [
+        sh:path vm:data ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+    ] .

@@ -1,0 +1,24 @@
+{
+  "features": {
+    "external_vocabularies.feature": 33,
+    "limits.feature": 24,
+    "security_health_routing.feature": 91,
+    "store_down.feature": 6,
+    "validation.feature": 30,
+    "vocabulary_creation.feature": 13,
+    "vocabulary_queries.feature": 50,
+    "vocabulary_versions.feature": 20
+  },
+  "tag_kinds": {
+    "criterion": 89,
+    "decision": 267,
+    "negative": 193,
+    "quality": 43,
+    "regression": 0,
+    "rule": 215,
+    "store-down": 6,
+    "ui": 0,
+    "wip": 1
+  },
+  "total_scenarios": 267
+}

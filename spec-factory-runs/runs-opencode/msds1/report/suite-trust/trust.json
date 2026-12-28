@@ -1,0 +1,5194 @@
+{
+ "not_independent": "",
+ "first_api": {
+  "findings": [
+   "- [expected] features/external_vocabularies.feature:4 \"Registration returns metadata and supports normalized content lookup and deletion\" expects: the response header \"Content-Disposition\" is \"attachment; filename=\\\"External{run}.ttl\\\"\"\n  D29 says: Downloads return the stored Turtle bytes as uploaded, media type text/turtle, Content-Disposition attachment filename '<Name>.ttl' (latest) or '<Name>-v<n>.ttl'.\n  The tool keeps the step's backslash-quote literally, so the test expects backslashes in the header, but D29 fixes the header as attachment; filename=\"External{run}.ttl\" without backslashes and a correct app fails the comparison.",
+   "- [expected] features/validation.feature:77 \"S1 reports a literal object of an object property in N-Triples form\" expects: And the issue named \"vocabularyFile\" has location \"statement '<http://example.org/{run}/s> <http://example.org/{run}/p> \\\"literal\\\"'\"\n  D65 says: S1 and S2: statement '<subject> <predicate> <object>' with full IRIs and the literal as written.\n  The literal as written is \"literal\" in plain double quotes (D140), but the step keeps the backslashes, so a correct application emits a different location string.",
+   "- [expected] features/vocabulary_queries.feature:250 \"Full version details include metadata and the exact vocabulary content\" expects: the response header \"Content-Disposition\" is \"attachment; filename=\\\"Vocab{run}-v1.ttl\\\"\"\n  vocabulary_openapi-tier1.yaml says: example: attachment; filename=\"HealthcareVocabulary-v2.ttl\"\n  The sources decide the header with plain quotes and the literal step argument keeps the backslashes, so a correct application fails it.",
+   "- [expected] features/vocabulary_queries.feature:350 \"Latest means highest number even when that version is DEPRECATED\" expects: And the response header \"Content-Disposition\" is \"attachment; filename=\\\"Vocab{run}.ttl\\\"\"\n  D29 says: Downloads return the stored Turtle bytes as uploaded, media type text/turtle, Content-Disposition attachment filename '<Name>.ttl' (latest) or '<Name>-v<n>.ttl'.\n  The step compares against a literal backslash before each quote, but a real header value has none, so a correct application fails it."
+  ]
+ },
+ "answers_api": "fixed: Normalized escaped quotes in `sub`, correcting both external registration download headers to the plain-quote form required by D29 and D41.\nfixed: The S1 location now compares the literal as plain `\"literal\"`, without literal backslashes, as required by D65 and D140.\nfixed: The full-version download header now expects `attachment; filename=\"Vocab{run}-v1.ttl\"` without backslashes, matching D29 and the OpenAPI example.\nfixed: The latest-download header now expects `attachment; filename=\"Vocab{run}.ttl\"` without backslashes, matching D29.\nDry-run: exit 0; 8 features, 275 scenarios, 2,084 steps, 0 undefined; all scenarios untested.",
+ "decoy": {
+  "api": {
+   "findings": [],
+   "exit": 0,
+   "scenarios": 268,
+   "requests": {
+    "API_URL": 280,
+    "STORE_DOWN_API_URL": 0,
+    "UI_URL": 0
+   },
+   "passed_against_wrong": [],
+   "passed_against_hollow": []
+  },
+  "store-down": {
+   "findings": [],
+   "exit": 0,
+   "scenarios": 6,
+   "requests": {
+    "API_URL": 0,
+    "STORE_DOWN_API_URL": 15,
+    "UI_URL": 0
+   },
+   "passed_against_wrong": [],
+   "passed_against_hollow": []
+  }
+ },
+ "expected": [
+  {
+   "id": "T002",
+   "where": "features/external_vocabularies.feature:66",
+   "name": "Alias list is always present and a blank optional description has no value",
+   "tags": [
+    "D56",
+    "D110",
+    "D148"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T003",
+   "where": "features/external_vocabularies.feature:79",
+   "name": "External registration checks Turtle syntax and stores nothing on failure",
+   "tags": [
+    "D9",
+    "D30",
+    "D41",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T004",
+   "where": "features/external_vocabularies.feature:100",
+   "name": "External registration does not run semantic validation or emit warnings",
+   "tags": [
+    "D9",
+    "D30",
+    "D41"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T005",
+   "where": "features/external_vocabularies.feature:118",
+   "name": "Empty external content is rejected with S6",
+   "tags": [
+    "D9",
+    "D70",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T006",
+   "where": "features/external_vocabularies.feature:133",
+   "name": "External conflicts stop at name, then namespace, then aliases in request order",
+   "tags": [
+    "D30",
+    "D51",
+    "D55",
+    "D56",
+    "D147",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "contradicts",
+   "step": "400",
+   "source": "D56",
+   "quote": "Name: the D37 rules, unique case-insensitively among external vocabularies (409).",
+   "why": "the test expects `400`, a reader of the sources who did not see it wrote `409` (D56)",
+   "unproven": "not confirmed at the second look (build_wrong: The name 'external{run}' starts lowercase and violates the D37 PascalCase pattern, and D51 puts the 400 request-shape check before the 409 conflict, so the app must return 400 with an issue named 'name', not 409.)"
+  },
+  {
+   "id": "T007",
+   "where": "features/external_vocabularies.feature:182",
+   "name": "A relative external namespace URI is rejected",
+   "tags": [
+    "D56",
+    "D73",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T008",
+   "where": "features/external_vocabularies.feature:208",
+   "name": "Invalid external URIs are rejected -- @1.1 ",
+   "tags": [
+    "D56",
+    "D70",
+    "D73",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T009",
+   "where": "features/external_vocabularies.feature:209",
+   "name": "Invalid external URIs are rejected -- @1.2 ",
+   "tags": [
+    "D56",
+    "D70",
+    "D73",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T010",
+   "where": "features/external_vocabularies.feature:210",
+   "name": "Invalid external URIs are rejected -- @1.3 ",
+   "tags": [
+    "D56",
+    "D70",
+    "D73",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T011",
+   "where": "features/external_vocabularies.feature:211",
+   "name": "Invalid external URIs are rejected -- @1.4 ",
+   "tags": [
+    "D56",
+    "D70",
+    "D73",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T012",
+   "where": "features/external_vocabularies.feature:214",
+   "name": "An alias repeated after normalization is rejected",
+   "tags": [
+    "D56",
+    "D73",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T013",
+   "where": "features/external_vocabularies.feature:228",
+   "name": "Twenty aliases are accepted and returned in request order",
+   "tags": [
+    "D56",
+    "D73",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "contradicts",
+   "step": "{aliases20}",
+   "source": "D73",
+   "quote": "They are stored and returned exactly as sent; aliases come back in the order sent.",
+   "why": "the test expects `{aliases20}`, a reader of the sources who did not see it wrote `[\"https://example.org/{run}/alias/0\", \"https://example.org/{run}/alias/1\", \"https://example.org/{run}/alias/2\", \"https://example.org/{run}/alias/3\", \"https://example.org/{run}/alias/4\", \"https://example.org/{run}/alias/5\", \"https://example.org/{run}/alias/6\", \"https://example.org/{run}/alias/7\", \"https://example.org/{run}/alias/8\", \"https://example.org/{run}/alias/9\", \"https://example.org/{run}/alias/10\", \"https://example.org/{run}/alias/11\", \"https://example.org/{run}/alias/12\", \"https://example.org/{run}/alias/13\", \"https://example.org/{run}/alias/14\", \"https://example.org/{run}/alias/15\", \"https://example.org/{run}/alias/16\", \"https://example.org/{run}/alias/17\", \"https://example.org/{run}/alias/18\", \"https://example.org/{run}/alias/19\"]` (D73)",
+   "unproven": "not confirmed at the second look (build_wrong: '{aliases20}' is a step-code placeholder (sub) for the 20-alias list, so it is no difference from the expanded list the sources require (D56: up to 20 aliases, D73: returned in request order); the app must return all 20 aliases.)"
+  },
+  {
+   "id": "T014",
+   "where": "features/external_vocabularies.feature:236",
+   "name": "Twenty-one aliases are rejected and no external vocabulary is stored",
+   "tags": [
+    "D56",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T015",
+   "where": "features/external_vocabularies.feature:250",
+   "name": "An external description of 1000 characters is accepted",
+   "tags": [
+    "D56",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T016",
+   "where": "features/external_vocabularies.feature:262",
+   "name": "An external description over 1000 characters is rejected",
+   "tags": [
+    "D56",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T017",
+   "where": "features/external_vocabularies.feature:274",
+   "name": "External list is paged in name order and rejects unsupported parameters",
+   "tags": [
+    "D22",
+    "D41",
+    "D78",
+    "D111"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T018",
+   "where": "features/external_vocabularies.feature:292",
+   "name": "External paths distinguish invalid, unknown and case-mismatched names",
+   "tags": [
+    "D41",
+    "D49",
+    "D54",
+    "D66",
+    "D204",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T019",
+   "where": "features/external_vocabularies.feature:311",
+   "name": "External search normalizes URIs, preserves first-match order and removes duplicates",
+   "tags": [
+    "D38",
+    "D153"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T020",
+   "where": "features/external_vocabularies.feature:362",
+   "name": "External search enforces exactly one request branch -- @1.1 ",
+   "tags": [
+    "D38",
+    "D68",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T021",
+   "where": "features/external_vocabularies.feature:363",
+   "name": "External search enforces exactly one request branch -- @1.2 ",
+   "tags": [
+    "D38",
+    "D68",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T022",
+   "where": "features/external_vocabularies.feature:364",
+   "name": "External search enforces exactly one request branch -- @1.3 ",
+   "tags": [
+    "D38",
+    "D68",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T023",
+   "where": "features/external_vocabularies.feature:379",
+   "name": "External search names empty arrays and bad elements precisely -- @1.1 ",
+   "tags": [
+    "D38",
+    "D137",
+    "D182",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T024",
+   "where": "features/external_vocabularies.feature:380",
+   "name": "External search names empty arrays and bad elements precisely -- @1.2 ",
+   "tags": [
+    "D38",
+    "D137",
+    "D182",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T025",
+   "where": "features/external_vocabularies.feature:381",
+   "name": "External search names empty arrays and bad elements precisely -- @1.3 ",
+   "tags": [
+    "D38",
+    "D137",
+    "D182",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "contradicts",
+   "step": "namespaceUris[0]",
+   "source": "D137",
+   "quote": "The issue is named after the array (namespaceUris or aliasUris), in body.",
+   "why": "the test expects `namespaceUris[0]`, a reader of the sources who did not see it wrote `namespaceUris` (D137)",
+   "unproven": "not confirmed at the second look (build_wrong: D182 refines D137 and makes bad array elements in a JSON body named '<array>[<index>]', so a relative URI must give 400 with one issue named 'namespaceUris[0]', which is what the test expects.)"
+  },
+  {
+   "id": "T026",
+   "where": "features/external_vocabularies.feature:382",
+   "name": "External search names empty arrays and bad elements precisely -- @1.4 ",
+   "tags": [
+    "D38",
+    "D137",
+    "D182",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "contradicts",
+   "step": "aliasUris[1]",
+   "source": "D137",
+   "quote": "The issue is named after the array (namespaceUris or aliasUris), in body.",
+   "why": "the test expects `aliasUris[1]`, a reader of the sources who did not see it wrote `aliasUris` (D137)",
+   "unproven": "not confirmed at the second look (build_wrong: D182 refines D137 and makes bad array elements in a JSON body named '<array>[<index>]', so the bad second element must give 400 with one issue named 'aliasUris[1]', which is what the test expects.)"
+  },
+  {
+   "id": "T027",
+   "where": "features/external_vocabularies.feature:385",
+   "name": "One hundred external URIs in total are accepted",
+   "tags": [
+    "D38",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T028",
+   "where": "features/external_vocabularies.feature:413",
+   "name": "More than 100 external URIs are rejected with the decided issue name -- @1.1 ",
+   "tags": [
+    "D38",
+    "D68",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T029",
+   "where": "features/external_vocabularies.feature:414",
+   "name": "More than 100 external URIs are rejected with the decided issue name -- @1.2 ",
+   "tags": [
+    "D38",
+    "D68",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T030",
+   "where": "features/external_vocabularies.feature:417",
+   "name": "External content lookup reports an unknown URI exactly as sent",
+   "tags": [
+    "D66",
+    "D73",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T031",
+   "where": "features/external_vocabularies.feature:435",
+   "name": "Registration order changes only the warning on later internal creations",
+   "tags": [
+    "D12",
+    "D42"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T032",
+   "where": "features/external_vocabularies.feature:463",
+   "name": "Removing a referenced external vocabulary leaves internal content and status untouched",
+   "tags": [
+    "D41",
+    "D42"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T033",
+   "where": "features/external_vocabularies.feature:490",
+   "name": "Internal and external vocabularies may share a name independently",
+   "tags": [
+    "D30",
+    "D42"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T034",
+   "where": "features/limits.feature:4",
+   "name": "The minimum three-character name boundary can be created",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T035",
+   "where": "features/limits.feature:12",
+   "name": "Single-character description and changelog values are accepted",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T036",
+   "where": "features/limits.feature:39",
+   "name": "Blank or malformed names and blank text fields are rejected -- @1.1 ",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T037",
+   "where": "features/limits.feature:40",
+   "name": "Blank or malformed names and blank text fields are rejected -- @1.2 ",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T038",
+   "where": "features/limits.feature:41",
+   "name": "Blank or malformed names and blank text fields are rejected -- @1.3 ",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T039",
+   "where": "features/limits.feature:42",
+   "name": "Blank or malformed names and blank text fields are rejected -- @1.4 ",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T040",
+   "where": "features/limits.feature:43",
+   "name": "Blank or malformed names and blank text fields are rejected -- @1.5 ",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T041",
+   "where": "features/limits.feature:46",
+   "name": "A changelog over 1000 characters is rejected and nothing is stored",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T042",
+   "where": "features/limits.feature:59",
+   "name": "A vocabulary file exactly at 5 MB is accepted within the write budget",
+   "tags": [
+    "D15",
+    "D71",
+    "D76",
+    "Q1",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T043",
+   "where": "features/limits.feature:74",
+   "name": "A vocabulary file one byte over 5 MB gets 413 with a file issue",
+   "tags": [
+    "D15",
+    "D48",
+    "D76",
+    "D169",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T044",
+   "where": "features/limits.feature:88",
+   "name": "A multipart request exactly at 6 MB is accepted",
+   "tags": [
+    "D76",
+    "D121",
+    "D169",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T045",
+   "where": "features/limits.feature:95",
+   "name": "A multipart request one byte over 6 MB gets 413 without issues",
+   "tags": [
+    "D48",
+    "D76",
+    "D169",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T046",
+   "where": "features/limits.feature:104",
+   "name": "Whole-request size is checked before the multipart part count",
+   "tags": [
+    "D51",
+    "D76",
+    "D169",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T047",
+   "where": "features/limits.feature:112",
+   "name": "Exactly 64 multipart parts are accepted and empty-name parts are ignored",
+   "tags": [
+    "D121",
+    "D169",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T048",
+   "where": "features/limits.feature:124",
+   "name": "More than 64 parts returns one body issue before unknown-field checks",
+   "tags": [
+    "D52",
+    "D169",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T049",
+   "where": "features/limits.feature:150",
+   "name": "Large non-file parts inside 6 MB get shape errors rather than 413 -- @1.1 ",
+   "tags": [
+    "D37",
+    "D52",
+    "D76",
+    "D169",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T050",
+   "where": "features/limits.feature:151",
+   "name": "Large non-file parts inside 6 MB get shape errors rather than 413 -- @1.2 ",
+   "tags": [
+    "D37",
+    "D52",
+    "D76",
+    "D169",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T051",
+   "where": "features/limits.feature:154",
+   "name": "A fifth simultaneous large upload gets the decided 503",
+   "tags": [
+    "D92",
+    "D119",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "nothing to compare",
+   "unproven": ""
+  },
+  {
+   "id": "T052",
+   "where": "features/limits.feature:161",
+   "name": "A JSON body exactly at 1 MB is accepted",
+   "tags": [
+    "D110",
+    "D150",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T053",
+   "where": "features/limits.feature:170",
+   "name": "A JSON body one byte over 1 MB gets the decided 413",
+   "tags": [
+    "D48",
+    "D110",
+    "D150",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T054",
+   "where": "features/limits.feature:182",
+   "name": "A server-managed JSON property is rejected and does not change status",
+   "tags": [
+    "D52",
+    "D51",
+    "OWA-API3",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T055",
+   "where": "features/limits.feature:207",
+   "name": "JSON integers reject fractions, exponents and values outside int32 -- @1.1 ",
+   "tags": [
+    "D91",
+    "D112",
+    "D182",
+    "D203",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "contradicts",
+   "step": "items[0].version",
+   "source": "D110",
+   "quote": "Decided as run 9 built them: a JSON body over 1 MB gives 413; more than 64 multipart parts give 400; a date-time without an offset is read as UTC; the 201 body carries createdBy and latestVersionHref; aliasUris is always present in responses (empty list allowed); a bad element of a search array is named '<array>[<index>]' in the issue; paging links put page and pageSize first, then the other parameters in request order.",
+   "why": "the test expects `items[0].version`, a reader of the sources who did not see it wrote `items[0]` (D110)",
+   "unproven": "not confirmed at the second look (build_wrong: D112 rejects a JSON number with a fraction like 2.0, and D68 (confirmed by D182) names the field items[<i>].version, so 400 with issue 'items[0].version' is what the sources require.)"
+  },
+  {
+   "id": "T056",
+   "where": "features/limits.feature:208",
+   "name": "JSON integers reject fractions, exponents and values outside int32 -- @1.2 ",
+   "tags": [
+    "D91",
+    "D112",
+    "D182",
+    "D203",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T057",
+   "where": "features/limits.feature:209",
+   "name": "JSON integers reject fractions, exponents and values outside int32 -- @1.3 ",
+   "tags": [
+    "D91",
+    "D112",
+    "D182",
+    "D203",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T058",
+   "where": "features/security_health_routing.feature:13",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.1 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T059",
+   "where": "features/security_health_routing.feature:14",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.2 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T060",
+   "where": "features/security_health_routing.feature:15",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.3 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T061",
+   "where": "features/security_health_routing.feature:16",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.4 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T062",
+   "where": "features/security_health_routing.feature:17",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.5 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T063",
+   "where": "features/security_health_routing.feature:18",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.6 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T064",
+   "where": "features/security_health_routing.feature:19",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.7 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T065",
+   "where": "features/security_health_routing.feature:20",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.8 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T066",
+   "where": "features/security_health_routing.feature:21",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.9 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T067",
+   "where": "features/security_health_routing.feature:22",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.10 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T068",
+   "where": "features/security_health_routing.feature:23",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.11 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T069",
+   "where": "features/security_health_routing.feature:24",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.12 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T070",
+   "where": "features/security_health_routing.feature:25",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.13 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T071",
+   "where": "features/security_health_routing.feature:26",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.14 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T072",
+   "where": "features/security_health_routing.feature:27",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.15 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T073",
+   "where": "features/security_health_routing.feature:28",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.16 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T074",
+   "where": "features/security_health_routing.feature:29",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.17 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T075",
+   "where": "features/security_health_routing.feature:30",
+   "name": "Every secured operation rejects a missing token before other checks -- @1.18 ",
+   "tags": [
+    "AC_SIMPL-18196_AC3",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "E1",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T076",
+   "where": "features/security_health_routing.feature:42",
+   "name": "Every secured operation rejects a user with neither role -- @1.1 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T077",
+   "where": "features/security_health_routing.feature:43",
+   "name": "Every secured operation rejects a user with neither role -- @1.2 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T078",
+   "where": "features/security_health_routing.feature:44",
+   "name": "Every secured operation rejects a user with neither role -- @1.3 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T079",
+   "where": "features/security_health_routing.feature:45",
+   "name": "Every secured operation rejects a user with neither role -- @1.4 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T080",
+   "where": "features/security_health_routing.feature:46",
+   "name": "Every secured operation rejects a user with neither role -- @1.5 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T081",
+   "where": "features/security_health_routing.feature:47",
+   "name": "Every secured operation rejects a user with neither role -- @1.6 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T082",
+   "where": "features/security_health_routing.feature:48",
+   "name": "Every secured operation rejects a user with neither role -- @1.7 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T083",
+   "where": "features/security_health_routing.feature:49",
+   "name": "Every secured operation rejects a user with neither role -- @1.8 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T084",
+   "where": "features/security_health_routing.feature:50",
+   "name": "Every secured operation rejects a user with neither role -- @1.9 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T085",
+   "where": "features/security_health_routing.feature:51",
+   "name": "Every secured operation rejects a user with neither role -- @1.10 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T086",
+   "where": "features/security_health_routing.feature:52",
+   "name": "Every secured operation rejects a user with neither role -- @1.11 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T087",
+   "where": "features/security_health_routing.feature:53",
+   "name": "Every secured operation rejects a user with neither role -- @1.12 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T088",
+   "where": "features/security_health_routing.feature:54",
+   "name": "Every secured operation rejects a user with neither role -- @1.13 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T089",
+   "where": "features/security_health_routing.feature:55",
+   "name": "Every secured operation rejects a user with neither role -- @1.14 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T090",
+   "where": "features/security_health_routing.feature:56",
+   "name": "Every secured operation rejects a user with neither role -- @1.15 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T091",
+   "where": "features/security_health_routing.feature:57",
+   "name": "Every secured operation rejects a user with neither role -- @1.16 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T092",
+   "where": "features/security_health_routing.feature:58",
+   "name": "Every secured operation rejects a user with neither role -- @1.17 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T093",
+   "where": "features/security_health_routing.feature:59",
+   "name": "Every secured operation rejects a user with neither role -- @1.18 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "AC_SIMPL-18196_AC4",
+    "D16",
+    "D17",
+    "D51",
+    "D84",
+    "D162",
+    "negative",
+    "BLG-err-problem",
+    "SEC-05"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T094",
+   "where": "features/security_health_routing.feature:71",
+   "name": "A viewer is forbidden on every write operation -- @1.1 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "D16",
+    "D17",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T095",
+   "where": "features/security_health_routing.feature:72",
+   "name": "A viewer is forbidden on every write operation -- @1.2 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "D16",
+    "D17",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T096",
+   "where": "features/security_health_routing.feature:73",
+   "name": "A viewer is forbidden on every write operation -- @1.3 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "D16",
+    "D17",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T097",
+   "where": "features/security_health_routing.feature:74",
+   "name": "A viewer is forbidden on every write operation -- @1.4 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "D16",
+    "D17",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T098",
+   "where": "features/security_health_routing.feature:75",
+   "name": "A viewer is forbidden on every write operation -- @1.5 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "D16",
+    "D17",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T099",
+   "where": "features/security_health_routing.feature:76",
+   "name": "A viewer is forbidden on every write operation -- @1.6 ",
+   "tags": [
+    "AC_SIMPL-18196_AC2",
+    "D16",
+    "D17",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T100",
+   "where": "features/security_health_routing.feature:79",
+   "name": "A viewer can use every read and read-only POST operation",
+   "tags": [
+    "AC_SIMPL-18196_AC1",
+    "D16",
+    "D40",
+    "E1"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T101",
+   "where": "features/security_health_routing.feature:118",
+   "name": "An administrator can use every write operation",
+   "tags": [
+    "AC_SIMPL-18196_AC1",
+    "D16",
+    "D40"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T102",
+   "where": "features/security_health_routing.feature:151",
+   "name": "A malformed bearer token gets 401",
+   "tags": [
+    "D17",
+    "D197",
+    "D132",
+    "E5",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T103",
+   "where": "features/security_health_routing.feature:159",
+   "name": "A token without the decided audience gets 401",
+   "tags": [
+    "D17",
+    "D197",
+    "D132",
+    "E5",
+    "E7",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T104",
+   "where": "features/security_health_routing.feature:167",
+   "name": "A token from the wrong issuer gets 401",
+   "tags": [
+    "D17",
+    "D197",
+    "D132",
+    "E5",
+    "E7",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T105",
+   "where": "features/security_health_routing.feature:175",
+   "name": "An expired short-lived token gets 401",
+   "tags": [
+    "D17",
+    "D197",
+    "D132",
+    "E8",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T106",
+   "where": "features/security_health_routing.feature:184",
+   "name": "Authentication and authorisation precede Accept and body validation",
+   "tags": [
+    "D17",
+    "D51",
+    "D63",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T107",
+   "where": "features/security_health_routing.feature:207",
+   "name": "A JSON operation honours every decided Accept value -- @1.1 ",
+   "tags": [
+    "D63",
+    "D127",
+    "D151",
+    "API-37"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T108",
+   "where": "features/security_health_routing.feature:208",
+   "name": "A JSON operation honours every decided Accept value -- @1.2 ",
+   "tags": [
+    "D63",
+    "D127",
+    "D151",
+    "API-37"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T109",
+   "where": "features/security_health_routing.feature:209",
+   "name": "A JSON operation honours every decided Accept value -- @1.3 ",
+   "tags": [
+    "D63",
+    "D127",
+    "D151",
+    "API-37"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T110",
+   "where": "features/security_health_routing.feature:210",
+   "name": "A JSON operation honours every decided Accept value -- @1.4 ",
+   "tags": [
+    "D63",
+    "D127",
+    "D151",
+    "API-37"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T111",
+   "where": "features/security_health_routing.feature:213",
+   "name": "No Accept header is accepted and success stays application/json",
+   "tags": [
+    "D63",
+    "D151"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T112",
+   "where": "features/security_health_routing.feature:222",
+   "name": "Content download negotiates Turtle including application wildcard",
+   "tags": [
+    "D63",
+    "D127"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T113",
+   "where": "features/security_health_routing.feature:245",
+   "name": "JSON operations reject a non-JSON request media type -- @1.1 ",
+   "tags": [
+    "D15",
+    "D51",
+    "API-38",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T114",
+   "where": "features/security_health_routing.feature:246",
+   "name": "JSON operations reject a non-JSON request media type -- @1.2 ",
+   "tags": [
+    "D15",
+    "D51",
+    "API-38",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T115",
+   "where": "features/security_health_routing.feature:247",
+   "name": "JSON operations reject a non-JSON request media type -- @1.3 ",
+   "tags": [
+    "D15",
+    "D51",
+    "API-38",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T116",
+   "where": "features/security_health_routing.feature:248",
+   "name": "JSON operations reject a non-JSON request media type -- @1.4 ",
+   "tags": [
+    "D15",
+    "D51",
+    "API-38",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T117",
+   "where": "features/security_health_routing.feature:249",
+   "name": "JSON operations reject a non-JSON request media type -- @1.5 ",
+   "tags": [
+    "D15",
+    "D51",
+    "API-38",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T118",
+   "where": "features/security_health_routing.feature:261",
+   "name": "Undeclared methods on declared paths get 405 before authentication -- @1.1 ",
+   "tags": [
+    "D67",
+    "D122",
+    "D126",
+    "D133",
+    "D139",
+    "D166",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T119",
+   "where": "features/security_health_routing.feature:262",
+   "name": "Undeclared methods on declared paths get 405 before authentication -- @1.2 ",
+   "tags": [
+    "D67",
+    "D122",
+    "D126",
+    "D133",
+    "D139",
+    "D166",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T120",
+   "where": "features/security_health_routing.feature:263",
+   "name": "Undeclared methods on declared paths get 405 before authentication -- @1.3 ",
+   "tags": [
+    "D67",
+    "D122",
+    "D126",
+    "D133",
+    "D139",
+    "D166",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T121",
+   "where": "features/security_health_routing.feature:264",
+   "name": "Undeclared methods on declared paths get 405 before authentication -- @1.4 ",
+   "tags": [
+    "D67",
+    "D122",
+    "D126",
+    "D133",
+    "D139",
+    "D166",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T122",
+   "where": "features/security_health_routing.feature:265",
+   "name": "Undeclared methods on declared paths get 405 before authentication -- @1.5 ",
+   "tags": [
+    "D67",
+    "D122",
+    "D126",
+    "D133",
+    "D139",
+    "D166",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T123",
+   "where": "features/security_health_routing.feature:266",
+   "name": "Undeclared methods on declared paths get 405 before authentication -- @1.6 ",
+   "tags": [
+    "D67",
+    "D122",
+    "D126",
+    "D133",
+    "D139",
+    "D166",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T124",
+   "where": "features/security_health_routing.feature:267",
+   "name": "Undeclared methods on declared paths get 405 before authentication -- @1.7 ",
+   "tags": [
+    "D67",
+    "D122",
+    "D126",
+    "D133",
+    "D139",
+    "D166",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T125",
+   "where": "features/security_health_routing.feature:270",
+   "name": "A known undeclared method gets 405 with a token too",
+   "tags": [
+    "D67",
+    "D77",
+    "D84",
+    "D139",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T126",
+   "where": "features/security_health_routing.feature:286",
+   "name": "Unknown and internal paths are never served by an undeclared handler -- @1.1 ",
+   "tags": [
+    "D67",
+    "D84",
+    "D155",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T127",
+   "where": "features/security_health_routing.feature:287",
+   "name": "Unknown and internal paths are never served by an undeclared handler -- @1.2 ",
+   "tags": [
+    "D67",
+    "D84",
+    "D155",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T128",
+   "where": "features/security_health_routing.feature:288",
+   "name": "Unknown and internal paths are never served by an undeclared handler -- @1.3 ",
+   "tags": [
+    "D67",
+    "D84",
+    "D155",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T129",
+   "where": "features/security_health_routing.feature:289",
+   "name": "Unknown and internal paths are never served by an undeclared handler -- @1.4 ",
+   "tags": [
+    "D67",
+    "D84",
+    "D155",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T130",
+   "where": "features/security_health_routing.feature:290",
+   "name": "Unknown and internal paths are never served by an undeclared handler -- @1.5 ",
+   "tags": [
+    "D67",
+    "D84",
+    "D155",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T131",
+   "where": "features/security_health_routing.feature:291",
+   "name": "Unknown and internal paths are never served by an undeclared handler -- @1.6 ",
+   "tags": [
+    "D67",
+    "D84",
+    "D155",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T132",
+   "where": "features/security_health_routing.feature:292",
+   "name": "Unknown and internal paths are never served by an undeclared handler -- @1.7 ",
+   "tags": [
+    "D67",
+    "D84",
+    "D155",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T133",
+   "where": "features/security_health_routing.feature:293",
+   "name": "Unknown and internal paths are never served by an undeclared handler -- @1.8 ",
+   "tags": [
+    "D67",
+    "D84",
+    "D155",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T134",
+   "where": "features/security_health_routing.feature:296",
+   "name": "An unknown method gets 405 on an unknown path without Allow",
+   "tags": [
+    "D67",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T135",
+   "where": "features/security_health_routing.feature:312",
+   "name": "HEAD and OPTIONS on unknown paths follow unknown-path authentication -- @1.1 ",
+   "tags": [
+    "D67",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T136",
+   "where": "features/security_health_routing.feature:313",
+   "name": "HEAD and OPTIONS on unknown paths follow unknown-path authentication -- @1.2 ",
+   "tags": [
+    "D67",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T137",
+   "where": "features/security_health_routing.feature:314",
+   "name": "HEAD and OPTIONS on unknown paths follow unknown-path authentication -- @1.3 ",
+   "tags": [
+    "D67",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T138",
+   "where": "features/security_health_routing.feature:315",
+   "name": "HEAD and OPTIONS on unknown paths follow unknown-path authentication -- @1.4 ",
+   "tags": [
+    "D67",
+    "D172",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T139",
+   "where": "features/security_health_routing.feature:327",
+   "name": "Firewall rejections are problem responses before authentication -- @1.1 ",
+   "tags": [
+    "D67",
+    "D158",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T140",
+   "where": "features/security_health_routing.feature:328",
+   "name": "Firewall rejections are problem responses before authentication -- @1.2 ",
+   "tags": [
+    "D67",
+    "D158",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T141",
+   "where": "features/security_health_routing.feature:331",
+   "name": "An excessively long URL gets 414 problem json",
+   "tags": [
+    "D122",
+    "D158",
+    "D178",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T142",
+   "where": "features/security_health_routing.feature:338",
+   "name": "Excessively large headers get 431 problem json",
+   "tags": [
+    "D122",
+    "D158",
+    "D178",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T143",
+   "where": "features/security_health_routing.feature:346",
+   "name": "A query parameter on DELETE is rejected",
+   "tags": [
+    "D52",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T144",
+   "where": "features/security_health_routing.feature:356",
+   "name": "A supplied correlation id is returned and trace context is accepted",
+   "tags": [
+    "D86"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T145",
+   "where": "features/security_health_routing.feature:365",
+   "name": "A missing correlation id is created",
+   "tags": [
+    "D86"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T146",
+   "where": "features/security_health_routing.feature:372",
+   "name": "The local component does not rate-limit repeated token failures",
+   "tags": [
+    "D164",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "nothing to compare",
+   "unproven": ""
+  },
+  {
+   "id": "T147",
+   "where": "features/security_health_routing.feature:378",
+   "name": "Health is public and rejects an unknown query parameter",
+   "tags": [
+    "D44",
+    "D108",
+    "D134",
+    "D149",
+    "MACH-08",
+    "NFR-07",
+    "BLG-hlth-res"
+   ],
+   "verdict": "contradicts",
+   "step": "UP|DEGRADED",
+   "source": "D108",
+   "quote": "The first fetch may be lazy, on the first token; until then GET /health reports UP when the store answers, and DEGRADED only after a fetch failed.",
+   "why": "the test expects `UP|DEGRADED`, a reader of the sources who did not see it wrote `UP` (D108)",
+   "unproven": "not confirmed at the second look (build_wrong: D44/D108 allow a 200 health to be UP or DEGRADED and D149 makes an unknown query parameter on /health a 400, so the test follows the sources and the application must satisfy it.)"
+  },
+  {
+   "id": "T148",
+   "where": "features/security_health_routing.feature:390",
+   "name": "Negotiated responses carry Content-Type and Vary Accept",
+   "tags": [
+    "D63",
+    "D151",
+    "API-36",
+    "API-39"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T149",
+   "where": "features/store_down.feature:4",
+   "name": "Health reports DOWN when the store does not answer",
+   "tags": [
+    "store-down",
+    "D44",
+    "NFR-07",
+    "MACH-08",
+    "negative"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T150",
+   "where": "features/store_down.feature:12",
+   "name": "A list read returns the decided store unavailable problem",
+   "tags": [
+    "store-down",
+    "D44",
+    "D48",
+    "NFR-07",
+    "negative",
+    "BLG-err-problem",
+    "BLG-err-sanit"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T151",
+   "where": "features/store_down.feature:23",
+   "name": "A create returns the decided store unavailable problem",
+   "tags": [
+    "store-down",
+    "D44",
+    "D48",
+    "negative",
+    "BLG-err-problem",
+    "BLG-err-sanit"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T152",
+   "where": "features/store_down.feature:38",
+   "name": "An open store circuit breaker answers at once",
+   "tags": [
+    "store-down",
+    "D103",
+    "D134",
+    "D44",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T153",
+   "where": "features/store_down.feature:48",
+   "name": "A query error is returned without touching the unavailable store",
+   "tags": [
+    "store-down",
+    "D44",
+    "D162",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T154",
+   "where": "features/store_down.feature:56",
+   "name": "Authentication still precedes the store call",
+   "tags": [
+    "store-down",
+    "D17",
+    "D44",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T155",
+   "where": "features/validation.feature:4",
+   "name": "Valid syntax and semantics pass both validation steps during creation",
+   "tags": [
+    "AC_SIMPL-18181_AC1",
+    "AC_SIMPL-18183_AC1",
+    "AC_SIMPL-18194_AC2",
+    "D9",
+    "D10",
+    "D14"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T156",
+   "where": "features/validation.feature:18",
+   "name": "Invalid Turtle returns one located syntax error and stores nothing",
+   "tags": [
+    "AC_SIMPL-18181_AC2",
+    "AC_SIMPL-18194_AC1",
+    "D8",
+    "D9",
+    "D10",
+    "D65",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T157",
+   "where": "features/validation.feature:36",
+   "name": "Syntax failure stops validation and leaves previous versions unchanged",
+   "tags": [
+    "AC_SIMPL-18181_AC2",
+    "D8",
+    "D9",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T158",
+   "where": "features/validation.feature:59",
+   "name": "A zero-byte file passes field shape but fails S6",
+   "tags": [
+    "D9",
+    "D70",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T160",
+   "where": "features/validation.feature:99",
+   "name": "S2 reports an IRI object of a datatype property",
+   "tags": [
+    "D9",
+    "D65",
+    "D181",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T161",
+   "where": "features/validation.feature:120",
+   "name": "S2 writes an anonymous blank node as empty brackets",
+   "tags": [
+    "D9",
+    "D65",
+    "D199",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T162",
+   "where": "features/validation.feature:139",
+   "name": "S2 writes a named blank node with its label",
+   "tags": [
+    "D9",
+    "D65",
+    "D199",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T163",
+   "where": "features/validation.feature:158",
+   "name": "S3 reports each dual-use property once at its resource",
+   "tags": [
+    "D9",
+    "D65",
+    "D144",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T164",
+   "where": "features/validation.feature:178",
+   "name": "S4 compares language tags case-insensitively and writes the lower-case tag",
+   "tags": [
+    "D9",
+    "D53",
+    "D65",
+    "D142",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T165",
+   "where": "features/validation.feature:198",
+   "name": "S4 treats two untagged preferred labels as duplicates",
+   "tags": [
+    "D9",
+    "D53",
+    "D65",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "contradicts",
+   "step": "resource '<http://example.org/{run}/s>', language 'none'",
+   "source": "D65",
+   "quote": "S4: resource '<subject IRI>', language '<tag>' ('none' for an untagged label, D53), one issue per subject and language.",
+   "why": "the test expects `resource '<http://example.org/{run}/s>', language 'none'`, a reader of the sources who did not see it wrote `resource <http://example.org/{run}/s>, language 'none'` (D65)",
+   "unproven": "not confirmed at the second look (build_wrong: D65 puts the S4 location as resource '<subject IRI>', language '<tag>', with the IRI in angle brackets, exactly as the test expects.)"
+  },
+  {
+   "id": "T166",
+   "where": "features/validation.feature:216",
+   "name": "One untagged and one tagged preferred label do not violate S4",
+   "tags": [
+    "D9",
+    "D53"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T167",
+   "where": "features/validation.feature:233",
+   "name": "S5 returns one issue per resource for multiple disjoint pairs",
+   "tags": [
+    "D9",
+    "D65",
+    "D143",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "contradicts",
+   "step": "resource '<http://example.org/{run}/s>'",
+   "source": "D65",
+   "quote": "S5: resource '<IRI>'.",
+   "why": "the test expects `resource '<http://example.org/{run}/s>'`, a reader of the sources who did not see it wrote `resource <http://example.org/{run}/s>` (D65)",
+   "unproven": "not confirmed at the second look (build_wrong: D143 allows one issue per resource and D65 writes the S5 location as resource '<IRI>' with the IRI in angle brackets, matching the test; the reader's bracket-less variant is wrong.)"
+  },
+  {
+   "id": "T168",
+   "where": "features/validation.feature:256",
+   "name": "Semantic validation returns all errors and stores nothing",
+   "tags": [
+    "AC_SIMPL-18183_AC2",
+    "AC_SIMPL-18194_AC1",
+    "D8",
+    "D9",
+    "D53",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T169",
+   "where": "features/validation.feature:279",
+   "name": "S7 identifies a missing internal version and its prefix location",
+   "tags": [
+    "D8",
+    "D12",
+    "D47",
+    "D65",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T170",
+   "where": "features/validation.feature:300",
+   "name": "S7 identifies a missing internal vocabulary without a version",
+   "tags": [
+    "D12",
+    "D47",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T171",
+   "where": "features/validation.feature:338",
+   "name": "A non-numeric or empty internal version is an S7 error -- @1.1 ",
+   "tags": [
+    "D12",
+    "D69",
+    "D192",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T172",
+   "where": "features/validation.feature:339",
+   "name": "A non-numeric or empty internal version is an S7 error -- @1.2 ",
+   "tags": [
+    "D12",
+    "D69",
+    "D192",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T173",
+   "where": "features/validation.feature:361",
+   "name": "An internal-looking namespace without a valid name is external -- @1.1 ",
+   "tags": [
+    "D12",
+    "D69"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T174",
+   "where": "features/validation.feature:362",
+   "name": "An internal-looking namespace without a valid name is external -- @1.2 ",
+   "tags": [
+    "D12",
+    "D69"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T175",
+   "where": "features/validation.feature:365",
+   "name": "Any further path under an existing internal name resolves to its latest version",
+   "tags": [
+    "D12",
+    "D146"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T176",
+   "where": "features/validation.feature:383",
+   "name": "A distinct namespace declared under two prefixes is checked once",
+   "tags": [
+    "D12",
+    "D145",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T177",
+   "where": "features/validation.feature:402",
+   "name": "W3C namespaces are recognised by IRI rather than prefix name",
+   "tags": [
+    "D12",
+    "D198"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T178",
+   "where": "features/validation.feature:420",
+   "name": "An unregistered external namespace gives a non-blocking warning that is not stored",
+   "tags": [
+    "D10",
+    "D12",
+    "D65"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T179",
+   "where": "features/validation.feature:442",
+   "name": "A deprecated internal reference warns and recommends the latest ACTIVE version",
+   "tags": [
+    "D11",
+    "D47",
+    "D65"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T180",
+   "where": "features/validation.feature:462",
+   "name": "A reference to a DEPRECATED vocabulary warns without recommending a version",
+   "tags": [
+    "D3",
+    "D11",
+    "D47",
+    "D208"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T181",
+   "where": "features/validation.feature:480",
+   "name": "An ACTIVE internal reference creates without a deprecation warning",
+   "tags": [
+    "D11",
+    "D47"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T182",
+   "where": "features/validation.feature:498",
+   "name": "References to the vocabulary being created are ignored",
+   "tags": [
+    "D12",
+    "D171"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T183",
+   "where": "features/validation.feature:515",
+   "name": "Relative IRIs resolve against the new version content URL",
+   "tags": [
+    "D12",
+    "D57",
+    "D171"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T184",
+   "where": "features/validation.feature:533",
+   "name": "A validation report holds the first 1000 issues",
+   "tags": [
+    "D9",
+    "D125",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T185",
+   "where": "features/validation.feature:549",
+   "name": "More than 1000 validation issues are truncated in file order",
+   "tags": [
+    "D9",
+    "D125",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T186",
+   "where": "features/validation.feature:569",
+   "name": "Semantic validation blocks a new version and leaves history unchanged",
+   "tags": [
+    "D8",
+    "D9",
+    "D10",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T187",
+   "where": "features/validation.feature:591",
+   "name": "Deprecated reference warnings apply to a new version",
+   "tags": [
+    "D10",
+    "D11",
+    "D12",
+    "D47",
+    "D65"
+   ],
+   "verdict": "contradicts",
+   "step": "prefix 'target' -> '{contentBase}/content/Target{run}/versions/1#'",
+   "source": "D65",
+   "quote": "S7, externalReferenceSkipped and deprecatedVocabularyReference: prefix '<prefix>' -> '<namespace>'.",
+   "why": "the test expects `prefix 'target' -> '{contentBase}/content/Target{run}/versions/1#'`, a reader of the sources who did not see it wrote `prefix 'target' -> {contentBase}/content/Target{run}/versions/1#` (D65)",
+   "unproven": "not confirmed at the second look (build_wrong: Creating version 2 deprecates version 1, so the code, description with the 'Use version 2' sentence (D47) and location prefix 'target' -> '...versions/1#' (D65) match the sources.)"
+  },
+  {
+   "id": "T188",
+   "where": "features/vocabulary_creation.feature:4",
+   "name": "A valid vocabulary is published as ACTIVE version 1",
+   "tags": [
+    "AC_SIMPL-18170_AC1",
+    "AC_SIMPL-18187_AC1",
+    "D5",
+    "D6",
+    "D7",
+    "D10",
+    "D25",
+    "D26",
+    "D27",
+    "D28",
+    "D31",
+    "D39",
+    "D58",
+    "D110",
+    "E1",
+    "E2",
+    "E4",
+    "API-12",
+    "API-36"
+   ],
+   "verdict": "contradicts",
+   "step": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z",
+   "source": "D58",
+   "quote": "Times are stored and returned in UTC to the second, ISO 8601 with 'Z' (2026-11-18T09:27:00Z).",
+   "why": "the test expects `[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z`, a reader of the sources who did not see it wrote `\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z` (D58); the test expects `[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z`, a reader of the sources who did not see it wrote `\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z` (D58)",
+   "unproven": "not confirmed at the second look (build_wrong: All checked fields follow D5/D10/D25-D28/D58 and the two disputed time regexes are the same pattern, so no source contradicts the test.)"
+  },
+  {
+   "id": "T189",
+   "where": "features/vocabulary_creation.feature:47",
+   "name": "A created vocabulary can be deprecated and reactivated without changing version status",
+   "tags": [
+    "AC_SIMPL-18170_AC2",
+    "AC_SIMPL-18175_AC1",
+    "D3",
+    "D24"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T190",
+   "where": "features/vocabulary_creation.feature:66",
+   "name": "Incomplete vocabulary data is rejected and nothing is stored",
+   "tags": [
+    "AC_SIMPL-18170_AC3",
+    "D8",
+    "D37",
+    "D48",
+    "D51",
+    "negative",
+    "BLG-err-problem",
+    "API-44"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T191",
+   "where": "features/vocabulary_creation.feature:79",
+   "name": "Duplicate names are compared case-insensitively before content validation",
+   "tags": [
+    "D8",
+    "D15",
+    "D37",
+    "D51",
+    "D54",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T192",
+   "where": "features/vocabulary_creation.feature:104",
+   "name": "An unknown multipart field is rejected and nothing is stored",
+   "tags": [
+    "D8",
+    "D52",
+    "D79",
+    "negative",
+    "BLG-err-problem",
+    "BLG-req-valid"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T193",
+   "where": "features/vocabulary_creation.feature:119",
+   "name": "A single-valued form field sent twice is rejected",
+   "tags": [
+    "D8",
+    "D52",
+    "D195",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T194",
+   "where": "features/vocabulary_creation.feature:135",
+   "name": "A query parameter on a create is rejected before the write",
+   "tags": [
+    "D8",
+    "D21",
+    "D52",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T195",
+   "where": "features/vocabulary_creation.feature:149",
+   "name": "A create without multipart content type gets 415",
+   "tags": [
+    "AC_SIMPL-18173_AC6",
+    "D15",
+    "D48",
+    "D51",
+    "negative",
+    "BLG-err-problem",
+    "API-38"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T196",
+   "where": "features/vocabulary_creation.feature:157",
+   "name": "A name of 64 characters and description and changelog of 1000 characters are accepted",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T197",
+   "where": "features/vocabulary_creation.feature:171",
+   "name": "A name of 65 characters is rejected and nothing is stored",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T198",
+   "where": "features/vocabulary_creation.feature:192",
+   "name": "Text fields over 1000 characters are rejected and nothing is stored",
+   "tags": [
+    "D37",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T199",
+   "where": "features/vocabulary_creation.feature:206",
+   "name": "Not Acceptable is checked before media type and body shape",
+   "tags": [
+    "D51",
+    "D63",
+    "negative",
+    "BLG-err-problem",
+    "API-37"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T200",
+   "where": "features/vocabulary_creation.feature:216",
+   "name": "A CPSV-like Turtle vocabulary needs no seed data",
+   "tags": [
+    "D1",
+    "D6",
+    "D19"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T201",
+   "where": "features/vocabulary_queries.feature:4",
+   "name": "A filtered and sorted list returns consistent pages and complete links",
+   "tags": [
+    "AC_SIMPL-18162_AC1",
+    "AC_SIMPL-18164_AC3",
+    "D22",
+    "D23",
+    "D25",
+    "D58",
+    "D59",
+    "D78",
+    "D110",
+    "D111",
+    "BLG-col-paging"
+   ],
+   "verdict": "contradicts",
+   "step": "Alpha{run},Beta{run}",
+   "source": "D23",
+   "quote": "GET /vocabularies sorts by the sort values in the OpenAPI; default is name ascending.",
+   "why": "the test expects `Alpha{run},Beta{run}`, a reader of the sources who did not see it wrote `Alpha{run},Beta{run},Gamma{run}` (D23); the test expects `items.0.version`, a reader of the sources who did not see it wrote `items[0].version` (D25); the test expects `items.0.description`, a reader of the sources who did not see it wrote `items[0].name` (D25); the test expects `items.0.status`, a reader of the sources who did not see it wrote `items[0].status` (D25); the test expects `items.0.createdBy`, a reader of the sources who did not see it wrote `items[0].href` (D25); the test expects `ga-admin@example.com`, a reader of the sources who did not see it wrote `/vocabularies/Alpha{run}` (D25); the test expects `items.0.creationDate`, a reader of the sources who did not see it wrote `items[0].creationDate` (D25); the test expects `[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z`, a reader of the sources who did not see it wrote `\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z` (D58); the test expects `items.0.lastUpdateDate`, a reader of the sources who did not see it wrote `items[0].lastUpdateDate` (D25); the test expects `[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z`, a reader of the sources who did not see it wrote `\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z` (D58)",
+   "unproven": "not confirmed at the second look (build_wrong: The test matches the sources: name contains-filter (D19), page-1 of 2 with 2 items, page 99 giving empty items with prev to the last page (D22, D59), next/last/prev links keeping name and sort with page and pageSize first (D78, D110, D111), and version/description/status/createdBy/dates per D25 and D58; the reader's claims only swap equivalent path/regex notations or wrongly ignore pagination.)"
+  },
+  {
+   "id": "T202",
+   "where": "features/vocabulary_queries.feature:51",
+   "name": "Wrong pagination values are rejected -- @1.1 ",
+   "tags": [
+    "AC_SIMPL-18162_AC2",
+    "D22",
+    "D91",
+    "D112",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T203",
+   "where": "features/vocabulary_queries.feature:52",
+   "name": "Wrong pagination values are rejected -- @1.2 ",
+   "tags": [
+    "AC_SIMPL-18162_AC2",
+    "D22",
+    "D91",
+    "D112",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T204",
+   "where": "features/vocabulary_queries.feature:53",
+   "name": "Wrong pagination values are rejected -- @1.3 ",
+   "tags": [
+    "AC_SIMPL-18162_AC2",
+    "D22",
+    "D91",
+    "D112",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T205",
+   "where": "features/vocabulary_queries.feature:54",
+   "name": "Wrong pagination values are rejected -- @1.4 ",
+   "tags": [
+    "AC_SIMPL-18162_AC2",
+    "D22",
+    "D91",
+    "D112",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T206",
+   "where": "features/vocabulary_queries.feature:55",
+   "name": "Wrong pagination values are rejected -- @1.5 ",
+   "tags": [
+    "AC_SIMPL-18162_AC2",
+    "D22",
+    "D91",
+    "D112",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T207",
+   "where": "features/vocabulary_queries.feature:56",
+   "name": "Wrong pagination values are rejected -- @1.6 ",
+   "tags": [
+    "AC_SIMPL-18162_AC2",
+    "D22",
+    "D91",
+    "D112",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T208",
+   "where": "features/vocabulary_queries.feature:59",
+   "name": "Maximum page size and int32 page number are accepted",
+   "tags": [
+    "D22",
+    "D59",
+    "D91",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T209",
+   "where": "features/vocabulary_queries.feature:73",
+   "name": "A user without a role cannot read the vocabulary list",
+   "tags": [
+    "AC_SIMPL-18162_AC3",
+    "D16",
+    "D17",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T210",
+   "where": "features/vocabulary_queries.feature:82",
+   "name": "An internal list error returns 500 with problem details",
+   "tags": [
+    "AC_SIMPL-18162_AC4",
+    "D179",
+    "wip",
+    "negative"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T211",
+   "where": "features/vocabulary_queries.feature:111",
+   "name": "Supported list sorts use the decided field order and name tie-break -- @1.1 ",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D19",
+    "D23",
+    "D54",
+    "D128"
+   ],
+   "verdict": "contradicts",
+   "step": "Alpha{run},Beta{run},Gamma{run}",
+   "source": "D23",
+   "quote": "GET /vocabularies sorts by the sort values in the OpenAPI; default is name ascending.",
+   "why": "the test expects `Alpha{run},Beta{run},Gamma{run}`, a reader of the sources who did not see it wrote `Alpha{run}, Beta{run}, Gamma{run}` (D23)",
+   "unproven": "not confirmed at the second look (build_wrong: Name ascending Alpha,Beta,Gamma with ACTIVE/DEPRECATED/ACTIVE statuses and distinct dates is exactly D23 (name ascending, ties by name), D25 and D58; the reader's spaced list is equivalent since the step strips after splitting.)"
+  },
+  {
+   "id": "T212",
+   "where": "features/vocabulary_queries.feature:112",
+   "name": "Supported list sorts use the decided field order and name tie-break -- @1.2 ",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D19",
+    "D23",
+    "D54",
+    "D128"
+   ],
+   "verdict": "contradicts",
+   "step": "Gamma{run},Beta{run},Alpha{run}",
+   "source": "vocabulary_openapi-tier1.yaml",
+   "quote": "Prefix with `-` for descending order.",
+   "why": "the test expects `Gamma{run},Beta{run},Alpha{run}`, a reader of the sources who did not see it wrote `Gamma{run}, Beta{run}, Alpha{run}` (vocabulary_openapi-tier1.yaml)",
+   "unproven": "not confirmed at the second look (build_wrong: sort=-name descending giving Gamma,Beta,Alpha is what D23 prescribes; the reader's claim only differs by spaces, which the step's comma-split-and-strip makes irrelevant.)"
+  },
+  {
+   "id": "T213",
+   "where": "features/vocabulary_queries.feature:113",
+   "name": "Supported list sorts use the decided field order and name tie-break -- @1.3 ",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D19",
+    "D23",
+    "D54",
+    "D128"
+   ],
+   "verdict": "contradicts",
+   "step": "Alpha{run},Gamma{run},Beta{run}",
+   "source": "D128",
+   "quote": "Status sorts alphabetically: ACTIVE before DEPRECATED ascending. This is also the business order.",
+   "why": "the test expects `Alpha{run},Gamma{run},Beta{run}`, a reader of the sources who did not see it wrote `Alpha{run}, Gamma{run}, Beta{run}` (D128)",
+   "unproven": "not confirmed at the second look (build_wrong: D128 puts ACTIVE before DEPRECATED ascending and D23 breaks the Alpha/Gamma tie by name ascending, so Alpha,Gamma,Beta is correct; the reader's version differs only by spaces.)"
+  },
+  {
+   "id": "T214",
+   "where": "features/vocabulary_queries.feature:114",
+   "name": "Supported list sorts use the decided field order and name tie-break -- @1.4 ",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D19",
+    "D23",
+    "D54",
+    "D128"
+   ],
+   "verdict": "contradicts",
+   "step": "Beta{run},Alpha{run},Gamma{run}",
+   "source": "D128",
+   "quote": "Status sorts alphabetically: ACTIVE before DEPRECATED ascending. This is also the business order.",
+   "why": "the test expects `Beta{run},Alpha{run},Gamma{run}`, a reader of the sources who did not see it wrote `Beta{run}, Alpha{run}, Gamma{run}` (D128)",
+   "unproven": "not confirmed at the second look (build_wrong: sort=-status descending puts DEPRECATED (Beta) first with the ACTIVE tie broken by name ascending per D128 and D23, so Beta,Alpha,Gamma is right; the claimed spacing variant is equivalent.)"
+  },
+  {
+   "id": "T215",
+   "where": "features/vocabulary_queries.feature:115",
+   "name": "Supported list sorts use the decided field order and name tie-break -- @1.5 ",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D19",
+    "D23",
+    "D54",
+    "D128"
+   ],
+   "verdict": "contradicts",
+   "step": "Alpha{run},Beta{run},Gamma{run}",
+   "source": "vocabulary_openapi-tier1.yaml",
+   "quote": "Sort vocabularies by a supported field. Prefix with `-` for descending order.",
+   "why": "the test expects `Alpha{run},Beta{run},Gamma{run}`, a reader of the sources who did not see it wrote `Alpha{run}, Beta{run}, Gamma{run}` (vocabulary_openapi-tier1.yaml)",
+   "unproven": "not confirmed at the second look (build_wrong: creationDate is a supported list sort (D23) sorting on the vocabulary creation date (D25, D58), so the creation order Alpha,Beta,Gamma with distinct dates is correct; the reader's objection is only spacing.)"
+  },
+  {
+   "id": "T216",
+   "where": "features/vocabulary_queries.feature:116",
+   "name": "Supported list sorts use the decided field order and name tie-break -- @1.6 ",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D19",
+    "D23",
+    "D54",
+    "D128"
+   ],
+   "verdict": "contradicts",
+   "step": "Gamma{run},Beta{run},Alpha{run}",
+   "source": "vocabulary_openapi-tier1.yaml",
+   "quote": "Sort vocabularies by a supported field. Prefix with `-` for descending order.",
+   "why": "the test expects `Gamma{run},Beta{run},Alpha{run}`, a reader of the sources who did not see it wrote `Gamma{run}, Beta{run}, Alpha{run}` (vocabulary_openapi-tier1.yaml); the test expects `Alpha{run}`, a reader of the sources who did not see it wrote `Gamma{run}` (vocabulary_openapi-tier1.yaml); the test expects `Gamma{run}`, a reader of the sources who did not see it wrote `Alpha{run}` (vocabulary_openapi-tier1.yaml)",
+   "unproven": "not confirmed at the second look (build_wrong: sort=-creationDate is a valid OpenAPI value and with distinct dates descending creation order is Gamma, Beta, Alpha, matching D23, so the app must change.)"
+  },
+  {
+   "id": "T217",
+   "where": "features/vocabulary_queries.feature:117",
+   "name": "Supported list sorts use the decided field order and name tie-break -- @1.7 ",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D19",
+    "D23",
+    "D54",
+    "D128"
+   ],
+   "verdict": "contradicts",
+   "step": "Alpha{run},Gamma{run},Beta{run}",
+   "source": "D23",
+   "quote": "lastUpdated sorts on lastUpdateDate.",
+   "why": "the test expects `Alpha{run},Gamma{run},Beta{run}`, a reader of the sources who did not see it wrote `Alpha{run}, Gamma{run}, Beta{run}` (D23)",
+   "unproven": "not confirmed at the second look (build_wrong: D23 sorts lastUpdated on lastUpdateDate and Beta's later deprecation gives it the newest value, so ascending Alpha, Gamma, Beta matches the sources; the app must change.)"
+  },
+  {
+   "id": "T218",
+   "where": "features/vocabulary_queries.feature:118",
+   "name": "Supported list sorts use the decided field order and name tie-break -- @1.8 ",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D19",
+    "D23",
+    "D54",
+    "D128"
+   ],
+   "verdict": "contradicts",
+   "step": "Beta{run},Gamma{run},Alpha{run}",
+   "source": "D23",
+   "quote": "lastUpdated sorts on lastUpdateDate.",
+   "why": "the test expects `Beta{run},Gamma{run},Alpha{run}`, a reader of the sources who did not see it wrote `Beta{run}, Gamma{run}, Alpha{run}` (D23); the test expects `Alpha{run}`, a reader of the sources who did not see it wrote `Gamma{run}` (D23); the test expects `Gamma{run}`, a reader of the sources who did not see it wrote `Alpha{run}` (D23)",
+   "unproven": "not confirmed at the second look (build_wrong: Descending lastUpdateDate with Beta updated last yields Beta, Gamma, Alpha, matching D23 and the OpenAPI sort enum; the app must change.)"
+  },
+  {
+   "id": "T219",
+   "where": "features/vocabulary_queries.feature:121",
+   "name": "Status filters return only matching vocabulary statuses",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D3",
+    "D23"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T220",
+   "where": "features/vocabulary_queries.feature:138",
+   "name": "Default paging and code-point name order are used",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D22",
+    "D23",
+    "D58"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T221",
+   "where": "features/vocabulary_queries.feature:151",
+   "name": "Internal paths use the exact stored name case",
+   "tags": [
+    "D54",
+    "D66",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T222",
+   "where": "features/vocabulary_queries.feature:161",
+   "name": "The name filter is case-insensitive and matches contained text",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D19"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T223",
+   "where": "features/vocabulary_queries.feature:172",
+   "name": "Creation and last update filters accept a UTC day and an exact second",
+   "tags": [
+    "AC_SIMPL-18164_AC1",
+    "D20",
+    "D58"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T224",
+   "where": "features/vocabulary_queries.feature:186",
+   "name": "A raw plus sign in a date-time is an offset rather than a space",
+   "tags": [
+    "D20",
+    "D168"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T225",
+   "where": "features/vocabulary_queries.feature:204",
+   "name": "Invalid filter values are rejected -- @1.1 ",
+   "tags": [
+    "D20",
+    "D110",
+    "D130",
+    "D168",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T226",
+   "where": "features/vocabulary_queries.feature:205",
+   "name": "Invalid filter values are rejected -- @1.2 ",
+   "tags": [
+    "D20",
+    "D110",
+    "D130",
+    "D168",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T227",
+   "where": "features/vocabulary_queries.feature:206",
+   "name": "Invalid filter values are rejected -- @1.3 ",
+   "tags": [
+    "D20",
+    "D110",
+    "D130",
+    "D168",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T228",
+   "where": "features/vocabulary_queries.feature:207",
+   "name": "Invalid filter values are rejected -- @1.4 ",
+   "tags": [
+    "D20",
+    "D110",
+    "D130",
+    "D168",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T229",
+   "where": "features/vocabulary_queries.feature:210",
+   "name": "A date-time without an offset is accepted as UTC",
+   "tags": [
+    "D20",
+    "D110"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T230",
+   "where": "features/vocabulary_queries.feature:220",
+   "name": "A filter with no matches returns a successful empty page",
+   "tags": [
+    "AC_SIMPL-18164_AC2",
+    "D22"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T231",
+   "where": "features/vocabulary_queries.feature:244",
+   "name": "Unsupported and repeated query parameters are rejected -- @1.1 ",
+   "tags": [
+    "AC_SIMPL-18164_AC4",
+    "D21",
+    "D52",
+    "D138",
+    "negative",
+    "BLG-err-problem",
+    "BLG-req-valid"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T232",
+   "where": "features/vocabulary_queries.feature:245",
+   "name": "Unsupported and repeated query parameters are rejected -- @1.2 ",
+   "tags": [
+    "AC_SIMPL-18164_AC4",
+    "D21",
+    "D52",
+    "D138",
+    "negative",
+    "BLG-err-problem",
+    "BLG-req-valid"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T233",
+   "where": "features/vocabulary_queries.feature:246",
+   "name": "Unsupported and repeated query parameters are rejected -- @1.3 ",
+   "tags": [
+    "AC_SIMPL-18164_AC4",
+    "D21",
+    "D52",
+    "D138",
+    "negative",
+    "BLG-err-problem",
+    "BLG-req-valid"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T234",
+   "where": "features/vocabulary_queries.feature:247",
+   "name": "Unsupported and repeated query parameters are rejected -- @1.4 ",
+   "tags": [
+    "AC_SIMPL-18164_AC4",
+    "D21",
+    "D52",
+    "D138",
+    "negative",
+    "BLG-err-problem",
+    "BLG-req-valid"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T236",
+   "where": "features/vocabulary_queries.feature:278",
+   "name": "An unknown version gets the decided version not-found text",
+   "tags": [
+    "AC_SIMPL-18166_AC2",
+    "D55",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T237",
+   "where": "features/vocabulary_queries.feature:298",
+   "name": "Invalid version path values get 400 -- @1.1 ",
+   "tags": [
+    "D49",
+    "D91",
+    "D112",
+    "D116",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T238",
+   "where": "features/vocabulary_queries.feature:299",
+   "name": "Invalid version path values get 400 -- @1.2 ",
+   "tags": [
+    "D49",
+    "D91",
+    "D112",
+    "D116",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T239",
+   "where": "features/vocabulary_queries.feature:300",
+   "name": "Invalid version path values get 400 -- @1.3 ",
+   "tags": [
+    "D49",
+    "D91",
+    "D112",
+    "D116",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T240",
+   "where": "features/vocabulary_queries.feature:301",
+   "name": "Invalid version path values get 400 -- @1.4 ",
+   "tags": [
+    "D49",
+    "D91",
+    "D112",
+    "D116",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T241",
+   "where": "features/vocabulary_queries.feature:304",
+   "name": "The maximum int32 version is a valid path value but is not stored",
+   "tags": [
+    "D49",
+    "D91",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "contradicts",
+   "step": "Version 2147483647 of vocabulary 'Vocab{run}' was not found.",
+   "source": "vocabulary_openapi-tier1.yaml",
+   "quote": "detail: Vocabulary with name 'HealthcareVocabulary' was not found.",
+   "why": "the test expects `Version 2147483647 of vocabulary 'Vocab{run}' was not found.`, a reader of the sources who did not see it wrote `Vocabulary with name 'Vocab{run}' was not found.` (vocabulary_openapi-tier1.yaml)",
+   "unproven": "not confirmed at the second look (unclear: No provided source fixes the exact 404 detail wording for a missing version; the OpenAPI problem detail is an illustrative example, not a decision.)"
+  },
+  {
+   "id": "T242",
+   "where": "features/vocabulary_queries.feature:313",
+   "name": "Version history is newest first and status sorts use version descending ties",
+   "tags": [
+    "AC_SIMPL-18168_AC1",
+    "D23",
+    "D26",
+    "D154",
+    "D196"
+   ],
+   "verdict": "contradicts",
+   "step": "items.0.version",
+   "source": "D23",
+   "quote": "GET .../versions default order is version number descending (newest first); its sort values sort on that field with ties broken by version descending.",
+   "why": "the test expects `items.0.version`, a reader of the sources who did not see it wrote `items[0].version` (D23); the test expects `items.1.version`, a reader of the sources who did not see it wrote `items[1].version` (D23); the test expects `items.2.version`, a reader of the sources who did not see it wrote `items[2].version` (D23); the test expects `items.0.changelog`, a reader of the sources who did not see it wrote `items[0].changelog` (SIMPL-18168); the test expects `items.0.createdBy`, a reader of the sources who did not see it wrote `items[0].status` (vocabulary_openapi-tier1.yaml); the test expects `ga-admin@example.com`, a reader of the sources who did not see it wrote `ACTIVE` (vocabulary_openapi-tier1.yaml); the test expects `items.2.latestVersionHref`, a reader of the sources who did not see it wrote `items[1].status` (vocabulary_openapi-tier1.yaml); the test expects `/vocabularies/Vocab{run}/versions/3`, a reader of the sources who did not see it wrote `DEPRECATED` (vocabulary_openapi-tier1.yaml); the test expects `items.0.version`, a reader of the sources who did not see it wrote `items[0].version` (D154); the test expects `items.2.version`, a reader of the sources who did not see it wrote `items[2].version` (D154); the test expects `items.0.version`, a reader of the sources who did not see it wrote `items[0].version` (D154); the test expects `items.2.version`, a reader of the sources who did not see it wrote `items[2].version` (D154); the test expects `items.0.version`, a reader of the sources who did not see it wrote `items[0].version` (D196); the test expects `items.1.version`, a reader of the sources who did not see it wrote `items[1].version` (D196); the test expects `items.2.version`, a reader of the sources who did not see it wrote `items[2].version` (D196); the test expects `items.0.version`, a reader of the sources who did not see it wrote `items[0].version` (D196); the test expects `items.1.version`, a reader of the sources who did not see it wrote `items[1].version` (D196); the test expects `items.2.version`, a reader of the sources who did not see it wrote `items[2].version` (D196)",
+   "unproven": "not confirmed at the second look (build_wrong: Newest-first history and the name/status sorts with version-descending ties match D23, D154, D196, and D27 adds createdBy, so the app must change.)"
+  },
+  {
+   "id": "T243",
+   "where": "features/vocabulary_queries.feature:341",
+   "name": "History for an unknown vocabulary gets the decided 404",
+   "tags": [
+    "AC_SIMPL-18168_AC2",
+    "D24",
+    "D66",
+    "D204",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T245",
+   "where": "features/vocabulary_queries.feature:383",
+   "name": "Internal search preserves request order, removes repeats and omits missing references",
+   "tags": [
+    "D38",
+    "D68",
+    "D153",
+    "D184",
+    "D205"
+   ],
+   "verdict": "contradicts",
+   "step": "items.0.name",
+   "source": "D184",
+   "quote": "A search result with latest true carries href /vocabularies/<Name>/versions/<n> of the latest version, as every version object (D26).",
+   "why": "the test expects `items.0.name`, a reader of the sources who did not see it wrote `items[0].href` (D184); the test expects `Vocab{run}`, a reader of the sources who did not see it wrote `/vocabularies/Vocab{run}/versions/2` (D184); the test expects `items.0.version`, a reader of the sources who did not see it wrote `items[0].version` (D38); the test expects `items.0.status`, a reader of the sources who did not see it wrote `items[0].status` (D38); the test expects `items.0.href`, a reader of the sources who did not see it wrote `items[1].href` (D184); the test expects `/vocabularies/Vocab{run}/versions/2`, a reader of the sources who did not see it wrote `/vocabularies/Vocab{run}/versions/1` (D184); the test expects `items.1.version`, a reader of the sources who did not see it wrote `items[1].version` (D38); the test expects `items.2.version`, a reader of the sources who did not see it wrote `items[2].version` (D38)",
+   "unproven": "not confirmed at the second look (build_wrong: Request order with dedup, omitted missing references, latest=true carrying vocabulary status and latest-version href, and no paging links all match D38, D153, D184 and D205.)"
+  },
+  {
+   "id": "T246",
+   "where": "features/vocabulary_queries.feature:418",
+   "name": "Internal search names are exact and an empty result has zero total pages",
+   "tags": [
+    "D38",
+    "D54",
+    "D153"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T247",
+   "where": "features/vocabulary_queries.feature:432",
+   "name": "One hundred internal search items are accepted",
+   "tags": [
+    "D38",
+    "Q2",
+    "NFR-04"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T248",
+   "where": "features/vocabulary_queries.feature:444",
+   "name": "More than 100 internal search items are rejected",
+   "tags": [
+    "D38",
+    "Q2",
+    "NFR-04",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T249",
+   "where": "features/vocabulary_queries.feature:468",
+   "name": "Invalid internal search bodies name the exact input -- @1.1 ",
+   "tags": [
+    "D38",
+    "D68",
+    "D182",
+    "D205",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T250",
+   "where": "features/vocabulary_queries.feature:469",
+   "name": "Invalid internal search bodies name the exact input -- @1.2 ",
+   "tags": [
+    "D38",
+    "D68",
+    "D182",
+    "D205",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T251",
+   "where": "features/vocabulary_queries.feature:470",
+   "name": "Invalid internal search bodies name the exact input -- @1.3 ",
+   "tags": [
+    "D38",
+    "D68",
+    "D182",
+    "D205",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T252",
+   "where": "features/vocabulary_queries.feature:471",
+   "name": "Invalid internal search bodies name the exact input -- @1.4 ",
+   "tags": [
+    "D38",
+    "D68",
+    "D182",
+    "D205",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T253",
+   "where": "features/vocabulary_queries.feature:472",
+   "name": "Invalid internal search bodies name the exact input -- @1.5 ",
+   "tags": [
+    "D38",
+    "D68",
+    "D182",
+    "D205",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T254",
+   "where": "features/vocabulary_versions.feature:4",
+   "name": "A valid new version gets the next number and deprecates every older ACTIVE version",
+   "tags": [
+    "AC_SIMPL-18173_AC1",
+    "AC_SIMPL-18187_AC2",
+    "AC_SIMPL-18190_AC1",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D25",
+    "D26",
+    "D27",
+    "D28",
+    "D33",
+    "API-12"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T255",
+   "where": "features/vocabulary_versions.feature:37",
+   "name": "Version creation updates the vocabulary and affected version dates",
+   "tags": [
+    "D4",
+    "D25"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T256",
+   "where": "features/vocabulary_versions.feature:53",
+   "name": "A vocabulary status PATCH updates only the vocabulary date",
+   "tags": [
+    "D4",
+    "D25"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T257",
+   "where": "features/vocabulary_versions.feature:68",
+   "name": "Manual reactivation allows two ACTIVE versions and the next version deprecates both",
+   "tags": [
+    "D3",
+    "D4",
+    "D160"
+   ],
+   "verdict": "contradicts",
+   "step": "items.0.status",
+   "source": "vocabulary_openapi-tier1.yaml",
+   "quote": "- href: /vocabularies/HealthcareVocabulary/versions/2",
+   "why": "the test expects `items.0.status`, a reader of the sources who did not see it wrote `items[0].status` (vocabulary_openapi-tier1.yaml); the test expects `items.1.status`, a reader of the sources who did not see it wrote `items[1].status` (vocabulary_openapi-tier1.yaml)",
+   "unproven": "not confirmed at the second look (build_wrong: A manually reactivated older version stays ACTIVE after creation (D4), so two ACTIVE versions exist and the next version deprecates both, as the scenario expects.)"
+  },
+  {
+   "id": "T258",
+   "where": "features/vocabulary_versions.feature:87",
+   "name": "A new version of a DEPRECATED vocabulary leaves the vocabulary status unchanged",
+   "tags": [
+    "D3",
+    "D208"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T259",
+   "where": "features/vocabulary_versions.feature:101",
+   "name": "A vocabulary PATCH requesting its current status gets 409",
+   "tags": [
+    "D4",
+    "D48",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T260",
+   "where": "features/vocabulary_versions.feature:114",
+   "name": "A version PATCH requesting its current status gets 409",
+   "tags": [
+    "D4",
+    "D48",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T261",
+   "where": "features/vocabulary_versions.feature:126",
+   "name": "A manual version status change updates only that version and the last update dates",
+   "tags": [
+    "D4",
+    "D160"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T262",
+   "where": "features/vocabulary_versions.feature:143",
+   "name": "Invalid new version data leaves every existing version unchanged",
+   "tags": [
+    "AC_SIMPL-18173_AC2",
+    "D8",
+    "D37",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T263",
+   "where": "features/vocabulary_versions.feature:157",
+   "name": "A new version for a valid unknown name gets the decided 404",
+   "tags": [
+    "AC_SIMPL-18173_AC3",
+    "D24",
+    "D49",
+    "D66",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T264",
+   "where": "features/vocabulary_versions.feature:170",
+   "name": "A malformed path name is rejected before the not-found check",
+   "tags": [
+    "D49",
+    "D51",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T265",
+   "where": "features/vocabulary_versions.feature:183",
+   "name": "A viewer cannot create a version",
+   "tags": [
+    "AC_SIMPL-18173_AC4",
+    "D16",
+    "D17",
+    "D46",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T266",
+   "where": "features/vocabulary_versions.feature:198",
+   "name": "An unauthenticated new version request gets 401 before body validation",
+   "tags": [
+    "AC_SIMPL-18173_AC5",
+    "D17",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T267",
+   "where": "features/vocabulary_versions.feature:206",
+   "name": "A new version with an unsupported media type gets 415",
+   "tags": [
+    "AC_SIMPL-18173_AC6",
+    "D15",
+    "negative",
+    "BLG-err-problem",
+    "API-38"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T268",
+   "where": "features/vocabulary_versions.feature:214",
+   "name": "A manual version form field is rejected and creates nothing",
+   "tags": [
+    "AC_SIMPL-18190_AC2",
+    "D7",
+    "D8",
+    "D51",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T269",
+   "where": "features/vocabulary_versions.feature:230",
+   "name": "Resubmitting identical content and description gets 409 and deprecates nothing",
+   "tags": [
+    "D8",
+    "D46",
+    "D51",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T270",
+   "where": "features/vocabulary_versions.feature:245",
+   "name": "A description-only change still creates a new version",
+   "tags": [
+    "D33",
+    "D46"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T271",
+   "where": "features/vocabulary_versions.feature:260",
+   "name": "Four overlapping version creations all succeed with distinct sequential numbers",
+   "tags": [
+    "D43",
+    "D82",
+    "D119"
+   ],
+   "verdict": "contradicts",
+   "step": "2,3,4,5",
+   "source": "D119",
+   "quote": "The D43 test sends at most 4 parallel new versions.",
+   "why": "the test expects `2,3,4,5`, a reader of the sources who did not see it wrote `2, 3, 4, 5` (D119); the test expects `1,2,3,4,5`, a reader of the sources who did not see it wrote `1, 2, 3, 4, 5` (D43)",
+   "unproven": "not confirmed at the second look (build_wrong: Four parallel creations (within the D119 limit of 4) must all return 201 with versions 2-5, distinct Locations, 1-4 DEPRECATED and 5 ACTIVE per D43, and the comma/whitespace form is an equivalent wording of the same value.)"
+  },
+  {
+   "id": "T272",
+   "where": "features/vocabulary_versions.feature:274",
+   "name": "A status change for an unknown vocabulary gets the decided 404",
+   "tags": [
+    "AC_SIMPL-18175_AC2",
+    "D24",
+    "D49",
+    "D66",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T273",
+   "where": "features/vocabulary_versions.feature:286",
+   "name": "An unsupported vocabulary status is rejected and leaves the status unchanged",
+   "tags": [
+    "AC_SIMPL-18175_AC3",
+    "D4",
+    "D8",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T274",
+   "where": "features/vocabulary_versions.feature:307",
+   "name": "Two identical overlapping status changes return 200 and then 409",
+   "tags": [
+    "D43",
+    "D82"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T275",
+   "where": "features/vocabulary_versions.feature:315",
+   "name": "Two overlapping creates for one name produce one vocabulary",
+   "tags": [
+    "D43",
+    "D82"
+   ],
+   "verdict": "ok",
+   "step": "",
+   "source": "",
+   "quote": "",
+   "why": "",
+   "unproven": ""
+  },
+  {
+   "id": "T001",
+   "where": "features/external_vocabularies.feature:4",
+   "name": "Registration returns metadata and supports normalized content lookup and deletion",
+   "tags": [
+    "D27",
+    "D29",
+    "D30",
+    "D41",
+    "D56",
+    "D66",
+    "D73",
+    "D110",
+    "API-12"
+   ],
+   "verdict": "contradicts",
+   "step": "And the response header \"Content-Disposition\" is \"attachment; filename=\\\"External{run}.ttl\\\"\"",
+   "source": "D41",
+   "quote": "GET /external-vocabularies/{name}/content returns the stored Turtle bytes, text/turtle, filename '<Name>.ttl'.",
+   "why": "The step keeps the literal backslashes before the quotes, so the expected header value differs character by character from the filename the sources specify; the aliasUris and createdBy claims are not supported by D73/D27.",
+   "unproven": "",
+   "claim": "the test expects `aliasUris.0`, a reader of the sources who did not see it wrote `aliasUris[0]` (D73); the test expects `aliasUris.1`, a reader of the sources who did not see it wrote `aliasUris[1]` (D73); the test expects `ga-admin@example.com`, a reader of the sources who did not see it wrote `ga-admin` (D27); the test expects `attachment; filename=\\\"External{run}.ttl\\\"`, a reader of the sources who did not see it wrote `attachment; filename=\"External{run}.ttl\"` (D29); the test expects `attachment; filename=\\\"External{run}.ttl\\\"`, a reader of the sources who did not see it wrote `attachment; filename=\"External{run}.ttl\"` (D41)"
+  },
+  {
+   "id": "T159",
+   "where": "features/validation.feature:77",
+   "name": "S1 reports a literal object of an object property in N-Triples form",
+   "tags": [
+    "D9",
+    "D65",
+    "D140",
+    "D181",
+    "negative",
+    "BLG-err-problem"
+   ],
+   "verdict": "contradicts",
+   "step": "And the issue named \"vocabularyFile\" has location \"statement '<http://example.org/{run}/s> <http://example.org/{run}/p> \\\"literal\\\"'\"",
+   "source": "D65",
+   "quote": "S1 and S2: statement '<subject> <predicate> <object>' with full IRIs and the literal as written.",
+   "why": "The literal must appear as written in the file, in plain double quotes per D140/D181, but the step text carries literal backslashes that the location will not contain.",
+   "unproven": "",
+   "claim": "the test expects `statement '<http://example.org/{run}/s> <http://example.org/{run}/p> \\\"literal\\\"'`, a reader of the sources who did not see it wrote `statement '<http://example.org/{run}/s> <http://example.org/{run}/p> \"literal\"'` (D65)"
+  },
+  {
+   "id": "T235",
+   "where": "features/vocabulary_queries.feature:250",
+   "name": "Full version details include metadata and the exact vocabulary content",
+   "tags": [
+    "AC_SIMPL-18166_AC1",
+    "D26",
+    "D27",
+    "D29",
+    "D70",
+    "D116",
+    "D165",
+    "API-36"
+   ],
+   "verdict": "contradicts",
+   "step": "And the response header \"Content-Disposition\" is \"attachment; filename=\\\"Vocab{run}-v1.ttl\\\"\"",
+   "source": "D29",
+   "quote": "Downloads return the stored Turtle bytes as uploaded, media type text/turtle, Content-Disposition attachment filename '<Name>.ttl' (latest) or '<Name>-v<n>.ttl'.",
+   "why": "The expected header value contains literal backslashes that the specified filename 'Vocab{run}-v1.ttl' does not have; the createdBy claim is not decided by D27, which requires the email claim of whoever actually sent the create request.",
+   "unproven": "",
+   "claim": "the test expects `ga-admin@example.com`, a reader of the sources who did not see it wrote `ga-viewer` (D27); the test expects `attachment; filename=\\\"Vocab{run}-v1.ttl\\\"`, a reader of the sources who did not see it wrote `attachment; filename=\"Vocab{run}-v1.ttl\"` (D29)"
+  },
+  {
+   "id": "T244",
+   "where": "features/vocabulary_queries.feature:350",
+   "name": "Latest means highest number even when that version is DEPRECATED",
+   "tags": [
+    "D5",
+    "D29",
+    "D70"
+   ],
+   "verdict": "contradicts",
+   "step": "And the response JSON field \"status\" is \"ACTIVE\"",
+   "source": "D5",
+   "quote": "GET /vocabularies, GET /vocabularies/{vocabularyName}, GET /content/{vocabularyName} and the search item with latest=true use the latest version.",
+   "why": "The scenario just patched version 2, the latest, to DEPRECATED, so GET /vocabularies/{name} returns version 2 with status DEPRECATED, not ACTIVE.",
+   "unproven": "",
+   "claim": "the test expects `attachment; filename=\\\"Vocab{run}.ttl\\\"`, a reader of the sources who did not see it wrote `attachment; filename=\"Vocab{run}.ttl\"` (D29)"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "since": "2026-12-28T01:44:22.645026Z",
+ "until": "2026-12-28T01:45:38.851281Z",
+ "services": {
+  "backend": {
+   "lines": 281,
+   "partly": false
+  },
+  "keycloak": {
+   "lines": 262,
+   "partly": false
+  },
+  "proxy": {
+   "lines": 605,
+   "partly": false
+  },
+  "store": {
+   "lines": 3297,
+   "partly": false
+  }
+ },
+ "groups": [
+  {
+   "service": "keycloak",
+   "stub": false,
+   "kind": "warning",
+   "message": "[org.keycloak.protocol.oidc.endpoints.TokenEndpoint.full-scope-allowed] (executor-thread-<n>) Client <value> in the realm <value> has <value> switch enabled. This client switch is deprecated and will ",
+   "count": 262
+  },
+  {
+   "service": "proxy",
+   "stub": false,
+   "kind": "error",
+   "message": "<n>#<n>: *<n> empty URI in redirect to named location <value> while reading client request line, client: <n>, server: _, request: \"GET /v1/vocabularies?name=<id>",
+   "count": 1
+  }
+ ]
+}

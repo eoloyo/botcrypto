@@ -1,0 +1,6 @@
+{"id": "T128", "values": {"V1": {"correct": "401", "source": "D67", "quote": "/actuator paths do not exist on the API port: 401 without a token, 404 with one."}}}
+{"id": "T129", "values": {"V1": {"correct": "404", "source": "D67", "quote": "/actuator paths do not exist on the API port: 401 without a token, 404 with one."}}}
+{"id": "T130", "values": {"V1": {"correct": "401", "source": "D67", "quote": "/actuator paths do not exist on the API port: 401 without a token, 404 with one."}}}
+{"id": "T131", "values": {"V1": {"correct": "404", "source": "D67", "quote": "/actuator paths do not exist on the API port: 401 without a token, 404 with one."}}}
+{"id": "T132", "values": {"V1": {"correct": "401", "source": "D155", "quote": "A request to one is handled like any unknown path: 401 without a token, 404 with one, both problem+json (D67)."}}}
+{"id": "T133", "values": {"V1": {"correct": "404", "source": "D155", "quote": "A request to one is handled like any unknown path: 401 without a token, 404 with one, both problem+json (D67)."}}}

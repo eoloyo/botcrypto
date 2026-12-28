@@ -1,0 +1,199 @@
+worker_processes auto;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    server_tokens off;
+    sendfile on;
+    keepalive_timeout 65;
+    client_max_body_size 7m;
+    large_client_header_buffers 4 256k;
+    client_header_buffer_size 256k;
+
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    log_format main '$remote_addr - $remote_user [$time_local] "$request_method $uri" $status $body_bytes_sent $request_time';
+    access_log /dev/stdout main;
+
+    map $http_x_correlation_id $correlation_id {
+        default $http_x_correlation_id;
+        "" $request_id;
+    }
+
+    map $uri $trace_allow {
+        default "";
+        ~^/v1/health$ "GET";
+        ~^/v1/vocabularies$ "GET, POST";
+        ~^/v1/vocabularies/searches$ "POST";
+        ~^/v1/vocabularies/[^/]+$ "GET, PATCH";
+        ~^/v1/vocabularies/[^/]+/versions$ "GET, POST";
+        ~^/v1/vocabularies/[^/]+/versions/[^/]+$ "GET, PATCH";
+        ~^/v1/content/[^/]+$ "GET";
+        ~^/v1/content/[^/]+/versions/[^/]+$ "GET";
+        ~^/v1/external-vocabularies$ "GET, POST";
+        ~^/v1/external-vocabulary/searches$ "POST";
+        ~^/v1/external-vocabularies/content$ "POST";
+        ~^/v1/external-vocabularies/[^/]+/content$ "GET";
+        ~^/v1/external-vocabularies/[^/]+$ "GET, DELETE";
+        ~^/v1/openapi.yaml$ "GET";
+        ~^/openapi.yaml$ "GET";
+    }
+
+
+    server {
+        listen 4433;
+        server_name _;
+        root /usr/share/nginx/html;
+        index index.html;
+
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' __KEYCLOAK_PUBLIC_URL__; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "no-referrer" always;
+
+        error_page 400 = /__problem400;
+        error_page 405 = @problem405;
+        error_page 413 = @problem413;
+        error_page 414 = @problem414;
+        error_page 431 = @problem431;
+
+        location = /app-config.json {
+            alias /etc/vocabulary-manager/app-config.json;
+            add_header Cache-Control "no-store" always;
+            default_type application/json;
+        }
+
+        location = /healthz {
+            access_log off;
+            default_type text/plain;
+            return 200 "ok\n";
+        }
+
+        location = /actuator {
+            default_type application/problem+json;
+            return 404 '{"type":"urn:problem-type:belgif:resourceNotFound","href":"https://www.belgif.be/specification/rest/api-guide/problems/resourceNotFound.html","title":"Resource Not Found","status":404,"detail":"Resource not found."}';
+        }
+
+        location ^~ /actuator/ {
+            default_type application/problem+json;
+            return 404 '{"type":"urn:problem-type:belgif:resourceNotFound","href":"https://www.belgif.be/specification/rest/api-guide/problems/resourceNotFound.html","title":"Resource Not Found","status":404,"detail":"Resource not found."}';
+        }
+
+        location ^~ /v1/ {
+            set $backend "http://backend:8080";
+            proxy_pass $backend;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Correlation-Id $correlation_id;
+            proxy_set_header traceparent $http_traceparent;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_buffering off;
+        }
+
+        location = /v1 {
+            set $backend "http://backend:8080";
+            proxy_pass $backend;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Correlation-Id $correlation_id;
+        }
+
+        location = /openapi.yaml {
+            set $backend "http://backend:8080";
+            proxy_pass $backend;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Correlation-Id $correlation_id;
+        }
+
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+
+        location = /__problem400 {
+            internal;
+            default_type application/problem+json;
+            return 400 '{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The request is not valid."}';
+        }
+        location @problem405 {
+            default_type application/problem+json;
+            add_header Allow $trace_allow always;
+            return 405 '{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"Method is not allowed."}';
+        }
+        location @problem413 {
+            default_type application/problem+json;
+            return 413 '{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"The request body is larger than 6 MB."}';
+        }
+        location @problem414 {
+            default_type application/problem+json;
+            return 414 '{"type":"urn:problem-type:simpl:uriTooLong","title":"URI Too Long","status":414,"detail":"The request URI is too long."}';
+        }
+        location @problem431 {
+            default_type application/problem+json;
+            return 431 '{"type":"urn:problem-type:simpl:headersTooLarge","title":"Request Header Fields Too Large","status":431,"detail":"The request headers are too large."}';
+        }
+    }
+
+    server {
+        listen 8080;
+        server_name _;
+
+        error_page 400 = /__api_problem400;
+        error_page 405 = @api_problem405;
+        error_page 413 = @api_problem413;
+        error_page 414 = @api_problem414;
+        error_page 431 = @api_problem431;
+
+        location = /healthz {
+            access_log off;
+            default_type text/plain;
+            return 200 "ok\n";
+        }
+
+        location / {
+            set $backend "http://backend:8080";
+            proxy_pass $backend;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Correlation-Id $correlation_id;
+            proxy_set_header traceparent $http_traceparent;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_buffering off;
+        }
+
+        location = /__api_problem400 {
+            internal;
+            default_type application/problem+json;
+            return 400 '{"type":"urn:problem-type:belgif:badRequest","href":"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html","title":"Bad Request","status":400,"detail":"The request is not valid."}';
+        }
+        location @api_problem405 {
+            default_type application/problem+json;
+            add_header Allow $trace_allow always;
+            return 405 '{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"Method is not allowed."}';
+        }
+        location @api_problem413 {
+            default_type application/problem+json;
+            return 413 '{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"The request body is larger than 6 MB."}';
+        }
+        location @api_problem414 {
+            default_type application/problem+json;
+            return 414 '{"type":"urn:problem-type:simpl:uriTooLong","title":"URI Too Long","status":414,"detail":"The request URI is too long."}';
+        }
+        location @api_problem431 {
+            default_type application/problem+json;
+            return 431 '{"type":"urn:problem-type:simpl:headersTooLarge","title":"Request Header Fields Too Large","status":431,"detail":"The request headers are too large."}';
+        }
+    }
+}

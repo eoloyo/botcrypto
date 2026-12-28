@@ -1,0 +1,38 @@
+[
+  {
+    "scenario": "The external vocabulary list has no WCAG 2.1 AA axe violations",
+    "url": "http://localhost:4433/external-vocabularies",
+    "standard": "WCAG 2.1 AA",
+    "violations": []
+  },
+  {
+    "scenario": "The external registration form has no WCAG 2.1 AA axe violations",
+    "url": "http://localhost:4433/external-vocabularies/new",
+    "standard": "WCAG 2.1 AA",
+    "violations": []
+  },
+  {
+    "scenario": "The creation form has no WCAG 2.1 AA axe violations",
+    "url": "http://localhost:4433/vocabularies/new",
+    "standard": "WCAG 2.1 AA",
+    "violations": []
+  },
+  {
+    "scenario": "The update form has no WCAG 2.1 AA axe violations",
+    "url": "http://localhost:4433/vocabularies/A11yUpdate6fc29b79968b/versions/new",
+    "standard": "WCAG 2.1 AA",
+    "violations": []
+  },
+  {
+    "scenario": "The vocabulary list has no WCAG 2.1 AA axe violations",
+    "url": "http://localhost:4433/vocabularies",
+    "standard": "WCAG 2.1 AA",
+    "violations": []
+  },
+  {
+    "scenario": "The vocabulary details page has no WCAG 2.1 AA axe violations",
+    "url": "http://localhost:4433/vocabularies/A11yDetails175aebaddd1a",
+    "standard": "WCAG 2.1 AA",
+    "violations": []
+  }
+]

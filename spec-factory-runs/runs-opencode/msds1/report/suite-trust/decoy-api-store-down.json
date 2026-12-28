@@ -1,0 +1,26 @@
+{
+ "api": {
+  "findings": [],
+  "exit": 0,
+  "scenarios": 268,
+  "requests": {
+   "API_URL": 280,
+   "STORE_DOWN_API_URL": 0,
+   "UI_URL": 0
+  },
+  "passed_against_wrong": [],
+  "passed_against_hollow": []
+ },
+ "store-down": {
+  "findings": [],
+  "exit": 0,
+  "scenarios": 6,
+  "requests": {
+   "API_URL": 0,
+   "STORE_DOWN_API_URL": 15,
+   "UI_URL": 0
+  },
+  "passed_against_wrong": [],
+  "passed_against_hollow": []
+ }
+}

@@ -1,0 +1,4 @@
+@prefix ex: <http://example.org/fixture/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+ex:Scheme a skos:ConceptScheme ;
+  skos:prefLabel "Fixture vocabulary"@en .

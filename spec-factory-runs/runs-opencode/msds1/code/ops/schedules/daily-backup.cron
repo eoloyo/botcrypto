@@ -1,0 +1,3 @@
+# Daily backup at 02:00 UTC. Install on the operations host.
+# BACKUP_TARGET is a mounted path outside the host or an rsync destination.
+0 2 * * * FUSEKI_URL=http://store:3030 FUSEKI_READ_USER=readuser FUSEKI_READ_PASSWORD=<secret> BACKUP_TARGET=/mnt/external/vocabulary-manager /opt/vocabulary-manager/ops/backup.sh >> /var/log/vocabulary-backup.log 2>&1

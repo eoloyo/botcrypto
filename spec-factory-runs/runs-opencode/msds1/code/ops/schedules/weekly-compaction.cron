@@ -1,0 +1,2 @@
+# Weekly Fuseki online compaction at 03:00 UTC on Sunday, after the daily backup (D156).
+0 3 * * 0 FUSEKI_URL=http://store:3030 FUSEKI_ADMIN_USER=adminuser FUSEKI_ADMIN_PASSWORD=<secret> /opt/vocabulary-manager/ops/compact.sh >> /var/log/vocabulary-compact.log 2>&1

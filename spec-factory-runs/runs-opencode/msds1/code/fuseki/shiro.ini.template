@@ -1,0 +1,23 @@
+[main]
+ssl.enabled = false
+plainMatcher = org.apache.shiro.authc.credential.SimpleCredentialsMatcher
+iniRealm.credentialsMatcher = $plainMatcher
+
+[users]
+readuser = __READ_PASSWORD__, readrole
+updateuser = __UPDATE_PASSWORD__, readrole, updaterole
+adminuser = __ADMIN_PASSWORD__, adminrole
+
+[roles]
+readrole = *
+updaterole = *
+adminrole = *
+
+[urls]
+/$/status = anon
+/$/ping = anon
+/vocabulary/query = authcBasic,user[readrole]
+/vocabulary/update = authcBasic,user[updaterole]
+/vocabulary/data = authcBasic,user[readrole]
+/$/** = authcBasic,user[adminrole]
+/** = anon

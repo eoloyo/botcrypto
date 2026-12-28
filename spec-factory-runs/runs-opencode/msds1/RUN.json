@@ -1,0 +1,1001 @@
+{
+ "project": "Simpl-Open",
+ "component": "vocabulary-manager",
+ "run": "msds1",
+ "engine": "unknown",
+ "project_root": "/root/vm/project2/simpl-spec-factory",
+ "rules": 424,
+ "build_profile": {
+  "component": "vocabulary-manager",
+  "compose_project": "vm-factory-run14-msds1",
+  "start": "bash stack.sh up",
+  "stack": {
+   "backend": "Java 21, Spring Boot 4 (4.1.2 or a newer 4.x patch; upstream uses 4.1.0), Maven (one project, modules allowed)",
+   "store": "Apache Jena Fuseki, dataset 'vocabulary' (decision E3)",
+   "identity_provider": "Keycloak with the realm, clients and users of decision E1, imported at startup; password grant enabled for a public test client 'vocabulary-tests'",
+   "ui": "Vue 3 + Vite + TypeScript, PrimeVue (unstyled) and TailwindCSS from npm (E6, D167), served by nginx that also proxies the API"
+  },
+  "ports": {
+   "api": 8196,
+   "ui": 4433,
+   "keycloak": 8193,
+   "api_store_down": 8199
+  },
+  "tests": {
+   "harness": "Python 3, behave, requests; Playwright for Python for the UI steps of step 60",
+   "environment": {
+    "API_URL": "http://localhost:8196/v1",
+    "TOKEN_URL": "http://localhost:8193/realms/simpl/protocol/openid-connect/token",
+    "TOKEN_CLIENT": "vocabulary-tests",
+    "TOKEN_CLIENT_NOAUD": "vocabulary-tests-noaud",
+    "TOKEN_CLIENT_SHORT": "vocabulary-tests-short",
+    "TOKEN_URL_OTHER": "http://localhost:8193/realms/simpl-other/protocol/openid-connect/token",
+    "UI_URL": "http://localhost:4433",
+    "STORE_DOWN_API_URL": "http://localhost:8199/v1"
+   },
+   "users": "from decision E1 (ga-admin, ga-viewer, ga-norole, password 'Password1!')",
+   "reset": "tests may not reset the store; every scenario creates its own data with a unique run id"
+  },
+  "finish_line": [
+   "the start command succeeds from a clean state",
+   {
+    "smoke.sh": "token for ga-admin, create a vocabulary, create a new version, list, download, search; ga-viewer gets 403 on create; no token gets 401"
+   },
+   "mvn verify green, with a JaCoCo report",
+   "Trivy scan of the dependencies and every image of the stack; HIGH and CRITICAL fixed or listed with a reason in SECURITY-SCAN.md (Trivy is at /opt/homebrew/bin/trivy)",
+   "leave the stack running"
+  ],
+  "compare_with": {
+   "run": "run13 (21 Nov 2026), components/vocabulary-manager/runs/run13, 551 of 552 cases, same input as run12 (noise run), Q1 missed once (list p95 347 ms), axe 0 violations, 1 build bug (D76 multipart limit, now D169); run12 (20 Nov 2026), components/vocabulary-manager/runs/run12, 466 of 470 cases, engine 1c52cf3 reran the API suite by itself, Q1 met (list p95 280 ms), axe 0 violations, 2 build bugs (D158, D52/D76) and 1 test bug; run11 (20 Nov 2026), components/vocabulary-manager/runs/run11, 547 of 549 cases after the API rerun (harness tag defect), Q1 met, axe 0 violations, 1 build bug (D18); run10 (20 Nov 2026), components/vocabulary-manager/runs/run10, 527 of 530 cases after the API rerun, two backends, 3 build bugs (D121 drops one); run9 (19 Nov 2026), components/vocabulary-manager/runs/run9, 476 of 479 cases, Q1 met at the D99 load, 2 UI failures (D100, D101 now); run8 (19 Nov 2026), components/vocabulary-manager/runs/run8, 463 of 465 cases, 1 UI failure on the report role (D90 now), Q1 throughput missed (D99 now); run7 (19 Nov 2026), components/vocabulary-manager/runs/run7, 420 of 424 cases, Q1 met at Q4 design load, design review gaps now decided (D82 to D87); run6 (19 Nov 2026), components/vocabulary-manager/runs/run6, 428 of 432 cases, first orchestrated run, failures at the 5 MB store write (D71 now); run5 (18 Nov 2026), components/vocabulary-manager/runs/run5, 463 of 468 cases, Spring Boot 4.1.2, 0 CRITICAL in own targets; run4 (17 Nov 2026), components/vocabulary-manager/runs/run4, 379 of 386 scenarios, Trivy 17 CRITICAL; run1 (27 Oct 2026), components/vocabulary-manager/generated/run1, 74 of 74 API and 22 of 22 UI scenarios of its own suite"
+  },
+  "fuzz": {
+   "openapi": "specs/api/vocabulary_openapi-tier1.yaml",
+   "user": "ga-admin",
+   "password": "Password1!",
+   "max_examples": 30,
+   "seed": 1,
+   "max_time": 300
+  }
+ },
+ "instance": {
+  "offset": 0,
+  "port_map": {
+   "8196": 8196,
+   "4433": 4433,
+   "8193": 8193,
+   "8199": 8199
+  },
+  "base_project": "vm-factory-run14",
+  "compose_project": "vm-factory-run14-msds1"
+ },
+ "steps": {
+  "prepare": {
+   "start": "2026-12-27T23:27:41",
+   "ai_risk": {
+    "ai_act_tier": "minimal",
+    "data_level": 1,
+    "data_level_name": "Publicly available (PA)",
+    "providers": {
+     "ollama-cloud": "external-corporate",
+     "mistral-api": "external-corporate"
+    },
+    "models": [
+     "default=ollama-cloud/deepseek-v4.1-flash:1214",
+     "report_70b=ollama-cloud/deepseek-v4.1-flash:1214",
+     "review_45a=ollama-cloud/deepseek-v4.1-flash:1214",
+     "review_45a_again=ollama-cloud/deepseek-v4.1-flash:1214",
+     "trust_46=ollama-cloud/glm-5.3-flash",
+     "design_70c=mistral/mistral-5-flash",
+     "fix_45b=mistral/mistral-5-flash",
+     "ui_60=mistral/mistral-5-flash",
+     "write_tests=mistral/mistral-5-flash"
+    ],
+    "confirmed_by": "Barry Nauta, 9 Dec 2026",
+    "account": "personal",
+    "account_exception": {
+     "accepted_by": "DG CNECT Simpl team",
+     "date": "2026-11",
+     "scope": "Research and experimentation only, on public inputs (data level 1); nothing produced goes into production. A Commission-owned environment for the factory is being arranged."
+    },
+    "rationale": "Runs are fed only with published Simpl-Open specs and code (EUPL). The components are data space services that take no decisions about natural persons and are not an Annex III use (working assumption, not legal advice). A run fed with Jira or other non-public content must declare data_level 2 in its build.yaml. The Simpl stories (Jira) are published too, under simpl-open/foundations/requirements, so runs fed with them stay at data level 1.",
+    "status": "provisional, to confirm against the AI@EC risk-level guidance",
+    "routing": {
+     "code_backend": {
+      "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+      "set_by": "agents.model",
+      "family": "deepseek"
+     },
+     "code_ui": {
+      "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+      "set_by": "agents.model",
+      "family": "deepseek"
+     },
+     "tests_api": {
+      "model": "mistral/mistral-5-flash",
+      "set_by": "agents.models.write_tests",
+      "family": "mistral"
+     },
+     "tests_ui": {
+      "model": "mistral/mistral-5-flash",
+      "set_by": "agents.models.ui_60",
+      "family": "mistral"
+     },
+     "review_suite": {
+      "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+      "set_by": "agents.models.review_45a",
+      "family": "deepseek"
+     },
+     "suite_trust": {
+      "model": "ollama-cloud/glm-5.3-flash",
+      "set_by": "agents.models.trust_46",
+      "family": "zhipu"
+     },
+     "review_design": {
+      "model": "mistral/mistral-5-flash",
+      "set_by": "agents.models.design_70c",
+      "family": "mistral"
+     },
+     "report": {
+      "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+      "set_by": "agents.models.report_70b",
+      "family": "deepseek"
+     }
+    },
+    "independence": {
+     "mode": "warn",
+     "problems": []
+    }
+   },
+   "agents_overlay": {
+    "file": "/root/vm/agents-msds1.yaml",
+    "agents": {
+     "suite_trust": true,
+     "deny_paths": [
+      "/home/user/botcrypto",
+      "/root/.claude",
+      "/tmp/claude-0",
+      "/root/src",
+      "/root/bin",
+      "/root/vm/sail",
+      "/root/vm/project",
+      "/root/vm/judge-ocds1",
+      "/root/vm/load-copy",
+      "/root/vm/suite-sealed",
+      "/root/vm/void",
+      "/root/vm/heldload.py",
+      "/root/vm/heldload.sh",
+      "/root/vm/heldload.log",
+      "/root/vm/judge.log",
+      "/root/vm/judge.sh",
+      "/root/vm/judge-up.log",
+      "/root/vm/judge-up2.log",
+      "/root/vm/ui-after-fix.json",
+      "/root/vm/ocds1.log",
+      "/root/vm/res.py",
+      "/root/vm/seed-load.py",
+      "/root/vm/seed.log",
+      "/root/vm/fix-state.py",
+      "/root/vm/harness-fix.py",
+      "/root/vm/finish-fix.py",
+      "/root/vm/finish-scans.py",
+      "/root/vm/after-seed.sh",
+      "/root/vm/after-scans.sh",
+      "/root/vm/after-restart.sh",
+      "/root/vm/ollama-guard.log",
+      "/root/vm/run.sh.sealed",
+      "/root/vm/project2/.git"
+     ],
+     "mini_swe": {
+      "models": [
+       "ollama-cloud/deepseek-v4.1-flash:1214"
+      ],
+      "python": "/root/vm/msa/bin/python",
+      "context": 400000,
+      "command_timeout": 1200,
+      "timeout_minutes": 240,
+      "providers": {
+       "ollama-cloud": {
+        "litellm": "openai",
+        "api_base": "http://localhost:11435/v1"
+       }
+      },
+      "model_kwargs": {
+       "max_tokens": 64000,
+       "extra_body": {
+        "reasoning_effort": "high"
+       }
+      }
+     },
+     "runner": "opencode",
+     "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+     "models": {
+      "write_tests": "mistral/mistral-5-flash",
+      "fix_45b": "mistral/mistral-5-flash",
+      "ui_60": "mistral/mistral-5-flash",
+      "design_70c": "mistral/mistral-5-flash",
+      "review_45a": "ollama-cloud/deepseek-v4.1-flash:1214",
+      "review_45a_again": "ollama-cloud/deepseek-v4.1-flash:1214",
+      "report_70b": "ollama-cloud/deepseek-v4.1-flash:1214",
+      "trust_46": "ollama-cloud/glm-5.3-flash"
+     },
+     "notes_file": "/home/user/botcrypto/spec-factory-runs/opencode-runner/run/machine-notes.md",
+     "opencode": {
+      "command": "/root/vm/oc/node_modules/.bin/opencode",
+      "timeout_minutes": 240,
+      "provider": {
+       "ollama-cloud": {
+        "options": {
+         "baseURL": "http://localhost:11435/v1",
+         "apiKey": "proxy-injected"
+        },
+        "models": {
+         "deepseek-v4.1-flash:1214": {
+          "attachment": true,
+          "modalities": {
+           "input": [
+            "text",
+            "image"
+           ],
+           "output": [
+            "text"
+           ]
+          },
+          "tool_call": true,
+          "reasoning": true,
+          "limit": {
+           "context": 400000,
+           "output": 64000
+          },
+          "options": {
+           "reasoningEffort": "high"
+          }
+         },
+         "glm-5.3-flash": {
+          "attachment": false,
+          "modalities": {
+           "input": [
+            "text"
+           ],
+           "output": [
+            "text"
+           ]
+          },
+          "tool_call": true,
+          "reasoning": true,
+          "limit": {
+           "context": 200000,
+           "output": 64000
+          },
+          "options": {
+           "reasoningEffort": "high"
+          }
+         }
+        }
+       },
+       "mistral": {
+        "npm": "@ai-sdk/mistral",
+        "options": {
+         "apiKey": "proxy-injected"
+        },
+        "models": {
+         "mistral-5-flash": {
+          "attachment": true,
+          "modalities": {
+           "input": [
+            "text",
+            "image"
+           ],
+           "output": [
+            "text"
+           ]
+          },
+          "tool_call": true,
+          "reasoning": true,
+          "limit": {
+           "context": 400000,
+           "output": 64000
+          },
+          "options": {
+           "reasoningEffort": "high"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "status": "done",
+   "end": "2026-12-27T23:27:42",
+   "seconds": 0
+  },
+  "write": {
+   "status": "done",
+   "start": "2026-12-27T23:27:42",
+   "write_tests": {
+    "model": "mistral/mistral-5-flash",
+    "role": "tests_api",
+    "model_set_by": "agents.models.write_tests",
+    "provider": "mistral-api",
+    "runner": "opencode",
+    "cost_usd": 1.2912113699999992,
+    "usage": {
+     "input_tokens": 621297,
+     "output_tokens": 168677,
+     "reasoning_tokens": 0,
+     "cache_read_input_tokens": 42381312,
+     "cache_creation_input_tokens": 0
+    },
+    "turns": 187,
+    "seconds": 1189,
+    "session_id": "ses_d462b2932ffeHCc3fUCsmvhRAE",
+    "is_error": false,
+    "exit_code": 0
+   },
+   "write_code": {
+    "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "role": "code_backend",
+    "model_set_by": "agents.model",
+    "provider": "ollama-cloud",
+    "runner": "mini-swe-agent",
+    "cost_usd": null,
+    "usage": {
+     "input_tokens": 1702296,
+     "output_tokens": 770495,
+     "reasoning_tokens": 361536,
+     "cache_read_input_tokens": 139168384,
+     "cache_creation_input_tokens": 0
+    },
+    "turns": 732,
+    "seconds": 5792,
+    "session_id": "d73a823e5a3240ec",
+    "is_error": false,
+    "exit_code": 0,
+    "seconds_last_part": 564,
+    "note": "stopped once by the disk guard and resumed in the same session; usage and turns are of both parts"
+   },
+   "end": "2026-12-28T01:04:13",
+   "seconds": 5792,
+   "note": "finished by resume-write.py after the disk guard"
+  },
+  "review": {
+   "status": "done",
+   "start": "2026-12-28T01:04:14",
+   "review_45a": {
+    "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "role": "review_suite",
+    "model_set_by": "agents.models.review_45a",
+    "provider": "ollama-cloud",
+    "runner": "mini-swe-agent",
+    "cost_usd": null,
+    "usage": {
+     "input_tokens": 634145,
+     "output_tokens": 243241,
+     "reasoning_tokens": 193873,
+     "cache_read_input_tokens": 38840320,
+     "cache_creation_input_tokens": 0
+    },
+    "turns": 259,
+    "seconds": 1046,
+    "session_id": "2f111d9a0a444329",
+    "is_error": false,
+    "exit_code": 0
+   },
+   "fix_45b": {
+    "model": "mistral/mistral-5-flash",
+    "role": "tests_api",
+    "model_set_by": "agents.models.fix_45b",
+    "provider": "mistral-api",
+    "runner": "opencode",
+    "cost_usd": 0.3337909200000001,
+    "usage": {
+     "input_tokens": 203592,
+     "output_tokens": 39301,
+     "reasoning_tokens": 0,
+     "cache_read_input_tokens": 10698240,
+     "cache_creation_input_tokens": 0
+    },
+    "turns": 56,
+    "seconds": 273,
+    "session_id": "ses_d462b2932ffeHCc3fUCsmvhRAE",
+    "is_error": false,
+    "exit_code": 0
+   },
+   "trust_46_api1": {
+    "calls": 46,
+    "cost_usd": 0.25817965,
+    "model": "ollama-cloud/glm-5.3-flash"
+   },
+   "fix_46b_api": {
+    "model": "mistral/mistral-5-flash",
+    "role": "tests_api",
+    "model_set_by": "agents.models.write_tests",
+    "provider": "mistral-api",
+    "runner": "opencode",
+    "cost_usd": 0.03228546,
+    "usage": {
+     "input_tokens": 6446,
+     "output_tokens": 3617,
+     "reasoning_tokens": 0,
+     "cache_read_input_tokens": 1150464,
+     "cache_creation_input_tokens": 0
+    },
+    "turns": 5,
+    "seconds": 32,
+    "session_id": "ses_d462b2932ffeHCc3fUCsmvhRAE",
+    "is_error": false,
+    "exit_code": 0
+   },
+   "trust_46_api2": {
+    "calls": 1,
+    "cost_usd": 0.01631045,
+    "model": "ollama-cloud/glm-5.3-flash"
+   },
+   "end": "2026-12-28T01:44:20",
+   "seconds": 2407
+  },
+  "bug_test": {
+   "status": "done",
+   "start": "2026-12-28T01:44:20",
+   "end": "2026-12-28T01:44:21",
+   "seconds": 0
+  },
+  "reproduce": {
+   "status": "done",
+   "start": "2026-12-28T01:44:21",
+   "end": "2026-12-28T01:44:21",
+   "seconds": 0
+  },
+  "bug_fix": {
+   "status": "done",
+   "start": "2026-12-28T01:44:21",
+   "end": "2026-12-28T01:44:21",
+   "seconds": 0
+  },
+  "stack": {
+   "status": "done",
+   "start": "2026-12-28T01:44:21",
+   "end": "2026-12-28T01:44:22",
+   "seconds": 0
+  },
+  "suite": {
+   "status": "done",
+   "start": "2026-12-28T01:44:22",
+   "end": "2026-12-28T01:45:39",
+   "seconds": 77
+  },
+  "ui": {
+   "status": "failed",
+   "start": "2026-12-28T01:45:39",
+   "end": "2026-12-28T02:04:57",
+   "error": "agent ui_60 ended with an error (exit 1): rigin\": \"*\", \"alt-svc\": \"h3=\\\":443\\\"; ma=86400\", \"cf-cache-status\": \"DYNAMIC\", \"cf-ray\": \"a70cff44fff7b16e-ORD\", \"connection\": \"close, keep-alive\", \"content-length\": \"235\", \"content-type\": \"application/json\", \"date\": \"Mon, 28 Dec 2026 02:04:56 GMT\", \"mistral-correlation-id\": \"01a2ba64-c769-7311-9a2c-471d4af9c229\", \"server\": \"cloudflare\", \"strict-transport-security\": \"max-age=15552000; includeSubDomains; preload\", \"x-content-type-options\": \"nosniff\", \"x-envoy-upstream-service-time\": \"86\", \"x-kong-proxy-latency\": \"12\", \"x-kong-request-id\": \"01a2ba64-c769-7311-9a2c-471d4af9c229\", \"x-kong-upstream-latency\": \"339\", \"set-cookie\": \"__cf_bm=Pjf9Q36rrRYB5fLf3kRbUOj_Y0ZjclifXsYugHNrx8c-1798423496.478411-1.0.1.1-.GYVbi7774E9Yo4TVpqe.apa3jzT5OtV5Cc.k5NgsALlLs0MZJrssWRYiNSgcoodIMN239eGBhK5vOMuBhZ2gpMwTKxBDm8vsa1xtlZSEqix.1efKy_0Vp9zJJxItBgV; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=mistral.ai; Expires=Mon, 28 Dec 2026 02:34:56 GMT\"}, \"responseBody\": \"{\\\"object\\\":\\\"error\\\",\\\"message\\\":\\\"Your plan's monthly included API usage is used up \\u00b7 resets 2027-01-18 00:00 UTC. Enable pay-as-you-go to keep going.\\\",\\\"type\\\":\\\"billing_api_budget_exhausted\\\",\\\"param\\\":null,\\\"code\\\":\\\"2303\\\",\\\"raw_status_code\\\":402}\", \"metadata\": {\"ur\nThe rerun has 48 passing scenarios. The two known build differences remain. A third failure appeared in the external viewer scenario, likely because its unique row moved to another page as data grew. I’ll confirm and make row lookup pagination-safe.\n"
+  }
+ },
+ "engine_seal": {
+  "at": "2026-12-28T01:04:14",
+  "engine": "a90e9d6",
+  "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
+  "file_count": 235,
+  "files": {
+   "engine/pipeline/10-input-scan.md": "c3359b8a85ac5997424433953da9ca9cab0879b2c6b8676c060fdc4c8bc42103",
+   "engine/pipeline/11-guideline-rules.md": "a91a465d898e50d067810c6d41a6d587dbf3cf465475d6562dbd3fb5ff8fb399",
+   "engine/pipeline/12-spec-inventory.md": "f57dd8c83cb9fcadb56767f938875332990d0598b90c62ccd7aa8110ea90d8a9",
+   "engine/pipeline/13-retro-docs.md": "c89acfd10136bc367920f38e02d142925d822efe9da38883feedd6a18d60fa0a",
+   "engine/pipeline/20-validate-acs.md": "6422441d5ef72d0ed65a203d3996e67926a04f42a537a64939222bd0ef743b31",
+   "engine/pipeline/21-validate-api.md": "b8e149ae63f37e07264fe4770e83caa3338a9e53453aa59a21437024a0674488",
+   "engine/pipeline/22-validate-bp.md": "a22c41ddad48971c8068eb0249ee04d2bd0e3b35a825ecd1aa4647f560800d15",
+   "engine/pipeline/23-validate-domain.md": "b254deca7ee9a39acf8bc14e701f3b4e95867a868f9f014c9fa219955e91d712",
+   "engine/pipeline/29-spec-feedback.md": "eab4a7515fe269277352ae8b28e79e6001c0f0d59b90274dc6dc4263ab541715",
+   "engine/pipeline/30-decisions.md": "3727246895a918bde38f2ac02880372f7b3f694d4a0fd355ff1833b764eaf70c",
+   "engine/pipeline/40-test-writer.md": "df6e685f27d0c22c4316d7d1558c6c27f268f05d589a0849c5c539b9d8db272e",
+   "engine/pipeline/45-suite-review.md": "9353352ec6a352aaee07da528ee6ba190916a0e504ec1076a946064a69ff1149",
+   "engine/pipeline/46-suite-trust.md": "95135b13ad2d1c605583dd283cdf6f4090395784ba6c452fcfb4ceb70812000a",
+   "engine/pipeline/50-code-writer.md": "e6495271b0997cf0b8832272bb119bca2dd1025526449387a116fb4001588ec2",
+   "engine/pipeline/60-test-writer-ui.md": "c7672a1328a3835b520814ebee782f45ac812af87932d14dce71ff20d6e38209",
+   "engine/pipeline/70-verify.md": "ed8964705105d7562c7df83a1a0a9160be295cee7df564d73b8a3562389d1574",
+   "engine/pipeline/80-documentation.md": "619a067c9b384609dff2850cfaa2e4fc0f9174fe86d54bc59f1e968d2133c9a0",
+   "engine/pipeline/acceptance.py": "40b58b62a0f5bd43c7b9226471ddb78abfab07f613b127d17c4da8cc50c3b2d1",
+   "engine/pipeline/agent_step.py": "d89800a762a4e078eea6d45eed7fde1ff5a0b0a0f311b93a570127af62bef8ae",
+   "engine/pipeline/ai_risk.py": "3c2db52a4522c377bc031dfccdcb2b2814361ba2df48d21a0e7e03a4daf7d634",
+   "engine/pipeline/baseline.py": "111bc35585aaf638d97698cc637d785da4c6a6685ebb1c4feaf5ed2914468a89",
+   "engine/pipeline/benchmark.plist.example": "629be1e7fd5cec8ac1af6b815ad138f578fa8943811d10041e58e7f44965e48d",
+   "engine/pipeline/benchmark.py": "e3df5dda4a0fbcbd962e538af1f1867be3b7787af919f1b65622333fa541c64b",
+   "engine/pipeline/bugfix.py": "9d73f61aaa322800357e23108b127c38c27d4aadbf885d6904c4ab801e9eacb2",
+   "engine/pipeline/build_feedback.py": "18dc9334246e41f1fc21fca18844381770cbb7a7810f2b3508900385c4587307",
+   "engine/pipeline/build_readers.py": "742b059b9ce9c5e4415679c163843939aa95a89165f10a409b0609fb559ad91d",
+   "engine/pipeline/check_acs.py": "eb9e5c73c22a20e86aab39e7ab79a1796dc03f742481e7e86f3df57a7a718a7f",
+   "engine/pipeline/check_api.py": "01824d822cd2a31ea01090050f86abd8c780487137930328f28575304fa70c99",
+   "engine/pipeline/check_bp.py": "0593f002842c4755dbbb544f39de67f8f79b896262b5b52aac2c583f2bf21228",
+   "engine/pipeline/check_coverage.py": "88b5a003371bee16b46cf88e4b5ca37b0f73c194639cfb00aab29c49475038b9",
+   "engine/pipeline/check_domain.py": "85c358fe6cc0ab3a77f962925e864f92b1a82fa196f8a37ed352128c11de15e5",
+   "engine/pipeline/check_gate.py": "1802dc27e788ad0bc59bc3c7114da9faa33e9129e9b37c71037ad18a20b36db9",
+   "engine/pipeline/check_input.py": "0b4bdc7bdadb9c8aeb0175d0d79a81fad138c4ae7a2f89219e005d07855b6243",
+   "engine/pipeline/check_size.py": "f411c83f63d65950461101bb2ddc1653c72a7cddbc2519e03ea4e8604921b198",
+   "engine/pipeline/check_stack.py": "668913ffc4ade60fb8b6daba1f8406251d26395255d72b11f16839bf228463fa",
+   "engine/pipeline/clean_env.py": "8054c3e9195353ec24a9520d1af730fe8f9ba772e35fe86791ac1964dc207ba4",
+   "engine/pipeline/code_scan.py": "8694718975786e01b9e3560a0620c9c9a11f1bef5e5c3df8c0f10a46f99470b0",
+   "engine/pipeline/collect_cdms.py": "0fc873693223326432597ea5e69f51158fc8f8f3470454f6891c935d31c3ab58",
+   "engine/pipeline/collect_specs.py": "8664e03e1c84037220bb6a465a41e131051576ca2d0c27422886aba6b6902ef4",
+   "engine/pipeline/collect_stories.py": "c580c2ba73074dee37e075896540532309a4fcddd1b738ac4e642743caa6feb1",
+   "engine/pipeline/effort.py": "8e02ac751e930a52cf44ba3a913e41105cba6f22887cf160b7978127f00438b2",
+   "engine/pipeline/extend.py": "ec5b38181d35e80aa9ce09a2fc37a799ed08ee22ad6edc03902e0439dcbe03bc",
+   "engine/pipeline/extract_cdm.py": "4a837c386890e38c7a048653c4fa9f7355af6013f37f57946a3f13022f341cca",
+   "engine/pipeline/extract_inventory.py": "f0cf9d97322be30847c10b73b805c6a48addf490d03d75f19cd6641e47a7526c",
+   "engine/pipeline/failure_groups.py": "3b04cd44e31c4980a28afa159c3abd6596d4beff03d0e86354e9cefa9d600c44",
+   "engine/pipeline/fuzz_api.py": "862c72b07044d850dde51ed01a7448d58df1b4365a82eb46d8bc695d7e367de4",
+   "engine/pipeline/instance.py": "ce8996184173b5bc7f9e372427d770f96458c172bc63a146d934cfdebda07b05",
+   "engine/pipeline/interfaces.py": "cd199ad8b96a082bcc0f1ea7d4b604bc05d0888aba0a89dd948c4a7d8fb52ee3",
+   "engine/pipeline/local_jwts.py": "40d8b237f860949023fbc87b63c43795d43486a82c6920ced43efcc89e9266b0",
+   "engine/pipeline/mini_agent.py": "3b502c2a9a2ca1b834841511fc7c725ef107f36f0f00c99e716833c4d255e9eb",
+   "engine/pipeline/mini_runner.py": "e776d23bf3582a6449b14004557ee662b526de2ce421e6697547efd386e2517c",
+   "engine/pipeline/opencode_runner.py": "80c7d72f634db62b88be8a044efa5179e622662b01381e0f665d39373955682a",
+   "engine/pipeline/operator_fixes.py": "255bcb666b4cf4cc4b405aa72f91924f7d0c321446fd093d32ec240fce739f1c",
+   "engine/pipeline/outbound_check.py": "c6ef9db328216dd36033608f6aba37312b5130cb0e148d07d951146bae40afc2",
+   "engine/pipeline/prepare_run.py": "9cd7dcd56cf9080bccf31bd3c00d1958d2eaa4d2f0a518f8d4181b74a27900eb",
+   "engine/pipeline/project.py": "2867e02ca5812914be12e6329120e89236affa09477079ea5b6bd4ece26df104",
+   "engine/pipeline/remap_ids.py": "3c06f6ffe0ee582c40c33fb4b5398fbc30004f9626622d1d1558e65a494272ba",
+   "engine/pipeline/replaced_refs.py": "0e8caf2674777ffadabc49b1d6f790cb048396739e2220fb02452e0c7fdeac4b",
+   "engine/pipeline/retro_docs.py": "3000fc892ba9b968826daf57eed8793e469d62af8555b09a54aa2ecbd9b4cb4b",
+   "engine/pipeline/retro_model.py": "71e72d75f0eee6d971fe1e76c730767fa8ac282b55354862fdd2408213d1c08a",
+   "engine/pipeline/routing.py": "445303156c69edf4f0e2391bcd3e0d1c2f4d7dc1b2adda370b935c0ff3e48281",
+   "engine/pipeline/run.py": "69b47a3bbee5af3a1a48fb8afdc7562bb6f205d29802a09808badde169578c5d",
+   "engine/pipeline/runlog.py": "80504620161fee661f3129260498c6fdba55265d453c2166eda216a7a9557417",
+   "engine/pipeline/runtime_errors.py": "d8a3c443bb2bae875ca1b5ac84088bdcc45cb66f6f859e4aaf98b78a65f46461",
+   "engine/pipeline/scan_cdms.py": "406f9ea486d35de7263324e39ac733ab5f8229de350e17046f34260d78e90a01",
+   "engine/pipeline/skills_pin.py": "436dded5eeb7bdab6f1f3bab2a2d54e20464d5a46fffd7c8636a1155bbadeccd",
+   "engine/pipeline/sonar_scan.py": "1182330a5b3d2da97732194f1a86c1d5a55fa0be6978a99acfd9399f2113b1c1",
+   "engine/pipeline/stack_guard.py": "f3ebf7bfde5c811c512c4605b4c2a24c4361a2b32b901cb15d9d3a47cd83b98c",
+   "engine/pipeline/status.py": "d40333b4cdf3271cba9743efa0aae8957c562d98a000cccd2b2cb7503ac1e9e8",
+   "engine/pipeline/stub_lint.py": "3541e96a89c09c40ef342acba72633ea214f9de8986362840bbbf4e0e5147a9c",
+   "engine/pipeline/suite_trust.py": "5e6524822ac65b62c0c13e9de092e6421ef1b77f2eb700f2031610a7f7429c1e",
+   "engine/pipeline/support/macax.py": "bed82e8d53474e94e6d6ec1bf2f243cd0f5644aa9af5143fcd31e2f9ddf3ff0a",
+   "engine/pipeline/test_agent_step.py": "52c9d1b6f16bef9377695d60943bf0e0be70963b29fdfc273f9b855558378f6d",
+   "engine/pipeline/test_ai_risk.py": "7f2a19718a41547c8c3674ab69ac18c3270355f8f389f7d8258ea7a766aba4f8",
+   "engine/pipeline/test_behave_report_object.py": "a550e73f6ff286aa20509efae27f1ad10fadb1f88c4c77c664662e3da44e68a1",
+   "engine/pipeline/test_benchmark.py": "19554be54526ac4e0fa9991cc499591462d67c2196071e8c8cc566a3439ae60f",
+   "engine/pipeline/test_bugfix.py": "53c0696542a3ccdf281fce190fe187d1f01660407486b568efe3f907e6eef588",
+   "engine/pipeline/test_build_readers.py": "f984b03057cfc6eab5283418a64ae5698143d0f489886760dd65f1f836a0185a",
+   "engine/pipeline/test_cannot_verify.py": "cc76ad26b14bf175431f944a2665464279b1e31e74ea279d97f55b3878bfc719",
+   "engine/pipeline/test_check_size.py": "51791bafed438242020192ecd1e11f28d289cacc04cdbecb3e8dd84595bfc37a",
+   "engine/pipeline/test_clean_env.py": "f76ac9356932143783740737a150ef9a315403ca9a3acb4069bd5fa45450afea",
+   "engine/pipeline/test_collect_specs.py": "ee972be6e1109bbd67512df0e1f82f425e10db127ee238397bc5ead9d4cafc17",
+   "engine/pipeline/test_dod.py": "bc284d3d1146ac44bab6634a857e2bfb914788eabd4135d9c412d1f045bc150e",
+   "engine/pipeline/test_extend.py": "d31975121548c829253415586206d4b3ad39b7cfbc5eb9029165d3bf7a863a53",
+   "engine/pipeline/test_extended_rules.py": "adae0b0d1f54fe8fe5c78731db96c07dd3080f4ef6d83c77f247caafb36bf902",
+   "engine/pipeline/test_extract_inventory.py": "0a154f4a6b5dae5db2710243554a654b03b59d1201cc575973a7f6150f39a9c0",
+   "engine/pipeline/test_instance.py": "f49ad558f08477e71f30f2ddfadad98581bbc3969d900865e7febb3de2fa5efe",
+   "engine/pipeline/test_interfaces.py": "9a0c18618ab0d35c6f8d56844491f508d889830de7279d85873a2d2dd9c5a6bf",
+   "engine/pipeline/test_jwts.py": "ba24495add472551229feddee8959e1095166ef8359b4c7d3b0b633289432681",
+   "engine/pipeline/test_mini_runner.py": "c89b2b053e642fdaed241036f731077ace45ddc179016287192c76f456455f86",
+   "engine/pipeline/test_nfr_catalogue.py": "8b3d81f7cd305c6561f04087e2ac44cf9e43dc9c6f1ff3020f80ff2d6d3c0714",
+   "engine/pipeline/test_opencode_runner.py": "b73a7586fa20143fdc5f258aa635ba781b5de20b79b65f671f442d6c3ac20252",
+   "engine/pipeline/test_replaced_refs.py": "aab5b7936217ae9e2d3edbe96c4739581ef47f116eae3abbd2ec80b4e8103c14",
+   "engine/pipeline/test_retro_model.py": "9976d4d3360cf10eed049b226ae3377c200c83baa0628ba875519dc9c21d770f",
+   "engine/pipeline/test_routing.py": "8ae0079775b9f331a02ab5eed828b57057248a403c8e0cbb6ddae36ea2fd6501",
+   "engine/pipeline/test_rule_packs.py": "facb07458ddb47912566252400be755bf54700a9870f2278423deefd571f72bf",
+   "engine/pipeline/test_run_controls.py": "3c271bfe43735d815652f1767fb785de1b9159c3ec7c42520b62a645ad17198c",
+   "engine/pipeline/test_run_scope.py": "df973fccf6315fa732444d35bd277aa22ab413c04338e5513d4159523c5682a9",
+   "engine/pipeline/test_runlog.py": "edb7fd7b83813d76ebb105519f6ad6d5b9690a9d5a2d63a8cbd1332653b06e90",
+   "engine/pipeline/test_runtime_errors.py": "bcc2be3f077de81e32d5547f52660755b27ad407c4a5218f3bd558d13d99eefe",
+   "engine/pipeline/test_sat_factory.py": "86a3d6dac64e4085c6e468f613c49ba32c9cbf5633e300865ff9ef9cb79d1fbc",
+   "engine/pipeline/test_skills_pin.py": "96c3470cd45cbf158b79bea5081c83a8fdbe92067f21aa21122163e185619a27",
+   "engine/pipeline/test_sonar_scan.py": "98b0aa3b3e5dae947f0671991a9b0f7e2635c9c851f201b57646d433b65be564",
+   "engine/pipeline/test_stack_guard.py": "cade524d34fddcf15551e34a1d9b21724b82c0a4547e0179405e786766e6dec1",
+   "engine/pipeline/test_status.py": "4c8803b30a52a223c004ebfb6a041b9bde7ee39bd9d642543a44728f6edda02c",
+   "engine/pipeline/test_suite_trust.py": "294bb8b7a91cb5bc4cdecbbcfb15ff2c66d4cd46c4c540d0c9a89963f19fd56e",
+   "engine/pipeline/test_ui_vm.py": "4a6371331a803bf2749ec6a9a1bfea2d4237e364c256f84c6a0fd61b0afa5f26",
+   "engine/pipeline/test_verify_results.py": "794a6095c0de313d45831cc2e33efe906b4e30f91760a9adfac1a91da789b863",
+   "engine/pipeline/test_workflow.py": "d43e91ad20972c9ae1271fd0ab497d767986ed5f9fca3b324e06bb23a9d3ab9a",
+   "engine/pipeline/ui_vm.py": "d533e4ad471309bc8d733606672201d8a73e5a0b5cf63054bec4c829357135a4",
+   "engine/pipeline/verify.py": "07c4e99e729fd1542ef871b3e9e0f54816a8940417917e1e092753475fb05ce0",
+   "engine/pipeline/verify_build.py": "24a78f8cc33750013a7c3fde789d256d544912c850d581814f6c220279b9bff8",
+   "engine/pipeline/workflow.py": "441b818d19d35939d6746a68bf39580a52b6b831f0965bec5bb0a9f1554c1f8f",
+   "engine/pipeline/workflows.yaml": "f87eb5ce05dda4b3262134ad941002e34a4b56414d97d6557c1bc4ab566d70d3",
+   "engine/skills/business-process/SKILL.md": "f5b8cafaa917a1d577dd1d5ce55e99057a567a1e67f23f036555aa93e777e843",
+   "engine/skills/business-process/validate.md": "7ad922120ab21b18c7f0def38098eb80904c6721a4dedcf2e99fdb0a9d7edb9d",
+   "engine/skills/spec-lifecycle/SKILL.md": "5dfe728be0b4ce60d7732664a85f12a85f64210e1535526611183c219e2297d6",
+   "engine/skills/spec-lifecycle/agents/carrier.md": "46660d764d0a78c93f8f3b4cadf6c7a27ed1475b3d4b03cad6ea20afa89289db",
+   "engine/skills/spec-lifecycle/agents/handover-05-06.md": "902c486474495e06715193cd87982c6b43c0291b0bf6767d7acc8a4e69839af3",
+   "engine/skills/spec-lifecycle/agents/reviewer-api.md": "4e9746f3a3a3924679e1b7b1879f5333053eadb392e5c27a0778aa876787ee93",
+   "engine/skills/spec-lifecycle/agents/reviewer-architecture.md": "1744508f3fe6dcd92a8ad543f1d8415f2e0ad30cffe1e2a0c96881e8b010086e",
+   "engine/skills/spec-lifecycle/agents/reviewer-consistency.md": "245e9c90e068ecd371f90047e77c1ac04eb7dad83f2a01a298be2e3f3d20dfb4",
+   "engine/skills/spec-lifecycle/agents/reviewer-operations.md": "fe7c3650a55eb832667b7d329500c81356e5997c0d7119f0d571000fb67182fe",
+   "engine/skills/spec-lifecycle/agents/reviewer-requirements.md": "0a9a5d7da3a4faa701f403a406c4d0efea047db6872f7b58b600831648b9bcf6",
+   "engine/skills/spec-lifecycle/agents/reviewer-security.md": "37772516507e301777a46f0f7373f2db2e9a94e6b199f27b2e854fb6845dda2a",
+   "engine/skills/spec-lifecycle/agents/reviewer-testability.md": "1948d04348832224894b593aa03927ef732fe8f977408c6fd656eeb453757dc0",
+   "engine/skills/spec-lifecycle/agents/reviewer-ux.md": "58253c4207ba8296a81b900b6ac0892f5f92ff1bbd55834f6d2252689600c0a8",
+   "engine/skills/spec-lifecycle/agents/verifier.md": "1bc7d44980a840061795f82b16b317284cb9b3eb25f8a381642332e517bc0f90",
+   "engine/skills/spec-lifecycle/agents/writer-01-requirements.md": "3905ed9cf07a931710d49b6a1e8fe2e91e17226263355bc4a89b390b6da10eea",
+   "engine/skills/spec-lifecycle/agents/writer-02-architecture.md": "18408a1492494c42c1d0c50ea9fe5220121a34b88424d09e93f0b6220dd1361d",
+   "engine/skills/spec-lifecycle/agents/writer-03-stories-and-criteria.md": "188cc94fdb5de8f742cbd9b5bfabd493f43fd961a6e1bf50c951b4264acfccf9",
+   "engine/skills/spec-lifecycle/agents/writer-04-ux-ui.md": "cd2f2101882f7d9e589427960b5c24f3a577ac791ad3290038d69659f9729ad9",
+   "engine/skills/spec-lifecycle/agents/writer-07-documentation.md": "1a76222619c3092e2b026f96ca812de6536b5acfe17ca3bcd40d384c220a5308",
+   "engine/skills/spec-lifecycle/scripts/check_criteria.py": "c2e7be939e17a76d4bc26f1d8afc7c029673f85fc43f669309b73194c275d925",
+   "engine/skills/spec-lifecycle/scripts/check_files.py": "c21b436dda4e629ae09dcd4d42a7c85abefde10fad9e0f2c724e5c6599d5fb8c",
+   "engine/skills/spec-lifecycle/scripts/check_ids.py": "1b7f0d6ea8e6d30ef7ec841e8c20baca7671a580f822f6175a972e017148356f",
+   "engine/skills/spec-lifecycle/scripts/counts.py": "7c590f19a1a85586b8d29b04ae476b2e5a0a147b1c7356c855a9ac7ce5ff8651",
+   "engine/skills/spec-lifecycle/scripts/gherkin.py": "a742f3b263387373c1ca9f7d699365977da1152f96d941e92abefb54cacf0d59",
+   "engine/skills/spec-lifecycle/scripts/health.py": "67ef6bac8a8a30cf13bd58b2a2bf581a223c389d91413a23a2a98bb6cc68cdc8",
+   "engine/skills/spec-lifecycle/scripts/lifecycle_common.py": "38b2e0b890098f2ed14752a400ab5bef7863a87f91cbe416dd725cfdedc9366f",
+   "engine/skills/spec-lifecycle/scripts/lock.py": "848dd5c4ac3be84f957c798cf9703a7268a7d35ceea1b2bcfded0d20268781e9",
+   "engine/skills/spec-lifecycle/scripts/rules.py": "6e7227547da77244f52ce0d091b09b557c23914bf48ffb0b798fea8f4a83357f",
+   "engine/skills/spec-lifecycle/scripts/sat.py": "7bc7cdc8f4d786277fb28f8f1dbf058e472665d6f8d0e9dd231f535483424fe4",
+   "engine/skills/spec-lifecycle/scripts/test_check_files.py": "06102a94773989c14fc1b0ab62ec3c7f8613b7c83a5ca3ba85311e49db1e241d",
+   "engine/skills/spec-lifecycle/scripts/test_check_principles.py": "bf8546f81a58231cceeee996bb9c56c5a26dde08a210c31b7312ee8100ef3f89",
+   "engine/skills/spec-lifecycle/scripts/test_gherkin.py": "ffdf288e14db14aae97aab347fb7ae3f307fe989912290c0ca12494f4b85b76a",
+   "engine/skills/spec-lifecycle/scripts/test_health.py": "1b0b5fd69c268ae7c1dc43edf1b043b1d304dbe5c1062b42dd56bc6a5ddd8c33",
+   "engine/skills/spec-lifecycle/scripts/test_lock.py": "c3db2f88bf0f900afc884f41910deb366d6f15bc6a4528a3418aca70f9d2fb8a",
+   "engine/skills/spec-lifecycle/scripts/test_rules.py": "ca016d1cb85b0fc35f585632e8d10364c77f3899080234265637842d51f70bac",
+   "engine/skills/spec-lifecycle/scripts/test_walkthrough.py": "4b1e9b4a9fe4e361a80346a4d00b3a1d454ff039b746972c4d1d7ea976fdc374",
+   "engine/skills/spec-lifecycle/scripts/walkthrough.py": "5c1a2e364e3b54a9d86c3c834317091b0625b288310a167642843bcea9923b41",
+   "engine/skills/spec-lifecycle/templates/01-requirements.md": "099e9e5d44542177e8df8f2ce27b3108b417aa815bd7b0e14cfd027e3063bdcd",
+   "engine/skills/spec-lifecycle/templates/02-architecture.md": "5b4bf3c0c031e6442bbd8915614de1ec99bdd008f4aa0864f02097b9e9691822",
+   "engine/skills/spec-lifecycle/templates/03-story.md": "ef77d876e2ce6cc92aed5b3107eaee2491b86d55e2274d0393227350c9311e18",
+   "engine/skills/spec-lifecycle/templates/04-screens.md": "e67acab95c766f1d83f6c4b7015394a08b343ff87f7d387a5a6ab951417a9d38",
+   "engine/skills/spec-lifecycle/templates/07-docs-check.md": "00c70ebe3415b8ea54f195784cfb97bcb86a1bbeb5afdc56d6b4089327c282a9",
+   "engine/skills/spec-lifecycle/templates/ADR.md": "3484de558f77f0b8ba11b95c69c39549eee5bb484be37c58ac8491a30968bb60",
+   "engine/skills/spec-lifecycle/templates/CHANGE.md": "7192682cffbf3c321f44c932f4e11aa1a48f948bfd5fdbd812c262f74152e578",
+   "engine/skills/spec-lifecycle/templates/DECISIONS.md": "ac17ec4cb50d862a20ae0bbc7199bed700d2457b4bdbf5898e95c7d3e5cd7cd4",
+   "engine/skills/spec-lifecycle/templates/FINDINGS.md": "8097910797df204a3d7fcd23c8904206c26dda970f47edf7a11376857e8ccb27",
+   "engine/skills/spec-lifecycle/templates/JOURNAL.md": "cf87e351d051552e492c90cc9c67aa4c2fcdc8cbd1c4a3af4e818793e912334f",
+   "engine/skills/spec-lifecycle/templates/PRINCIPLES.md": "0fb467c8e0525715471998dcbe768849d51c58cb880d093fcdf5d06c416014f5",
+   "engine/skills/spec-lifecycle/templates/QUESTIONS.md": "adcfe45bec6eb5ecba6f10963c06135837b216456c299280aebe7a3617734b0f",
+   "engine/skills/spec-lifecycle/templates/README-step.md": "d13ceb63edea0bc9bee1c82553d37ce66aa176714017376a3bebbf85cb095b93",
+   "engine/skills/spec-lifecycle/templates/STANDARDS.md": "afa870dba453803c9db858d9dc251cc13593c614f9f00921846c622735c2916d",
+   "engine/skills/spec-lifecycle/templates/VERIFIED.md": "bd310294bc776a9f606ddf6ffdd9b0491148d015dc44085b393892a246ab82e1",
+   "engine/skills/spec-lifecycle/templates/lifecycle.yaml": "f94370d80088dbc0a561f56bbfbdf053035f976dfcfadcf62367499c1c8b06bf",
+   "engine/skills/spec-lifecycle/templates/openapi-skeleton.yaml": "f1ee85f8f044561389fc897387e680515f5c3bc8917ad7afe1ae23e9ac0ed1ee",
+   "engine/skills/spec-lifecycle/templates/texts.json": "521a0c5ea973b99dea61ea228a7770b900639b7d65f920fa97791fda88e11b3f",
+   "engine/skills/stories/SKILL.md": "6ceeb8760aae85b34e20d13c97b2bbb327547f18882229e8a0c80fc2d9e0cdd8",
+   "engine/skills/stories/complete.md": "b9dd297234f82e3b1179df8d9515e14aeff31ea0a98510a927102e9e5226e1e6",
+   "engine/skills/stories/validate.md": "b8b36e59d6cc918b9a69eaf1d76d3b17c9a6bcfa63653d17d194c3bf530174db",
+   "engine/guidelines/ai-risk.yaml": "2e06ba38e7c23d86ed7161705b407fb7cc3d76fff1ef60627b84e56dd6628555",
+   "engine/guidelines/authored-rules.yaml": "451a9c13471943eeb028415c61da31378126d2800bbbe5d1121020c946ce8387",
+   "engine/guidelines/build_rules.py": "0ff9fc50d64fb1cd9ad6224bee93837f79e39925b622abe4a9b3e2194e8bbada",
+   "engine/guidelines/ddd-rules.json": "ff055053fdc2fca6b6fdbf90aa646380514c3edf284b7bfe6de3b8fd11ba961a",
+   "engine/guidelines/ddd.md": "d0a0ae334f8dac08ce95a0f1968540f9fdebc14ce234006e602fae525eaf2abf",
+   "engine/guidelines/excluded.md": "7db1337ce6bf9dd289084b262c81b60f3621c8829176cd8fb2bb9f071530d995",
+   "engine/guidelines/gitleaks.toml": "5a9aef9193814cfcb7ad64407caf6dcbfb75046f1297fbaf2b377731838df16e",
+   "engine/guidelines/model-routing.yaml": "8e208a75a4fe0762d9bbc275b2174c052d6a4c00fd738f384329154e503560b2",
+   "engine/guidelines/nfr-catalogue.yaml": "f0d08e5771b5dd63a053fdaa1a4b0c499a065e8cb12be8ee3168f20ec749485a",
+   "engine/guidelines/packs.yaml": "212e5f97975fe892646460b1ce942468b0b07b5c361531e6665e145ff8b60ea1",
+   "engine/guidelines/rule_packs.py": "62c9b34643c1a1670935689a683c9fe4aa1c9cdec0aff01f3006556890e0e4a2",
+   "engine/guidelines/rules.json": "00c894b8575a311bf482edf470b4ae0946e15687b0b938a8cc5583f58340db6f",
+   "engine/guidelines/rules.md": "2f353e3065aa0632d96eb310fb25f3496cbb7eb51ab74d6720fc4e68d0af156b",
+   "engine/guidelines/sources/belgif/LICENSE": "03fa91953656a36057ecd619137d57ff6b7579cea38570926842a7bcdca3f1ee",
+   "engine/guidelines/sources/belgif/NOTICE.md": "0ef9caeced9c9c69a11923cc867a2535e722d520a799e34e47a94618ff203195",
+   "engine/guidelines/sources/belgif/api.adoc": "28e84ebfb041cdfff529f691f556ec0367bfa5eca70525be6b6f16fcbc64c468",
+   "engine/guidelines/sources/belgif/api_specifications.adoc": "e300576f0ff54ec49e2b20444b750ea5755e3319104c0d931e400b90d8e661e2",
+   "engine/guidelines/sources/belgif/changelog.adoc": "141ecd080c34c1e1f0cb30ce69e863e9f36005392a5a43e29d5776aad80e079e",
+   "engine/guidelines/sources/belgif/errorhandling.adoc": "b1a8684583240a0849f41b5d8d49f6ae3eb1967586deb714c98de308fb9008c9",
+   "engine/guidelines/sources/belgif/events.adoc": "2546131e94f60e5cb05f8c1c1705707593a2eb9be048ad790267daeeb4847b16",
+   "engine/guidelines/sources/belgif/health.adoc": "034b69aa71197ee8b3677a9d93aec71c2b150ab262d85b3a60025fc4f0394657",
+   "engine/guidelines/sources/belgif/http.adoc": "0b2e0e9f8ea31d52075205e0b0a54bc9e39e61be98f668997d21bd113e1388ee",
+   "engine/guidelines/sources/belgif/internationalization.adoc": "c2c5ccd2057f065407e5d9550dfca56d682ad140fb3d923d41a0bf6d1e6e81c7",
+   "engine/guidelines/sources/belgif/introduction.adoc": "29e1380f8123e93ee71a6c0f89112f9e9e576535b99e6896503f3505dab5a8f7",
+   "engine/guidelines/sources/belgif/json.adoc": "5b040bad2e53eff58dff023b6dc29982c345284eeeeae5959d0d8a10a0d3f80d",
+   "engine/guidelines/sources/belgif/links.adoc": "4ac2694601f7ba5131a69a5ca28ee8c4983ba9daffb7cfde33b103f8510fbc37",
+   "engine/guidelines/sources/belgif/methods.adoc": "59ca6cf2a923764abc565c1af7ad8d29daf697095b46e41accc666e6cdf2a0fd",
+   "engine/guidelines/sources/belgif/performance.adoc": "7c5f4416d0b6587f2287d1b5dd78a23d97bc6ea6a1b1690b0bec5b839cb4a2b3",
+   "engine/guidelines/sources/belgif/reserved.adoc": "2ce2c23622ebf6e078c743a8c122da5cdd35c64a64a4c5a79fa3f671570affd8",
+   "engine/guidelines/sources/belgif/resources-collection.adoc": "1a526cad2a437aaa324366dda58396c1f494af0e97696434f73140275d648f56",
+   "engine/guidelines/sources/belgif/resources-controller.adoc": "b44d62af67bdaeb9705527e35b7a3479caeb1a1de009752280ee5768ac688d5a",
+   "engine/guidelines/sources/belgif/resources-document.adoc": "d8a46b19315da30ed77ae8d2357a8fdc4d68727e4645f43aaeb9059aadeba093",
+   "engine/guidelines/sources/belgif/resources.adoc": "20e75769af5650b6d42b0bd25cf17283ec6214101a4a491d5efb4d45e5d504c1",
+   "engine/guidelines/sources/belgif/statuscodes.adoc": "579aa542f95590429515ab4cf7a35a9ef4569dc4eeede4da5d6823a75a5a36e7",
+   "engine/guidelines/sources/belgif/tracing.adoc": "0ba5aaa3923fbfe9b5ceb4dd0c02788466e39ef5c8e5aa4f86a8629b6f225e3b",
+   "engine/guidelines/sources/belgif/versioning.adoc": "e86817de08bc43156aa5b82a4910287974133907eff899fde70c57e99d826c30",
+   "project/guidelines/README.md": "0a035fb533111ef0f84f939b4406043de223ef115f7a0007e7d620bba45f156a",
+   "project/guidelines/reuse-catalogue.yaml": "b041b4774d71cea7107132f4f17c7571dfb3084acfbcda0d5de4d806dca52f7a",
+   "project/guidelines/rules-extended-2026-12-19-round3.json": "cf96d7d159aea0541f1e44fac94b59252e67ecb7c9c22ef36c3e03b273e1e17e",
+   "project/guidelines/rules-extended-2026-12-19.json": "fec14a61fa4637f8a15cedb689db92e062225261ec1500df3e7b7f26d94e5ab6",
+   "project/guidelines/rules-extended-simpl-2026-12-19.json": "b005e9b0403eef8707d2d68aae4de12dc06dd7858ae5e6c814ac310ef27dddaf",
+   "project/guidelines/rules.json": "49bd53cada088fc3f2292e852b331bc66b2d5c940f0b4b712a887d5830a73e9f",
+   "project/guidelines/rules.md": "739629245ce1f4585280818593b1edd8f09bd682a3dc0ca587de3844cf1b657f",
+   "project/guidelines/sources/architecture/api-guidelines.md": "0a95f2d422f4df8de87c14564ee2f7e78dee30168306207c931efe9aae54ff45",
+   "project/guidelines/sources/architecture/architectural-patterns.md": "fc4141eaf34c0f1de27ea494134b5887f34c738453c16f78b6d206d115deea9f",
+   "project/guidelines/sources/architecture/architecture-principles.md": "92421b4ab058acf0382bde1f253ccd84d37a45ff9c838789b0fbd71889ee662e",
+   "project/guidelines/sources/architecture/coding-guidelines.md": "1930f05ef09f8699fbf9708def8868c1085d1dd41546eb64806f235033330aae",
+   "project/guidelines/sources/architecture/data-modeling-guidelines.md": "91652584723baec6e24573d60075c7a6e2c7c8bb6db582509c4617d2ffbfc50e",
+   "project/guidelines/sources/architecture/devsecops.md": "6b79def6934b7a59188a875eab695a77e1000c5d67848a55cbce3e73f09f42cc",
+   "project/guidelines/sources/architecture/security.md": "f29fa0f8ae1c57178e4856f9025bd7851d417720c1a84fe617f53c32cc6ba5fa",
+   "project/guidelines/sources/nfr/enforce-coding-and-development-guidelines.md": "e947eaf5402f964872ea4b292b594f80b3e2fd8ac3f8743e147117f564619e71",
+   "project/guidelines/sources/nfr/secure-coding-guidelines-owasp-top-ten.md": "4e59e703386e9ca58093350f5242fc15909dc30d3d31accdd2d674df8de871f0",
+   "project/guidelines/sources/nfr/uis-must-follow-ux-guidelines.md": "5bea9cbad210a43a620da1de05256be02c72f54e7d25e55953806c1be5a7f274",
+   "project/guidelines/technology-stack-participant-management.yaml": "f2d5b232a87b5d5957084b559433bf6636d8fe11dcc325562498ff6e778b143a",
+   "project/guidelines/technology-stack-schema-manager.yaml": "cc7d0089f5c25604dc4c37f9a01e875c0f0075fbc3278dd3b54f8c77f9a5ef50",
+   "skill/archimate@f16b9f0a0e96/PIN.json": "5f1304f7c559ce6c9d7352263ea63efb3732dc089d47500d6571b6b8af78c0c2",
+   "skill/archimate@f16b9f0a0e96/SKILL.md": "ddfde1878ad4b4c2a93be464edeb4f72fff10754a00e0ecf243c7b0358feaa81",
+   "skill/archimate@f16b9f0a0e96/model.md": "9008ca45b273400a347272fa5614247d48be38fd0a7c9bf09e35674ca0d20686",
+   "skill/archimate@f16b9f0a0e96/scripts/check_model.py": "e78f9da48deab76492aeccb392b1fb4660891184c735b35cfde360feb82b8907",
+   "skill/archimate@f16b9f0a0e96/scripts/tests/good.xml": "1600d034f74d6e7493ebbfdc46e6a380990e1e3d8038165d57138054b2d8cd62",
+   "skill/archimate@f16b9f0a0e96/scripts/tests/test_check_model.py": "93169de44ab4d10b90a192cb754b21787090340f8d927db35387f2b434a9a5ca",
+   "skill/archimate@f16b9f0a0e96/validate.md": "e7c7d292cf94df006779f23b4470aa5e3ab14b6854a2c9147dfae004e5fb9604",
+   "project/project.yaml": "28a20e845cc6642ae59c079a724245524c62a28d6b731519cb383ea2625f411f"
+  },
+  "history": [
+   {
+    "at": "2026-12-27T23:27:42",
+    "engine": "a90e9d6",
+    "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
+    "file_count": 235
+   },
+   {
+    "at": "2026-12-28T00:54:49",
+    "engine": "a90e9d6",
+    "digest": "bc17fdffd5d48524e450f8fbf9e39bae79dea0b379831e8e1270595a75bbee1c",
+    "file_count": 235
+   }
+  ]
+ },
+ "ai_risk": {
+  "ai_act_tier": "minimal",
+  "data_level": 1,
+  "data_level_name": "Publicly available (PA)",
+  "providers": {
+   "ollama-cloud": "external-corporate",
+   "mistral-api": "external-corporate"
+  },
+  "models": [
+   "default=ollama-cloud/deepseek-v4.1-flash:1214",
+   "report_70b=ollama-cloud/deepseek-v4.1-flash:1214",
+   "review_45a=ollama-cloud/deepseek-v4.1-flash:1214",
+   "review_45a_again=ollama-cloud/deepseek-v4.1-flash:1214",
+   "trust_46=ollama-cloud/glm-5.3-flash",
+   "design_70c=mistral/mistral-5-flash",
+   "fix_45b=mistral/mistral-5-flash",
+   "ui_60=mistral/mistral-5-flash",
+   "write_tests=mistral/mistral-5-flash"
+  ],
+  "confirmed_by": "Barry Nauta, 9 Dec 2026",
+  "account": "personal",
+  "account_exception": {
+   "accepted_by": "DG CNECT Simpl team",
+   "date": "2026-11",
+   "scope": "Research and experimentation only, on public inputs (data level 1); nothing produced goes into production. A Commission-owned environment for the factory is being arranged."
+  },
+  "rationale": "Runs are fed only with published Simpl-Open specs and code (EUPL). The components are data space services that take no decisions about natural persons and are not an Annex III use (working assumption, not legal advice). A run fed with Jira or other non-public content must declare data_level 2 in its build.yaml. The Simpl stories (Jira) are published too, under simpl-open/foundations/requirements, so runs fed with them stay at data level 1.",
+  "status": "provisional, to confirm against the AI@EC risk-level guidance",
+  "routing": {
+   "code_backend": {
+    "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "set_by": "agents.model",
+    "family": "deepseek"
+   },
+   "code_ui": {
+    "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "set_by": "agents.model",
+    "family": "deepseek"
+   },
+   "tests_api": {
+    "model": "mistral/mistral-5-flash",
+    "set_by": "agents.models.write_tests",
+    "family": "mistral"
+   },
+   "tests_ui": {
+    "model": "mistral/mistral-5-flash",
+    "set_by": "agents.models.ui_60",
+    "family": "mistral"
+   },
+   "review_suite": {
+    "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "set_by": "agents.models.review_45a",
+    "family": "deepseek"
+   },
+   "suite_trust": {
+    "model": "ollama-cloud/glm-5.3-flash",
+    "set_by": "agents.models.trust_46",
+    "family": "zhipu"
+   },
+   "review_design": {
+    "model": "mistral/mistral-5-flash",
+    "set_by": "agents.models.design_70c",
+    "family": "mistral"
+   },
+   "report": {
+    "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "set_by": "agents.models.report_70b",
+    "family": "deepseek"
+   }
+  },
+  "independence": {
+   "mode": "warn",
+   "problems": []
+  }
+ },
+ "agents_overlay": {
+  "file": "/root/vm/agents-msds1.yaml",
+  "agents": {
+   "suite_trust": true,
+   "deny_paths": [
+    "/home/user/botcrypto",
+    "/root/.claude",
+    "/tmp/claude-0",
+    "/root/src",
+    "/root/bin",
+    "/root/vm/sail",
+    "/root/vm/project",
+    "/root/vm/judge-ocds1",
+    "/root/vm/load-copy",
+    "/root/vm/suite-sealed",
+    "/root/vm/void",
+    "/root/vm/heldload.py",
+    "/root/vm/heldload.sh",
+    "/root/vm/heldload.log",
+    "/root/vm/judge.log",
+    "/root/vm/judge.sh",
+    "/root/vm/judge-up.log",
+    "/root/vm/judge-up2.log",
+    "/root/vm/ui-after-fix.json",
+    "/root/vm/ocds1.log",
+    "/root/vm/res.py",
+    "/root/vm/seed-load.py",
+    "/root/vm/seed.log",
+    "/root/vm/fix-state.py",
+    "/root/vm/harness-fix.py",
+    "/root/vm/finish-fix.py",
+    "/root/vm/finish-scans.py",
+    "/root/vm/after-seed.sh",
+    "/root/vm/after-scans.sh",
+    "/root/vm/after-restart.sh",
+    "/root/vm/ollama-guard.log",
+    "/root/vm/run.sh.sealed",
+    "/root/vm/project2/.git"
+   ],
+   "mini_swe": {
+    "models": [
+     "ollama-cloud/deepseek-v4.1-flash:1214"
+    ],
+    "python": "/root/vm/msa/bin/python",
+    "context": 400000,
+    "command_timeout": 1200,
+    "timeout_minutes": 240,
+    "providers": {
+     "ollama-cloud": {
+      "litellm": "openai",
+      "api_base": "http://localhost:11435/v1"
+     }
+    },
+    "model_kwargs": {
+     "max_tokens": 64000,
+     "extra_body": {
+      "reasoning_effort": "high"
+     }
+    }
+   },
+   "runner": "opencode",
+   "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+   "models": {
+    "write_tests": "mistral/mistral-5-flash",
+    "fix_45b": "mistral/mistral-5-flash",
+    "ui_60": "mistral/mistral-5-flash",
+    "design_70c": "mistral/mistral-5-flash",
+    "review_45a": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "review_45a_again": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "report_70b": "ollama-cloud/deepseek-v4.1-flash:1214",
+    "trust_46": "ollama-cloud/glm-5.3-flash"
+   },
+   "notes_file": "/home/user/botcrypto/spec-factory-runs/opencode-runner/run/machine-notes.md",
+   "opencode": {
+    "command": "/root/vm/oc/node_modules/.bin/opencode",
+    "timeout_minutes": 240,
+    "provider": {
+     "ollama-cloud": {
+      "options": {
+       "baseURL": "http://localhost:11435/v1",
+       "apiKey": "proxy-injected"
+      },
+      "models": {
+       "deepseek-v4.1-flash:1214": {
+        "attachment": true,
+        "modalities": {
+         "input": [
+          "text",
+          "image"
+         ],
+         "output": [
+          "text"
+         ]
+        },
+        "tool_call": true,
+        "reasoning": true,
+        "limit": {
+         "context": 400000,
+         "output": 64000
+        },
+        "options": {
+         "reasoningEffort": "high"
+        }
+       },
+       "glm-5.3-flash": {
+        "attachment": false,
+        "modalities": {
+         "input": [
+          "text"
+         ],
+         "output": [
+          "text"
+         ]
+        },
+        "tool_call": true,
+        "reasoning": true,
+        "limit": {
+         "context": 200000,
+         "output": 64000
+        },
+        "options": {
+         "reasoningEffort": "high"
+        }
+       }
+      }
+     },
+     "mistral": {
+      "npm": "@ai-sdk/mistral",
+      "options": {
+       "apiKey": "proxy-injected"
+      },
+      "models": {
+       "mistral-5-flash": {
+        "attachment": true,
+        "modalities": {
+         "input": [
+          "text",
+          "image"
+         ],
+         "output": [
+          "text"
+         ]
+        },
+        "tool_call": true,
+        "reasoning": true,
+        "limit": {
+         "context": 400000,
+         "output": 64000
+        },
+        "options": {
+         "reasoningEffort": "high"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "suite_seal": {
+  "after": "bug_test",
+  "at": "2026-12-28T01:44:21",
+  "digest": "822084cc7bd00dd012b46c5d37ec64012d1d70ff10b4694bce9484de18764f24",
+  "file_count": 20,
+  "files": {
+   "COVERAGE.md": "c2c8590c49e33f61676698d5963859d7b3605c4524e5af30276c43d2e661579f",
+   "README.md": "1978df66df286ba07ca9575187c7c4e78c7f0da08a0db445932d1e8c2194fda9",
+   "features/environment.py": "14688be9dbcaf8568c6a7bbe193bf2cc08328e07d029a1198fb244e95d46b1c2",
+   "features/external_vocabularies.feature": "495883bd7e8be421f9f2d608685ba7ac5fef2ca50a7ec036bdac3ae1213451f6",
+   "features/limits.feature": "ac19f2edc96d83df285e49be3c12c4cdfe43d35a989b1a43683d0e182ce1d57a",
+   "features/security_health_routing.feature": "a534221769888ad6deb556cd616e97f53b814400a82b2adf51a10cf74d7915be",
+   "features/steps/api_steps.py": "31dbbe3a2827acf16e966da276cf638e5d74f6c2d8ee80abd86dc07ac63a6aab",
+   "features/store_down.feature": "e6cf26b786ec830ed21533e12fdfb953431528e4758c358b53571452109258ae",
+   "features/support/api_client.py": "d7b4bd404841cd63a808042bd47d568bf5fd16f89a114f73484074021224b15e",
+   "features/validation.feature": "eaafd330f03992422643ec2a8b360c6aa8a8207d731b5bc7f7204649917eff3a",
+   "features/vocabulary_creation.feature": "94dec1b8e5aef1fd97d550facb0802953f1bda4778feafb806f7759c83be31f6",
+   "features/vocabulary_queries.feature": "f981cc7701d4a0ef3bf73cc241e0fb5f86b38777ff899babc885b746ca8879c9",
+   "features/vocabulary_versions.feature": "128dc6d7af8a228f14dee6a02bbf22cb509313c7d294a576c2f4fb978b384281",
+   "fixtures/invalid.ttl": "3f4e4c4c1be6cba0f1cb0d7701d5acabbcc414a51d3f032f266163ad50dc8e77",
+   "fixtures/valid.ttl": "28381e6b3d31c87b1e8118c3c1bf2c4e3b88dd85b5e6efa22b5c6696e997f1ec",
+   "generate_coverage.py": "6fdb91fa5d47119ab9f29a92a6b027aff170d110844724efc140ccb4d85aad77",
+   "load/locustfile.py": "38ff6ff198025c5a1cfaef6dc4ecaed975cfb3e2d1e30ede010a6d9e61023e66",
+   "load/run_load.py": "968389e1a252a8363ecb4fa30e576278a59aa329637b6a8a330fdc69b49657a7",
+   "requirements.txt": "ffa6ced86f7b3ca0a847d1ed3c2734bce7c1d0169e6d9bdacca89364d386b1b3",
+   "run.sh": "8d3034dc2c279ccffea0c8e3a97d1203e609a6b85ca1430a5986acfce5f5f8e3"
+  },
+  "history": [
+   {
+    "after": "review",
+    "at": "2026-12-28T01:44:20",
+    "digest": "822084cc7bd00dd012b46c5d37ec64012d1d70ff10b4694bce9484de18764f24",
+    "file_count": 20
+   }
+  ]
+ }
+}

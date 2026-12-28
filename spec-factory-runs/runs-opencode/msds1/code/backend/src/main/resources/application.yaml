@@ -1,0 +1,64 @@
+server:
+  port: 8080
+  shutdown: graceful
+  max-http-request-header-size: 256KB
+  error:
+    whitelabel:
+      enabled: false
+spring:
+  application:
+    name: vocabulary-manager
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+      file-size-threshold: 0
+  main:
+    banner-mode: off
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  tracing:
+    sampling:
+      probability: 1.0
+logging:
+  structured:
+    format:
+      console: logstash
+  level:
+    root: INFO
+    org.apache.jena: WARN
+vocab:
+  content-base: ${VOCABULARY_CONTENT_BASE_URL:https://authority.example/vocabulary-manager}
+  issuer-uri: ${ISSUER_URI:http://localhost:8193/realms/simpl}
+  jwks-uri: ${KEYCLOAK_JWKS_URI:http://keycloak:8080/realms/simpl/protocol/openid-connect/certs}
+  audience: ${TOKEN_AUDIENCE:vocabulary-manager-be}
+  store-url: ${STORE_URL:http://store:3030/vocabulary}
+  store-read-user: ${STORE_READ_USER:readuser}
+  store-read-password: ${STORE_READ_PASSWORD:}
+  store-update-user: ${STORE_UPDATE_USER:updateuser}
+  store-update-password: ${STORE_UPDATE_PASSWORD:}
+  upload-max-file-bytes: ${UPLOAD_MAX_FILE_BYTES:5242880}
+  upload-max-request-bytes: ${UPLOAD_MAX_REQUEST_BYTES:6291456}
+  json-max-bytes: ${JSON_MAX_BYTES:1048576}
+  store-connect-timeout-ms: ${STORE_CONNECT_TIMEOUT_MS:2000}
+  store-read-timeout-ms: ${STORE_READ_TIMEOUT_MS:10000}
+  store-update-timeout-ms: ${STORE_UPDATE_TIMEOUT_MS:45000}
+  store-health-timeout-ms: ${STORE_HEALTH_TIMEOUT_MS:2000}
+  upload-slots: ${UPLOAD_SLOTS:4}
+  key-fetch-timeout-ms: ${KEY_FETCH_TIMEOUT_MS:2000}
+  key-cache-cooldown-ms: ${KEY_CACHE_COOLDOWN_MS:10000}
+  write-budget-ms: ${WRITE_BUDGET_MS:30000}
+  ui-origin: ${UI_ORIGIN:http://localhost:4433}

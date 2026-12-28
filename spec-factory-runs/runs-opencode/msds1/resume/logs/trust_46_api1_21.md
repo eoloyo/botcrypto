@@ -1,0 +1,6 @@
+{"id": "T122", "values": {"V1": {"correct": "405", "source": "D166", "quote": "The backend refuses TRACE itself with 405 and Allow (D67); allowTrace stays off."}}}
+{"id": "T123", "values": {"V1": {"correct": "405", "source": "D77", "quote": "A method those fixed paths do not offer (for example GET /vocabularies/searches) returns 405."}}}
+{"id": "T124", "values": {"V1": {"correct": "405", "source": "D77", "quote": "A method those fixed paths do not offer (for example GET /vocabularies/searches) returns 405."}}}
+{"id": "T125", "values": {"V1": {"correct": "405", "source": "D139", "quote": "A known method that the path does not declare (for example PUT /vocabularies) gets 405 with Allow, with or without a token."}}}
+{"id": "T126", "values": {"V1": {"correct": "401", "source": "D67", "quote": "then the token (D17), so an unknown path gives 401 without a token and 404 with one."}}}
+{"id": "T127", "values": {"V1": {"correct": "404", "source": "D67", "quote": "then the token (D17), so an unknown path gives 401 without a token and 404 with one."}}}

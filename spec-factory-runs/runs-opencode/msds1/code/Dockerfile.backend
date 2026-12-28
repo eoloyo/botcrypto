@@ -1,0 +1,7 @@
+FROM eclipse-temurin:21-jre-noble@sha256:24993b031606539deb2743c4623a63285995177fcabbf8f99378a241dddab5f7
+WORKDIR /app
+RUN addgroup --system --gid 10001 app && adduser --system --uid 10001 --ingroup app app
+COPY --chmod=644 backend/target/vocabulary-manager-backend-1.0.0.jar /app/app.jar
+USER 10001
+EXPOSE 8080 8081
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
