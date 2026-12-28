@@ -53,6 +53,7 @@ Claude's test suite from run 14 (668 scenarios), and most also by a second suite
 | DeepSeek V4.1 Flash, then one repair from the judge's own failure list (not a fair score: it saw the exam results) | 667 |
 | Claude Sonnet 5.5, and Claude in Barry's run 14 | 664 |
 | DeepSeek V4.1 Flash, whole factory, through mini-SWE-agent, with checks on the tests (msds1) | 658 |
+| The same build, repaired by Mistral 5 Flash through Vibe (msds1-fix2): verdict GOOD ENOUGH | 658 |
 | DeepSeek V4.1 Flash, 14 December version, with our checks in its prompt | 657 |
 | Claude Haiku 5.5 | 651 |
 | Mistral 5 Flash, whole factory through OpenCode (ocmi1) | 651 |

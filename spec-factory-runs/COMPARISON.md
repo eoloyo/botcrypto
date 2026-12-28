@@ -19,6 +19,7 @@ passing test); "Mutation" = the build's tests catch bugs planted in each decisio
 | DeepSeek | V4.1 Flash, repaired from the judge's failures (by Haiku, Qwen or itself) | **667 (99.9%)** | - | - | Cheap writer + cheap repair reaches Claude, but only with a thorough suite |
 | DeepSeek | V4.1 Flash (14 Dec), whole factory through OpenCode (`runs-opencode/ocds1`) | 591 (88.5%) | - | - | API 590 of 597, but nobody can log in: screens 1 of 71 |
 | DeepSeek | **V4.1 Flash (14 Dec), whole factory, through mini-SWE-agent (`runs-opencode/msds1`)** | **658 (98.5%)** | - | - | Best whole-factory build; one bug (500 on malformed uploads) blocks the verdict; search too slow |
+| DeepSeek, repaired by Mistral | **The same build after a repair round by Mistral 5 Flash, through Vibe (`runs-opencode/msds1-fix2`)** | **658 (98.5%)** | - | - | First verdict GOOD ENOUGH: no server errors, all speed targets met |
 | Mistral 5 Flash | whole factory through OpenCode (`runs-opencode/ocmi1`) | **651 (97.5%)** | - | - | Best Mistral build; screens 61 of 71, speed target met; 3 h 34 min of writing |
 | Others (Ollama, OpenCode Go, NVIDIA) | MiMo 609, Qwen3.8 577, GLM-5.3 540, MiniMax 485, Hy4 407, DeepSeek V4 Pro 393, gpt-oss 0, Nemotron 0 | 0-609 | - | - | Mostly UI and deployment bugs a smoke test would catch |
 | Mistral Large 4 | one step (low / high / medium in Vibe) | 214 / 340 / 493 | - | - | Needs its own harness (Vibe); slow and costly |

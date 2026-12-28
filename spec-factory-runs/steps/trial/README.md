@@ -2,7 +2,7 @@
 
 **Question:** does Mistral 5 Flash build better, or with less use, when the same input is sorted per step?
 
-**Status:** prepared, not started. The three new tests still have to run once on a finished build.
+**Status:** started on 28 December 2026 at 17:19 UTC, as run `visteps1`, with `--as book`. The three new tests pass on `msds1-fix2`.
 
 ## What stays the same, what changes
 

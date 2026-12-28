@@ -1,0 +1,768 @@
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/BUILD-LOG.md after/BUILD-LOG.md
+--- before/BUILD-LOG.md	2026-12-28 11:45:58.000000000 +0000
++++ after/BUILD-LOG.md	2026-12-28 15:46:34.906559484 +0000
+@@ -173,14 +173,76 @@
+    findings are base image OS packages or a Java package with no fixed
+    version, all listed with reasons in `SECURITY-SCAN.md`.
+ 
++## Repair round 2 after the black-box suite
++
++The suite reported one failed scenario, nine random-request 500s and two
++operations over the Q1 p95 target. What changed:
++
++- **Multipart parse failures were 500 (nine random requests).** Spring parses
++  any request with a `multipart/*` content type eagerly, before the controller
++  runs, so a malformed body (LF-only framing, missing boundary parameter,
++  garbage) threw `MultipartException` into the generic 500 handler. Reproduced
++  with an 83 byte LF-only body and with `Content-Type: multipart/form-data`
++  without a boundary on GET /health. `ProblemAdvice` now maps
++  `MultipartException` to 400 "The multipart request body is not valid." (the
++  same answer `MultipartForm` gives for container parse failures, D51 shape
++  error), and maps `MaxUploadSizeExceededException` to 400 when the declared
++  Content-Length is inside the 6 MB limit, because the container cannot have
++  hit a real size cap on such a body; genuinely large bodies still get 413.
++  All nine operations answer 4xx now, and well-formed multipart requests are
++  unchanged. Tests: `WebHelpersTest.problemAdviceMapsUploadSizeByDeclaredLength`,
++  `ApiIntegrationTest.malformedMultipartNeverFails500`.
++- **Q1: GET /vocabularies and POST /vocabularies/searches over target.** At
++  the full D99 seed the list sorted every vocabulary per call (p95 113 ms
++  sequential, 370 ms under the suite load) and the search scanned every version
++  record per call (p95 480 ms sequential, 1400 ms under load). Fixes in
++  `VocabularyStore`, all verified result-identical against the old queries on
++  the full seed (60 captured responses diffed, 0 differences):
++  - The name-sorted list pages through an inner subquery
++    `SELECT ?v ... ORDER BY ?v LIMIT ?pLimit OFFSET ?pOffset` over
++    `?v a vm:Vocabulary`. A vocabulary IRI ends with its name, so IRI order is
++    name order and ARQ serves the slice from the index; the cost no longer
++    grows with the number of vocabularies or the page offset (D188). Other
++    sort keys keep the previous query shape.
++  - The search moves the VALUES clause inside the GRAPH pattern, so ARQ drives
++    the join from the bound literals and uses the index instead of scanning
++    every record (measured 253 to 394 ms before, 35 to 45 ms after, for 100
++    explicit versions).
++  - The count joins only the predicates a filter needs; with no filter it is
++    one index scan over the type.
++  - The store JVM gets an explicit heap (`JAVA_TOOL_OPTIONS`, default
++    `-Xmx2560m`, container limit raised to 4g) because the ergonomic 512 MB
++    heap let the compaction task die with OutOfMemoryError on a design-load
++    store. `ops/compact.sh` default timeout raised to 1800 s for the same
++    reason.
++  - Measured after the fix at the full seed, 180 s at 80 reads/s (four times
++    the D99 offered rate) plus 1 write/s, 0 errors: list p95 34.6 to 58.3 ms,
++    search p95 57.9 to 81.8 ms, write p95 232 ms, all other reads under 40 ms.
++    Targets: 300 ms reads, 3 s writes. Numbers in `QUALITY.md`. Test pinning
++    the query shapes: `VocabularyStoreTest.listCountAndSearchQueriesUseIndexFriendlyShapes`.
++- **The one failed scenario (more than 64 parts with an unknown field) is not
++  a build bug.** Every request with more than 64 parts that the container
++  reports answers the D169 body issue (tested with named fillers, repeated
++  names, file parts, empty values, 600 and 1001 parts). The suite's request
++  reproduces only when the extra parts are ones the container ignores (empty
++  name, no name attribute, no Content-Disposition, parts after the closing
++  boundary); then the container reports at most 64 parts and the unknown-field
++  check answers first, exactly as observed. D121 (provisional, not replaced)
++  says the container ignores such a part, the request is judged without it,
++  and forbids an own multipart parser, so counting wire-level parts would
++  require what D121 forbids. The build follows D121 and D169 as written; the
++  scenario expects a wire-level count the inputs do not define.
++
+ ## What does not work at the end
+ 
+ None of the in-scope operations or own checks fails. The following targets are
+ not measured or not fully met, as described above and in `QUALITY.md` and
+ `DEVIATIONS.md`:
+ 
+-- Full D99 design-load run is left to step 70 (D188). The build measured a
+-  60 s sample and the 5 MB upload.
++- Full D99 design-load run: the seed (1000 vocabularies, 20 versions each) is
++  now loaded and measured in this round at four times the offered read rate
++  (see `QUALITY.md`); the exact 5 minute duration of D99 is still left to
++  step 70 (D188).
+ - Availability 99.5 % is not measured (D191).
+ - Base image HIGH findings remain because no updated base image tag contains
+   the fixes and package installation inside Dockerfiles is prohibited.
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/DEVIATIONS.md after/DEVIATIONS.md
+--- before/DEVIATIONS.md	2026-12-28 11:43:52.000000000 +0000
++++ after/DEVIATIONS.md	2026-12-28 15:46:24.705457980 +0000
+@@ -17,7 +17,7 @@
+ | D105 | CODE-21 (SHOULD) | Uses Spring Boot structured logging in Logstash JSON format, not the Simpl Log4J wrapper. | The wrapper library is not in the build input. D105 sets the JSON lines of D96 as the format. |
+ | D105 | CODE-52 (SHOULD) | Does not log in the common Simpl-Open log format. | Same reason: the LogWrapper library is not available. |
+ | D105 | SEC-11 (SHOULD) | Does not ship logs to a central ELK service. | Log shipping is a platform service and the library is not in the build input. D105 records this. |
+-| D135 | CODE-11 (MUST) | Uses no Java interface for classes with a single implementation. Collaborators are injected through constructors and Spring beans. | D135 and D187 accept this provisionally. The build is unit and integration testable without interface indirection; coverage is 94.16 % line and 84.47 % branch. |
++| D135 | CODE-11 (MUST) | Uses no Java interface for classes with a single implementation. Collaborators are injected through constructors and Spring beans. | D135 and D187 accept this provisionally. The build is unit and integration testable without interface indirection; coverage is 94.04 % line and 84.45 % branch. |
+ | D164 | OWT-A07 (MUST) | Validates every token (signature, issuer, audience, expiry) but does not limit repeated token failures in the local stack. | Failed-token limiting belongs to the Tier 1 gateway in production (D164, D185). Credentials never appear in URLs. |
+ | D185 | OWT-A04 (MUST) | Local stack uses plain HTTP on 127.0.0.1 and internal networks; encryption at rest is not in the component. Standard libraries are used for cryptography and no secret is in code or logs. | TLS in transit and encryption at rest belong to the Simpl-Open platform (gateway, ingress, storage). D185 records the accepted local risk. |
+ | D185 | API-25 (SHOULD) | Service is reachable over HTTP in the local stack. | HTTPS is terminated by the platform ingress in production; D185 records the local risk. |
+@@ -35,7 +35,7 @@
+ |---|---|---|
+ | D176 | No stored `vm:StatusChangeReceipt` object is created. The conditional `vm:lastChangeId` token performs the same optimistic concurrency check. `ops/compact.sh` contains a safe delete of any expired `vm:StatusChangeReceipt` in the internal graph, so an old receipt would be cleaned if one exists. | D82 requires a conditional store update, not a receipt store. Receipts would add writes and data without changing correctness. The cleanup requirement is still honoured by the compaction script. Recorded as an assumption in `BUILD-LOG.md`. |
+ | D193 | Runs Fuseki 6.4.0 instead of 6.2.0, and restricts all `/$/**` endpoints (including `/$/compact`) to the third admin user in `fuseki/shiro.ini.template`. | Fuseki 6.2.0 carried 30 CRITICAL findings in image scans, 21 of them from the unused Silk plugin. The upgrade removes all CRITICAL findings. The store stays on the internal network with no host port (D83); the restriction to the admin user is stronger than D193 asked for. |
+-| Q1 full D99 load | Not measured at the full D99 design load (1000 vocabularies, 20 versions each, 5 minutes). A 60 s sample was measured, plus the 5 MB upload test. | Seeding 20 000 versions through the API takes over five hours. D188 gives the design-load measurement to step 70. The measured sample and the gap are stated in `QUALITY.md`. |
++| Q1 full D99 load | Measured at the full D99 seed in this round: 1000 vocabularies with 20 versions each loaded through the API, then a 180 s load run at 80 reads per second (four times the D99 offered rate) plus 1 write per second, 0 errors. Every read p95 stayed under 82 ms against the 300 ms target and the write p95 was 232 ms against 3 s. The 5 minute duration of D99 is left to step 70 (D188); the rate and the seed are at or above the design load. | Seeding 20 000 versions through the API takes hours, so the seed was loaded in chunks with `ops/compact.sh` between them. The store needs an explicit heap (`STORE_JAVA_OPTIONS`, default `-Xmx2560m`) because the ergonomic 25 % of the container limit cannot compact a design-load store. Results in `QUALITY.md`. |
+ | Q3 availability 99.5 % | Not measured. `QUALITY.md` states `Availability: not measured; needs production monitoring`. | D191 accepts this for a factory build. Recovery is measured: the backup and restore round trip passed in 9 s against the 30 minute RTO. |
+ | D179 (SIMPL-18162 AC4) | No fault injection for the 500 case. The handler and its problem body are covered by unit tests and by the 503 store-down cases. | D179 accepts this and records the suite's `@wip` scenario as the record. |
+ 
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/QUALITY.md after/QUALITY.md
+--- before/QUALITY.md	2026-12-28 11:45:58.000000000 +0000
++++ after/QUALITY.md	2026-12-28 15:46:18.227757091 +0000
+@@ -8,11 +8,11 @@
+ 
+ | Target | Result | Evidence |
+ |---|---|---|
+-| Q1 response time and throughput | Sample met; full D99 design load not run locally | 60 s load sample, 5 MB upload e2e, see below |
++| Q1 response time and throughput | Met at the full D99 seed: 180 s load run at 80 reads/s (4x the offered rate) plus 1 write/s, 0 errors, every read p95 under 82 ms against the 300 ms target, write p95 232 ms against 3 s | Full-seed load run, 60 s load sample, 5 MB upload e2e, see below |
+ | Q2 limits | All limits enforced with a defined problem response and tests at the limit and above | Tests listed below |
+ | Q3 availability and recovery | `Availability: not measured; needs production monitoring` (D191). RTO 30 minutes and RPO 24 hours stated. Backup and restore round trip passed in 9 s | `ops/test-backup-restore.sh` |
+ | Q4 design load and scaling | Two backend instances on one store supported and verified; `stack.sh up` starts the default single backend and the finish line scales to two. No lock or session state in the backend | `stack.sh`, `compose.yaml`, `smoke.sh`, `ApiIntegrationTest` |
+-| Q5 maintainability | Backend line 94.16 %, branch 84.47 %. UI lines 88.3 %, branches 82.63 %. `trivy fs` 0 HIGH / 0 CRITICAL. One reference query per upload | JaCoCo, Vitest coverage, Trivy, `VocabularyStore.lookupReferences` |
++| Q5 maintainability | Backend line 94.04 %, branch 84.45 %. UI lines 88.3 %, branches 82.63 %. `trivy fs` 0 HIGH / 0 CRITICAL. One reference query per upload | JaCoCo, Vitest coverage, Trivy, `VocabularyStore.lookupReferences` |
+ | Q6 accessibility | 0 axe violations on 6 pages; keyboard actions tested | Playwright `ui/e2e/ui-e2e.mjs` with axe-core 4.14.1 |
+ 
+ ## Measured results
+@@ -20,7 +20,7 @@
+ ### Own tests and coverage
+ 
+ - Backend: `mvn -o verify` runs 92 tests, 0 failures, 0 errors.
+-  JaCoCo: line 3000 of 3186 = 94.16 %, branch 1305 of 1545 = 84.47 %.
++  JaCoCo: line 3028 of 3220 = 94.04 %, branch 1325 of 1569 = 84.45 %.
+   The `jacoco:check` gate enforces line at least 80 % and branch at least
+   60 %. Spotless checks 58 Java files clean.
+ - User interface: `npm run test` runs 96 tests in 12 files, all pass.
+@@ -49,15 +49,30 @@
+ - Per operation read p95: list 17.2 ms, details 11.0 ms, versions 20.9 ms,
+   search 11.5 ms, download 15.2 ms.
+ 
+-The 5 MB upload test in Playwright completed in 6.5 s against the 30 s
+-target of D71.
++The full D99 seed was loaded through the API (1000 vocabularies with 20
++versions each, about 10 KB per file) and a 180 s load run was measured on the
++running stack at 80 reads per second (four times the D99 offered rate of 20)
++plus 1 write per second, 0 errors:
++
++- GET /vocabularies p95 34.6 ms (page 1), 39.0 ms (page 5), 58.3 ms (sort
++  -name), 46.9 ms (status filter); target 300 ms.
++- POST /vocabularies/searches p95 57.9 ms (100 latest references), 81.8 ms
++  (100 explicit versions); target 300 ms.
++- All other reads p95 between 13.9 ms and 39.9 ms; new version write p95
++  232.3 ms against the 3 s target.
++- Before the query repair of this round the same seed gave list p95 113.5 ms
++  and search (100 explicit versions) p95 479.8 ms sequentially, and the suite
++  measured 370 ms and 1400 ms under its own load.
++
++The list pages through an index-ordered subquery (D188) and the search drives
++its join from the VALUES clause inside the graph pattern, so neither scans
++every record per call. The store runs with an explicit 2560 MB heap
++(`STORE_JAVA_OPTIONS`) because the ergonomic heap of 25 % of the container
++limit could not compact a design-load store (OutOfMemoryError in the
++compaction task).
+ 
+-The full D99 load (1000 vocabularies with 20 versions each, 20 concurrent
+-users, 5 minutes at 20 reads per second and 1 write per second) is not run
+-inside this build. Seeding 20 000 versions through the API at about one write
+-per second takes over five hours. D188 gives the measurement to step 70 on
+-the store as it is then. The sample above shows the measured p95 values, but
+-the full design-load target is not claimed as measured here.
++The 5 MB upload test in Playwright completed in 6.5 s against the 30 s
++target of D71 (20.8 s in the later e2e run, still inside the budget).
+ 
+ ### Q2 limits
+ 
+@@ -120,7 +135,7 @@
+ 
+ ### Q5 maintainability
+ 
+-- Backend coverage: line 94.16 % (target at least 80 %) and branch 84.47 %
++- Backend coverage: line 94.04 % (target at least 80 %) and branch 84.45 %
+   (target at least 60 %).
+ - UI coverage: lines 88.3 %, branches 82.63 %.
+ - `trivy fs --severity HIGH,CRITICAL` on `work/` gives 0 HIGH and
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/TRACEABILITY.md after/TRACEABILITY.md
+--- before/TRACEABILITY.md	2026-12-28 11:43:47.000000000 +0000
++++ after/TRACEABILITY.md	2026-12-28 15:46:48.806026499 +0000
+@@ -357,7 +357,7 @@
+ | D79 | provisional | Contract changes | docs/openapi-decided.yaml; backend/src/main/resources/openapi-decided.yaml; api/OperationTable.java; api/Dtos.java; api/OpenApiController.java. Decided contract and its served document. | WebHelpersTest.operationTable; BasicsTest.healthAndOpenApi; ApiIntegrationTest.methodsRoutingPathsAndLimits |
+ | D80 | provisional | Personal data in logs | observability/ObservabilityFilter.java; observability/OperationMetrics.java; observability/OutgoingHeaders.java; application.yaml; THREATS.md. Metrics, trace context and structured logs. | BasicsTest.metricsRegisteredAtStartForEveryOperation; WebHelpersTest.operationMetricsRegisteredAtZeroAndRecorded; WebHelpersTest.observabilityFilterSetsHeadersMdcAndCleansUp |
+ | D81 | withdrawn | Several backend instances | Withdrawn by D82. Not implemented. Two backend instances on one store are supported and verified by scaling with docker compose (D102). | stack.sh; docker compose ps; smoke.sh on two backends |
+-| Q1 | provisional | Response time and throughput | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml. Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, load sample and backup round trip |
++| Q1 | provisional | Response time and throughput | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml; store/VocabularyStore.java (index-ordered list paging, VALUES-driven search). Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, full-seed load run, load sample and backup round trip; VocabularyStoreTest.listCountAndSearchQueriesUseIndexFriendlyShapes |
+ | Q2 | provisional | Limits | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml. Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, load sample and backup round trip |
+ | Q3 | provisional | Availability and recovery | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml. Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, load sample and backup round trip |
+ | Q4 | provisional | Design load and scaling | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml. Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, load sample and backup round trip |
+@@ -421,7 +421,7 @@
+ | D133 | provisional | Routing and negotiation | api/ApiFilter.java; api/OperationTable.java; api/ProblemFactory.java; api/ProblemAdvice.java; api/ProblemWriter.java; api/ApiErrorController.java; api/PathValidation.java. Ordered checks and problem responses. | WebHelpersTest.problemFactoryCoversEveryType; WebHelpersTest.problemAdviceHandlesAllExceptions; WebHelpersTest.apiFilterPreRoutingChecks; WebHelpersTest.apiFilterAuthRolesAndMediaTypes; ApiIntegrationTest.validationAndOrdering; ApiIntegrationTest.methodsRoutingPathsAndLimits |
+ | D134 | provisional | Breaker failures and health | store/StoreClient.java; store/VocabularyStore.java; config/ResilienceConfig.java; security/RealmKeyManager.java; service/HealthService.java; api/ApiFilter.java; ops/backup.sh; ops/restore.sh; ops/compact.sh. Timeouts, retries, breakers, admission and recovery. | StoreClientTest; SecurityTest; StoreDownApiTest; ApiIntegrationTest; ops/test-backup-restore.sh |
+ | D135 | provisional | Interfaces for single implementations | No Java interfaces for classes with one implementation. Deviation CODE-11 in DEVIATIONS.md. | REUSE.md; code review; all backend tests |
+-| D136 | provisional | Q1 per operation | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml. Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, load sample and backup round trip |
++| D136 | provisional | Q1 per operation | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml; store/VocabularyStore.java. Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, full-seed load run, load sample and backup round trip; VocabularyStoreTest.listCountAndSearchQueriesUseIndexFriendlyShapes |
+ | D137 | provisional | Issue name for an empty array | validation/TurtleValidator.java; validation/UriValidator.java; validation/ReferenceRequirements.java; api/MultipartForm.java; api/JsonBody.java; api/QueryParams.java; api/PathValidation.java; service/VocabularyService.java. Input, file and semantic validation. | TurtleValidatorTest; WebHelpersTest; ApiIntegrationTest.validationAndOrdering; ApiIntegrationTest.createVocabularySyntaxAndSemanticErrors; ApiIntegrationTest.createVersionFieldsNotFoundIdenticalAndValidation; ui/tests/utils.spec.ts; ui/tests/problems.spec.ts |
+ | D138 | provisional | Repeated query parameter | api/QueryParams.java; api/Pagination.java; api/DateFilter.java; store/VocabularyStore.java; service/VocabularyService.java; ui/src/views/VocabularyListView.vue. Filtering, sorting, paging and search. | WebHelpersTest.queryParams; WebHelpersTest.pagination; WebHelpersTest.dateFilter; VocabularyStoreTest.listCountFilterAndSort; VocabularyStoreTest.versionListAndCountAndSorts; ui/tests/VocabularyListView.spec.ts |
+ | D139 | provisional | Known method on a declared path | api/ApiFilter.java; api/OperationTable.java; api/ProblemFactory.java; api/ProblemAdvice.java; api/ProblemWriter.java; api/ApiErrorController.java; api/PathValidation.java. Ordered checks and problem responses. | WebHelpersTest.problemFactoryCoversEveryType; WebHelpersTest.problemAdviceHandlesAllExceptions; WebHelpersTest.apiFilterPreRoutingChecks; WebHelpersTest.apiFilterAuthRolesAndMediaTypes; ApiIntegrationTest.validationAndOrdering; ApiIntegrationTest.methodsRoutingPathsAndLimits |
+@@ -454,7 +454,7 @@
+ | D166 | provisional | TRACE inside the network | observability/ObservabilityFilter.java; observability/OperationMetrics.java; observability/OutgoingHeaders.java; application.yaml; THREATS.md. Metrics, trace context and structured logs. | BasicsTest.metricsRegisteredAtStartForEveryOperation; WebHelpersTest.operationMetricsRegisteredAtZeroAndRecorded; WebHelpersTest.observabilityFilterSetsHeadersMdcAndCleansUp |
+ | D167 | provisional | UI component library | REUSE.md; backend/pom.xml; ui/package.json; ui/package-lock.json. Reuse, tooling and quality gates. | mvn -o verify (Spotless, JaCoCo); npm run test; npm run lint; npm run format:check; npm run build |
+ | D168 | provisional | Plus sign in query values | api/QueryParams.java; api/Pagination.java; api/DateFilter.java; store/VocabularyStore.java; service/VocabularyService.java; ui/src/views/VocabularyListView.vue. Filtering, sorting, paging and search. | WebHelpersTest.queryParams; WebHelpersTest.pagination; WebHelpersTest.dateFilter; VocabularyStoreTest.listCountFilterAndSort; VocabularyStoreTest.versionListAndCountAndSorts; ui/tests/VocabularyListView.spec.ts |
+-| D169 | provisional | Multipart size and part limits | validation/TurtleValidator.java; validation/UriValidator.java; validation/ReferenceRequirements.java; api/MultipartForm.java; api/JsonBody.java; api/QueryParams.java; api/PathValidation.java; service/VocabularyService.java. Input, file and semantic validation. | TurtleValidatorTest; WebHelpersTest; ApiIntegrationTest.validationAndOrdering; ApiIntegrationTest.createVocabularySyntaxAndSemanticErrors; ApiIntegrationTest.createVersionFieldsNotFoundIdenticalAndValidation; ui/tests/utils.spec.ts; ui/tests/problems.spec.ts |
++| D169 | provisional | Multipart size and part limits | validation/TurtleValidator.java; validation/UriValidator.java; validation/ReferenceRequirements.java; api/MultipartForm.java; api/JsonBody.java; api/QueryParams.java; api/PathValidation.java; api/ProblemAdvice.java; service/VocabularyService.java. Input, file and semantic validation. | TurtleValidatorTest; WebHelpersTest; WebHelpersTest.problemAdviceMapsUploadSizeByDeclaredLength; ApiIntegrationTest.validationAndOrdering; ApiIntegrationTest.malformedMultipartNeverFails500; ApiIntegrationTest.createVocabularySyntaxAndSemanticErrors; ApiIntegrationTest.createVersionFieldsNotFoundIdenticalAndValidation; ui/tests/utils.spec.ts; ui/tests/problems.spec.ts |
+ | D170 | provisional | Upload slots in the check order | store/StoreClient.java; store/VocabularyStore.java; config/ResilienceConfig.java; security/RealmKeyManager.java; service/HealthService.java; api/ApiFilter.java; ops/backup.sh; ops/restore.sh; ops/compact.sh. Timeouts, retries, breakers, admission and recovery. | StoreClientTest; SecurityTest; StoreDownApiTest; ApiIntegrationTest; ops/test-backup-restore.sh |
+ | D171 | provisional | Retried writes and the base IRI | store/VocabularyStore.java (chunked content); service/VocabularyService.java; api/VocabularyController.java; ui/src/views/VocabularyDetailsView.vue. Stored Turtle bytes, download and base IRI. | VocabularyStoreTest.contentRoundTripAndChunking; ServiceUnitTest.getVocabularyAndVersionAndContent; ApiIntegrationTest.fullInternalFlow; ui/e2e/ui-e2e.mjs (download) |
+ | D172 | provisional | HEAD, OPTIONS and unknown methods on unknown paths | api/ApiFilter.java; api/OperationTable.java; api/ProblemFactory.java; api/ProblemAdvice.java; api/ProblemWriter.java; api/ApiErrorController.java; api/PathValidation.java. Ordered checks and problem responses. | WebHelpersTest.problemFactoryCoversEveryType; WebHelpersTest.problemAdviceHandlesAllExceptions; WebHelpersTest.apiFilterPreRoutingChecks; WebHelpersTest.apiFilterAuthRolesAndMediaTypes; ApiIntegrationTest.validationAndOrdering; ApiIntegrationTest.methodsRoutingPathsAndLimits |
+@@ -473,7 +473,7 @@
+ | D185 | provisional | Items deferred to the platform | TLS, encryption at rest, failed-token limiting and alerting deferred to the platform. Deviations OWT-A04, API-25, ARCH-17, OWT-A07, OWT-A09 in DEVIATIONS.md. | REUSE.md; THREATS.md; QUALITY.md |
+ | D186 | provisional | Threat model and alert path | docs/logical-data-model.md; docs/glossary.md; TRACEABILITY.md; THREATS.md; BUILD-LOG.md; REUSE.md. Documentation and model deliverable. | ShaclValidationTest (stored RDF against shacl/*.ttl); documentation review |
+ | D187 | provisional | MUST rules set aside by provisional decisions | MUST rules stay MUST; each open MUST rule has a row in DEVIATIONS.md with these decisions as reason. | DEVIATIONS.md |
+-| D188 | provisional | Store size for Q1 | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml. Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, load sample and backup round trip |
++| D188 | provisional | Store size for Q1 | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml; store/VocabularyStore.java (index-ordered list paging). Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, full-seed load run, load sample and backup round trip; VocabularyStoreTest.listCountAndSearchQueriesUseIndexFriendlyShapes |
+ | D189 | provisional | Q4 text on instances | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml. Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, load sample and backup round trip |
+ | D190 | provisional | Management port on the front network | stack.sh; compose.yaml; Dockerfile.backend; Dockerfile.ui; Dockerfile.store; application.yaml; ops/backup.sh; ops/restore.sh; ops/compact.sh; ops/schedules/daily-backup.cron; ops/schedules/weekly-compaction.cron; runtime/. Stack, configuration, health, compaction and recovery. | BasicsTest; StoreDownApiTest; smoke.sh; ops/test-backup-restore.sh; docker compose ps health checks |
+ | D191 | provisional | Availability in a factory build | QUALITY.md; ops/load-check.mjs; ops/test-backup-restore.sh; ui/e2e/ui-e2e.mjs; compose.yaml. Quality target and its measurement. | Measured runs and coverage recorded in QUALITY.md; JaCoCo, Vitest, Playwright axe, Trivy, load sample and backup round trip |
+@@ -499,4 +499,4 @@
+ 
+ ## Decisions with a recorded deviation or deferred item
+ 
+-The following decisions are not fully implemented as written, or defer a rule to the platform. Each has a reason in `DEVIATIONS.md`: D48, D105, D135, D164, D175, D176, D185, D187, D193. D81 is withdrawn by D82. The decisions that cannot be measured in this factory (Q1 full D99 load, Q3 availability) are described with measurements in `QUALITY.md`.
++The following decisions are not fully implemented as written, or defer a rule to the platform. Each has a reason in `DEVIATIONS.md`: D48, D105, D135, D164, D175, D176, D185, D187, D193. D81 is withdrawn by D82. The decisions that cannot be fully measured in this factory (the 5 minute duration of the Q1 full D99 load, Q3 availability) are described with measurements in `QUALITY.md`.
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/backend/src/main/java/eu/simpl/vocabularymanager/api/ProblemAdvice.java after/backend/src/main/java/eu/simpl/vocabularymanager/api/ProblemAdvice.java
+--- before/backend/src/main/java/eu/simpl/vocabularymanager/api/ProblemAdvice.java	2026-12-28 11:25:32.000000000 +0000
++++ after/backend/src/main/java/eu/simpl/vocabularymanager/api/ProblemAdvice.java	2026-12-28 14:43:04.239957434 +0000
+@@ -1,7 +1,9 @@
+ package eu.simpl.vocabularymanager.api;
+ 
++import eu.simpl.vocabularymanager.config.AppProperties;
+ import eu.simpl.vocabularymanager.security.AuthException;
+ import eu.simpl.vocabularymanager.store.StoreException;
++import jakarta.servlet.http.HttpServletRequest;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ import org.springframework.http.HttpHeaders;
+@@ -10,10 +12,18 @@
+ import org.springframework.web.bind.annotation.ExceptionHandler;
+ import org.springframework.web.bind.annotation.RestControllerAdvice;
+ import org.springframework.web.multipart.MaxUploadSizeExceededException;
++import org.springframework.web.multipart.MultipartException;
+ 
+ @RestControllerAdvice
+ public class ProblemAdvice {
+   private static final Logger log = LoggerFactory.getLogger(ProblemAdvice.class);
++  public static final String INVALID_MULTIPART = "The multipart request body is not valid.";
++
++  private final AppProperties props;
++
++  public ProblemAdvice(AppProperties props) {
++    this.props = props;
++  }
+ 
+   @ExceptionHandler(ProblemException.class)
+   public ResponseEntity<Dtos.Problem> handle(ProblemException exception) {
+@@ -52,10 +62,25 @@
+ 
+   @ExceptionHandler(MaxUploadSizeExceededException.class)
+   public ResponseEntity<Dtos.Problem> handleUploadTooLarge(
+-      MaxUploadSizeExceededException exception) {
++      MaxUploadSizeExceededException exception, HttpServletRequest request) {
++    long declared = request.getContentLengthLong();
++    if (declared >= 0 && declared <= props.uploadMaxRequestBytes()) {
++      // The declared body is inside the component limit, so the container cannot
++      // have hit a real size cap. The multipart framing itself is invalid and the
++      // request shape fails (D51), as MultipartForm maps container parse failures.
++      return from(ProblemFactory.badRequestNoIssues(INVALID_MULTIPART));
++    }
+     return from(ProblemFactory.payloadTooLargeRequest());
+   }
+ 
++  @ExceptionHandler(MultipartException.class)
++  public ResponseEntity<Dtos.Problem> handleMultipart(MultipartException exception) {
++    // The container refuses the multipart framing before any controller runs.
++    // A client input is a shape error (D51), never a 500.
++    log.warn("Multipart parse failure: {}", exception.getMessage());
++    return from(ProblemFactory.badRequestNoIssues(INVALID_MULTIPART));
++  }
++
+   @ExceptionHandler(Exception.class)
+   public ResponseEntity<Dtos.Problem> handleUnexpected(Exception exception) {
+     log.error("Unexpected failure: {}", exception.getClass().getSimpleName());
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyStore.java after/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyStore.java
+--- before/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyStore.java	2026-12-28 00:23:58.000000000 +0000
++++ after/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyStore.java	2026-12-28 15:33:58.927955996 +0000
+@@ -364,6 +364,70 @@
+       String sort,
+       int page,
+       int pageSize) {
++    boolean descending = "-name".equals(sort);
++    if (sort == null || "name".equals(sort) || descending) {
++      // D188: page with an index-ordered scan instead of sorting every
++      // vocabulary. A vocabulary IRI is urn:vocab:manager:vocabulary:<Name>, so
++      // ordering by ?v is ordering by name, and ARQ serves ORDER BY ?v with
++      // LIMIT/OFFSET from the index; the cost does not grow with the number of
++      // vocabularies or with the page offset. The attributes are joined only
++      // for the rows of the requested page.
++      StringBuilder inner = new StringBuilder();
++      inner.append("?v a vm:Vocabulary . ");
++      if (nameFilter != null) {
++        inner.append(
++            "?v vm:name ?nameFilter . FILTER(CONTAINS(LCASE(STR(?nameFilter)), LCASE(?pNameFilter))) ");
++      }
++      if (statusFilter != null) {
++        inner.append("?v vm:status ?statusFilter . FILTER(STR(?statusFilter) = ?pStatusFilter) ");
++      }
++      if (creationDatePrefix != null) {
++        inner.append(
++            "?v vm:creationDate ?creationFilter . FILTER(STRSTARTS(STR(?creationFilter), ?pCreationPrefix)) ");
++      }
++      if (creationDateTime != null) {
++        inner.append(
++            "?v vm:creationDate ?creationFilter . FILTER(STR(?creationFilter) = ?pCreationTime) ");
++      }
++      if (lastUpdatedPrefix != null) {
++        inner.append(
++            "?v vm:lastUpdateDate ?updatedFilter . FILTER(STRSTARTS(STR(?updatedFilter), ?pLastUpdatedPrefix)) ");
++      }
++      if (lastUpdatedTime != null) {
++        inner.append(
++            "?v vm:lastUpdateDate ?updatedFilter . FILTER(STR(?updatedFilter) = ?pLastUpdatedTime) ");
++      }
++      String direction = descending ? "DESC(?v)" : "ASC(?v)";
++      String query =
++          PREFIXES
++              + "SELECT ?name ?latestVersion ?status ?description ?createdBy ?creationDate ?lastUpdateDate WHERE { "
++              + "{ SELECT ?v WHERE { GRAPH "
++              + INTERNAL_GRAPH
++              + " { "
++              + inner
++              + "} } ORDER BY "
++              + direction
++              + " LIMIT ?pLimit OFFSET ?pOffset } "
++              + "GRAPH "
++              + INTERNAL_GRAPH
++              + " { ?v vm:name ?name ; vm:latestVersion ?latestVersion ; vm:status ?status ; vm:latestDescription ?description ; vm:createdBy ?createdBy ; vm:creationDate ?creationDate ; vm:lastUpdateDate ?lastUpdateDate . } "
++              + "} ORDER BY "
++              + direction;
++      ParameterizedSparqlString ps = new ParameterizedSparqlString();
++      ps.setCommandText(query);
++      bindFilters(
++          ps,
++          nameFilter,
++          statusFilter,
++          creationDatePrefix,
++          creationDateTime,
++          lastUpdatedPrefix,
++          lastUpdatedTime);
++      ps.setLiteral("pLimit", pageSize);
++      long offset = (long) (Math.max(page, 1) - 1) * pageSize;
++      ps.setLiteral("pOffset", offset);
++      return readVocabularyRows(ps);
++    }
+     StringBuilder where = new StringBuilder();
+     where
+         .append("GRAPH ")
+@@ -410,6 +474,10 @@
+     ps.setLiteral("pLimit", pageSize);
+     long offset = (long) (Math.max(page, 1) - 1) * pageSize;
+     ps.setLiteral("pOffset", offset);
++    return readVocabularyRows(ps);
++  }
++
++  private List<StoredRecords.VocabularyRecord> readVocabularyRows(ParameterizedSparqlString ps) {
+     List<StoredRecords.VocabularyRecord> out = new ArrayList<>();
+     for (Row r : client.query(ps.toString())) {
+       out.add(
+@@ -433,27 +501,32 @@
+       String lastUpdatedPrefix,
+       String lastUpdatedTime) {
+     StringBuilder where = new StringBuilder();
+-    where
+-        .append("GRAPH ")
+-        .append(INTERNAL_GRAPH)
+-        .append(
+-            " { ?v a vm:Vocabulary ; vm:name ?name ; vm:status ?status ; vm:creationDate ?creationDate ; vm:lastUpdateDate ?lastUpdateDate . ");
++    where.append("GRAPH ").append(INTERNAL_GRAPH).append(" { ?v a vm:Vocabulary . ");
++    // Only the predicates a filter needs are joined. Every vocabulary record
++    // carries all of them (single write path), so the count is unchanged, and
++    // with no filter it is one index scan over the type (Q1, D188).
+     if (nameFilter != null) {
++      where.append("?v vm:name ?name . ");
+       where.append("FILTER(CONTAINS(LCASE(STR(?name)), LCASE(?pNameFilter))) ");
+     }
+     if (statusFilter != null) {
++      where.append("?v vm:status ?status . ");
+       where.append("FILTER(STR(?status) = ?pStatusFilter) ");
+     }
+     if (creationDatePrefix != null) {
++      where.append("?v vm:creationDate ?creationDate . ");
+       where.append("FILTER(STRSTARTS(STR(?creationDate), ?pCreationPrefix)) ");
+     }
+     if (creationDateTime != null) {
++      where.append("?v vm:creationDate ?creationDate . ");
+       where.append("FILTER(STR(?creationDate) = ?pCreationTime) ");
+     }
+     if (lastUpdatedPrefix != null) {
++      where.append("?v vm:lastUpdateDate ?lastUpdateDate . ");
+       where.append("FILTER(STRSTARTS(STR(?lastUpdateDate), ?pLastUpdatedPrefix)) ");
+     }
+     if (lastUpdatedTime != null) {
++      where.append("?v vm:lastUpdateDate ?lastUpdateDate . ");
+       where.append("FILTER(STR(?lastUpdateDate) = ?pLastUpdatedTime) ");
+     }
+     where.append("} ");
+@@ -899,17 +972,20 @@
+ 
+   public List<Row> searchInternal(List<String> names, List<Map.Entry<String, Integer>> versions) {
+     List<String> branches = new ArrayList<>();
++    // The VALUES clause sits inside the GRAPH pattern: ARQ then drives the join
++    // from the bound literals and uses the index, instead of scanning every
++    // record of the graph and matching the values afterwards (Q1, D136).
+     if (!names.isEmpty()) {
+       branches.add(
+-          "{ VALUES (?pName) { ?pNames } GRAPH "
++          "{ GRAPH "
+               + INTERNAL_GRAPH
+-              + " { ?v a vm:Vocabulary ; vm:name ?pName ; vm:latestVersion ?version ; vm:status ?status . BIND(\"latest\" AS ?kind) BIND(?pName AS ?name) } }");
++              + " { VALUES (?pName) { ?pNames } ?v a vm:Vocabulary ; vm:name ?pName ; vm:latestVersion ?version ; vm:status ?status . BIND(\"latest\" AS ?kind) BIND(?pName AS ?name) } }");
+     }
+     if (!versions.isEmpty()) {
+       branches.add(
+-          "{ VALUES (?pName ?pVersion) { ?pPairs } GRAPH "
++          "{ GRAPH "
+               + INTERNAL_GRAPH
+-              + " { ?ver a vm:Version ; vm:name ?pName ; vm:version ?pVersion ; vm:status ?status . BIND(\"version\" AS ?kind) BIND(?pName AS ?name) BIND(?pVersion AS ?version) } }");
++              + " { VALUES (?pName ?pVersion) { ?pPairs } ?ver a vm:Version ; vm:name ?pName ; vm:version ?pVersion ; vm:status ?status . BIND(\"version\" AS ?kind) BIND(?pName AS ?name) BIND(?pVersion AS ?version) } }");
+     }
+     if (branches.isEmpty()) {
+       return List.of();
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/backend/src/main/resources/openapi-decided.yaml after/backend/src/main/resources/openapi-decided.yaml
+--- before/backend/src/main/resources/openapi-decided.yaml	2026-12-28 13:23:13.982317194 +0000
++++ after/backend/src/main/resources/openapi-decided.yaml	2026-12-28 00:14:48.606081186 +0000
+@@ -15,7 +15,7 @@
+     url: https://interoperable-europe.ec.europa.eu/sites/default/files/custom-page/attachment/eupl_v1.2_en.pdf
+   contact:
+     name: Simpl Programme
+-    email: removed@example.com
++    email: cnect-simpl@ec.europa.eu
+     url: https://simpl-programme.ec.europa.eu/
+ servers:
+ - url: https://vocabulary-manager.dev.simpl-europe.eu/v1
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/backend/src/test/java/eu/simpl/vocabularymanager/ApiIntegrationTest.java after/backend/src/test/java/eu/simpl/vocabularymanager/ApiIntegrationTest.java
+--- before/backend/src/test/java/eu/simpl/vocabularymanager/ApiIntegrationTest.java	2026-12-28 11:25:32.000000000 +0000
++++ after/backend/src/test/java/eu/simpl/vocabularymanager/ApiIntegrationTest.java	2026-12-28 15:42:51.990762906 +0000
+@@ -567,6 +567,74 @@
+   }
+ 
+   @Test
++  void malformedMultipartNeverFails500() throws Exception {
++    String boundary = "----malformed" + run;
++    // LF-only framing: the container refuses the parse before any controller runs.
++    byte[] lfOnly =
++        ("--"
++                + boundary
++                + "\nContent-Disposition: form-data; name=\"name\"\n\nTestVocab\n--"
++                + boundary
++                + "--\n")
++            .getBytes(StandardCharsets.UTF_8);
++    Resp lf =
++        send(
++            "POST",
++            "/v1/vocabularies",
++            admin(),
++            "multipart/form-data; boundary=" + boundary,
++            null,
++            lfOnly);
++    assertThat(lf.status()).isEqualTo(400);
++    assertThat(lf.body()).contains("The multipart request body is not valid.");
++    assertThat(lf.body()).contains("urn:problem-type:belgif:badRequest");
++    // multipart content type without a boundary parameter on an operation without a body
++    Resp noBoundary = send("GET", "/v1/health", null, "multipart/form-data", null, new byte[0]);
++    assertThat(noBoundary.status()).isEqualTo(400);
++    assertThat(noBoundary.body()).contains("The multipart request body is not valid.");
++    // undeclared multipart content type with a garbage body on read and delete operations
++    byte[] garbage = "not a multipart body at all".getBytes(StandardCharsets.UTF_8);
++    Resp readGarbage =
++        send(
++            "GET",
++            "/v1/vocabularies",
++            admin(),
++            "multipart/form-data; boundary=" + boundary,
++            null,
++            garbage);
++    assertThat(readGarbage.status()).isLessThan(500);
++    Resp deleteGarbage =
++        send(
++            "DELETE",
++            "/v1/external-vocabularies/SomeName",
++            admin(),
++            "multipart/form-data; boundary=" + boundary,
++            null,
++            garbage);
++    assertThat(deleteGarbage.status()).isLessThan(500);
++    Resp contentGarbage =
++        send(
++            "GET",
++            "/v1/content/SomeName",
++            admin(),
++            "multipart/form-data; boundary=" + boundary,
++            null,
++            lfOnly);
++    assertThat(contentGarbage.status()).isLessThan(500);
++    // a well-formed multipart body on an operation without a body keeps working
++    byte[] wellFormedBody = multipart(List.of(field("a", "b")));
++    Resp wellFormed =
++        send(
++            "GET",
++            "/v1/health",
++            null,
++            "multipart/form-data; boundary=" + multipartBoundary,
++            null,
++            wellFormedBody);
++    assertThat(wellFormed.status()).isEqualTo(200);
++  }
++
++  @Test
+   void versionsIdenticalSearchPagingAndConcurrency() throws Exception {
+     String name = "Ver" + run;
+     assertThat(createVocabulary(name).status()).isEqualTo(201);
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/backend/src/test/java/eu/simpl/vocabularymanager/VocabularyStoreTest.java after/backend/src/test/java/eu/simpl/vocabularymanager/VocabularyStoreTest.java
+--- before/backend/src/test/java/eu/simpl/vocabularymanager/VocabularyStoreTest.java	2026-12-28 00:23:58.000000000 +0000
++++ after/backend/src/test/java/eu/simpl/vocabularymanager/VocabularyStoreTest.java	2026-12-28 15:40:39.191425714 +0000
+@@ -464,4 +464,66 @@
+     store.update("INSERT DATA { GRAPH <urn:test> { <urn:a> <urn:b> \"c\" } }");
+     assertThat(store.rows("SELECT ?s WHERE { GRAPH <urn:test> { ?s ?p ?o } }")).hasSize(1);
+   }
++
++  @Test
++  void listCountAndSearchQueriesUseIndexFriendlyShapes() {
++    CircuitBreaker cb =
++        CircuitBreaker.of(
++            "capture",
++            CircuitBreakerConfig.custom()
++                .slidingWindowSize(100)
++                .minimumNumberOfCalls(100)
++                .failureRateThreshold(90f)
++                .waitDurationInOpenState(Duration.ofSeconds(10))
++                .build());
++    CapturingClient capturing =
++        new CapturingClient(
++            props, cb, HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build());
++    VocabularyStore capturingStore = new VocabularyStore(capturing, new ObjectMapper());
++
++    // D188: the name-sorted list pages through an index-ordered subquery instead
++    // of sorting every vocabulary, and the offset does not change the shape.
++    capturingStore.listVocabularies(null, null, null, null, null, null, null, 2, 20);
++    assertThat(capturing.last())
++        .contains("SELECT ?v WHERE { GRAPH <urn:vocab:manager:internal> { ?v a vm:Vocabulary")
++        .contains("ORDER BY ASC(?v) LIMIT 20 OFFSET 20");
++    capturingStore.listVocabularies(null, null, null, null, null, null, "-name", 1, 20);
++    assertThat(capturing.last()).contains("ORDER BY DESC(?v) LIMIT 20 OFFSET 0");
++    capturingStore.listVocabularies("alpha", null, null, null, null, null, "name", 1, 20);
++    assertThat(capturing.last()).contains("?v vm:name ?nameFilter");
++    // Other sort keys keep the plain sorted query.
++    capturingStore.listVocabularies(null, null, null, null, null, null, "status", 1, 20);
++    assertThat(capturing.last()).doesNotContain("SELECT ?v WHERE");
++
++    // The count joins only the predicates a filter needs.
++    capturingStore.countVocabularies(null, null, null, null, null, null);
++    assertThat(capturing.last()).contains("?v a vm:Vocabulary").doesNotContain("vm:name");
++    capturingStore.countVocabularies(null, "ACTIVE", null, null, null, null);
++    assertThat(capturing.last()).contains("?v vm:status ?status");
++
++    // D136: the search drives the join from the VALUES clause inside the graph
++    // pattern, so the store uses the index instead of scanning every record.
++    capturingStore.searchInternal(List.of("Alpha"), List.of(Map.entry("Alpha", 1)));
++    assertThat(capturing.last())
++        .contains("GRAPH <urn:vocab:manager:internal> { VALUES (?pName)")
++        .contains("GRAPH <urn:vocab:manager:internal> { VALUES (?pName ?pVersion)");
++  }
++
++  private static final class CapturingClient extends StoreClient {
++    private final List<String> queries = new ArrayList<>();
++
++    CapturingClient(AppProperties props, CircuitBreaker breaker, HttpClient http) {
++      super(props, breaker, http);
++    }
++
++    @Override
++    public List<Row> query(String sparql) {
++      queries.add(sparql);
++      return super.query(sparql);
++    }
++
++    String last() {
++      return queries.get(queries.size() - 1);
++    }
++  }
+ }
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/backend/src/test/java/eu/simpl/vocabularymanager/WebHelpersTest.java after/backend/src/test/java/eu/simpl/vocabularymanager/WebHelpersTest.java
+--- before/backend/src/test/java/eu/simpl/vocabularymanager/WebHelpersTest.java	2026-12-28 11:21:56.000000000 +0000
++++ after/backend/src/test/java/eu/simpl/vocabularymanager/WebHelpersTest.java	2026-12-28 15:42:52.266762912 +0000
+@@ -30,6 +30,7 @@
+ import io.micrometer.tracing.propagation.Propagator;
+ import jakarta.servlet.FilterChain;
+ import jakarta.servlet.RequestDispatcher;
++import jakarta.servlet.http.HttpServletRequest;
+ import java.nio.charset.StandardCharsets;
+ import java.util.ArrayList;
+ import java.util.List;
+@@ -47,6 +48,8 @@
+ import org.springframework.mock.web.MockHttpServletRequest;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.mock.web.MockPart;
++import org.springframework.web.multipart.MaxUploadSizeExceededException;
++import org.springframework.web.multipart.MultipartException;
+ 
+ class WebHelpersTest {
+ 
+@@ -95,7 +98,7 @@
+ 
+   @Test
+   void problemAdviceHandlesAllExceptions() {
+-    ProblemAdvice advice = new ProblemAdvice();
++    ProblemAdvice advice = new ProblemAdvice(standard());
+     assertThat(advice.handle(ProblemFactory.conflict("d")).getStatusCode().value()).isEqualTo(409);
+     assertThat(advice.handleAuth(AuthException.unauthorized("m")).getStatusCode().value())
+         .isEqualTo(401);
+@@ -116,6 +119,11 @@
+     assertThat(advice.handleUnexpected(new RuntimeException("x")).getStatusCode().value())
+         .isEqualTo(500);
+     assertThat(
++            advice.handleMultipart(new MultipartException("bad framing")).getStatusCode().value())
++        .isEqualTo(400);
++    assertThat(advice.handleMultipart(new MultipartException("bad framing")).getBody().detail())
++        .isEqualTo(ProblemAdvice.INVALID_MULTIPART);
++    assertThat(
+             advice
+                 .handleStoreDown(new StoreException.Connection("c", null))
+                 .getHeaders()
+@@ -124,6 +132,35 @@
+   }
+ 
+   @Test
++  void problemAdviceMapsUploadSizeByDeclaredLength() {
++    ProblemAdvice advice = new ProblemAdvice(standard());
++    HttpServletRequest small = mock(HttpServletRequest.class);
++    when(small.getContentLengthLong()).thenReturn(1024L);
++    assertThat(
++            advice
++                .handleUploadTooLarge(new MaxUploadSizeExceededException(-1), small)
++                .getStatusCode()
++                .value())
++        .isEqualTo(400);
++    HttpServletRequest large = mock(HttpServletRequest.class);
++    when(large.getContentLengthLong()).thenReturn(7_000_000L);
++    assertThat(
++            advice
++                .handleUploadTooLarge(new MaxUploadSizeExceededException(-1), large)
++                .getStatusCode()
++                .value())
++        .isEqualTo(413);
++    HttpServletRequest chunked = mock(HttpServletRequest.class);
++    when(chunked.getContentLengthLong()).thenReturn(-1L);
++    assertThat(
++            advice
++                .handleUploadTooLarge(new MaxUploadSizeExceededException(-1), chunked)
++                .getStatusCode()
++                .value())
++        .isEqualTo(413);
++  }
++
++  @Test
+   void apiErrorControllerMapsStatuses() {
+     ApiErrorController controller = new ApiErrorController();
+     int[] statuses = {400, 404, 405, 406, 413, 414, 415, 431, 503, 418, 500};
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/compose.yaml after/compose.yaml
+--- before/compose.yaml	2026-12-28 00:56:46.000000000 +0000
++++ after/compose.yaml	2026-12-28 15:16:20.767589561 +0000
+@@ -8,6 +8,11 @@
+       context: .
+       dockerfile: Dockerfile.store
+     restart: unless-stopped
++    environment:
++      # The default ergonomic heap is 25 % of the container limit, which is too
++      # small to compact a full design-load store (OutOfMemoryError in the
++      # compaction task). Pin a heap that fits the D99 seed (Q1, D99, D188).
++      JAVA_TOOL_OPTIONS: "${STORE_JAVA_OPTIONS:--Xmx2560m}"
+     volumes:
+       - ./fuseki/assembler.ttl:/fuseki-base/configuration/assembler.ttl:ro
+       - ./runtime/shiro.ini:/fuseki-base/shiro.ini:ro
+@@ -24,7 +29,7 @@
+       resources:
+         limits:
+           cpus: "${STORE_CPUS:-2}"
+-          memory: "${STORE_MEMORY:-2g}"
++          memory: "${STORE_MEMORY:-4g}"
+ 
+   keycloak:
+     image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/docs/README.md after/docs/README.md
+--- before/docs/README.md	2026-12-28 11:43:47.000000000 +0000
++++ after/docs/README.md	2026-12-28 15:45:36.152760645 +0000
+@@ -97,7 +97,7 @@
+ | Variable | Default | Meaning |
+ |---|---|---|
+ | `BACKEND_CPUS`, `BACKEND_MEMORY` | 2, 1536m | per backend instance |
+-| `STORE_CPUS`, `STORE_MEMORY` | 2, 2g | Fuseki |
++| `STORE_CPUS`, `STORE_MEMORY` | 2, 4g | Fuseki. The store JVM gets an explicit heap (`STORE_JAVA_OPTIONS`, default `-Xmx2560m`) because the ergonomic 25 % of the container limit is too small to compact a design-load store |
+ | `KEYCLOAK_CPUS`, `KEYCLOAK_MEMORY` | 1, 1g | Keycloak |
+ | `PROXY_CPUS`, `PROXY_MEMORY` | 0.5, 256m | nginx UI and API proxy |
+ | `STORE_URL` | `http://store:3030/vocabulary` | Fuseki dataset URL |
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/docs/api-notes.md after/docs/api-notes.md
+--- before/docs/api-notes.md	2026-12-28 00:46:55.000000000 +0000
++++ after/docs/api-notes.md	2026-12-28 15:45:45.913719954 +0000
+@@ -76,7 +76,11 @@
+ 4. `Accept` and `Content-Type`.
+ 5. Request size limits: 6 MB whole multipart, 5 MB file part, 1 MB JSON.
+ 6. Multipart shape: at most 64 parts, no empty part name, no unknown field,
+-   no repeated single-valued field.
++   no repeated single-valued field. A multipart body the servlet container
++   cannot parse at all (bad framing, missing boundary) is a 400 with the detail
++   "The multipart request body is not valid.", never a 500; a container size
++   refusal on a body whose declared length is inside the 6 MB limit is the same
++   400, because the framing, not the size, is wrong (D51).
+ 7. Field rules: name, description, changelog, version field rejected.
+ 8. Resource existence (404).
+ 9. Conflict checks: case-insensitive name, namespace, aliases, identical
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/docs/openapi-decided.yaml after/docs/openapi-decided.yaml
+--- before/docs/openapi-decided.yaml	2026-12-28 13:23:13.983921798 +0000
++++ after/docs/openapi-decided.yaml	2026-12-28 00:14:48.598987564 +0000
+@@ -15,7 +15,7 @@
+     url: https://interoperable-europe.ec.europa.eu/sites/default/files/custom-page/attachment/eupl_v1.2_en.pdf
+   contact:
+     name: Simpl Programme
+-    email: removed@example.com
++    email: cnect-simpl@ec.europa.eu
+     url: https://simpl-programme.ec.europa.eu/
+ servers:
+ - url: https://vocabulary-manager.dev.simpl-europe.eu/v1
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/ops/compact.sh after/ops/compact.sh
+--- before/ops/compact.sh	2026-12-28 00:34:31.000000000 +0000
++++ after/ops/compact.sh	2026-12-28 15:32:07.565226831 +0000
+@@ -7,7 +7,9 @@
+ DATASET="${DATASET:-vocabulary}"
+ FUSEKI_ADMIN_USER="${FUSEKI_ADMIN_USER:-adminuser}"
+ FUSEKI_ADMIN_PASSWORD="${FUSEKI_ADMIN_PASSWORD:?FUSEKI_ADMIN_PASSWORD is required}"
+-COMPACT_TIMEOUT_SECONDS="${COMPACT_TIMEOUT_SECONDS:-300}"
++# A compaction of a design-load store (D99 seed) takes several minutes, so the
++# default wait is longer than the 300 s that a small store needs.
++COMPACT_TIMEOUT_SECONDS="${COMPACT_TIMEOUT_SECONDS:-1800}"
+ 
+ CURL=(curl --noproxy '*' -sS -u "${FUSEKI_ADMIN_USER}:${FUSEKI_ADMIN_PASSWORD}")
+ 
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/stack.sh after/stack.sh
+--- before/stack.sh	2026-12-28 11:21:40.000000000 +0000
++++ after/stack.sh	2026-12-28 15:16:23.750875001 +0000
+@@ -35,7 +35,7 @@
+ BACKEND_CPUS=2
+ BACKEND_MEMORY=1536m
+ STORE_CPUS=2
+-STORE_MEMORY=2g
++STORE_MEMORY=4g
+ KEYCLOAK_CPUS=1
+ KEYCLOAK_MEMORY=1g
+ PROXY_CPUS=0.5
+diff -ruN -x .env -x .env.example -x node_modules -x target -x .venv -x shiro.ini -x '*.jks' -x '*.p12' -x '*.pem' -x '*.key' -x '*.crt' -x coverage -x dist -x '*.log' -x secrets -x .state -x backups -x runtime -x sbom before/ui/package-lock.json after/ui/package-lock.json
+--- before/ui/package-lock.json	2026-12-28 13:23:13.979037109 +0000
++++ after/ui/package-lock.json	2026-12-28 16:14:25.470808050 +0000
+@@ -2478,7 +2478,7 @@
+       "version": "13.0.7",
+       "resolved": "https://registry.npmjs.org/glob/-/glob-13.0.7.tgz",
+       "integrity": "sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==",
+-      "deprecated": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting removed@example.com",
++      "deprecated": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me",
+       "dev": true,
+       "license": "BlueOak-1.0.0",
+       "dependencies": {
