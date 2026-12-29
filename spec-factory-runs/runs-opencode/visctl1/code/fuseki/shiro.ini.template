@@ -1,0 +1,19 @@
+# Rendered by stack.sh from .env (D83, D131): the store accepts no anonymous access.
+[main]
+ssl.enabled = false
+plainMatcher=org.apache.shiro.authc.credential.SimpleCredentialsMatcher
+iniRealm.credentialsMatcher = $plainMatcher
+
+[users]
+reader = __STORE_READ_PASSWORD__, reader
+updater = __STORE_UPDATE_PASSWORD__, updater
+
+[roles]
+reader = *
+updater = *
+
+[urls]
+/$/status = anon
+/$/ping   = anon
+/$/** = authcBasic
+/** = authcBasic

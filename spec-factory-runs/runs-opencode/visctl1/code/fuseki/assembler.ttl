@@ -1,0 +1,17 @@
+@prefix fuseki: <http://jena.apache.org/fuseki#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix tdb2:   <http://jena.apache.org/2016/tdb#> .
+@prefix ja:     <http://jena.hpl.hp.com/2005/11/Assembler#> .
+
+# The one dataset of the build profile: 'vocabulary' (E3), TDB2, query, update and graph store.
+<#service> rdf:type fuseki:Service ;
+    fuseki:name "vocabulary" ;
+    fuseki:serviceQuery "sparql" ;
+    fuseki:serviceUpdate "update" ;
+    fuseki:serviceReadWriteGraphStore "data" ;
+    fuseki:dataset <#tdb> .
+
+<#tdb> rdf:type tdb2:DatasetTDB2 ;
+    tdb2:location "/fuseki-base/databases/tdb2" ;
+    tdb2:unionDefaultGraph true .

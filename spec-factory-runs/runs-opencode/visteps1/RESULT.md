@@ -24,6 +24,8 @@ The repair round mended 15 hidden scenarios and broke none. Visible suite: 43 fa
   expected values. So the tests explain the higher score better than the sheets do.
 - **The sheets may have saved work.** Writing took 1 h 51 min instead of 3 h 34 min, with 115 instead of 264 million input tokens
   from cache. The tool differs too (Vibe instead of OpenCode), so this is not proven.
+- **Control run on 29 December:** the same build without the sheets ([`visctl1`](../visctl1/RESULT.md)) reached 663, so the sheets did not
+  clearly raise the score.
 - One build per setup. Equal builds have differed by up to 20 points before.
 
 ## What is wrong in the build

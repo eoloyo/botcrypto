@@ -3,7 +3,8 @@
 **Question:** does Mistral 5 Flash build better, or with less use, when the same input is sorted per step?
 
 **Status:** done on 28 December 2026, run `visteps1`, with `--as book`: 664 of 668, and 649 before the repair round. The gain came
-from the repair round, so probably more from the better visible tests than from the sheets. Details:
+from the repair round. The control run without the sheets reached 663, and 639 before its repair round: the sheets did not clearly raise
+the score. Details: [control run](../../runs-opencode/visctl1/RESULT.md) and
 [RESULT.md](../../runs-opencode/visteps1/RESULT.md).
 
 ## What stays the same, what changes
@@ -53,3 +54,4 @@ store is down, not as a search afterwards.
 `control.sh` builds once more with everything as in `visteps1`, only without the step sheets: same writer, same tool, same information,
 same locked tests (`suite.lock`). It shows whether the sheets or the better tests made the difference. Started on 29 December 2026 as run
 `visctl1`, on a machine of its own.
+**Result:** 663 of 668, against 664 with the sheets: [RESULT.md](../../runs-opencode/visctl1/RESULT.md).

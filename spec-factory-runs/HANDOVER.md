@@ -57,6 +57,7 @@ Claude's test suite from run 14 (668 scenarios), and most also by a second suite
 | Mistral 5 Flash, whole factory, input sorted per step, through Vibe (visteps1): 649 before the repair round | 664 |
 | The same build after a second repair round (visteps1-fix2) | 665 |
 | The same build after a short third repair (visteps1-fix3): verdict GOOD ENOUGH, the best build so far | 665 |
+| Mistral 5 Flash, as visteps1 but without the step sheets (visctl1): 639 before the repair round | 663 |
 | DeepSeek V4.1 Flash, 14 December version, with our checks in its prompt | 657 |
 | Claude Haiku 5.5 | 651 |
 | Mistral 5 Flash, whole factory through OpenCode (ocmi1) | 651 |
