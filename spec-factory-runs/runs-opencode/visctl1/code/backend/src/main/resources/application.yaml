@@ -1,0 +1,49 @@
+server:
+  port: 8080
+  # D178: raised so the service answers 414 and 431 itself (AuthFilter), not the container.
+  max-http-request-header-size: 1MB
+  tomcat:
+    max-http-form-post-size: 10MB
+
+management:
+  server:
+    port: 9090
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+spring:
+  application:
+    name: vocabulary-manager
+  servlet:
+    multipart:
+      # Above the decided 6 MB request cap: the service enforces its own limits (D169).
+      max-file-size: 10MB
+      max-request-size: 10MB
+  mvc:
+    problemdetails:
+      enabled: false
+
+logging:
+  structured:
+    format:
+      console: logstash
+  level:
+    root: INFO
+
+app:
+  content-base: ${VOCABULARY_CONTENT_BASE_URL:https://authority.example/vocabulary-manager}
+  issuer: ${ISSUER_URI:http://localhost:8193/realms/simpl}
+  jwks-uri: ${JWKS_URI:http://localhost:8193/realms/simpl/protocol/openid-connect/certs}
+  audience: ${TOKEN_AUDIENCE:vocabulary-manager-be}
+  store-url: ${STORE_URL:http://localhost:3030/vocabulary}
+  store-read-user: ${STORE_READ_USER:reader}
+  store-read-password: ${STORE_READ_PASSWORD:reader}
+  store-update-user: ${STORE_UPDATE_USER:updater}
+  store-update-password: ${STORE_UPDATE_PASSWORD:updater}

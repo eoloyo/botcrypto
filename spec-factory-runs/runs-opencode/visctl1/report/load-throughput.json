@@ -1,0 +1,186 @@
+{
+  "achieved_requests_per_second": {
+    "read": 19.935956733737903,
+    "write": 0.9989622549058579
+  },
+  "concurrent_users": 20,
+  "duration_seconds": 300.311646938324,
+  "full_duration_met": true,
+  "offered_rate_met": true,
+  "offered_requests_per_second": {
+    "read": 20.0,
+    "write": 1.0
+  },
+  "operations": {
+    "GET /content/{vocabularyName}": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 26,
+      "p95_ms": 54,
+      "p99_ms": 70,
+      "requests": 717,
+      "requests_per_second": 2.3875197892250006,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "GET /content/{vocabularyName}/versions/{version}": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 39,
+      "p95_ms": 70,
+      "p99_ms": 110,
+      "requests": 382,
+      "requests_per_second": 1.2720119379134591,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "GET /external-vocabularies": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 61,
+      "p95_ms": 100,
+      "p99_ms": 130,
+      "requests": 391,
+      "requests_per_second": 1.3019808055606348,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "GET /external-vocabularies/{name}": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 14,
+      "p95_ms": 33,
+      "p99_ms": 47,
+      "requests": 338,
+      "requests_per_second": 1.1254974738605998,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "GET /external-vocabularies/{name}/content": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 26,
+      "p95_ms": 57,
+      "p99_ms": 74,
+      "requests": 379,
+      "requests_per_second": 1.2620223153644006,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "GET /vocabularies": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 200,
+      "p95_ms": 360,
+      "p99_ms": 450,
+      "requests": 773,
+      "requests_per_second": 2.573992743474094,
+      "target_met": false,
+      "target_p95_ms": 300
+    },
+    "GET /vocabularies/{vocabularyName}": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 15,
+      "p95_ms": 34,
+      "p99_ms": 47,
+      "requests": 753,
+      "requests_per_second": 2.5073952598137033,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "GET /vocabularies/{vocabularyName}/versions": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 84,
+      "p95_ms": 180,
+      "p99_ms": 220,
+      "requests": 408,
+      "requests_per_second": 1.3585886666719669,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "GET /vocabularies/{vocabularyName}/versions/{version}": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 38,
+      "p95_ms": 74,
+      "p99_ms": 110,
+      "requests": 377,
+      "requests_per_second": 1.2553625669983615,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "POST /external-vocabularies/content": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 39,
+      "p95_ms": 67,
+      "p99_ms": 85,
+      "requests": 351,
+      "requests_per_second": 1.1687858382398537,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "POST /external-vocabulary/searches": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 29,
+      "p95_ms": 56,
+      "p99_ms": 68,
+      "requests": 376,
+      "requests_per_second": 1.252032692815342,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "POST /vocabularies": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "write",
+      "p50_ms": 61,
+      "p95_ms": 180,
+      "p99_ms": 240,
+      "requests": 159,
+      "requests_per_second": 0.5294499951001047,
+      "target_met": true,
+      "target_p95_ms": 3000
+    },
+    "POST /vocabularies/searches": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "read",
+      "p50_ms": 75,
+      "p95_ms": 170,
+      "p99_ms": 210,
+      "requests": 742,
+      "requests_per_second": 2.4707666438004887,
+      "target_met": true,
+      "target_p95_ms": 300
+    },
+    "POST /vocabularies/{vocabularyName}/versions": {
+      "error_rate": 0.0,
+      "failures": 0,
+      "kind": "write",
+      "p50_ms": 120,
+      "p95_ms": 280,
+      "p99_ms": 330,
+      "requests": 141,
+      "requests_per_second": 0.46951225980575323,
+      "target_met": true,
+      "target_p95_ms": 3000
+    }
+  },
+  "profile": "throughput",
+  "targets_met": false
+}
