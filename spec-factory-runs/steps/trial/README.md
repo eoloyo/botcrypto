@@ -47,3 +47,9 @@ The default vocabularies at start-up (BP02B.X2) are left out, because the book s
 
 One test is proved only in part. "After restart no trace of it exists" (BP02B.03) is tested as the right error when the
 store is down, not as a search afterwards.
+
+## The control run
+
+`control.sh` builds once more with everything as in `visteps1`, only without the step sheets: same writer, same tool, same information,
+same locked tests (`suite.lock`). It shows whether the sheets or the better tests made the difference. Started on 29 December 2026 as run
+`visctl1`, on a machine of its own.
