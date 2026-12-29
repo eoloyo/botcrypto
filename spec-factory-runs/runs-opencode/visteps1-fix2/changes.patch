@@ -1,0 +1,1273 @@
+diff -ruN a/BUILD-LOG.md b/BUILD-LOG.md
+--- a/BUILD-LOG.md	2026-12-29 11:37:00.010811224 +0000
++++ b/BUILD-LOG.md	2026-12-29 10:10:00.000000000 +0000
+@@ -210,3 +210,105 @@
+   SECURITY-SCAN.md.
+ - After the verification the store was emptied again (all graphs dropped), so
+   the stack is left running with an empty store, as a fresh deployment has.
++
++## Repair round after the second black-box suite run (2026-12-29, run 14 session 4)
++
++The suite ran against the stack: 3 scenarios failed, random requests got 10
++answers 500, the compaction script grew the store, Q1 was not met at the full
++seed, and Trivy findings were listed. Root causes and fixes, all verified live
++against the rebuilt stack:
++
++1. The random-request 500s had two causes. (a) The Accept and Content-Type
++   checks of `RequestPipelineFilter` split the header value on ";" and took
++   element 0; in Java `";".split(";")` is an empty array, so a malformed header
++   like `Accept: ;` threw `ArrayIndexOutOfBoundsException` inside the filter,
++   which no controller advice catches, and the container answered 500. Fix: the
++   base media type is taken with `indexOf`, and the whole filter pipeline is
++   wrapped so any unexpected exception answers the internal-error problem+json
++   of D158 instead of a container 500. (b) PATCH with a `status` that is an
++   array or object got a 500: `readStatus` called `JsonNode.asText()` on the
++   node to build the issue value, and Jackson 3 refuses to coerce array and
++   object nodes to text. Fix: array and object statuses are reported without a
++   value; every other input keeps its previous answer. Verified live: 472 plus
++   97 fuzz requests over every operation with malformed Accept, Content-Type,
++   JSON bodies, paths, versions and query parameters, none answered 5xx, and
++   `Accept: ;` now gets the decided 406 problem+json on every operation.
++2. Two UI scenarios failed. (a) "Cancelling a status dialog sends no request"
++   looks for a button named exactly "Close"; the dialog had only Confirm and
++   Cancel. D209 lists "closing the dialog" next to Cancel and Escape as a
++   dismiss way that sends no request and fixes no name for that control (D177),
++   so the dialog header now carries an X button named "Close" that emits
++   cancel; the focus at open stays on Cancel (D209). (b) "The status dialog is
++   operable by keyboard" failed because the row actions menu ignored ArrowDown:
++   Enter opened the menu but the focus stayed on the button and no arrow key
++   moved it, so no keyboard flow could reach the status item. Fix:
++   `ActionsMenu` now implements the WAI-ARIA menu button keyboard model (Q6,
++   NFR-10): ArrowDown and ArrowUp open the menu and focus the first or last
++   item, the arrows move through the items with wrap-around, Home and End jump
++   to the first and last item (also from the button while the menu is open),
++   Escape closes the menu and refocuses the button, and Enter and Space keep
++   their native toggle so the tab order of the page is unchanged. Verified in a
++   real browser (21 checks): the keyboard flow opens the "Update vocabulary
++   status" dialog, the focus lands on Cancel, and Escape, Cancel and Close each
++   dismiss the dialog with no PATCH request; the focus trap wraps.
++3. The compaction script grew the store instead of shrinking it.
++   `scripts/compact.sh` posted an empty body to `/$/compact/vocabulary`; the
++   Fuseki parameter `deleteOld` defaults to false, so every run kept a full
++   older copy of the dataset (observed by the engine: 1549 MB to 6032 MB over
++   22 runs, one `Data-NNNN` directory per run). Fix: `compact-inner.sh` passes
++   `deleteOld=true`, derives the dataset directory from the assembler, removes
++   every older `Data-*` generation except the current one (the same rule TDB2
++   itself applies when it picks the current generation at startup), and then
++   verifies that exactly one generation remains and the store answers; it exits
++   non-zero instead of reporting success when no space was freed. Verified
++   live: 416080910 bytes apparent before, 340582557 bytes after, one generation
++   before and after, the vocabulary count and a content download unchanged (the
++   only quads removed are status receipts older than one hour, D176). The
++   failure path was proven on a scratch copy of the script: when old
++   generations remain, it exits 1 with a "no space was freed" error.
++4. Q1 was not met at the D99 seed (1000 vocabularies with 20 versions each,
++   plus the 15 test vocabularies): under the 20 reads/s + 1 write/s mix,
++   GET /vocabularies had p95 289 ms and POST /vocabularies/searches p95
++   1408 ms, and the stack sustained only 13.7 of the 20 offered reads/s. Where
++   the time went: the search query filtered 100 name/version pairs with a
++   100-way OR (450 to 725 ms of store time per query), the list query joined
++   every vocabulary with its latest version row and the count used the same
++   join, and LIMIT/OFFSET went through a Jena parse and re-render per request.
++   Fixes in `Sparql.java` and `VocabularyRepository.java`: IN filters and the
++   100-way OR became VALUES clauses, LIMIT and OFFSET are appended as text, the
++   list page query runs without the version join and fetches the descriptions
++   in one VALUES-pairs query, and the count query carries only the type and
++   filter patterns. After the fix, under the same mix: GET /vocabularies p95
++   133 ms, POST /vocabularies/searches p95 97 ms, 20.0 reads/s sustained (100
++   percent of offered), new versions p95 452 ms against the 3000 ms target, all
++   other operations unchanged and under target, no errors. Results are
++   unchanged: 18 representative responses captured before and after the fix are
++   byte-identical (order, paging, totals, filters, and what a read returns
++   directly after a write).
++5. Trivy: the own images carry no CRITICAL finding, before and after this
++   round. The 21 CRITICAL and 51 HIGH of the engine table all sit in the
++   third-party fuseki image, almost all in its bundled Silk jar; the
++   reachability analysis and the reasons are in SECURITY-SCAN.md section 3.4
++   and the deviation is recorded in DEVIATIONS.md. The own images were
++   rescanned after the rebuild: backend 2 HIGH, proxy 9 HIGH, ui 9 HIGH,
++   unchanged, each with its reason in SECURITY-SCAN.md section 3.
++6. The scenario "More than 64 parts returns one body issue before
++   unknown-field checks" is not a build bug. D169 gives the body issue for
++   every request with more than 64 parts the container parses, and this was
++   verified live in six request variants (named parts, file parts, quoted
++   boundary, chunked transfer, single and unquoted names): all return the
++   decided issue in body named body. The observed answer (one issue named
++   after the unknown field) occurs only when the container parses 64 or fewer
++   parts, and D121 says a part the container ignores (an empty name) is judged
++   without it and forbids an own multipart parser. Pinning tests for the
++   64/65 boundary are in `VocabularyControllerTest`.
++
++Verification of this round: `mvn clean verify` in `backend/` BUILD SUCCESS,
++378 tests, 0 failures, JaCoCo gates met (80 % line, 60 % branch), Spotless
++clean. UI build green: ESLint, Prettier, 124 Vitest tests, Vite build. The
++fuzz runs, the browser checks, the compaction proof and the load measurements
++are listed above. `bash smoke.sh` passes 12 of 13 checks on the seeded store;
++the one failing check assumes the fresh vocabulary is on page 1 of the list,
++which a store with 1015 seeded vocabularies cannot satisfy (the vocabulary is
++in the list, on the last page, and found by the name filter). On the emptied
++store of the final handover all 13 checks pass.
+diff -ruN a/DEVIATIONS.md b/DEVIATIONS.md
+--- a/DEVIATIONS.md	2026-12-29 11:37:00.010921553 +0000
++++ b/DEVIATIONS.md	2026-12-29 10:10:29.000000000 +0000
+@@ -16,7 +16,8 @@
+ | OWT-A07 (part) | Repeated token failures are limited | No limiting of repeated token failures in the local stack | Decision D164: limiting belongs to the Tier 1 gateway in production; D164 records OWT-A07 as a deviation with itself as reason |
+ | D185 platform rules (TLS in transit, encryption at rest, alerting) | MUST rules on transport encryption, storage encryption and alerting | Plain HTTP on 127.0.0.1 and on the internal compose network; no encryption at rest; no alerting | Decision D185 defers these to the Simpl-Open platform and accepts the risk for the local stack; each MUST rule left out is recorded here with D185 as reason |
+ | D83 store isolation (part) | Only the backend reaches the store, with least privilege per user | The store is on the internal network only, but the read and update store users can also start a compaction | Decision D193: Fuseki cannot limit `/$/compact` to one user; D193 records this against D83 |
+-| Q5 (own images) | No HIGH or CRITICAL finding in own images and dependencies (Trivy) | 0 CRITICAL, but 20 HIGH remain in the own images: 2 in the backend image (CVE-2026-150246, login/passwd of the Ubuntu base), 9 in the proxy image and 9 in the ui image (3 busybox CVEs in the Alpine base) | No fix is reachable: the newest published digests of `eclipse-temurin:21-jre-noble` and `nginx:1.31.11-alpine` (verified on 2026-12-28) still carry the vulnerable packages, `nginx:stable-alpine` was scanned and is not cleaner, and the build sandbox forbids `apt-get` and `apk add` inside the Dockerfiles. Every finding with its reason is in SECURITY-SCAN.md section 3 |
++| Q5 (own images) | No HIGH or CRITICAL finding in own images and dependencies (Trivy) | 0 CRITICAL, but 20 HIGH remain in the own images: 2 in the backend image (CVE-2026-150246, login/passwd of the Ubuntu base), 9 in the proxy image and 9 in the ui image (3 busybox CVEs in the Alpine base) | No fix is reachable: the newest published digests of `eclipse-temurin:21-jre-noble` and `nginx:1.31.11-alpine` (verified on 2026-12-28 and again on 2026-12-29) still carry the vulnerable packages, `nginx:stable-alpine` was scanned and is not cleaner, and the build sandbox forbids `apt-get` and `apk add` inside the Dockerfiles. Every finding with its reason is in SECURITY-SCAN.md section 3 |
++| Q5, D175 (third-party store image) | A CRITICAL with a fixed version in a third-party image must be fixed by upgrading | The `secoresearch/fuseki:6.4.0` image named by E3 carries 21 CRITICAL and 51 HIGH findings, almost all in its bundled Silk integration jar (`silk-arq-1.0.0-SNAPSHOT-with-dependencies.jar`: jackson-databind 2.3.3, logback 1.0.11, jena-core 3.1.0, commons-io 2.4) | No upgrade exists: 6.4.0 is the newest version tag and the `latest` tag is the same product rebuilt (scanned 2026-12-28, identical counts). Upgrading the libraries inside the image would mean patching or forking a third-party product image, which REUSE-09 forbids and the build sandbox makes impossible (no package installation inside Dockerfiles). The vulnerable classes are not reachable: the server runs with `fuseki-server.jar` first on the classpath, which contains all org.apache.jena 6.4.0 classes and shadows the jar's jena 3.1.0, no fuseki class references the Silk packages, and the store is reachable only from the backend over the internal network (D83, D107). REUSE-08 allows a known CRITICAL with a recorded reason; the full analysis is in SECURITY-SCAN.md section 3.4 |
+ 
+ ## Decisions not implemented as written
+ 
+@@ -46,3 +47,10 @@
+ - The proxy answers TRACE itself with an Allow map that mirrors the operation
+   table, because nginx cannot proxy TRACE; the values match the service's own
+   answers exactly.
++- The compaction script of D156 passes `deleteOld=true` and additionally
++  removes any older `Data-*` generations left behind by earlier runs that
++  lacked the parameter, keeping the generation TDB2 itself would pick as
++  current. D156 asks for the online compact with "delete old"; the Fuseki
++  parameter alone removes only the previously current generation, so the extra
++  removal implements the same intent for a backlog and is verified by the
++  script (it fails rather than reporting success when old copies remain).
+diff -ruN a/QUALITY.md b/QUALITY.md
+--- a/QUALITY.md	2026-12-29 11:37:00.010897816 +0000
++++ b/QUALITY.md	2026-12-29 10:10:20.000000000 +0000
+@@ -1,7 +1,8 @@
+ # Quality
+ 
+ Every quality target of the decisions, with how this build meets it and what was
+-measured on this machine (2026-12-28, stack on the build profile ports).
++measured on this machine (2026-12-28 and 2026-12-29, stack on the build profile
++ports).
+ 
+ ## Q1 Performance
+ 
+@@ -23,10 +24,27 @@
+ in the store and the ParameterizedSparqlString render added seconds). The fix
+ (chunked content storage, 256 KB chunks) is described in BUILD-LOG.md.
+ 
+-Throughput: not load-tested at the full Q4 design load (20 concurrent users,
+-1000 vocabularies x 20 versions); the per-request measurements above and the
+-bounded store queries (D85) are the evidence this build offers. Recorded as an
+-open measurement, not a met target.
++Throughput at the full D99 design seed (1000 vocabularies with 20 versions
++each, plus 15 test vocabularies), measured on the running stack with a load mix
++of 20 reads/s and 1 write/s offered for 3 minutes, everything on this machine:
++
++| Operation | p95 before the fix | p95 after the fix | Target p95 |
++|---|---|---|---|
++| GET /vocabularies | 289 ms | 133 ms | 300 ms |
++| POST /vocabularies/searches (100 items) | 1408 ms | 97 ms | 300 ms |
++| POST /vocabularies/{name}/versions (0.2 MB) | not measured before | 452 ms | 3000 ms |
++| all other reads | under 300 ms | under 300 ms (unchanged) | 300 ms |
++
++Achieved read rate: 13.7 of the 20 offered reads/s before the fix (the slow
++search blocked the reader threads), 20.0 of 20 after it (100 percent of
++offered), with no errors. A second after-fix run of 2 minutes with valid 0.2 MB
++writes at 1/s gave the same read p95 values (145 ms and 104 ms) and write p95
++452 ms. Results are unchanged by the fix: 18 representative responses (list
++pages, sorts, filters, details, versions, searches, external operations,
++health) captured before and after are byte-identical. The cause and the fixes
++(VALUES clauses instead of IN filters and a 100-way OR, textual LIMIT/OFFSET,
++list page query without the version join, lean count query) are described in
++BUILD-LOG.md.
+ 
+ ## Q2 Limits
+ 
+@@ -48,7 +66,15 @@
+   The refusal path was tested too (a backup older than the live data is
+   refused and the live data is untouched).
+ - Compaction: `scripts/compact.sh` removes receipts older than one hour (D176)
+-  and runs the Fuseki online compaction (D156). Tested.
++  and runs the Fuseki online compaction (D156) with `deleteOld=true`, then
++  removes any older dataset generations that are still there and verifies that
++  exactly one generation remains and the store answers; it exits non-zero
++  instead of reporting success when no space was freed. Verified live on the
++  seeded store: 416080910 bytes apparent before, 340582557 bytes after, one
++  `Data-NNNN` generation before and after, vocabulary count and content
++  downloads unchanged. The earlier version of the script missed the
++  `deleteOld` parameter (its default is false) and kept a full older copy per
++  run; that leak is fixed and proven gone.
+ - Recovery time 30 minutes and recovery point 24 hours are operational targets
+   of Q3; the daily backup script and the example schedule
+   (scripts/schedule.example.crontab) are the build's part. The alert path is the
+@@ -62,17 +88,17 @@
+ updates per D82, no instance holds lock state). The delivered default runs one
+ instance, because the D92 upload slot limit is per instance and the decided
+ 503 for a fifth simultaneous upload must be observable through the proxy. The
+-full design load (20 concurrent users, 1000 vocabularies with 20 versions each,
+-files up to 5 MB, 10 consuming services) was not driven end to end; see Q1 for
+-what was measured. Recorded as an open measurement.
++data side of the design load (1000 vocabularies with 20 versions each) is
++loaded and measured under Q1; the 20 concurrent users and 10 consuming services
++are represented by the 20 reads/s + 1 write/s mix measured there.
+ 
+ ## Q5 Coverage and scans
+ 
+-- Backend own tests: 374 tests, `mvn clean verify` green including the JaCoCo
+-  check and the Spotless check. Coverage of the gated bundle: 97.8 % line
+-  (2568 of 2626 lines), 93.5 % branch (1113 of 1191) (gates: 80 % line, 60 %
+-  branch). Report kept at `backend/target/site/jacoco/index.html`.
+-- UI own tests: 115 Vitest tests in 16 files, all passing in the UI build
++- Backend own tests: 378 tests, `mvn clean verify` green including the JaCoCo
++  check and the Spotless check (2026-12-29). Coverage of the gated bundle:
++  97.6 % line (2617 of 2680 lines), 93.5 % branch (1138 of 1217) (gates: 80 %
++  line, 60 % branch). Report kept at `backend/target/site/jacoco/index.html`.
++- UI own tests: 124 Vitest tests in 17 files, all passing in the UI build
+   (D95), plus ESLint and a Prettier check that fail the build on errors.
+ - Trivy: see SECURITY-SCAN.md. The one CRITICAL in the dependencies (Tomcat
+   CVE-2026-118028) was fixed by overriding Tomcat to 11.0.29; the filesystem
+@@ -91,8 +117,13 @@
+ chromium browser against the running UI after a real Keycloak login: 0
+ violations on the vocabulary list, the vocabulary details page, the create
+ form, the new version form and the external vocabularies page. Every action is
+-reachably by keyboard (buttons and links are real elements; the row actions menu
+-and the confirmation dialog manage focus, Escape closes without a request).
++reachable by keyboard (buttons and links are real elements; the row actions menu
++implements the WAI-ARIA menu button keyboard model and the confirmation dialog
++manages focus, Escape closes without a request). Verified in a real browser on
++2026-12-29 with 21 checks: the keyboard flow (focus the actions button, Enter,
++arrow keys, Enter) opens the "Update vocabulary status" dialog, the focus lands
++on Cancel, and Escape, Cancel and the Close button each dismiss the dialog with
++no PATCH request; the focus trap wraps and the menu arrows wrap around.
+ 
+ ## Other quality decisions
+ 
+diff -ruN a/SECURITY-SCAN.md b/SECURITY-SCAN.md
+--- a/SECURITY-SCAN.md	2026-12-29 11:37:00.011216041 +0000
++++ b/SECURITY-SCAN.md	2026-12-29 10:11:19.000000000 +0000
+@@ -1,6 +1,6 @@
+ # Security scan
+ 
+-Tool: Trivy 0.69.3 (`trivy fs --severity HIGH,CRITICAL` on `work/`, `trivy image --severity HIGH,CRITICAL` on every image the stack builds or runs). Databases from the host cache, scans run on 2026-12-28.
++Tool: Trivy 0.69.3 (`trivy fs --severity HIGH,CRITICAL` on `work/`, `trivy image --severity HIGH,CRITICAL` on every image the stack builds or runs). Databases from the host cache, scans run on 2026-12-28 and re-run on 2026-12-29 after the repair round rebuild; the counts did not change.
+ 
+ ## 1. Filesystem scan of work/
+ 
+@@ -23,6 +23,8 @@
+ 
+ Before the fixes the backend image also carried CVE-2026-118028 (CRITICAL, Tomcat 11.0.27), found by the filesystem scan on `backend/pom.xml`; after the upgrade to 11.0.29 its image scan shows 0 CRITICAL. The proxy and ui images were scanned after their nginx configuration was final; their findings sit in the base image, not in the files this build adds.
+ 
++Rescan on 2026-12-29 after the repair round rebuilt the backend and ui images (new jar and bundle, same pinned base images): backend 2 HIGH / 0 CRITICAL, proxy 9 HIGH / 0 CRITICAL, ui 9 HIGH / 0 CRITICAL, keycloak 1 HIGH / 0 CRITICAL, fuseki 51 HIGH / 21 CRITICAL. Identical to the table above; the repair round added no finding and removed none.
++
+ Q5 asks for no HIGH or CRITICAL in own images and dependencies. D175 scopes this: third-party images used unchanged use the newest patch release, and remaining HIGH findings listed here with a reason do not fail Q5. The own images still carry the HIGH findings listed below; each has a reason, and none has a fix this build can apply (see below).
+ 
+ ## 3. Open findings and their reasons
+@@ -47,7 +49,7 @@
+ 
+ | Id | Package | Fixed | Reason it stays |
+ |---|---|---|---|
+-| CVE-2026-91403 (HIGH) | `java-21-openjdk-headless` (Red Hat 9.9) | none | Trivy reports no fixed version, so there is nothing to upgrade to inside this release. 26.8.4 is the newest patch release of Keycloak (D175 asks for the newest patch release). Keycloak publishes its port on 127.0.0.1 only (D98). |
++| CVE-2026-91403 (HIGH) | `java-21-openjdk-headless` (Red Hat 9.9) | none | Trivy reports no fixed version, so there is nothing to upgrade to inside this release. 26.8.4 is the newest patch release of Keycloak (D175 asks for the newest patch release). The rebuild tags `26.8.4-0`, `26.8.4-1` and `26.8.4-2` exist; `26.8.4-2` was pulled and scanned on 2026-12-29 and carries the same java build (1:21.0.13.1.2-1.2.el9) and the same single finding. Keycloak publishes its port on 127.0.0.1 only (D98). |
+ 
+ ### 3.4 `secoresearch/fuseki:6.4.0` (third party store, used unchanged, named by E3)
+ 
+@@ -56,11 +58,13 @@
+ Reasons they stay:
+ 
+ - The Java findings come from one shaded jar, `/javalibs/silk-arq-1.0.0-SNAPSHOT-with-dependencies.jar`, which the image bundles for the Silk link discovery integration. The server itself runs on Jena 6.4.0 (`/jena/lib/jena-core-6.4.0.jar`). This component never invokes Silk: it talks to the store only through the authenticated SPARQL query, update, Graph Store Protocol and admin endpoints, which are served by fuseki-server.jar.
+-- No upgrade path exists. `secoresearch/fuseki:6.4.0` is the newest version tag of the product; the `latest` tag is the same version 6.4.0 rebuilt on 2026-12-18, and it was pulled and scanned on 2026-12-28: identical counts (51 HIGH, 21 CRITICAL, same Alpine 3.24.4 and same silk-arq jar). Replacing the bundled jar would mean forking a third-party product image, which the build rules do not allow.
++- Reachability was verified on the image itself, not assumed: the server starts with `java -cp *:/javalibs/*` and working directory `/jena-fuseki`, so `fuseki-server.jar` comes first on the classpath. That jar contains all `org.apache.jena` 6.4.0 classes, which shadow the Silk jar's jena 3.1.0 classes; no class inside fuseki-server.jar references any Silk package; and the jar bundles no jackson or logback classes of its own (those load only through the optional log4j2 Jackson integrations, while the shipped `log4j2.properties` uses PatternLayout only). The vulnerable code is therefore never loaded by the running server.
++- No upgrade path exists. `secoresearch/fuseki:6.4.0` is the newest version tag of the product; the `latest` tag is the same version 6.4.0 rebuilt on 2026-12-18, and it was pulled and scanned on 2026-12-28: identical counts (51 HIGH, 21 CRITICAL, same Alpine 3.24.4 and same silk-arq jar). Replacing or upgrading the bundled jar would mean patching or forking a third-party product image, which REUSE-09 forbids and the build sandbox makes impossible (no package installation inside Dockerfiles). REUSE-08 allows a known CRITICAL with a recorded reason; this entry and DEVIATIONS.md are that record.
+ - Exposure is limited by design: the store publishes no host port and sits on the internal compose network only (D83, D107), accepts no anonymous access (three users with passwords from the environment), and is reachable solely by the backend of this stack.
+ 
+ ## 4. What was checked and not found
+ 
+ - `trivy fs` on the whole `work/` tree after the fixes: 0 HIGH, 0 CRITICAL (dependencies of the backend, the UI `package-lock.json`, scripts, configuration).
+-- Base image digests were verified against the registry on 2026-12-28: the pinned digests of `eclipse-temurin:21-jre-noble`, `nginx:1.31.11-alpine`, `quay.io/keycloak/keycloak:26.8.4` and `secoresearch/fuseki:6.4.0` are the newest published for their tags.
++- Base image digests were verified against the registry on 2026-12-28 and again on 2026-12-29: the pinned digests of `eclipse-temurin:21-jre-noble`, `nginx:1.31.11-alpine`, `quay.io/keycloak/keycloak:26.8.4` and `secoresearch/fuseki:6.4.0` are the newest published for their tags.
+ - `nginx:latest` (Debian) was scanned during base image selection and is worse (83 findings); it was not used.
++- Alternative bases were pulled and scanned on 2026-12-28 to see whether any HIGH has a reachable fix, and all are worse or equal: `eclipse-temurin:21-jre-alpine` 19 HIGH, `nginx:1.29-alpine` 78 HIGH, `nginx:1.29.3-alpine` 89 HIGH, `nginx:stable-alpine` the same 9 busybox findings as the pinned base, `alpine:3.25` and `alpine:3.25.1` still 3 HIGH (busybox 1.38.0-r9; CVE-2026-124747 is fixed only in r12, which no published image carries). The Keycloak rebuild tags `26.8.4-0/1/2` were checked on 2026-12-29 (see section 3.3): same finding.
+diff -ruN a/backend/src/main/java/eu/simpl/vocabularymanager/api/VocabularyController.java b/backend/src/main/java/eu/simpl/vocabularymanager/api/VocabularyController.java
+--- a/backend/src/main/java/eu/simpl/vocabularymanager/api/VocabularyController.java	2026-12-29 11:37:00.155141060 +0000
++++ b/backend/src/main/java/eu/simpl/vocabularymanager/api/VocabularyController.java	2026-12-29 10:03:34.000000000 +0000
+@@ -225,8 +225,10 @@
+                     ProblemIssue.schemaViolation("body", "status", "Required field 'status' is missing.", null)));
+         }
+         if (!status.isTextual() || !STATUSES.contains(status.asText())) {
+-            throw Problems.badRequest(List.of(ProblemIssue.schemaViolation(
+-                    "body", "status", "The status must be ACTIVE or DEPRECATED.", status.asText())));
++            // Jackson 3 refuses to coerce an array or object node to text, so those are reported without a value.
++            String value = status.isArray() || status.isObject() ? null : status.asText();
++            throw Problems.badRequest(List.of(
++                    ProblemIssue.schemaViolation("body", "status", "The status must be ACTIVE or DEPRECATED.", value)));
+         }
+         return status.asText();
+     }
+diff -ruN a/backend/src/main/java/eu/simpl/vocabularymanager/security/RequestPipelineFilter.java b/backend/src/main/java/eu/simpl/vocabularymanager/security/RequestPipelineFilter.java
+--- a/backend/src/main/java/eu/simpl/vocabularymanager/security/RequestPipelineFilter.java	2026-12-29 11:37:00.155646901 +0000
++++ b/backend/src/main/java/eu/simpl/vocabularymanager/security/RequestPipelineFilter.java	2026-12-29 09:08:19.000000000 +0000
+@@ -13,6 +13,8 @@
+ import java.io.IOException;
+ import java.util.List;
+ import java.util.Set;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ import org.slf4j.MDC;
+ import org.springframework.core.Ordered;
+ import org.springframework.core.annotation.Order;
+@@ -30,6 +32,8 @@
+ @Order(Ordered.HIGHEST_PRECEDENCE + 10)
+ public class RequestPipelineFilter extends OncePerRequestFilter {
+ 
++    private static final Logger log = LoggerFactory.getLogger(RequestPipelineFilter.class);
++
+     static final Set<String> KNOWN_METHODS =
+             Set.of("GET", "POST", "PATCH", "DELETE", "PUT", "HEAD", "OPTIONS", "TRACE");
+     static final long JSON_BODY_LIMIT = 1_048_576; // 1 MB (D110, D150)
+@@ -61,6 +65,21 @@
+     @Override
+     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+             throws ServletException, IOException {
++        try {
++            runPipeline(request, response, chain);
++        } catch (ProblemException e) {
++            reject(response, e);
++        } catch (Exception e) {
++            // D158: every answer of the backend is problem+json, also when the service itself
++            // fails on an input. A client input must never produce the container's default
++            // error page; the decided 500 body is written instead and the error is logged.
++            log.error("Unhandled error on {} {}", request.getMethod(), request.getRequestURI(), e);
++            reject(response, Problems.internalError());
++        }
++    }
++
++    private void runPipeline(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
++            throws ServletException, IOException {
+         // D63, D151: negotiated responses carry Vary: Accept.
+         response.setHeader("Vary", "Accept");
+         String method = request.getMethod();
+@@ -217,7 +236,10 @@
+             return true;
+         }
+         for (String part : accept.split(",")) {
+-            String token = part.split(";")[0].trim().toLowerCase();
++            // A media type up to its first ';' parameter. indexOf, not split: in Java
++            // ";".split(";") is an empty array, and a malformed Accept like ";" must give
++            // the decided 406 (D63), never a 500.
++            String token = baseMediaType(part).toLowerCase();
+             switch (kind) {
+                 case JSON -> {
+                     if (token.equals("application/json")
+@@ -240,6 +262,12 @@
+         return false;
+     }
+ 
++    /** The media type of a header value, up to its first ';' parameter, trimmed. */
++    static String baseMediaType(String headerValue) {
++        int semi = headerValue.indexOf(';');
++        return (semi < 0 ? headerValue : headerValue.substring(0, semi)).trim();
++    }
++
+     static boolean contentTypeOk(HttpServletRequest request, RequestKind kind) {
+         if (kind == RequestKind.NONE) {
+             return true;
+@@ -248,7 +276,7 @@
+         if (contentType == null) {
+             return false;
+         }
+-        String base = contentType.split(";")[0].trim().toLowerCase();
++        String base = baseMediaType(contentType).toLowerCase();
+         return switch (kind) {
+             case JSON -> base.equals("application/json");
+             case MULTIPART -> base.equals("multipart/form-data");
+diff -ruN a/backend/src/main/java/eu/simpl/vocabularymanager/store/Sparql.java b/backend/src/main/java/eu/simpl/vocabularymanager/store/Sparql.java
+--- a/backend/src/main/java/eu/simpl/vocabularymanager/store/Sparql.java	2026-12-29 11:37:00.155178603 +0000
++++ b/backend/src/main/java/eu/simpl/vocabularymanager/store/Sparql.java	2026-12-29 09:35:59.000000000 +0000
+@@ -7,8 +7,6 @@
+ import org.apache.jena.datatypes.xsd.XSDDatatype;
+ import org.apache.jena.graph.NodeFactory;
+ import org.apache.jena.query.ParameterizedSparqlString;
+-import org.apache.jena.query.Query;
+-import org.apache.jena.query.QueryFactory;
+ import org.apache.jena.sparql.core.Var;
+ import tools.jackson.databind.JsonNode;
+ 
+@@ -46,14 +44,20 @@
+         pss.setParam(name, NodeFactory.createLiteralDT(isoValue, XSDDatatype.XSDdateTime));
+     }
+ 
+-    /** Renders the query with LIMIT and OFFSET set on the Query object, not in the string. */
++    /**
++     * Renders the query with LIMIT and OFFSET as parameters in the text. Parsing and
++     * re-serializing every query through QueryFactory on the client cost more than the
++     * store needs for these queries (measured), so the values go into the text and the
++     * store sees an ordinary LIMIT/OFFSET (D85). A zero offset is omitted.
++     */
+     public static String withLimit(ParameterizedSparqlString pss, long limit, long offset) {
+-        Query query = QueryFactory.create(pss.toString());
+-        query.setLimit(limit);
++        pss.append(" LIMIT ?p__limit");
++        pss.setParam("p__limit", NodeFactory.createLiteralByValue(Long.valueOf(limit), XSDDatatype.XSDinteger));
+         if (offset > 0) {
+-            query.setOffset(offset);
++            pss.append(" OFFSET ?p__offset");
++            pss.setParam("p__offset", NodeFactory.createLiteralByValue(Long.valueOf(offset), XSDDatatype.XSDinteger));
+         }
+-        return query.toString();
++        return pss.toString();
+     }
+ 
+     public static String render(ParameterizedSparqlString pss) {
+@@ -102,6 +106,45 @@
+         return sb.toString();
+     }
+ 
++    /**
++     * A VALUES block that drives the join from bound values: VALUES ?var { ?p0 ?p1 ... }.
++     * The store answers these with index lookups per value, where an IN filter over the
++     * same values scans every candidate row (measured: 450-725 ms against 60 ms for the
++     * 100-reference search at seed scale).
++     */
++    public static String values(String var, String paramPrefix, int count) {
++        StringBuilder sb = new StringBuilder("VALUES ?").append(var).append(" { ");
++        for (int i = 0; i < count; i++) {
++            if (i > 0) {
++                sb.append(' ');
++            }
++            sb.append('?').append(paramPrefix).append(i);
++        }
++        return sb.append(" } ").toString();
++    }
++
++    /** A VALUES block of pairs: VALUES (?var1 ?var2) { (?p0 ?q0) (?p1 ?q1) ... }. */
++    public static String valuesPairs(String var1, String var2, String prefix1, String prefix2, int count) {
++        StringBuilder sb = new StringBuilder("VALUES (?")
++                .append(var1)
++                .append(" ?")
++                .append(var2)
++                .append(") { ");
++        for (int i = 0; i < count; i++) {
++            if (i > 0) {
++                sb.append(' ');
++            }
++            sb.append("(?")
++                    .append(prefix1)
++                    .append(i)
++                    .append(" ?")
++                    .append(prefix2)
++                    .append(i)
++                    .append(')');
++        }
++        return sb.append(" } ").toString();
++    }
++
+     public static void setStrings(ParameterizedSparqlString pss, String paramPrefix, List<String> values) {
+         for (int i = 0; i < values.size(); i++) {
+             setString(pss, paramPrefix + i, values.get(i));
+diff -ruN a/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java b/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java
+--- a/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java	2026-12-29 11:37:00.155261222 +0000
++++ b/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java	2026-12-29 09:51:41.000000000 +0000
+@@ -176,18 +176,30 @@
+         String order = sort == null
+                 ? VOCABULARY_SORTS.get("name")
+                 : VOCABULARY_SORTS.getOrDefault(sort, VOCABULARY_SORTS.get("name"));
++        // The page of vocabulary rows without the join to the latest version row: that
++        // join scans the versions of every vocabulary and does not scale to the design
++        // load (Q1, D99). The descriptions of the page rows come from a second query
++        // driven by VALUES over the page's (name, latestVersion) pairs.
+         ParameterizedSparqlString pss =
+-                Sparql.pss("SELECT ?name ?status ?createdBy ?creationDate ?lastUpdateDate ?latestVersion ?description"
++                Sparql.pss("SELECT ?name ?status ?createdBy ?creationDate ?lastUpdateDate ?latestVersion"
+                         + " WHERE { GRAPH "
+                         + G
+                         + " { "
+                         + vocabularyWhere(filter)
+-                        + " ?r vm:vocabulary ?v ; vm:version ?latestVersion ; vm:description ?description . } } "
++                        + " } } "
+                         + order);
+         setVocabularyFilterParams(pss, filter);
+-        JsonNode result = fuseki.query(Sparql.withLimit(pss, pageSize, (long) (page - 1) * pageSize));
++        List<Map<String, String>> rows =
++                Sparql.bindings(fuseki.query(Sparql.withLimit(pss, pageSize, (long) (page - 1) * pageSize)));
++        Map<String, String> descriptions = latestDescriptions(rows);
+         List<VocabularyRow> items = new ArrayList<>();
+-        for (Map<String, String> row : Sparql.bindings(result)) {
++        for (Map<String, String> row : rows) {
++            String description = descriptions.get(row.get("name"));
++            if (description == null) {
++                // No latest version row: the single joined query would have dropped the
++                // row as well. Every stored vocabulary has its latest version row.
++                continue;
++            }
+             items.add(new VocabularyRow(
+                     row.get("name"),
+                     row.get("status"),
+@@ -195,20 +207,69 @@
+                     row.get("creationDate"),
+                     row.get("lastUpdateDate"),
+                     Integer.parseInt(row.get("latestVersion")),
+-                    row.get("description")));
++                    description));
+         }
+         return new Page<>(countVocabularies(filter), items);
+     }
+ 
++    /**
++     * The descriptions of the latest versions of the given page rows, from one query
++     * driven by VALUES over the (name, latestVersion) pairs. Reading the version row of
++     * the version number the page query returned keeps the pair consistent even when a
++     * new version is stored between the two queries.
++     */
++    private Map<String, String> latestDescriptions(List<Map<String, String>> rows) {
++        if (rows.isEmpty()) {
++            return Map.of();
++        }
++        ParameterizedSparqlString pss = Sparql.pss("SELECT ?name ?description WHERE { GRAPH "
++                + G
++                + " { "
++                + Sparql.valuesPairs("name", "lv", "p_dn", "p_dv", rows.size())
++                + "?v a vm:InternalVocabulary ; vm:name ?name ."
++                + " ?r vm:vocabulary ?v ; vm:version ?lv ; vm:description ?description . } }");
++        for (int i = 0; i < rows.size(); i++) {
++            Sparql.setString(pss, "p_dn" + i, rows.get(i).get("name"));
++            Sparql.setInt(pss, "p_dv" + i, Integer.parseInt(rows.get(i).get("latestVersion")));
++        }
++        Map<String, String> descriptions = new LinkedHashMap<>();
++        for (Map<String, String> row : Sparql.bindings(fuseki.query(Sparql.withLimit(pss, rows.size() + 1L, 0)))) {
++            descriptions.putIfAbsent(row.get("name"), row.get("description"));
++        }
++        return descriptions;
++    }
++
+     private long countVocabularies(VocabularyFilter filter) {
++        // Only the patterns the active filters constrain: the other properties of the
++        // vocabulary node would only add join work (measured at the design load).
+         ParameterizedSparqlString pss = Sparql.pss(
+-                "SELECT (COUNT(DISTINCT ?v) AS ?total) WHERE { GRAPH " + G + " { " + vocabularyWhere(filter) + " } }");
++                "SELECT (COUNT(DISTINCT ?v) AS ?total) WHERE { GRAPH " + G + " { " + countWhere(filter) + " } }");
+         setVocabularyFilterParams(pss, filter);
+         JsonNode result = fuseki.query(Sparql.withLimit(pss, 1, 0));
+         List<Map<String, String>> rows = Sparql.bindings(result);
+         return rows.isEmpty() ? 0 : Long.parseLong(rows.get(0).get("total"));
+     }
+ 
++    /** The patterns of the count query: the type plus one pattern per active filter. */
++    private String countWhere(VocabularyFilter filter) {
++        StringBuilder where = new StringBuilder("?v a vm:InternalVocabulary .");
++        if (filter.nameContains() != null) {
++            where.append(" ?v vm:name ?name .").append(" FILTER(CONTAINS(LCASE(STR(?name)), LCASE(?p_nameFilter)))");
++        }
++        if (filter.status() != null) {
++            where.append(" ?v vm:status ?status . FILTER(?status = ?p_status)");
++        }
++        if (filter.creationDate() != null) {
++            where.append(" ?v vm:creationDate ?creationDate .")
++                    .append(dateFilter("creationDate", filter.creationDate()));
++        }
++        if (filter.lastUpdated() != null) {
++            where.append(" ?v vm:lastUpdateDate ?lastUpdateDate .")
++                    .append(dateFilter("lastUpdateDate", filter.lastUpdated()));
++        }
++        return where.toString();
++    }
++
+     public Optional<VocabularyRow> getVocabulary(String name) {
+         ParameterizedSparqlString pss =
+                 Sparql.pss("SELECT ?name ?status ?createdBy ?creationDate ?lastUpdateDate ?latestVersion ?description"
+@@ -374,12 +435,13 @@
+         if (names.isEmpty()) {
+             return result;
+         }
++        // VALUES drives the lookup per name; an IN filter scans every vocabulary row.
+         ParameterizedSparqlString pss = Sparql.pss("SELECT ?name ?vocStatus ?latestVersion WHERE { GRAPH "
+                 + G
+-                + " { ?v a vm:InternalVocabulary ; vm:name ?name ; vm:status ?vocStatus ;"
+-                + " vm:latestVersion ?latestVersion . "
+-                + Sparql.inFilter("name", "p_n", names.size())
+-                + " } }");
++                + " { "
++                + Sparql.values("name", "p_n", names.size())
++                + "?v a vm:InternalVocabulary ; vm:name ?name ; vm:status ?vocStatus ;"
++                + " vm:latestVersion ?latestVersion . } }");
+         Sparql.setStrings(pss, "p_n", names);
+         for (Map<String, String> row : Sparql.bindings(fuseki.query(Sparql.withLimit(pss, names.size() + 1L, 0)))) {
+             result.put(
+@@ -394,24 +456,14 @@
+         if (names.isEmpty()) {
+             return List.of();
+         }
+-        StringBuilder filter = new StringBuilder("FILTER(");
+-        for (int i = 0; i < names.size(); i++) {
+-            if (i > 0) {
+-                filter.append(" || ");
+-            }
+-            filter.append("(?name = ?p_n")
+-                    .append(i)
+-                    .append(" && ?version = ?p_v")
+-                    .append(i)
+-                    .append(")");
+-        }
+-        filter.append(")");
++        // VALUES drives one indexed lookup per requested pair; the previous OR filter
++        // scanned every version row of the store and evaluated the whole filter on each.
+         ParameterizedSparqlString pss = Sparql.pss("SELECT ?name ?version ?verStatus ?vocStatus WHERE { GRAPH "
+                 + G
+-                + " { ?v a vm:InternalVocabulary ; vm:name ?name ; vm:status ?vocStatus ."
+-                + " ?r vm:vocabulary ?v ; vm:version ?version ; vm:status ?verStatus . "
+-                + filter
+-                + " } }");
++                + " { "
++                + Sparql.valuesPairs("name", "version", "p_n", "p_v", names.size())
++                + "?v a vm:InternalVocabulary ; vm:name ?name ; vm:status ?vocStatus ."
++                + " ?r vm:vocabulary ?v ; vm:version ?version ; vm:status ?verStatus . } }");
+         for (int i = 0; i < names.size(); i++) {
+             Sparql.setString(pss, "p_n" + i, names.get(i));
+             Sparql.setInt(pss, "p_v" + i, versions.get(i));
+@@ -429,9 +481,10 @@
+             ParameterizedSparqlString pss =
+                     Sparql.pss("SELECT ?name ?vocStatus ?latestVersion ?ver ?verStatus WHERE { GRAPH "
+                             + G
+-                            + " { ?v a vm:InternalVocabulary ; vm:name ?name ; vm:status ?vocStatus ;"
++                            + " { "
++                            + Sparql.values("name", "p_n", names.size())
++                            + "?v a vm:InternalVocabulary ; vm:name ?name ; vm:status ?vocStatus ;"
+                             + " vm:latestVersion ?latestVersion . "
+-                            + Sparql.inFilter("name", "p_n", names.size())
+                             + " OPTIONAL { ?r vm:vocabulary ?v ; vm:version ?ver ; vm:status ?verStatus } } }");
+             Sparql.setStrings(pss, "p_n", names);
+             for (Map<String, String> row : Sparql.bindings(fuseki.query(Sparql.withLimit(pss, 10000, 0)))) {
+diff -ruN a/backend/src/test/java/eu/simpl/vocabularymanager/api/VocabularyControllerTest.java b/backend/src/test/java/eu/simpl/vocabularymanager/api/VocabularyControllerTest.java
+--- a/backend/src/test/java/eu/simpl/vocabularymanager/api/VocabularyControllerTest.java	2026-12-29 11:37:00.153814286 +0000
++++ b/backend/src/test/java/eu/simpl/vocabularymanager/api/VocabularyControllerTest.java	2026-12-29 10:03:17.000000000 +0000
+@@ -260,11 +260,35 @@
+         for (int i = 4; i < 65; i++) {
+             parts[i] = TestSupport.part("p" + i, "v");
+         }
++        // D169: more than 64 parts gives 400 with ONE issue in body named body, checked
++        // before the unknown-field check (the unknown parts p4..p64 must not appear).
+         mvc.perform(post("/v1/vocabularies")
+                         .with(TestSupport.auth())
+                         .with(TestSupport.parts(parts))
+                         .contentType(MediaType.MULTIPART_FORM_DATA))
+-                .andExpect(status().isBadRequest());
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues.length()").value(1))
++                .andExpect(jsonPath("$.issues[0].in").value("body"))
++                .andExpect(jsonPath("$.issues[0].name").value("body"));
++
++        // D169: exactly 64 parts is not "more than 64", so the unknown-field check of
++        // D52 answers instead, with one issue per unknown name.
++        TestSupport.SimplePart[] at64 = new TestSupport.SimplePart[64];
++        at64[0] = TestSupport.filePart("vocabularyFile", FILE);
++        at64[1] = TestSupport.part("name", "Alpha");
++        at64[2] = TestSupport.part("description", "d");
++        at64[3] = TestSupport.part("changelog", "c");
++        for (int i = 4; i < 64; i++) {
++            at64[i] = TestSupport.part("unknown", "v");
++        }
++        mvc.perform(post("/v1/vocabularies")
++                        .with(TestSupport.auth())
++                        .with(TestSupport.parts(at64))
++                        .contentType(MediaType.MULTIPART_FORM_DATA))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues.length()").value(1))
++                .andExpect(jsonPath("$.issues[0].in").value("body"))
++                .andExpect(jsonPath("$.issues[0].name").value("unknown"));
+     }
+ 
+     @Test
+@@ -304,6 +328,23 @@
+                         .contentType(MediaType.APPLICATION_JSON)
+                         .content("{\"status\":123}"))
+                 .andExpect(status().isBadRequest());
++        mvc.perform(patch("/v1/vocabularies/Alpha")
++                        .contentType(MediaType.APPLICATION_JSON)
++                        .content("{\"status\":[]}"))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues[0].name").value("status"))
++                .andExpect(jsonPath("$.issues[0].value").doesNotExist());
++        mvc.perform(patch("/v1/vocabularies/Alpha")
++                        .contentType(MediaType.APPLICATION_JSON)
++                        .content("{\"status\":{}}"))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues[0].name").value("status"))
++                .andExpect(jsonPath("$.issues[0].value").doesNotExist());
++        mvc.perform(patch("/v1/vocabularies/Alpha/versions/2")
++                        .contentType(MediaType.APPLICATION_JSON)
++                        .content("{\"status\":[]}"))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues[0].name").value("status"));
+     }
+ 
+     @Test
+diff -ruN a/backend/src/test/java/eu/simpl/vocabularymanager/security/RequestPipelineFilterTest.java b/backend/src/test/java/eu/simpl/vocabularymanager/security/RequestPipelineFilterTest.java
+--- a/backend/src/test/java/eu/simpl/vocabularymanager/security/RequestPipelineFilterTest.java	2026-12-29 11:37:00.154330988 +0000
++++ b/backend/src/test/java/eu/simpl/vocabularymanager/security/RequestPipelineFilterTest.java	2026-12-29 09:35:59.000000000 +0000
+@@ -160,6 +160,33 @@
+     }
+ 
+     @Test
++    void aMalformedAcceptGives406ProblemJsonAndNever500() throws Exception {
++        // D63, D158: a malformed Accept header is answered 406 as problem+json, on every
++        // operation, and never with a server error.
++        for (String accept : new String[] {";", ";;", ";q=0.5", ","}) {
++            mvc.perform(get("/v1/vocabularies")
++                            .header("Authorization", "Bearer viewer-token")
++                            .header("Accept", accept))
++                    .andExpect(status().isNotAcceptable())
++                    .andExpect(content().contentType(PROBLEM_JSON))
++                    .andExpect(jsonPath("$.type").value("urn:problem-type:simpl:notAcceptable"));
++            mvc.perform(get("/v1/health").header("Accept", accept))
++                    .andExpect(status().isNotAcceptable())
++                    .andExpect(content().contentType(PROBLEM_JSON));
++        }
++        // One acceptable part among malformed ones still accepts (D63); the unit test
++        // acceptRules covers the filter's own decision.
++        assertTrue(
++                RequestPipelineFilter.acceptOk(requestWithAccept("application/json, ;"), Operation.ResponseKind.JSON));
++    }
++
++    private static MockHttpServletRequest requestWithAccept(String accept) {
++        MockHttpServletRequest request = new MockHttpServletRequest();
++        request.addHeader("Accept", accept);
++        return request;
++    }
++
++    @Test
+     void acceptIsCheckedForTurtleDownloads() throws Exception {
+         mvc.perform(get("/v1/content/SomeName")
+                         .header("Authorization", "Bearer viewer-token")
+@@ -402,6 +429,25 @@
+         request.addHeader("Accept", "image/png");
+         assertFalse(RequestPipelineFilter.acceptOk(request, Operation.ResponseKind.JSON));
+         assertFalse(RequestPipelineFilter.acceptOk(request, Operation.ResponseKind.TURTLE));
++        // A malformed Accept must give the decided 406, never a 500 (D63). In Java
++        // ";".split(";") is an empty array, so the media type extraction must not index
++        // into a split result.
++        request = new MockHttpServletRequest();
++        request.addHeader("Accept", ";");
++        assertFalse(RequestPipelineFilter.acceptOk(request, Operation.ResponseKind.JSON));
++        assertFalse(RequestPipelineFilter.acceptOk(request, Operation.ResponseKind.TURTLE));
++        request = new MockHttpServletRequest();
++        request.addHeader("Accept", ";;");
++        assertFalse(RequestPipelineFilter.acceptOk(request, Operation.ResponseKind.JSON));
++        request = new MockHttpServletRequest();
++        request.addHeader("Accept", ";q=0.5");
++        assertFalse(RequestPipelineFilter.acceptOk(request, Operation.ResponseKind.JSON));
++        request = new MockHttpServletRequest();
++        request.addHeader("Accept", ",");
++        assertFalse(RequestPipelineFilter.acceptOk(request, Operation.ResponseKind.JSON));
++        request = new MockHttpServletRequest();
++        request.addHeader("Accept", "application/json;");
++        assertTrue(RequestPipelineFilter.acceptOk(request, Operation.ResponseKind.JSON));
+     }
+ 
+     @Test
+@@ -420,6 +466,10 @@
+         request.setContentType("text/plain");
+         assertFalse(RequestPipelineFilter.contentTypeOk(request, Operation.RequestKind.JSON));
+         assertFalse(RequestPipelineFilter.contentTypeOk(request, Operation.RequestKind.MULTIPART));
++        // A malformed Content-Type must not crash the check either (D51, D158).
++        request.setContentType(";");
++        assertFalse(RequestPipelineFilter.contentTypeOk(request, Operation.RequestKind.JSON));
++        assertFalse(RequestPipelineFilter.contentTypeOk(request, Operation.RequestKind.MULTIPART));
+     }
+ 
+     @Test
+diff -ruN a/backend/src/test/java/eu/simpl/vocabularymanager/store/SparqlTest.java b/backend/src/test/java/eu/simpl/vocabularymanager/store/SparqlTest.java
+--- a/backend/src/test/java/eu/simpl/vocabularymanager/store/SparqlTest.java	2026-12-29 11:37:00.154048785 +0000
++++ b/backend/src/test/java/eu/simpl/vocabularymanager/store/SparqlTest.java	2026-12-29 09:35:58.000000000 +0000
+@@ -113,6 +113,32 @@
+     }
+ 
+     @Test
++    void valuesBuildsABlockOfParameters() {
++        assertEquals("VALUES ?name { ?p_n0 ?p_n1 } ", Sparql.values("name", "p_n", 2));
++        assertEquals("VALUES ?name {  } ", Sparql.values("name", "p_n", 0));
++    }
++
++    @Test
++    void valuesPairsBuildsABlockOfParameterPairs() {
++        assertEquals(
++                "VALUES (?name ?version) { (?p_n0 ?p_v0) (?p_n1 ?p_v1) } ",
++                Sparql.valuesPairs("name", "version", "p_n", "p_v", 2));
++    }
++
++    @Test
++    void valuesRenderIntoValidSparql() {
++        // The store must parse the rendered text: VALUES with substituted literals.
++        ParameterizedSparqlString pss = Sparql.pss("SELECT ?name WHERE { GRAPH <" + Sparql.GRAPH + "> { "
++                + Sparql.values("name", "p_n", 2) + "?v <" + Sparql.VM + "name> ?name . } }");
++        Sparql.setStrings(pss, "p_n", List.of("Alpha", "Beta"));
++        String rendered = Sparql.withLimit(pss, 3, 0);
++        org.apache.jena.query.Query query = org.apache.jena.query.QueryFactory.create(rendered);
++        assertEquals(3, query.getLimit());
++        assertTrue(rendered.contains("\"Alpha\""));
++        assertTrue(rendered.contains("\"Beta\""));
++    }
++
++    @Test
+     void setStringsSetsEveryParameter() {
+         ParameterizedSparqlString pss =
+                 Sparql.pss("SELECT * WHERE { ?s ?p ?o . " + Sparql.inFilter("o", "p_n", 2) + " }");
+diff -ruN a/scripts/compact.sh b/scripts/compact.sh
+--- a/scripts/compact.sh	2026-12-29 11:37:00.155934709 +0000
++++ b/scripts/compact.sh	2026-12-29 09:15:53.000000000 +0000
+@@ -1,7 +1,10 @@
+ #!/usr/bin/env bash
+ # Compaction of the vocabulary store (D156): removes status receipts older than
+-# one hour (D176) and runs the Fuseki online compaction (/$/compact, delete
+-# old). No downtime. Run it after the daily backup of Q3; an example weekly
++# one hour (D176) and runs the Fuseki online compaction (/$/compact with
++# deleteOld=true), then removes any older dataset generations that are still
++# there and verifies that exactly one generation remains and the store answers.
++# The script exits non-zero instead of reporting success when no space was
++# freed. No downtime. Run it after the daily backup of Q3; an example weekly
+ # schedule is in scripts/schedule.example.crontab. Per D193 the read and update
+ # store users may also start a compaction; the store is on the internal network
+ # only (D83).
+diff -ruN a/scripts/container/compact-inner.sh b/scripts/container/compact-inner.sh
+--- a/scripts/container/compact-inner.sh	2026-12-29 11:37:00.156023806 +0000
++++ b/scripts/container/compact-inner.sh	2026-12-29 09:15:22.000000000 +0000
+@@ -27,7 +27,21 @@
+ echo "receipts older than $CUTOFF removed"
+ 
+ # 2. Online compaction (D156). The task runs async; poll it like the backup.
+-RESP=$(wget -q -O - $A --post-data="" "$BASE/\$/compact/vocabulary") || {
++# D156 asks for the compact with "delete old": the Fuseki parameter deleteOld
++# defaults to false, so it must be passed explicitly, otherwise every compaction
++# keeps a full older copy of the dataset and the volume grows without bound.
++# The dataset directory comes from the assembler of the run.
++DATA_DIR=$(grep -oE 'tdb2:location[[:space:]]*"[^"]+"' /fuseki-base/configuration/assembler.ttl \
++  | head -1 | grep -oE '"[^"]+"' | tr -d '"')
++[ -n "$DATA_DIR" ] || DATA_DIR=/fuseki-base/databases/tdb2
++generations() { ls -d "$DATA_DIR"/Data-* 2>/dev/null | wc -l; }
++apparent_bytes() { du -sb "$DATA_DIR" 2>/dev/null | cut -f1; }
++
++BEFORE_GEN=$(generations)
++BEFORE_BYTES=$(apparent_bytes)
++echo "store before compaction: $BEFORE_GEN generation(s), $BEFORE_BYTES bytes apparent"
++
++RESP=$(wget -q -O - $A --post-data="" "$BASE/\$/compact/vocabulary?deleteOld=true") || {
+   echo "ERROR: could not start the compaction" >&2
+   exit 1
+ }
+@@ -39,8 +53,7 @@
+   TASK=$(wget -q -O - $A "$BASE/\$/tasks/$TID")
+   if printf '%s' "$TASK" | grep -q '"finished"'; then
+     if printf '%s' "$TASK" | grep -q '"success" : true'; then
+-      echo "compaction finished"
+-      exit 0
++      break
+     fi
+     echo "ERROR: compaction task $TID failed: $TASK" >&2
+     exit 1
+@@ -48,5 +61,48 @@
+   i=$((i + 1))
+   sleep 2
+ done
+-echo "ERROR: compaction task $TID did not finish in time" >&2
+-exit 1
++if [ "$i" -ge 90 ]; then
++  echo "ERROR: compaction task $TID did not finish in time" >&2
++  exit 1
++fi
++
++# 3. Delete the old generations (D156 "delete old"). The Fuseki parameter
++# deleteOld removes only the generation that was current before the compaction,
++# so a backlog of older copies (left behind by compactions run without
++# deleteOld) would stay forever and the volume would keep growing. TDB2 itself
++# treats the Data-* directory with the highest number as the current generation
++# (DatabaseOps.findStorageLocation takes the last Data-* directory at startup),
++# so the script removes every other generation, the same kind of directories
++# Jena deletes itself when deleteOld is set.
++current=$(ls -d "$DATA_DIR"/Data-* 2>/dev/null | sort -V | tail -1)
++if [ -z "$current" ]; then
++  echo "ERROR: no dataset generation found in $DATA_DIR after the compaction" >&2
++  exit 1
++fi
++for d in "$DATA_DIR"/Data-*; do
++  [ -d "$d" ] || continue
++  if [ "$d" != "$current" ]; then
++    echo "removing old generation $d"
++    rm -rf "$d"
++  fi
++done
++
++# 4. Verify the compaction freed the space it should free (D156 "delete old"):
++# exactly one generation remains, and the store still answers. When older
++# copies are still there, no space was freed and the script must not report
++# success.
++AFTER_GEN=$(generations)
++AFTER_BYTES=$(apparent_bytes)
++echo "store after compaction: $AFTER_GEN generation(s), $AFTER_BYTES bytes apparent"
++if [ "$AFTER_GEN" -ne 1 ]; then
++  echo "ERROR: compaction left $AFTER_GEN generations of the dataset; no space was freed:" >&2
++  ls -d "$DATA_DIR"/Data-* >&2
++  exit 1
++fi
++if ! wget -q -O /dev/null $A --post-data="ASK { GRAPH ?g { ?s ?p ?o } }" \
++    --header="Content-Type: application/sparql-query" "$BASE/vocabulary/sparql"; then
++  echo "ERROR: the store does not answer after the compaction" >&2
++  exit 1
++fi
++echo "compaction finished, old generations removed"
++exit 0
+diff -ruN a/ui/UI-NOTES.md b/ui/UI-NOTES.md
+--- a/ui/UI-NOTES.md	2026-12-29 11:37:00.012225246 +0000
++++ b/ui/UI-NOTES.md	2026-12-29 10:09:19.000000000 +0000
+@@ -36,6 +36,11 @@
+ - Filter option 'All statuses' of the 'Vocabulary status' filter.
+ - Confirmation dialog title for a removal: 'Remove external vocabulary' (D209 fixes
+   the title 'Update vocabulary status' for a status change only).
++- The close control of the confirmation dialogs is a button named 'Close' (an X in
++  the dialog header). D209 lists 'closing the dialog' next to Cancel and Escape as
++  a dismiss way that sends no request, but fixes no name for that control (D177);
++  the decided buttons 'Confirm' and 'Cancel' and the focus on 'Cancel' at open are
++  unchanged.
+ - 'Loading...' indicators, the login fallback texts ('You are not logged in.',
+   'Log in'), and the configuration error text.
+ - The external vocabularies table has an extra 'Actions' column after 'Date
+@@ -102,6 +107,13 @@
+   URL of a form directly shows the decided forbidden message.
+ - The version history loads with pageSize 100 and fetches further pages while the
+   total is higher (D35, D85).
++- The row actions menu is operable by keyboard (Q6, NFR-10): Enter, Space, ArrowDown
++  and ArrowUp open it, the arrow keys move through the items with wrap-around, Home
++  and End jump to the first and last item (also from the button while the menu is
++  open), Escape closes it and returns the focus to the button, and Tab moves through
++  the items like any other control. Enter and Space keep their native button
++  behaviour (they toggle the menu and leave the focus on the button), so the tab
++  order of the page is unchanged.
+ 
+ ## Scripts
+ 
+diff -ruN a/ui/src/components/ActionsMenu.vue b/ui/src/components/ActionsMenu.vue
+--- a/ui/src/components/ActionsMenu.vue	2026-12-29 11:37:00.011570434 +0000
++++ b/ui/src/components/ActionsMenu.vue	2026-12-29 10:06:34.000000000 +0000
+@@ -1,10 +1,15 @@
+ <script setup lang="ts">
+-import { onBeforeUnmount, onMounted, ref } from 'vue';
++import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+ 
+ // One actions menu button per row, named 'Actions for <Name>' (version rows
+ // 'Actions for version <n>', D75). Built locally instead of a PrimeVue overlay
+ // because the CSP of D123 (style-src 'self') blocks the inline positioning styles
+ // overlay components rely on; see UI-NOTES.md.
++//
++// Keyboard (Q6, NFR-10): the button opens with Enter, Space, ArrowDown or ArrowUp;
++// the arrow keys move through the items with wrap-around, Home and End jump to the
++// first and last item, Escape closes the menu and returns the focus to the button,
++// and Tab moves through the items and out of the menu like any other control.
+ defineProps<{
+   label: string;
+   items: { label: string; action: () => void }[];
+@@ -12,6 +17,8 @@
+ 
+ const open = ref(false);
+ const root = ref<HTMLDivElement | null>(null);
++const menuButton = ref<HTMLButtonElement | null>(null);
++const menu = ref<HTMLDivElement | null>(null);
+ 
+ function toggle(): void {
+   open.value = !open.value;
+@@ -20,43 +27,113 @@
+ function select(item: { label: string; action: () => void }): void {
+   open.value = false;
+   item.action();
++  // Keep the keyboard user on the row: if the action did not move the focus
++  // itself (a dialog of D209 focuses its own Cancel button after this), the
++  // focus returns to the menu button instead of being lost with the menu.
++  menuButton.value?.focus();
++}
++
++function menuItems(): HTMLButtonElement[] {
++  if (!menu.value) return [];
++  return Array.from(menu.value.querySelectorAll<HTMLButtonElement>('button')).filter(
++    (element) => !element.disabled,
++  );
++}
++
++async function focusItem(index: number): Promise<void> {
++  await nextTick();
++  const items = menuItems();
++  if (items.length === 0) return;
++  const wrapped = ((index % items.length) + items.length) % items.length;
++  items[wrapped].focus();
++}
++
++function onButtonKeydown(event: KeyboardEvent): void {
++  if (event.key === 'ArrowDown') {
++    event.preventDefault();
++    if (!open.value) open.value = true;
++    void focusItem(0);
++  } else if (event.key === 'ArrowUp') {
++    event.preventDefault();
++    if (!open.value) open.value = true;
++    void focusItem(-1);
++  } else if (event.key === 'Home' && open.value) {
++    // Enter and Space keep the focus on the button, so Home and End also work from there.
++    event.preventDefault();
++    void focusItem(0);
++  } else if (event.key === 'End' && open.value) {
++    event.preventDefault();
++    void focusItem(-1);
++  }
++}
++
++function onMenuKeydown(event: KeyboardEvent): void {
++  const items = menuItems();
++  const index = items.indexOf(document.activeElement as HTMLButtonElement);
++  switch (event.key) {
++    case 'ArrowDown':
++      event.preventDefault();
++      void focusItem(index + 1);
++      break;
++    case 'ArrowUp':
++      event.preventDefault();
++      void focusItem(index - 1);
++      break;
++    case 'Home':
++      event.preventDefault();
++      void focusItem(0);
++      break;
++    case 'End':
++      event.preventDefault();
++      void focusItem(-1);
++      break;
++    case 'Escape':
++      event.preventDefault();
++      open.value = false;
++      menuButton.value?.focus();
++      break;
++  }
+ }
+ 
+ function onDocumentClick(event: MouseEvent): void {
+   if (root.value && !root.value.contains(event.target as Node)) open.value = false;
+ }
+ 
+-function onKeydown(event: KeyboardEvent): void {
++function onDocumentKeydown(event: KeyboardEvent): void {
+   if (event.key === 'Escape') open.value = false;
+ }
+ 
+ onMounted(() => {
+   document.addEventListener('click', onDocumentClick);
+-  document.addEventListener('keydown', onKeydown);
++  document.addEventListener('keydown', onDocumentKeydown);
+ });
+ 
+ onBeforeUnmount(() => {
+   document.removeEventListener('click', onDocumentClick);
+-  document.removeEventListener('keydown', onKeydown);
++  document.removeEventListener('keydown', onDocumentKeydown);
+ });
+ </script>
+ 
+ <template>
+   <div ref="root" class="relative inline-block text-left">
+     <button
++      ref="menuButton"
+       type="button"
+       class="rounded border border-gray-400 px-2 py-1 text-sm hover:bg-gray-100"
+       :aria-label="`Actions for ${label}`"
+       aria-haspopup="menu"
+       :aria-expanded="open"
+       @click.stop="toggle"
++      @keydown="onButtonKeydown"
+     >
+       Actions
+     </button>
+     <div
+       v-if="open"
++      ref="menu"
+       role="menu"
+       class="absolute right-0 z-20 mt-1 w-56 rounded border border-gray-200 bg-white py-1 shadow-lg"
++      @keydown="onMenuKeydown"
+     >
+       <button
+         v-for="item in items"
+diff -ruN a/ui/src/components/ConfirmDialog.vue b/ui/src/components/ConfirmDialog.vue
+--- a/ui/src/components/ConfirmDialog.vue	2026-12-29 11:37:00.011614418 +0000
++++ b/ui/src/components/ConfirmDialog.vue	2026-12-29 09:11:37.000000000 +0000
+@@ -81,7 +81,20 @@
+       :aria-label="title"
+       class="relative z-10 w-full max-w-md rounded bg-white p-6 shadow-lg"
+     >
+-      <h2 class="mb-2 text-lg font-semibold">{{ title }}</h2>
++      <div class="mb-2 flex items-start justify-between gap-2">
++        <h2 class="text-lg font-semibold">{{ title }}</h2>
++        <!-- D209 lists 'closing the dialog' next to Cancel and Escape as a way to
++             dismiss without a request; no decision fixes its name (D177), so the
++             button is named 'Close'. The focus at open stays on 'Cancel' (D209). -->
++        <button
++          type="button"
++          aria-label="Close"
++          class="rounded px-2 py-1 text-lg leading-none text-gray-600 hover:bg-gray-100"
++          @click="emit('cancel')"
++        >
++          &times;
++        </button>
++      </div>
+       <p class="mb-4">{{ text }}</p>
+       <div class="flex justify-end gap-2">
+         <button
+diff -ruN a/ui/tests/ActionsMenu.spec.ts b/ui/tests/ActionsMenu.spec.ts
+--- a/ui/tests/ActionsMenu.spec.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/ui/tests/ActionsMenu.spec.ts	2026-12-29 10:06:40.000000000 +0000
+@@ -0,0 +1,137 @@
++import { enableAutoUnmount, mount } from '@vue/test-utils';
++import { afterEach, describe, expect, it } from 'vitest';
++import { nextTick } from 'vue';
++import ActionsMenu from '@/components/ActionsMenu.vue';
++
++enableAutoUnmount(afterEach);
++
++const items = [
++  { label: 'View vocabulary details', action: () => {} },
++  { label: 'History', action: () => {} },
++  { label: 'Deprecate', action: () => {} },
++];
++
++function mountMenu() {
++  return mount(ActionsMenu, {
++    attachTo: document.body,
++    props: { label: 'Alpha', items },
++  });
++}
++
++async function openWithKey(wrapper: ReturnType<typeof mountMenu>, key: string) {
++  const button = wrapper.find('button[aria-label="Actions for Alpha"]');
++  await button.trigger('keydown', { key });
++  await nextTick();
++  await nextTick();
++}
++
++describe('ActionsMenu (D75, Q6)', () => {
++  it('opens with Enter and lists the items as menuitems', async () => {
++    const wrapper = mountMenu();
++    const button = wrapper.find('button[aria-label="Actions for Alpha"]');
++    await button.trigger('click');
++    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
++    const menuitems = wrapper.findAll('[role="menuitem"]');
++    expect(menuitems.map((item) => item.text())).toEqual([
++      'View vocabulary details',
++      'History',
++      'Deprecate',
++    ]);
++  });
++
++  it('opens with ArrowDown and focuses the first item (Q6)', async () => {
++    const wrapper = mountMenu();
++    await openWithKey(wrapper, 'ArrowDown');
++    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
++    expect(document.activeElement?.textContent).toBe('View vocabulary details');
++  });
++
++  it('opens with ArrowUp and focuses the last item (Q6)', async () => {
++    const wrapper = mountMenu();
++    await openWithKey(wrapper, 'ArrowUp');
++    expect(document.activeElement?.textContent).toBe('Deprecate');
++  });
++
++  it('moves through the items with the arrow keys and wraps around (Q6)', async () => {
++    const wrapper = mountMenu();
++    await openWithKey(wrapper, 'ArrowDown');
++    const menu = wrapper.find('[role="menu"]');
++    await menu.trigger('keydown', { key: 'ArrowDown' });
++    await nextTick();
++    expect(document.activeElement?.textContent).toBe('History');
++    await menu.trigger('keydown', { key: 'ArrowDown' });
++    await nextTick();
++    expect(document.activeElement?.textContent).toBe('Deprecate');
++    // Wrap-around: the next ArrowDown returns to the first item.
++    await menu.trigger('keydown', { key: 'ArrowDown' });
++    await nextTick();
++    expect(document.activeElement?.textContent).toBe('View vocabulary details');
++    await menu.trigger('keydown', { key: 'ArrowUp' });
++    await nextTick();
++    expect(document.activeElement?.textContent).toBe('Deprecate');
++  });
++
++  it('jumps with Home and End (Q6)', async () => {
++    const wrapper = mountMenu();
++    await openWithKey(wrapper, 'ArrowDown');
++    const menu = wrapper.find('[role="menu"]');
++    await menu.trigger('keydown', { key: 'End' });
++    await nextTick();
++    expect(document.activeElement?.textContent).toBe('Deprecate');
++    await menu.trigger('keydown', { key: 'Home' });
++    await nextTick();
++    expect(document.activeElement?.textContent).toBe('View vocabulary details');
++  });
++
++  it('jumps with Home and End from the button while the menu is open (Q6)', async () => {
++    const wrapper = mountMenu();
++    const button = wrapper.find('button[aria-label="Actions for Alpha"]');
++    await button.trigger('click');
++    await nextTick();
++    await button.trigger('keydown', { key: 'End' });
++    await nextTick();
++    await nextTick();
++    expect(document.activeElement?.textContent).toBe('Deprecate');
++    await button.trigger('keydown', { key: 'Home' });
++    await nextTick();
++    await nextTick();
++    expect(document.activeElement?.textContent).toBe('View vocabulary details');
++  });
++
++  it('runs the action of the focused item on Enter and closes (Q6)', async () => {
++    let chosen = '';
++    const wrapper = mount(ActionsMenu, {
++      attachTo: document.body,
++      props: {
++        label: 'Alpha',
++        items: items.map((item) => ({
++          label: item.label,
++          action: () => {
++            chosen = item.label;
++          },
++        })),
++      },
++    });
++    await openWithKey(wrapper, 'ArrowDown');
++    const menu = wrapper.find('[role="menu"]');
++    await menu.trigger('keydown', { key: 'ArrowDown' });
++    await nextTick();
++    await menu.trigger('keydown', { key: 'ArrowDown' });
++    await nextTick();
++    // Enter on a focused item is a native button click.
++    (document.activeElement as HTMLElement).click();
++    await nextTick();
++    expect(chosen).toBe('Deprecate');
++    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
++  });
++
++  it('closes with Escape and returns the focus to the button (Q6)', async () => {
++    const wrapper = mountMenu();
++    await openWithKey(wrapper, 'ArrowDown');
++    const menu = wrapper.find('[role="menu"]');
++    await menu.trigger('keydown', { key: 'Escape' });
++    await nextTick();
++    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
++    expect(document.activeElement?.getAttribute('aria-label')).toBe('Actions for Alpha');
++  });
++});
+diff -ruN a/ui/tests/ConfirmDialog.spec.ts b/ui/tests/ConfirmDialog.spec.ts
+--- a/ui/tests/ConfirmDialog.spec.ts	2026-12-29 11:37:00.012587886 +0000
++++ b/ui/tests/ConfirmDialog.spec.ts	2026-12-29 09:11:48.000000000 +0000
+@@ -52,6 +52,20 @@
+     expect(wrapper.emitted('cancel')).toHaveLength(1);
+   });
+ 
++  it('dismisses with the Close button and sends nothing itself (D209)', async () => {
++    // D209 lists 'closing the dialog' next to Cancel and Escape as a dismiss way
++    // that changes nothing and sends no request; the close control is named
++    // 'Close' (its name is free per D177).
++    const wrapper = mount(ConfirmDialog, {
++      props: { open: true, title: 'Update vocabulary status', text: 'x' },
++    });
++    const close = wrapper.find('button[aria-label="Close"]');
++    expect(close.exists()).toBe(true);
++    await close.trigger('click');
++    expect(wrapper.emitted('cancel')).toHaveLength(1);
++    expect(wrapper.emitted('confirm')).toBeUndefined();
++  });
++
+   it('emits cancel on Escape and on a click on the mask, and sends nothing itself', async () => {
+     const wrapper = mount(ConfirmDialog, {
+       attachTo: document.body,

@@ -4,7 +4,8 @@ The trial of [`steps/trial`](../../steps/trial/README.md): the same information 
 screen or general topic. Mistral 5 Flash wrote and repaired the code through Mistral Vibe. The visible tests were a locked suite that
 existed already (`msds1`), plus 3 tests.
 
-**Hidden suite of run 14: 664 of 668 (99.4%), the highest score of all builds so far.**
+**Hidden suite of run 14: 664 of 668 (99.4%), the highest score of all builds until then.** A second repair round
+followed: [`visteps1-fix2`](../visteps1-fix2/RESULT.md), 665.
 **Factory verdict: NOT GOOD ENOUGH**, because of server errors. 84 of 85 criteria pass (98.8%).
 
 | Hidden suite | `ocmi1`, end | Trial, first version | Trial, after the repair round |
