@@ -1,0 +1,210 @@
+name: vm-factory-run14-msds1
+
+# Stack of the Vocabulary Manager (build profile run 14). Only the host ports of
+# input/build.yaml are published, all on 127.0.0.1. The store publishes no host port (D83, D107).
+# The backend publishes no host port either: the API port 8196 is the proxy, so the stack scales
+# to two backends on one store (D82, D102). The management port 8081 is never published (D98, D120).
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    command: ["start-dev", "--import-realm", "--http-enabled=true", "--hostname-strict=false"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "127.0.0.1:8193:8080"
+    networks:
+      - internal
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /realms/simpl HTTP/1.0\r\n\r\n" >&3 && head -1 <&3 | grep -q 200'
+
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "${KC_CPUS:-1}"
+          memory: "${KC_MEMORY:-1G}"
+
+  fuseki:
+    # Own image on the pinned E3 base, minus its unused Silk jar (owner decision
+    # of 2026-12-29, recorded in DEVIATIONS.md; proof in SECURITY-SCAN.md).
+    image: vm-factory-run14-msds1/fuseki:1.0.0
+    build:
+      context: ./fuseki
+    volumes:
+      - ./fuseki/assembler.ttl:/fuseki-base/configuration/assembler.ttl:ro
+      - ./.run/shiro.ini:/fuseki-base/shiro.ini:ro
+      - fuseki-data:/fuseki-base/databases
+      - fuseki-backups:/fuseki-base/backups
+    networks:
+      - internal
+    # No host port: the store sits on the internal network only (D83, D107).
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/3030 && printf "GET /$$/ping HTTP/1.0\r\n\r\n" >&3 && head -1 <&3 | grep -q 200'
+
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${STORE_CPUS:-2}"
+          memory: "${STORE_MEMORY:-2G}"
+
+  backend:
+    image: vm-factory-run14-msds1/backend:1.0.0
+    build:
+      context: ./backend
+    environment:
+      API_PORT: "8080"
+      MGMT_PORT: "8081"
+      STORE_URL: http://fuseki:3030/vocabulary
+      STORE_READ_USER: vm-read
+      STORE_READ_PASSWORD: ${STORE_READ_PASSWORD}
+      STORE_UPDATE_USER: vm-update
+      STORE_UPDATE_PASSWORD: ${STORE_UPDATE_PASSWORD}
+      ISSUER_URI: ${ISSUER_URI:-http://localhost:8193/realms/simpl}
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/simpl/protocol/openid-connect/certs
+      VOCABULARY_CONTENT_BASE_URL: ${VOCABULARY_CONTENT_BASE_URL:-https://authority.example/vocabulary-manager}
+      TOKEN_AUDIENCE: vocabulary-manager-be
+    deploy:
+      # D92 and D119: the upload slot limit (4) is per instance and in heap, so the
+      # delivered stack runs one instance and the decided 503 for a fifth
+      # simultaneous upload is observable. D102: the stack also works scaled to
+      # two (docker compose up --scale backend=2, smoke.sh passes on it); writes
+      # are conditional store updates (D82), so no instance holds lock state.
+      replicas: ${BACKEND_REPLICAS:-1}
+      resources:
+        limits:
+          cpus: "${BACKEND_CPUS:-2}"
+          memory: "${BACKEND_MEMORY:-1.5G}"
+    networks:
+      - internal
+    expose:
+      - "8080"
+      - "8081"
+    depends_on:
+      fuseki:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    # Liveness only: a backend stays running and healthy while the store is down (D152).
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/8081 && printf "GET /actuator/health/liveness HTTP/1.0\r\n\r\n" >&3 && head -1 <&3 | grep -q 200'
+
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 60s
+
+  backend-store-down:
+    image: vm-factory-run14-msds1/backend:1.0.0
+    profiles: ["store-down"]
+    environment:
+      API_PORT: "8080"
+      MGMT_PORT: "8081"
+      # Nothing listens on this port: the store is unreachable (D44).
+      STORE_URL: http://127.0.0.1:9/vocabulary
+      STORE_READ_USER: vm-read
+      STORE_READ_PASSWORD: ${STORE_READ_PASSWORD}
+      STORE_UPDATE_USER: vm-update
+      STORE_UPDATE_PASSWORD: ${STORE_UPDATE_PASSWORD}
+      ISSUER_URI: ${ISSUER_URI:-http://localhost:8193/realms/simpl}
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/simpl/protocol/openid-connect/certs
+      VOCABULARY_CONTENT_BASE_URL: ${VOCABULARY_CONTENT_BASE_URL:-https://authority.example/vocabulary-manager}
+      TOKEN_AUDIENCE: vocabulary-manager-be
+    ports:
+      - "127.0.0.1:8199:8080"
+    networks:
+      - internal
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/8081 && printf "GET /actuator/health/liveness HTTP/1.0\r\n\r\n" >&3 && head -1 <&3 | grep -q 200'
+
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 60s
+
+  proxy:
+    image: vm-factory-run14-msds1/proxy:1.0.0
+    build:
+      context: ./proxy
+    ports:
+      - "127.0.0.1:8196:8196"
+    networks:
+      - internal
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy wget -q -O /dev/null http://127.0.0.1:8196/v1/health || exit 1
+
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${PROXY_CPUS:-0.5}"
+          memory: "${PROXY_MEMORY:-256M}"
+
+  ui:
+    image: vm-factory-run14-msds1/ui:1.0.0
+    build:
+      context: ./ui
+    ports:
+      - "127.0.0.1:4433:4433"
+    networks:
+      - internal
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy wget -q -O /dev/null http://127.0.0.1:4433/ || exit 1
+
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${PROXY_CPUS:-0.5}"
+          memory: "${PROXY_MEMORY:-256M}"
+
+networks:
+  internal:
+
+volumes:
+  fuseki-data:
+  fuseki-backups:

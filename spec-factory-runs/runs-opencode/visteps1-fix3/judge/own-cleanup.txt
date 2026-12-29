@@ -1,0 +1,3 @@
+own clean-up 1: 1869 -> 437 MB, copies: 1, Compaction completed.
+own clean-up 2: 437 -> 437 MB, copies: 1, Compaction completed.
+own clean-up 3: 437 -> 437 MB, copies: 1, Compaction completed.

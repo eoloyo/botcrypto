@@ -31,7 +31,8 @@ hidden suite.
 3. **Speed: all targets met.** Mistral compared 18 answers before and after: identical.
 4. **Images: nothing changed.** Mistral says no fix is possible within the rules: the findings sit in an unused plug-in of the store's image,
    and rule REUSE-09 forbids patching other people's code. DeepSeek's build [`msds1`](../msds1/RESULT.md) removes that plug-in in a
-   small image of its own, and has 0 CRITICAL findings. So it can be done. Whether the rule allows it is a decision for the owner.
+   small image of its own, and has 0 CRITICAL findings. So it can be done. The owner allowed it on the
+   same day; [`visteps1-fix3`](../visteps1-fix3/RESULT.md) does it.
 
 ## What still fails
 

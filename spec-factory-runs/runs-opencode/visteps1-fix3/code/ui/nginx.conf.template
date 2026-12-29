@@ -1,0 +1,112 @@
+worker_processes auto;
+
+events {
+  worker_connections 1024;
+}
+
+http {
+  include       /etc/nginx/mime.types;
+  default_type  application/octet-stream;
+  access_log    /dev/stdout;
+  error_log     /dev/stderr warn;
+  sendfile      on;
+  keepalive_timeout 65;
+  merge_slashes off;
+  server_tokens off;
+
+  # nginx cannot proxy TRACE, so the proxy answers it itself with 405 and the
+  # Allow header of the path (D178), mirroring the operation table of the
+  # service. Unknown paths get no Allow (D172). The values match the service's
+  # own answers exactly.
+  map $uri $trace_allow {
+    default "";
+    ~^/v1/content/[^/]+/versions/[^/]+$ "GET";
+    ~^/v1/content/[^/]+$ "GET";
+    ~^/v1/external-vocabularies/content$ "POST";
+    ~^/v1/external-vocabularies/[^/]+/content$ "GET";
+    ~^/v1/external-vocabularies/[^/]+$ "GET, DELETE";
+    ~^/v1/external-vocabularies$ "GET, POST";
+    ~^/v1/external-vocabulary/searches$ "POST";
+    ~^/v1/health$ "GET";
+    ~^/v1/openapi.yaml$ "GET";
+    ~^/v1/vocabularies/searches$ "POST";
+    ~^/v1/vocabularies/[^/]+/versions/[^/]+$ "GET, PATCH";
+    ~^/v1/vocabularies/[^/]+/versions$ "GET, POST";
+    ~^/v1/vocabularies/[^/]+$ "GET, PATCH";
+    ~^/v1/vocabularies$ "GET, POST";
+  }
+
+  # UUID-shaped instance id for the problem answers the proxy gives itself (D122).
+  map $request_id $problem_uuid {
+    default "00000000-0000-4000-8000-000000000000";
+    ~"^(?<u1>........)(?<u2>....)(?<u3>....)(?<u4>....)(?<u5>............)$" $u1-$u2-$u3-$u4-$u5;
+  }
+
+  # The UI is served same-origin and proxies the API under /v1 (D126). The CSP of D123
+  # is rendered by stack.sh with the identity provider URL of the run (__KEYCLOAK_URL__).
+  # API calls pass to the backend, which answers 414, 431 and 405 with Allow as
+  # problem+json (D158, D178); the header buffers are raised so the backend decides.
+  # Where the proxy answers itself (D122): TRACE and oversize bodies as below, and
+  # malformed requests (400) and over-long request lines (414) through error_page.
+  # The URI form of error_page works for rejections raised while reading the
+  # request line; the named-location form does not (empty URI in redirect).
+  server {
+    listen 4433;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    client_max_body_size 7m;
+    large_client_header_buffers 4 2m;
+    resolver 127.0.0.11 valid=5s ipv6=off;
+    set $backend "http://backend:8080";
+
+    add_header Content-Security-Policy "default-src 'self'; connect-src 'self' __KEYCLOAK_URL__; frame-ancestors 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    default_type application/problem+json;
+
+    location /v1/ {
+      proxy_pass $backend;
+      proxy_http_version 1.1;
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_pass_request_headers on;
+      proxy_intercept_errors off;
+    }
+
+    location / {
+      try_files $uri $uri/ /index.html;
+    }
+
+    error_page 400 /problem400;
+    error_page 414 /problem414;
+    error_page 405 = @method405;
+    error_page 413 = @problem413;
+
+    # D67, D122: a path the firewall refuses (for example an encoded null byte,
+    # which nginx rejects while reading the request line) gets 400 problem+json
+    # with the belgif badRequest type, as the service answers it.
+    location = /problem400 {
+      default_type application/problem+json;
+      return 400 "{\"type\":\"urn:problem-type:belgif:badRequest\",\"href\":\"https://www.belgif.be/specification/rest/api-guide/problems/badRequest.html\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"The request could not be read.\",\"instance\":\"urn:uuid:$problem_uuid\"}";
+    }
+    # D158, D178: a URL too long for the raised buffers still gets 414 problem+json.
+    location = /problem414 {
+      default_type application/problem+json;
+      return 414 "{\"type\":\"urn:problem-type:simpl:uriTooLong\",\"title\":\"URI Too Long\",\"status\":414,\"detail\":\"The request URL is too long.\",\"instance\":\"urn:uuid:$problem_uuid\"}";
+    }
+    location @method405 {
+      default_type application/problem+json;
+      add_header Allow $trace_allow always;
+      return 405 '{"type":"urn:problem-type:simpl:methodNotAllowed","title":"Method Not Allowed","status":405,"detail":"The method is not allowed for this path."}';
+    }
+    location @problem413 {
+      default_type application/problem+json;
+      return 413 '{"type":"urn:problem-type:simpl:payloadTooLarge","title":"Payload Too Large","status":413,"detail":"The request is larger than 7 MB."}';
+    }
+  }
+}

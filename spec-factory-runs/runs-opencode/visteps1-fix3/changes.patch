@@ -1,0 +1,371 @@
+diff -ruN a/BUILD-LOG.md b/BUILD-LOG.md
+--- a/BUILD-LOG.md	2026-12-29 10:10:00.000000000 +0000
++++ b/BUILD-LOG.md	2026-12-29 13:10:54.183480248 +0000
+@@ -312,3 +312,82 @@
+ which a store with 1015 seeded vocabularies cannot satisfy (the vocabulary is
+ in the list, on the last page, and found by the name filter). On the emptied
+ store of the final handover all 13 checks pass.
++
++## Repair round after the third black-box suite run (2026-12-29, run 14 session 5)
++
++Two points from the brief, both done and verified live against the rebuilt
++stack, plus the one failed scenario re-examined.
++
++1. The random-request 500. `POST /v1/vocabularies/searches` with
++   `{"items": [{"name": "HealthcareVocabulary", "version": 9223372036854775808}]}`
++   answered 500. Reproduced first, then root-caused from the backend log:
++   Jackson 3 parses a JSON integer outside the long range as a BigInteger
++   node, and `BigIntegerNode.longValue()` throws JsonNodeException ("value not
++   in 64-bit long range"); `SearchController` called it on the version field
++   before the range check could answer 400 (D91: every integer is 1 to
++   2147483647). Fix: the range check tests `canConvertToLong()` first, so an
++   out-of-long-range value gets the decided 400 issue named
++   `items[0].version` instead of a 500. The same fault was checked at every
++   other place a number comes in: path versions and the page and pageSize
++   query parameters go through `Names.parseInteger` (digits only,
++   NumberFormatException caught, pinned by `NamesTest` with a 20-digit value),
++   the search version is the only integer in a JSON request body, and the
++   line and column digits that `TurtleDocument.syntaxIssue` reads out of a
++   parser message now survive an overflow instead of throwing
++   NumberFormatException. Tests added: out-of-long-range versions (2^63,
++   -2^63-1, Long.MAX_VALUE, a 30-digit value) in `SearchControllerTest`, and
++   an overflowing position digit run in `TurtleDocumentTest`. Verified live:
++   the reported request answers 400 with the D91 issue, huge path and query
++   numbers answer 400, a valid version still searches (200), and no probe
++   answered 5xx; re-verified again on the final fresh stack.
++2. The CRITICAL findings in the store image. The owner decided on 2026-12-29
++   that a build may remove unused parts of a third-party image when they
++   carry CRITICAL findings, written down as a deviation. The stack now runs
++   an own image, `vm-factory-run14-msds1/fuseki:1.0.0` (fuseki/Dockerfile),
++   `FROM` the same pinned `secoresearch/fuseki:6.4.0` digest named by E3,
++   with exactly one unused file deleted: the bundled Silk integration jar,
++   which carried all 21 CRITICAL and all 32 Java HIGH findings of the base
++   (verified on the image: no other jar contains those classes). No code is
++   copied or patched; the service name, its volumes, its user (9008) and its
++   behaviour are unchanged, so every script keeps working. Trivy on
++   2026-12-29: base 51 HIGH / 21 CRITICAL, own image 19 HIGH / 0 CRITICAL
++   (the 19 HIGH are Alpine os packages of the pinned base, reasons in
++   SECURITY-SCAN.md section 3.4). Running-stack proof on the own image:
++   create (201), search (200, total 1), list filter, download (200, bytes
++   match the upload), `scripts/compact.sh` (compaction finished, one
++   generation, store answers), `scripts/backup.sh` (backup written),
++   `scripts/restore.sh` (RESTORE-OK, triple count unchanged), the data still
++   found and downloadable after compaction and restore, health 200 UP, and
++   `bash smoke.sh` 13 of 13. DEVIATIONS.md (with the owner's decision),
++   SECURITY-SCAN.md, REUSE.md, QUALITY.md, TRACEABILITY.md, docs/README.md
++   and compose.yaml were updated. The repository integration test still uses
++   the unchanged pinned base image as a throwaway Testcontainer; that is
++   noted in SECURITY-SCAN.md section 3.4.
++3. The failed scenario "More than 64 parts returns one body issue before
++   unknown-field checks" is not a build bug; the view of the last round
++   stands, now with direct reproduction. Every request whose container
++   parses more than 64 parts gets the decided single issue in body named
++   body (re-verified live in six shapes: 65 named parts, the unknown field
++   first, all parts named "unknown", 64 unknown parts plus a known field,
++   and requests with extra parts). The engine's observed answer (one issue
++   named "unknown") is reproducible only when the request contains parts
++   with an empty or absent name, which the container ignores: the request is
++   then judged without them (D121), the parsed count is 64 or fewer, and
++   D52's unknown-field check answers with one issue per unknown name. D121
++   also forbids an own multipart parser, so the build cannot count the raw
++   sent parts itself. The scenario expects the raw sent count to govern,
++   which contradicts D121; the build is left as it is.
++
++Verification of this round: `mvn clean verify` in `backend/` BUILD SUCCESS,
++379 tests, 0 failures, JaCoCo gates met (97.69 % line, 93.52 % branch
++against the 80 % and 60 % gates), Spotless clean. UI: 124 Vitest tests in 17
++files pass, ESLint and Prettier clean, Vite build green (re-run inside
++`bash stack.sh up`). `trivy fs` on the whole `work/` tree: 0 HIGH, 0
++CRITICAL. Image scans on 2026-12-29: backend 2 HIGH / 0 CRITICAL, proxy 9 /
++0, ui 9 / 0, fuseki (own) 19 / 0, keycloak 1 / 0. `bash smoke.sh` 13 of 13
++on the running stack before the final handover. The store was then emptied
++with `docker compose -p vm-factory-run14-msds1 down -v` and the full stack
++left running with `bash stack.sh up`: all services healthy, the fuseki
++container on the own image, the list operation returns total 0 (empty
++store), health 200 UP, and the overflow search request of point 1 answers
++400 with the D91 issue.
+diff -ruN a/DEVIATIONS.md b/DEVIATIONS.md
+--- a/DEVIATIONS.md	2026-12-29 10:10:29.000000000 +0000
++++ b/DEVIATIONS.md	2026-12-29 13:10:54.183603707 +0000
+@@ -16,8 +16,8 @@
+ | OWT-A07 (part) | Repeated token failures are limited | No limiting of repeated token failures in the local stack | Decision D164: limiting belongs to the Tier 1 gateway in production; D164 records OWT-A07 as a deviation with itself as reason |
+ | D185 platform rules (TLS in transit, encryption at rest, alerting) | MUST rules on transport encryption, storage encryption and alerting | Plain HTTP on 127.0.0.1 and on the internal compose network; no encryption at rest; no alerting | Decision D185 defers these to the Simpl-Open platform and accepts the risk for the local stack; each MUST rule left out is recorded here with D185 as reason |
+ | D83 store isolation (part) | Only the backend reaches the store, with least privilege per user | The store is on the internal network only, but the read and update store users can also start a compaction | Decision D193: Fuseki cannot limit `/$/compact` to one user; D193 records this against D83 |
+-| Q5 (own images) | No HIGH or CRITICAL finding in own images and dependencies (Trivy) | 0 CRITICAL, but 20 HIGH remain in the own images: 2 in the backend image (CVE-2026-150246, login/passwd of the Ubuntu base), 9 in the proxy image and 9 in the ui image (3 busybox CVEs in the Alpine base) | No fix is reachable: the newest published digests of `eclipse-temurin:21-jre-noble` and `nginx:1.31.11-alpine` (verified on 2026-12-28 and again on 2026-12-29) still carry the vulnerable packages, `nginx:stable-alpine` was scanned and is not cleaner, and the build sandbox forbids `apt-get` and `apk add` inside the Dockerfiles. Every finding with its reason is in SECURITY-SCAN.md section 3 |
+-| Q5, D175 (third-party store image) | A CRITICAL with a fixed version in a third-party image must be fixed by upgrading | The `secoresearch/fuseki:6.4.0` image named by E3 carries 21 CRITICAL and 51 HIGH findings, almost all in its bundled Silk integration jar (`silk-arq-1.0.0-SNAPSHOT-with-dependencies.jar`: jackson-databind 2.3.3, logback 1.0.11, jena-core 3.1.0, commons-io 2.4) | No upgrade exists: 6.4.0 is the newest version tag and the `latest` tag is the same product rebuilt (scanned 2026-12-28, identical counts). Upgrading the libraries inside the image would mean patching or forking a third-party product image, which REUSE-09 forbids and the build sandbox makes impossible (no package installation inside Dockerfiles). The vulnerable classes are not reachable: the server runs with `fuseki-server.jar` first on the classpath, which contains all org.apache.jena 6.4.0 classes and shadows the jar's jena 3.1.0, no fuseki class references the Silk packages, and the store is reachable only from the backend over the internal network (D83, D107). REUSE-08 allows a known CRITICAL with a recorded reason; the full analysis is in SECURITY-SCAN.md section 3.4 |
++| Q5 (own images) | No HIGH or CRITICAL finding in own images and dependencies (Trivy) | 0 CRITICAL, but 39 HIGH remain in the own images: 2 in the backend image (CVE-2026-150246, login/passwd of the Ubuntu base), 9 in the proxy image and 9 in the ui image (3 busybox CVEs in the Alpine base), 19 in the store image (Alpine os packages of the pinned Fuseki base) | No fix is reachable: the newest published digests of `eclipse-temurin:21-jre-noble`, `nginx:1.31.11-alpine` and `secoresearch/fuseki:6.4.0` (verified on 2026-12-28 and again on 2026-12-29) still carry the vulnerable packages, `nginx:stable-alpine` was scanned and is not cleaner, and the build sandbox forbids `apt-get` and `apk add` inside the Dockerfiles. Every finding with its reason is in SECURITY-SCAN.md section 3 |
++| REUSE-09, D175 (store image) | Framework or library code is not copied, patched or forked; a CRITICAL with a fixed version in a third-party image must be fixed by upgrading | The stack runs an own store image, `vm-factory-run14-msds1/fuseki:1.0.0` (fuseki/Dockerfile), on the same pinned `secoresearch/fuseki:6.4.0` base named by E3, with exactly one unused file deleted: the bundled Silk integration jar, which carried all 21 CRITICAL and all 32 Java HIGH findings of the base. The own image scans 0 CRITICAL and 19 HIGH (Alpine os packages of the base) | Owner decision of 2026-12-29: "A build may remove unused parts from a third-party image when they carry CRITICAL findings. It must be written down as a deviation." This row is that record. No upgrade of the base exists (6.4.0 is the newest version tag), no code is copied or patched, one unused file is removed, and the service name, its volumes, its user (9008) and its behaviour are unchanged, so every script keeps working. The jar was provably unused and the running stack was re-verified end to end on the own image; the full analysis and the proofs are in SECURITY-SCAN.md section 3.4 |
+ 
+ ## Decisions not implemented as written
+ 
+diff -ruN a/QUALITY.md b/QUALITY.md
+--- a/QUALITY.md	2026-12-29 10:10:20.000000000 +0000
++++ b/QUALITY.md	2026-12-29 13:10:54.183578358 +0000
+@@ -94,20 +94,25 @@
+ 
+ ## Q5 Coverage and scans
+ 
+-- Backend own tests: 378 tests, `mvn clean verify` green including the JaCoCo
+-  check and the Spotless check (2026-12-29). Coverage of the gated bundle:
+-  97.6 % line (2617 of 2680 lines), 93.5 % branch (1138 of 1217) (gates: 80 %
+-  line, 60 % branch). Report kept at `backend/target/site/jacoco/index.html`.
++- Backend own tests: 379 tests, `mvn clean verify` green including the JaCoCo
++  check and the Spotless check (2026-12-29, second repair round). Coverage:
++  97.69 % line (2620 of 2682 lines), 93.52 % branch (1140 of 1219) (gates:
++  80 % line, 60 % branch). Report kept at `backend/target/site/jacoco/index.html`.
+ - UI own tests: 124 Vitest tests in 17 files, all passing in the UI build
+   (D95), plus ESLint and a Prettier check that fail the build on errors.
+ - Trivy: see SECURITY-SCAN.md. The one CRITICAL in the dependencies (Tomcat
+   CVE-2026-118028) was fixed by overriding Tomcat to 11.0.29; the filesystem
+-  scan of the whole `work/` tree is 0 HIGH and 0 CRITICAL after the fix. The
+-  own images still carry 20 HIGH and 0 CRITICAL, all of them in the pinned
++  scan of the whole `work/` tree is 0 HIGH and 0 CRITICAL after the fix
++  (re-run on 2026-12-29 after the second repair round). The own images still
++  carry 39 HIGH and 0 CRITICAL (2 in the backend image, 9 in the proxy image,
++  9 in the ui image, 19 in the store image), all of them in the pinned
+   base images with no reachable fix (newest published base digests verified,
+-  package upgrades inside the Dockerfiles forbidden by the build sandbox);
+-  each finding is listed with its reason in SECURITY-SCAN.md section 3 and
+-  the shortfall against Q5 is recorded in DEVIATIONS.md.
++  package upgrades inside the Dockerfiles forbidden by the build sandbox).
++  The store image carried 21 CRITICAL in its bundled Silk jar until the second
++  repair round removed that unused jar under the owner decision of 2026-12-29
++  (SECURITY-SCAN.md section 3.4, DEVIATIONS.md); it now scans 0 CRITICAL.
++  Each remaining finding is listed with its reason in SECURITY-SCAN.md
++  section 3 and the shortfall against Q5 is recorded in DEVIATIONS.md.
+ - Reference check: one store query per upload (Q5, NFR-05), implemented in
+   `VocabularyRepository.referenceCheck` and asserted in `ReferenceCheckerTest`.
+ 
+diff -ruN a/REUSE.md b/REUSE.md
+--- a/REUSE.md	2026-12-28 18:37:56.000000000 +0000
++++ b/REUSE.md	2026-12-29 13:10:54.183873734 +0000
+@@ -3,7 +3,7 @@
+ One row per capability the component needs: what was reused (product, framework,
+ protocol or pattern, with version) or why it was built here. Catalogue references
+ are to input/reuse-catalogue.yaml. Rule references are to input/rules.json
+-(REUSE-01 to REUSE-07).
++(REUSE-01 to REUSE-09).
+ 
+ ## Capabilities
+ 
+@@ -11,7 +11,7 @@
+ |---|---|---|---|
+ | Identity provider (E1) | Keycloak, realm `simpl` and `simpl-other`, clients and users of decision E1, imported at startup | 26.8.4 (quay.io/keycloak/keycloak) | Catalogue: identity-provider. Runs locally in a container as the catalogue allows |
+ | Token validation | Nimbus JOSE + JWT (own key fetch timing around the JWK source, D108) | 10.9.1 | D94 names Nimbus JWKSourceBuilder; the Spring Security resource server is not used because the decided check order (D51, D162) is implemented in the service's own filter |
+-| RDF store (E3) | Apache Jena Fuseki, dataset `vocabulary`, TDB2 | 6.4.0 (secoresearch/fuseki) | Catalogue: rdf-store |
++| RDF store (E3) | Apache Jena Fuseki, dataset `vocabulary`, TDB2 | 6.4.0, own image `vm-factory-run14-msds1/fuseki:1.0.0` on the pinned `secoresearch/fuseki:6.4.0` base with its unused Silk integration jar removed (owner decision of 2026-12-29, recorded in DEVIATIONS.md, proof in SECURITY-SCAN.md section 3.4) | Catalogue: rdf-store |
+ | SPARQL building | Jena ParameterizedSparqlString for every query and update; values only as parameters (D94) | 6.3.0 | No hand-built SPARQL; see the performance note below |
+ | RDF parsing and validation of uploads | Jena RIOT (Turtle parser) | 6.3.0 | REUSE-02: no own Turtle parser |
+ | HTTP server | Spring Boot embedded Tomcat | Spring Boot 4.1.2 | Framework of the stack (build profile) |
+diff -ruN a/SECURITY-SCAN.md b/SECURITY-SCAN.md
+--- a/SECURITY-SCAN.md	2026-12-29 10:11:19.000000000 +0000
++++ b/SECURITY-SCAN.md	2026-12-29 13:10:54.183853930 +0000
+@@ -1,6 +1,6 @@
+ # Security scan
+ 
+-Tool: Trivy 0.69.3 (`trivy fs --severity HIGH,CRITICAL` on `work/`, `trivy image --severity HIGH,CRITICAL` on every image the stack builds or runs). Databases from the host cache, scans run on 2026-12-28 and re-run on 2026-12-29 after the repair round rebuild; the counts did not change.
++Tool: Trivy 0.69.3 (`trivy fs --severity HIGH,CRITICAL` on `work/`, `trivy image --severity HIGH,CRITICAL` on every image the stack builds or runs). Databases from the host cache. Scans run on 2026-12-28, re-run on 2026-12-29 after the first repair round, and re-run again on 2026-12-29 after the second repair round, which replaced the store image (section 3.4) and rebuilt the backend image.
+ 
+ ## 1. Filesystem scan of work/
+ 
+@@ -18,12 +18,12 @@
+ | `vm-factory-run14-msds1/backend:1.0.0` | own | 2 | 0 | 2 HIGH open, reason below |
+ | `vm-factory-run14-msds1/proxy:1.0.0` | own | 9 | 0 | 9 HIGH open, reason below |
+ | `vm-factory-run14-msds1/ui:1.0.0` | own | 9 | 0 | 9 HIGH open, reason below |
++| `vm-factory-run14-msds1/fuseki:1.0.0` | own, on the pinned E3 base `secoresearch/fuseki:6.4.0@sha256:7bc1b2a1...` | 19 | 0 | 19 HIGH open in the Alpine base, reason in section 3.4 |
+ | `quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cd...` | third party, unchanged (E1, D175) | 1 | 0 | 1 HIGH open, reason below |
+-| `secoresearch/fuseki:6.4.0@sha256:7bc1b2a1...` | third party, unchanged (E3, D175) | 51 | 21 | open, reason below |
+ 
+ Before the fixes the backend image also carried CVE-2026-118028 (CRITICAL, Tomcat 11.0.27), found by the filesystem scan on `backend/pom.xml`; after the upgrade to 11.0.29 its image scan shows 0 CRITICAL. The proxy and ui images were scanned after their nginx configuration was final; their findings sit in the base image, not in the files this build adds.
+ 
+-Rescan on 2026-12-29 after the repair round rebuilt the backend and ui images (new jar and bundle, same pinned base images): backend 2 HIGH / 0 CRITICAL, proxy 9 HIGH / 0 CRITICAL, ui 9 HIGH / 0 CRITICAL, keycloak 1 HIGH / 0 CRITICAL, fuseki 51 HIGH / 21 CRITICAL. Identical to the table above; the repair round added no finding and removed none.
++Rescan on 2026-12-29 after the second repair round rebuilt the backend image (new jar, same pinned base) and replaced the store image with the own image of section 3.4: backend 2 HIGH / 0 CRITICAL, proxy 9 HIGH / 0 CRITICAL, ui 9 HIGH / 0 CRITICAL, fuseki (own) 19 HIGH / 0 CRITICAL, keycloak 1 HIGH / 0 CRITICAL. The second repair round removed all 21 CRITICAL findings of the stack and added none.
+ 
+ Q5 asks for no HIGH or CRITICAL in own images and dependencies. D175 scopes this: third-party images used unchanged use the newest patch release, and remaining HIGH findings listed here with a reason do not fail Q5. The own images still carry the HIGH findings listed below; each has a reason, and none has a fix this build can apply (see below).
+ 
+@@ -51,17 +51,31 @@
+ |---|---|---|---|
+ | CVE-2026-91403 (HIGH) | `java-21-openjdk-headless` (Red Hat 9.9) | none | Trivy reports no fixed version, so there is nothing to upgrade to inside this release. 26.8.4 is the newest patch release of Keycloak (D175 asks for the newest patch release). The rebuild tags `26.8.4-0`, `26.8.4-1` and `26.8.4-2` exist; `26.8.4-2` was pulled and scanned on 2026-12-29 and carries the same java build (1:21.0.13.1.2-1.2.el9) and the same single finding. Keycloak publishes its port on 127.0.0.1 only (D98). |
+ 
+-### 3.4 `secoresearch/fuseki:6.4.0` (third party store, used unchanged, named by E3)
++### 3.4 `vm-factory-run14-msds1/fuseki:1.0.0` (own store image on the pinned E3 base)
+ 
+-19 HIGH in the Alpine 3.24.4 os packages (`openssl`/`libcrypto3`/`libssl3` CVE-2026-107494 and CVE-2026-124709, `sqlite-libs` CVE-2026-119373, CVE-2026-119374, CVE-2026-119379, CVE-2026-119586, busybox CVE-2026-124747, CVE-2026-140044, CVE-2026-38754) and 53 findings in the bundled Java libraries (21 CRITICAL, 32 HIGH), almost all in `jackson-databind` 2.3.x, `logback` 1.0.11/1.2.x, `jena-core` 3.1.0, `jackson-core` and `commons-io`.
++Since 2026-12-29 the stack does not run the third-party image unchanged. `fuseki/Dockerfile` builds an own image `FROM secoresearch/fuseki:6.4.0@sha256:7bc1b2a1...` (the same pinned digest named by E3) with exactly one change: the bundled Silk link-discovery integration jar `/javalibs/silk-arq-1.0.0-SNAPSHOT-with-dependencies.jar` is deleted. The owner decision of 2026-12-29 allows a build to remove unused parts of a third-party image when they carry CRITICAL findings, written down as a deviation in DEVIATIONS.md. No code is copied or patched; the user (9008), entrypoint, command, environment and volumes are inherited unchanged, so every script keeps working.
+ 
+-Reasons they stay:
++Trivy proof, scanned on 2026-12-29 with the host cache:
+ 
+-- The Java findings come from one shaded jar, `/javalibs/silk-arq-1.0.0-SNAPSHOT-with-dependencies.jar`, which the image bundles for the Silk link discovery integration. The server itself runs on Jena 6.4.0 (`/jena/lib/jena-core-6.4.0.jar`). This component never invokes Silk: it talks to the store only through the authenticated SPARQL query, update, Graph Store Protocol and admin endpoints, which are served by fuseki-server.jar.
+-- Reachability was verified on the image itself, not assumed: the server starts with `java -cp *:/javalibs/*` and working directory `/jena-fuseki`, so `fuseki-server.jar` comes first on the classpath. That jar contains all `org.apache.jena` 6.4.0 classes, which shadow the Silk jar's jena 3.1.0 classes; no class inside fuseki-server.jar references any Silk package; and the jar bundles no jackson or logback classes of its own (those load only through the optional log4j2 Jackson integrations, while the shipped `log4j2.properties` uses PatternLayout only). The vulnerable code is therefore never loaded by the running server.
+-- No upgrade path exists. `secoresearch/fuseki:6.4.0` is the newest version tag of the product; the `latest` tag is the same version 6.4.0 rebuilt on 2026-12-18, and it was pulled and scanned on 2026-12-28: identical counts (51 HIGH, 21 CRITICAL, same Alpine 3.24.4 and same silk-arq jar). Replacing or upgrading the bundled jar would mean patching or forking a third-party product image, which REUSE-09 forbids and the build sandbox makes impossible (no package installation inside Dockerfiles). REUSE-08 allows a known CRITICAL with a recorded reason; this entry and DEVIATIONS.md are that record.
++| Image | HIGH | CRITICAL |
++|---|---|---|
++| `secoresearch/fuseki:6.4.0@sha256:7bc1b2a1...` (pinned base) | 51 | 21 |
++| `vm-factory-run14-msds1/fuseki:1.0.0` (own image) | 19 | 0 |
++
++All 21 CRITICAL and all 32 Java HIGH findings of the base sat in the one deleted jar: logback 1.0.11 (CVE-2017-5929), jackson-databind 2.3.3 (19 CRITICAL, 26 HIGH), jackson-core 2.3.3, commons-io 2.4 and jena-core 3.1.0. Verified on the image itself that no other jar contains those classes (`/jena/lib` carries Jena 6.4.0 and commons-io 2.22.0); the Java target of the own image scan is empty. The 19 HIGH that remain are the Alpine 3.24.4 os packages of the pinned base (`openssl`/`libcrypto3`/`libssl3` CVE-2026-107494 and CVE-2026-124709, `sqlite-libs` CVE-2026-119373, CVE-2026-119374, CVE-2026-119379, CVE-2026-119586, busybox CVE-2026-124747, CVE-2026-140044, CVE-2026-38754).
++
++Reasons the 19 HIGH stay:
++
++- The base is pinned by E3 and 6.4.0 is its newest version tag (the `latest` tag is the same product rebuilt, scanned 2026-12-28 with identical counts). The fixed package versions exist in the Alpine repository, but the build sandbox forbids `apk add` inside the Dockerfile, and no published Fuseki image carries them.
++- D175 lists remaining HIGH findings with a reason as not failing Q5; the shortfall itself is recorded in DEVIATIONS.md.
+ - Exposure is limited by design: the store publishes no host port and sits on the internal compose network only (D83, D107), accepts no anonymous access (three users with passwords from the environment), and is reachable solely by the backend of this stack.
+ 
++Why the deleted jar was unused (verified on the image, not assumed): the server starts with `fuseki-server.jar` first on the classpath (`java -cp *:/javalibs/*` from `/jena-fuseki`), that jar contains all org.apache.jena 6.4.0 classes and shadows the Silk jar's jena 3.1.0, no class inside fuseki-server.jar references any Silk package, no file in the image mentions Silk, and the stack talks to the store only through the authenticated SPARQL query, update, Graph Store Protocol and admin endpoints, which fuseki-server.jar serves.
++
++Running-stack proof on the own image (2026-12-29, after `docker compose up -d --build --wait`): create a vocabulary (201), search it (200, total 1), list filter (200), download its content (200, bytes match the upload), `scripts/compact.sh` (compaction finished, one generation, store answers), `scripts/backup.sh` (backup written), `scripts/restore.sh` (RESTORE-OK, triple count unchanged), the data still found and downloadable after compaction and restore, `GET /v1/health` 200 UP, and `bash smoke.sh` 13 of 13 checks.
++
++Note: the repository integration test (`VocabularyRepositoryTest`) still starts the unchanged pinned base image as a throwaway Testcontainer on the host. It is a test fixture, not an image the stack builds or runs, and it is listed here so the scan record is complete.
++
+ ## 4. What was checked and not found
+ 
+ - `trivy fs` on the whole `work/` tree after the fixes: 0 HIGH, 0 CRITICAL (dependencies of the backend, the UI `package-lock.json`, scripts, configuration).
+diff -ruN a/TRACEABILITY.md b/TRACEABILITY.md
+--- a/TRACEABILITY.md	2026-12-28 19:55:50.000000000 +0000
++++ b/TRACEABILITY.md	2026-12-29 13:10:54.183753750 +0000
+@@ -149,7 +149,7 @@
+ | Q2 | Limits | config/WebConfig.java, security/UploadSlots.java, error/Problems.java (limits) | WebConfigTest, UploadSlotsTest, ProblemsTest, QUALITY.md |
+ | Q3 | Availability and recovery | scripts/backup.sh, scripts/restore.sh, health checks in compose.yaml | QUALITY.md, exercised manually |
+ | Q4 | Design load and scaling | QUALITY.md (design load and scaling; open measurement recorded) | n/a |
+-| Q5 | Maintainability | JaCoCo coverage gates in backend/pom.xml, eslint and prettier in ui/package.json, SECURITY-SCAN.md | mvn verify (JaCoCo 98.11% line, 93.49% branch), npm run build |
++| Q5 | Maintainability | JaCoCo coverage gates in backend/pom.xml, eslint and prettier in ui/package.json, SECURITY-SCAN.md | mvn verify (JaCoCo 97.69% line, 93.52% branch), npm run build |
+ | Q6 | Accessibility | ui/src (accessible markup), axe-core check in the browser | ui/tests/*.spec.ts, axe WCAG 2.1 AA: 0 violations (BUILD-LOG.md) |
+ | E5 | Tokens: audience and issuer | security/TokenService.java (token audience and issuer) | TokenServiceTest |
+ | E6 | Reuse choices | REUSE.md (reuse choices) | n/a |
+diff -ruN a/backend/src/main/java/eu/simpl/vocabularymanager/api/SearchController.java b/backend/src/main/java/eu/simpl/vocabularymanager/api/SearchController.java
+--- a/backend/src/main/java/eu/simpl/vocabularymanager/api/SearchController.java	2026-12-28 18:33:44.000000000 +0000
++++ b/backend/src/main/java/eu/simpl/vocabularymanager/api/SearchController.java	2026-12-29 13:10:54.187089379 +0000
+@@ -73,7 +73,10 @@
+             Integer version = null;
+             JsonNode versionNode = item.get("version");
+             if (versionNode != null) {
++                // Jackson 3 throws on longValue() of an integral node outside the long range, so the
++                // range is checked with canConvertToLong() first (D91: 1 to 2147483647).
+                 if (!versionNode.isIntegralNumber()
++                        || !versionNode.canConvertToLong()
+                         || versionNode.longValue() < 1
+                         || versionNode.longValue() > Names.MAX_INT) {
+                     issues.add(ProblemIssue.schemaViolation(
+diff -ruN a/backend/src/main/java/eu/simpl/vocabularymanager/domain/TurtleDocument.java b/backend/src/main/java/eu/simpl/vocabularymanager/domain/TurtleDocument.java
+--- a/backend/src/main/java/eu/simpl/vocabularymanager/domain/TurtleDocument.java	2026-12-28 19:38:59.000000000 +0000
++++ b/backend/src/main/java/eu/simpl/vocabularymanager/domain/TurtleDocument.java	2026-12-29 13:10:54.187463309 +0000
+@@ -242,16 +242,25 @@
+             java.util.regex.Matcher lm =
+                     java.util.regex.Pattern.compile("[Ll]ine:?\\s*(\\d+)").matcher(message);
+             if (lm.find()) {
+-                line = Long.parseLong(lm.group(1));
++                line = parseLongOrMinusOne(lm.group(1));
+             }
+             java.util.regex.Matcher cm = java.util.regex.Pattern.compile("[Cc]ol(?:umn)?:?\\s*(\\d+)")
+                     .matcher(message);
+             if (cm.find()) {
+-                column = Long.parseLong(cm.group(1));
++                column = parseLongOrMinusOne(cm.group(1));
+             }
+         }
+         String location = column > 0 ? "line " + Math.max(line, 1) + ", column " + column : "line " + Math.max(line, 1);
+         String message = error.getMessage() == null ? "" : error.getMessage();
+         return new ValidationResult.Issue("Encountered invalid Turtle syntax. " + message, location, 0);
+     }
++
++    /** A digit run from a parser message that overflows a long must not fail the request. */
++    private static long parseLongOrMinusOne(String digits) {
++        try {
++            return Long.parseLong(digits);
++        } catch (NumberFormatException e) {
++            return -1;
++        }
++    }
+ }
+diff -ruN a/backend/src/test/java/eu/simpl/vocabularymanager/api/SearchControllerTest.java b/backend/src/test/java/eu/simpl/vocabularymanager/api/SearchControllerTest.java
+--- a/backend/src/test/java/eu/simpl/vocabularymanager/api/SearchControllerTest.java	2026-12-28 18:33:42.000000000 +0000
++++ b/backend/src/test/java/eu/simpl/vocabularymanager/api/SearchControllerTest.java	2026-12-29 13:10:54.186124148 +0000
+@@ -100,6 +100,20 @@
+                 .andExpect(status().isBadRequest());
+         mvc.perform(search("{\"items\":[{\"name\":\"Alpha\",\"version\":3000000000}]}"))
+                 .andExpect(status().isBadRequest());
++        // D91: an integer outside the long range is a BigInteger node; Jackson 3 throws on
++        // longValue() there, so the range check must not call it (regression: 500 on 2^63).
++        mvc.perform(search("{\"items\":[{\"name\":\"Alpha\",\"version\":9223372036854775808}]}"))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues[0].name").value("items[0].version"));
++        mvc.perform(search("{\"items\":[{\"name\":\"Alpha\",\"version\":-9223372036854775809}]}"))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues[0].name").value("items[0].version"));
++        mvc.perform(search("{\"items\":[{\"name\":\"Alpha\",\"version\":9223372036854775807}]}"))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues[0].name").value("items[0].version"));
++        mvc.perform(search("{\"items\":[{\"name\":\"Alpha\",\"version\":123456789012345678901234567890}]}"))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues[0].name").value("items[0].version"));
+         mvc.perform(search("{\"items\":[{\"name\":\"Alpha\"}],\"x\":1}")).andExpect(status().isBadRequest());
+         mvc.perform(search("not json")).andExpect(status().isBadRequest());
+ 
+diff -ruN a/backend/src/test/java/eu/simpl/vocabularymanager/domain/TurtleDocumentTest.java b/backend/src/test/java/eu/simpl/vocabularymanager/domain/TurtleDocumentTest.java
+--- a/backend/src/test/java/eu/simpl/vocabularymanager/domain/TurtleDocumentTest.java	2026-12-28 19:38:58.000000000 +0000
++++ b/backend/src/test/java/eu/simpl/vocabularymanager/domain/TurtleDocumentTest.java	2026-12-29 13:10:54.186414918 +0000
+@@ -123,6 +123,14 @@
+     }
+ 
+     @Test
++    void syntaxIssueWithOverflowingPositionDigitsDoesNotThrow() {
++        // A digit run in the parser message that overflows a long must not fail the request.
++        ValidationResult.Issue issue = TurtleDocument.syntaxIssue(
++                new RiotException("bad triple at Line: 99999999999999999999999, Col: 88888888888888888888"));
++        assertEquals("line 1", issue.location());
++    }
++
++    @Test
+     void resolveHandlesAbsoluteAndBrokenUris() {
+         assertEquals("http://base.example/dir/ns#", TurtleDocument.resolve(BASE, "ns#"));
+         assertEquals("http://absolute.example/x", TurtleDocument.resolve(BASE, "http://absolute.example/x"));
+diff -ruN a/compose.yaml b/compose.yaml
+--- a/compose.yaml	2026-12-28 19:49:55.000000000 +0000
++++ b/compose.yaml	2026-12-29 13:10:54.183686981 +0000
+@@ -36,7 +36,11 @@
+           memory: "${KC_MEMORY:-1G}"
+ 
+   fuseki:
+-    image: secoresearch/fuseki:6.4.0@sha256:7bc1b2a10e2e4dd3c32519964dc514b8e3f0b98840c7e38d3891abaaab7c696e
++    # Own image on the pinned E3 base, minus its unused Silk jar (owner decision
++    # of 2026-12-29, recorded in DEVIATIONS.md; proof in SECURITY-SCAN.md).
++    image: vm-factory-run14-msds1/fuseki:1.0.0
++    build:
++      context: ./fuseki
+     volumes:
+       - ./fuseki/assembler.ttl:/fuseki-base/configuration/assembler.ttl:ro
+       - ./.run/shiro.ini:/fuseki-base/shiro.ini:ro
+diff -ruN a/docs/README.md b/docs/README.md
+--- a/docs/README.md	2026-12-28 19:56:34.000000000 +0000
++++ b/docs/README.md	2026-12-29 13:10:54.188170345 +0000
+@@ -15,7 +15,7 @@
+ | proxy | nginx in front of the API, answers TRACE and oversized bodies itself | 8196 (API base `http://localhost:8196/v1`) |
+ | backend | Java 21, Spring Boot 4.1.2, one instance by default, scales to two on one store (D102) | none (behind the proxy) |
+ | backend-store-down | second backend whose store is unreachable, for the 503 tests | 8199 |
+-| fuseki | Apache Jena Fuseki 6.4.0, dataset `vocabulary`, TDB2, internal network only | none |
++| fuseki | Apache Jena Fuseki 6.4.0, dataset `vocabulary`, TDB2, internal network only; own image on the pinned 6.4.0 base without its unused Silk integration jar (DEVIATIONS.md, SECURITY-SCAN.md section 3.4) | none |
+ | keycloak | Keycloak 26.8.4, realms `simpl` and `simpl-other`, imported at startup | 8193 |
+ | ui | Vue 3 SPA served by nginx, which also proxies `/v1` | 4433 |
+ 
+diff -ruN a/fuseki/Dockerfile b/fuseki/Dockerfile
+--- a/fuseki/Dockerfile	1970-01-01 00:00:00.000000000 +0000
++++ b/fuseki/Dockerfile	2026-12-29 13:10:54.188082229 +0000
+@@ -0,0 +1,17 @@
++# Own store image of the Vocabulary Manager stack (service `fuseki`).
++#
++# Base: the pinned secoresearch/fuseki:6.4.0 image named by E3, with exactly one
++# change: its bundled Silk link-discovery integration jar
++# (/javalibs/silk-arq-1.0.0-SNAPSHOT-with-dependencies.jar) is deleted. The server
++# never loads it (SECURITY-SCAN.md section 3.4: fuseki-server.jar sits first on the
++# classpath and no server class references the Silk packages), and the jar carries
++# all 21 CRITICAL findings of the base image. The owner decision of 2026-12-29
++# allows a build to remove unused parts of a third-party image when they carry
++# CRITICAL findings, written down as a deviation in DEVIATIONS.md. No code is
++# copied or patched; one unused file is removed. User, entrypoint, command,
++# environment and volumes are inherited unchanged, so every script keeps working.
++FROM secoresearch/fuseki:6.4.0@sha256:7bc1b2a10e2e4dd3c32519964dc514b8e3f0b98840c7e38d3891abaaab7c696e
++
++USER root
++RUN rm /javalibs/silk-arq-1.0.0-SNAPSHOT-with-dependencies.jar
++USER 9008
