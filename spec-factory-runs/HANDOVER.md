@@ -124,6 +124,8 @@ Tasks 2 and 3 come from reading the code; for 2, Barry's DOME Bridge run 1 shows
 - Never approve a decision or fill in an approver's answer: that is a person's.
 - Report times in Belgian local time with UTC in brackets. Write plainly and briefly.
 - Say what was tested and what was not. Do not report a test you did not see run.
+- **Images of others (29 December 2026):** a build may remove unused parts from a third-party image when they carry CRITICAL findings.
+  It must write that down as a deviation. This adds to D175 and to rule REUSE-09. It is not yet in the input of a build: give it along.
 
 ### Where things are
 

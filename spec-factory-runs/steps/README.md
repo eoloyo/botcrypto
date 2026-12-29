@@ -51,3 +51,6 @@ The script cannot tell whether a rule is right. A person has to read the rules.
 
 All 30 proposals were accepted for this project on 28 December 2026, and the rules and tests follow them. They are not
 official Simpl-Open decisions. Where they differ from the official interface, the overview lists the missing answers.
+
+The owner added one rule for all builds on 29 December 2026: a build may remove unused parts from a third-party image when they carry
+CRITICAL findings, and must write it down as a deviation.
