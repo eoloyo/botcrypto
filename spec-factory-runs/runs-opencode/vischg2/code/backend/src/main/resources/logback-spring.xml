@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- JSON log lines (D96): every line carries traceId and correlationId (D86) and the MDC fields
+     operationId, vocabularyName, version and userId as separate fields, never as one escaped
+     JSON string. No email or token content is ever logged (D80). -->
+<configuration>
+  <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+      <includeMdc>true</includeMdc>
+      <fieldNames>
+        <timestamp>@timestamp</timestamp>
+        <message>message</message>
+        <level>level</level>
+        <logger>logger</logger>
+        <thread>thread</thread>
+      </fieldNames>
+    </encoder>
+  </appender>
+  <root level="INFO">
+    <appender-ref ref="JSON"/>
+  </root>
+</configuration>

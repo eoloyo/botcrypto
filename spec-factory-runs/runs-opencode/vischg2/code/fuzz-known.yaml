@@ -1,0 +1,42 @@
+# Expected deviations of the served API from the published tier 1 contract,
+# for the fuzzing step (D79, D110). The build implements the decisions; the
+# published contract lags behind. Each entry names the decision that decides
+# the behaviour, so a fuzz finding that matches one of these is expected.
+#
+# Format: list of { decision, change }.
+- decision: D17
+  change: 401 and 403 on every secured operation, also where the published contract lists neither
+- decision: D22
+  change: pageSize above 100 gives 400
+- decision: D37
+  change: name outside 3 to 64 characters or the pattern gives 400 on create; description and changelog outside 1 to 1000 characters after trimming give 400
+- decision: D21, D52, D70, D121, D215
+  change: unknown fields, unknown or repeated query parameters give 400; a part with an empty name is ignored as a field but counts towards the limit of 64 parts
+- decision: D7
+  change: a version form field on create gives 400
+- decision: D38
+  change: search arrays outside the decided sizes give 400
+- decision: D56
+  change: more than 20 aliasUris or duplicate aliases give 400
+- decision: D73
+  change: relative URIs give 400
+- decision: D9, D70
+  change: a file that is not valid non-empty Turtle gives 400
+- decision: D49
+  change: invalid path values give 400 instead of 404
+- decision: D63
+  change: an unacceptable Accept gives 406
+- decision: D67
+  change: an undeclared method gives 405 with an Allow header
+- decision: D15, D76
+  change: a vocabularyFile part above 5 MB or a multipart request above 6 MB gives 413
+- decision: D150
+  change: a JSON body above 1 MB gives 413
+- decision: D110, D169, D215
+  change: more than 64 multipart parts give 400 with one issue in body named body, before the unknown-field check, and every part counts, also a part with an empty name and the file; the 201 body carries createdBy and latestVersionHref; aliasUris is always present; paging links put page and pageSize first
+- decision: D19
+  change: the name filter accepts a wider pattern than the published contract
+- decision: D5, D10, D27
+  change: latestVersionHref is always filled, validationWarnings is always present, createdBy is present on version objects
+- decision: D216
+  change: PATCH of a version to ACTIVE while the vocabulary is DEPRECATED gives 409 with the detail "Vocabulary '<Name>' is deprecated. Set the vocabulary to ACTIVE first." and changes nothing
