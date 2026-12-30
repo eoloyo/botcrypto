@@ -1,0 +1,45 @@
+# Change 1 on a finished Vocabulary Manager: the four accepted choices that go against the decision book.
+# apply-change.py adds them to the input of a run. They win over the decisions they change.
+- id: D211
+  choice: V2
+  topic: Change log is optional on creation
+  changes: [D32, D37, D39, D79]
+  decision: >-
+    POST /vocabularies: the form field changelog may be left out. The vocabulary is then created and version 1 has the changelog
+    'Initial version.', in the 201 response and in every later read. When the field is sent, the rules of D37 stay: 1 to 1000 characters
+    after trimming, otherwise 400. An empty or blank changelog is therefore still refused. POST .../versions still requires the changelog.
+    The decided OpenAPI document that the component serves no longer lists changelog as required for the creation. The creation form keeps
+    having no change log field.
+- id: D212
+  choice: V3
+  topic: A reference to a deprecated internal version blocks
+  changes: [D9, D10, D11, D14, D47, D65, D79]
+  decision: >-
+    Rule S8, on POST /vocabularies and POST .../versions: a reference (D12) to an internal version that is effectively deprecated (D3) is
+    a semantic validation error, no longer a warning. It gives one issue per reference in the 400 VocabularyValidationProblem: type, in and
+    name as every validation error (D10), detail the text of D47 ("Referenced internal vocabulary '<Name>' version <n> is deprecated."
+    with the same second sentence as before), location as D65. It is reported in the same response as all other semantic errors. Nothing is
+    stored and no version changes status. A reference without a version means the latest version, as before. The warning code
+    deprecatedVocabularyReference is no longer returned. The UI shows these issues in the validation report and keeps the form open, like
+    every other validation error. References to the vocabulary being created or versioned stay ignored (D12).
+- id: D213
+  choice: V7
+  topic: A new version makes a deprecated vocabulary ACTIVE again
+  changes: [D3, D33, D46]
+  decision: >-
+    When POST .../versions succeeds for a DEPRECATED vocabulary, the vocabulary status becomes ACTIVE in the same store transaction.
+    The new version is ACTIVE and every older version is DEPRECATED (D4). When the request is refused or fails, the vocabulary stays
+    DEPRECATED and nothing changes. The UI warns first: the new version form of a DEPRECATED vocabulary shows, before anything is submitted,
+    the text 'This vocabulary is deprecated. Submitting makes it active again.' in an element with role status. The form of an ACTIVE vocabulary
+    does not show it. There is no extra confirmation step.
+- id: D214
+  choice: V8
+  topic: Deprecating a vocabulary changes its versions
+  changes: [D3, D4, D160, D208]
+  decision: >-
+    PATCH /vocabularies/{vocabularyName} to DEPRECATED also sets every ACTIVE version of it to DEPRECATED. PATCH to ACTIVE also sets the
+    latest version (the highest number) to ACTIVE and every other version to DEPRECATED. All of it happens in one store transaction.
+    A version whose status changes gets the same lastUpdateDate as the vocabulary; a version whose status does not change keeps
+    everything as it was. Every place that shows a version's status shows the new one. The 409 for the status that the vocabulary already has stays (D4), and then
+    no version changes. PATCH of one version stays as D4: it changes only that version and never the vocabulary. The rule 'effectively
+    deprecated' (D3) stays, for vocabularies that were deprecated before this change and for a version that was set back by hand.
