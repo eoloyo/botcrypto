@@ -22,7 +22,7 @@ the hidden suite (`prompt.md`).
 
 **The one failure is a mistake in our tests.** "An administrator can use every write operation" makes a version active in a deprecated
 vocabulary on the way. The new rule D216 forbids that, and we missed it when we wrote the change. The build answers as decided, and the run's
-own report also calls it a test bug. It costs the build one or more criteria. One hidden scenario has the same problem; it is the thirteenth
+own report also calls it a test bug. It costs the build one criterion. One hidden scenario has the same problem; it is the thirteenth
 that tests a changed rule. The other 3 hidden failures are the same as before.
 
 ## What Mistral changed
