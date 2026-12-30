@@ -1,0 +1,20 @@
+# Change 2, on top of change 1: two rules the owner decided on 30 December 2026.
+- id: D215
+  topic: Every part counts towards the limit of 64
+  changes: [D110, D121, D169]
+  decision: >-
+    Every part of a multipart request counts towards the limit of 64 parts, also a part with an empty name. The file counts too. A request
+    with more than 64 parts gets 400 with one issue in: body, name: body, before the unknown-field check, as D169 says. This holds for every
+    operation that takes multipart form data. With 64 parts or fewer, a part with an empty name is still ignored, as D121 says. D121 forbids
+    an own multipart parser; that stays for the reading of names and values, but the build may count the parts in the request itself when the
+    container does not report all of them. The size check still comes first (D51, D169).
+- id: D216
+  topic: No active version in a deprecated vocabulary
+  changes: [D4, D160, D212, D214]
+  decision: >-
+    PATCH /vocabularies/{vocabularyName}/versions/{version} to ACTIVE is refused while the vocabulary is DEPRECATED: 409 with the
+    ConflictResponse body, detail "Vocabulary '<Name>' is deprecated. Set the vocabulary to ACTIVE first." Nothing changes, no status and no
+    date. When the version already has status ACTIVE (old data), the text of D4 for the same status comes first. The rule also holds when
+    both requests arrive at the same time: a vocabulary that is DEPRECATED never ends with a version that was made ACTIVE after it. While the
+    vocabulary is ACTIVE, one version can be set to ACTIVE or DEPRECATED as before (D4). There is no change on the screens: they have no
+    control for the status of one version.
