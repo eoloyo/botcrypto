@@ -15,6 +15,13 @@ The writer got the new decisions and the list of failed scenarios, no test files
 | CRITICAL findings in the images | 0 | 0 |
 | HIGH findings in the images | 40 | 40 |
 | Own criteria | 84 of 85 | 84 of 85 |
+| Main list, 95% of the requests, target 300 ms | 150 ms | 180 ms |
+| Search, 95% of the requests, target 300 ms | 37 ms | 53 ms |
+| New version, 95%, target 3 s | 1.2 s | 1.1 s |
+| New version of 5 MB, slowest of 3, target 30 s | 10 s | 7.5 s |
+| The build's own store clean-up, after the load test | 1869 to 437 MB | 1911 to 437 MB |
+
+All speed targets are met. The reads were slightly slower this time. That is one measurement on a shared machine, so it proves nothing about the change.
 
 **Why the hidden score is lower.** The hidden suite tests the old rules. 12 of its scenarios now fail because the owner chose otherwise: 6 on
 references, 2 on statuses, 2 on the change log, 1 on a new version of a deprecated vocabulary and 1 on the screens. We listed 11 of these before
@@ -26,6 +33,7 @@ The other 3 failures are the same ones as before the change.
 558 lines added and 72 removed, documents and tests included (`changes.patch`, against `visteps1-fix3`). `code/` holds the whole version.
 The product code is small: three backend files, three screen files and the served API document.
 It took 20 minutes: 145 turns, 18.7 million input tokens from cache, 0.17 million new ones, 0.07 million output tokens.
+With all checks: 1 h 29 min.
 
 ## What is still open
 
