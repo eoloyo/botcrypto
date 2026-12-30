@@ -1,0 +1,32 @@
+# Shiro configuration of the Fuseki store (D83). Rendered by stack.sh from this template
+# with the passwords of .env; never committed with real values.
+# Two users plus an admin user for the backup and restore scripts. Compaction stays open to
+# all store users, as D193 accepts for this build.
+# Note: Shiro's roles[a,b] filter requires ALL listed roles, so access levels are single
+# roles: every user has "store" (query), the update user also "updater", the admin also
+# "admin".
+
+[main]
+ssl.enabled = false
+plainMatcher=org.apache.shiro.authc.credential.SimpleCredentialsMatcher
+iniRealm.credentialsMatcher = $plainMatcher
+
+[users]
+vm-read=__STORE_READ_PASSWORD__,store
+vm-update=__STORE_UPDATE_PASSWORD__,store,updater
+vm-admin=__STORE_ADMIN_PASSWORD__,store,updater,admin
+
+[roles]
+store = query
+updater = update
+admin = *
+
+[urls]
+/$/ping = anon
+/$/status = anon
+/$/compact/** = authcBasic
+/vocabulary/sparql = authcBasic,roles[store]
+/vocabulary/update = authcBasic,roles[updater]
+/vocabulary/data = authcBasic,roles[store]
+/$/** = authcBasic,roles[admin]
+/** = anon
