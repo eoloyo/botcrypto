@@ -21,4 +21,4 @@ them into decisions and tests, so that a code writer can apply them to a build t
 **The tests.** The suite now has 345 scenarios. Lock: `2f86cd46b8e37f9ec610a32e41197305cea2cd37b7cc5065323eb915c1fb3a12`.
 The old locked suite is unchanged; this is a new one, for the new run `vischg1`.
 
-**Open point, settled by [change 2](../change2/README.md).** After this change, one version could still be set back to active by hand inside a
+**Open point, settled by [change 2](../change2/README.md).** After this change, one version could still be set back to active by hand inside a deprecated vocabulary.
