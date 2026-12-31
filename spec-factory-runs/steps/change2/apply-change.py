@@ -43,6 +43,21 @@ EDITS = [
 """),
 ]
 
+# found after the first run: this older scenario also made a version ACTIVE in a deprecated vocabulary; the two steps change places
+DEPRECATE = '''    When I send "PATCH" to "/vocabularies/Vocab{run}" with JSON:
+      """
+      {"status": "DEPRECATED"}
+      """
+    Then the response status is 200
+'''
+ACTIVATE = '''    When I send "PATCH" to "/vocabularies/Vocab{run}/versions/1" with JSON:
+      """
+      {"status": "ACTIVE"}
+      """
+    Then the response status is 200
+'''
+OUTDATED = (DEPRECATE + ACTIVATE, ACTIVATE + DEPRECATE)
+
 
 def once(text, old, new, where):
     if text.count(old) != 1:
@@ -91,12 +106,14 @@ def change_tests(folder):
     for old, new in EDITS:
         text = once(text, old, new, "change1.feature")
     (features / "change1.feature").write_text(text)
+    routing = features / "security_health_routing.feature"
+    routing.write_text(once(routing.read_text(), *OUTDATED, routing.name))
     shutil.copy(HERE / "change2.feature", features / "change2.feature")
     shutil.copy(HERE / "change2_steps.py", features / "steps/change2_steps.py")
     lock = hashlib.sha256()
     for path in sorted(p for p in folder.rglob("*") if p.is_file() and not SKIP & set(p.relative_to(folder).parts)):
         lock.update(f"{path.relative_to(folder)} {hashlib.sha256(path.read_bytes()).hexdigest()}\n".encode())
-    print(f"{len(EDITS)} texts changed in change1.feature, 1 feature file added; lock {lock.hexdigest()}")
+    print(f"{len(EDITS)} texts changed in change1.feature, 1 in security_health_routing.feature, 1 feature file added; lock {lock.hexdigest()}")
 
 
 if __name__ == "__main__":
