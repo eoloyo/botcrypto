@@ -12,7 +12,7 @@ Good enough means three measured checks hold: no earlier bug comes back, fuzzing
 |---|---|---|---|
 | regressions | yes | met | 0 of 0 regression scenarios passed |
 | server_errors | yes | met | 0 server errors, 20 other fuzz findings |
-| criteria | yes | met | 83 of 85 live criteria with a scenario pass all their scenarios (97.6 %, minimum 90 %); 0 live criteria have no scenario |
+| criteria | yes | met | 84 of 85 live criteria with a scenario pass all their scenarios (98.8 %, minimum 90 %); 0 live criteria have no scenario |
 | stack | observed | not measured | technology stack: not checked (no technology_stack in project.yaml: not checked) |
 | coverage | observed | not measured | own line coverage: not checked (no quality.line_coverage_min: not checked) |
 | interfaces | observed | not measured | interfaces: not checked (not checked: no WireMock mappings, no stub journal read (0 tried) and no neighbour contract in the input) |
@@ -27,7 +27,7 @@ Each item of the project's Definition of Done (rules DOD-01 to DOD-03). This tab
 
 | Item | Result | Detail |
 |---|---|---|
-| Every acceptance criterion of the story is met | NOT MET | 83 of 85 live criteria pass all their tests; 0 have no test and count as not met |
+| Every acceptance criterion of the story is met | NOT MET | 84 of 85 live criteria pass all their tests; 0 have no test and count as not met |
 | No known bug comes back | met | from check regressions: 0 of 0 regression scenarios passed |
 | Fuzzing the API causes no server error | met | from check server_errors: 0 server errors, 20 other fuzz findings |
 | No critical or high vulnerability is left in the code or its dependencies | met | from check security: Semgrep 4 (ERROR 1, WARNING 3); gitleaks not run; Opengrep not run; 0 new since the start of the cycle |
@@ -41,10 +41,6 @@ Each item of the project's Definition of Done (rules DOD-01 to DOD-03). This tab
 | Code and documentation are committed and pushed to the shared repository | to confirm | to confirm by the architect |
 
 ## Known issues
-
-Failed scenarios (1), to sort into build bug, test bug, spec gap or environment in the report. A test bug is fixed in the suite, a spec gap goes to the owners; neither needs a new build.
-
-- Secure every operation and preserve the HTTP contract: An administrator can use every write operation
 
 Observed checks not met: runtime_errors
 

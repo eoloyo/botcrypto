@@ -8,22 +8,25 @@ the hidden suite (`prompt.md`).
 
 | | Before (`vischg1`) | After |
 |---|---|---|
-| New suite of 352: scenarios that fail | 5 (all about the two rules) | 1 (an outdated test) |
+| New suite of 352: scenarios that fail | 5 (all about the two rules) | **0** (1 before we corrected an outdated test) |
 | Hidden suite of run 14, of 668 | 653 | 652 |
 | Of these, scenarios that no changed rule touches, of 655 | 652 | 652 |
 | Server errors from random requests | 0 | 0 |
 | CRITICAL and HIGH findings in the images | 0 and 40 | 0 and 40 |
-| Own criteria | 84 of 85 | 83 of 85 |
+| Own criteria | 84 of 85 | 84 of 85 |
 | Main list, 95% of the requests, target 300 ms | 180 ms | 160 ms |
 | Search, 95% of the requests, target 300 ms | 53 ms | 56 ms |
 | New version, 95%, target 3 s | 1.1 s | 0.9 s |
 | New version of 5 MB, slowest of 3, target 30 s | 7.5 s | 6.2 s |
 | The build's own store clean-up, after the load test | 1911 to 437 MB | 1306 to 436 MB |
 
-**The one failure is a mistake in our tests.** "An administrator can use every write operation" makes a version active in a deprecated
-vocabulary on the way. The new rule D216 forbids that, and we missed it when we wrote the change. The build answers as decided, and the run's
-own report also calls it a test bug. It costs the build one criterion. One hidden scenario has the same problem; it is the thirteenth
-that tests a changed rule. The other 3 hidden failures are the same as before.
+**One test was wrong, and we corrected it on 31 December 2026.** "An administrator can use every write operation" made a version active in a
+deprecated vocabulary on the way. The new rule D216 forbids that, and we missed it when we wrote the change. With the owner's approval its two
+status steps changed places and the suite was locked again. Then all functional tests ran twice on the same build, with a fingerprint of the files
+before and after: 351 of 352 passed and none failed. The one that did not run is left out by decision D179, and it is also why one criterion
+stays open. The scans, the random requests, the load test and the design review are from 30 December; the build has not changed since.
+
+One hidden scenario has the same problem; it is the thirteenth that tests a changed rule. The other 3 hidden failures are the same as before.
 
 ## What Mistral changed
 
@@ -39,7 +42,6 @@ It took 32 minutes: 168 turns, 25.6 million input tokens from cache, 0.17 millio
 
 ## What is still open
 
-- The outdated test above. The suite is locked, so a person decides.
 - Hidden: the same three scenarios as before. An alias that equals a registered namespace is accepted instead of refused (2), and an answer
   with details it should not have (1).
 - SonarQube did not start in time, as in the runs before.
