@@ -142,6 +142,7 @@ Tasks 2 and 3 come from reading the code; for 2, Barry's DOME Bridge run 1 shows
 | Security rescan | `security-rescan/` |
 | Business rules as a proved model | `lean-intent/` |
 | What the models thought and did | `reasoning/` |
+| How Mistral and Qwen did the same change, their mistakes and why | `HOW-MODELS-THINK.md`; better task text in `steps/CHANGE-PROMPT.md` |
 | Builds written in a second session | `parallel/` |
 | Scripts of the build machine | `harness/`, listed below |
 | Ollama helper tools and model limits | `../tools/ollama/` (read its README first) |

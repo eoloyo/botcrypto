@@ -26,7 +26,9 @@ The two extra HIGH findings are not Qwen's. They are two weaknesses in `sqlite-l
 scanner's database was renewed between the two runs.
 
 **One weakness in Qwen's code that no test finds.** On the details screen, when a status change succeeds but the reload of the versions after it
-fails, Qwen's screen reports that the change failed. Mistral handled that case. Qwen in turn also updated a list of known differences that Mistral left.
+fails, Qwen's screen reports that the change failed. Mistral handled that case only
+half: it reports the change correctly, but leaves the old version statuses on the screen without saying so. Qwen in turn also updated a list of
+known differences that Mistral left. More in [HOW-MODELS-THINK.md](../../HOW-MODELS-THINK.md).
 
 ## What this says about the Mac
 
