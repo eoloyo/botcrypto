@@ -1,0 +1,11 @@
+# Example schedule for the store scripts (D156, Q3). Operations own the real
+# schedule in production; this file shows the intended order: daily backup,
+# then weekly compaction after the backup. Times are examples in UTC.
+#
+# Daily backup of the whole store, kept outside the host (Q3, recovery point
+# 24 hours). Copy the result off the host in production.
+30 2 * * *    cd /opt/vocabulary-manager && bash scripts/backup.sh /var/backups/vocabulary-manager >> /var/log/vocabulary-manager-backup.log 2>&1
+#
+# Weekly compaction after the daily backup (D156): receipt cleanup older than
+# one hour (D176) plus the Fuseki online compaction. No downtime.
+45 3 * * 0    cd /opt/vocabulary-manager && bash scripts/compact.sh >> /var/log/vocabulary-manager-compact.log 2>&1

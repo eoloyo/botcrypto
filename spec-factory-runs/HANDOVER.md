@@ -58,6 +58,7 @@ Claude's test suite from run 14 (668 scenarios), and most also by a second suite
 | The same build after a second repair round (visteps1-fix2) | 665 |
 | The same build after a short third repair (visteps1-fix3): verdict GOOD ENOUGH, the best build so far | 665 |
 | That build with the owner's four changed rules (vischg1, see steps/change1): GOOD ENOUGH. 12 hidden scenarios test the old rules; it passes 653 of the other 656, as before. | 653 |
+| The same four rules by Qwen3.8 Flash through OpenCode (qwchg1), to test a model that fits a Mac with 96 GB: equal to vischg1 on every test. | 653 |
 | That build with two more rules (vischg2, see steps/change2): GOOD ENOUGH. 13 hidden scenarios test changed rules; it passes 652 of the other 655, as before. **Continue from this one** | 652 |
 | Mistral 5 Flash, as visteps1 but without the step sheets (visctl1): 639 before the repair round | 663 |
 | DeepSeek V4.1 Flash, 14 December version, with our checks in its prompt | 657 |

@@ -1,0 +1,1115 @@
+diff -ruN visteps1-fix3/code/BUILD-LOG.md qwchg1/code/BUILD-LOG.md
+--- visteps1-fix3/code/BUILD-LOG.md	2026-12-29 11:57:54.000000000 +0000
++++ qwchg1/code/BUILD-LOG.md	2027-01-02 12:03:55.848883419 +0000
+@@ -391,3 +391,84 @@
+ container on the own image, the list operation returns total 0 (empty
+ store), health 200 UP, and the overflow search request of point 1 answers
+ 400 with the D91 issue.
++
++## Change round for decisions D211 to D214 (2027-01-02, run 14 session 6)
++
++The owner changed four rules (input/steps/00-change-1.md). What changed per
++decision, and nothing else:
++
++- D211 (change log optional on create). `api/VocabularyController.java`:
++  POST /vocabularies no longer requires the changelog part; a left-out
++  changelog stores 'Initial version.', a sent one still runs the D37 rules
++  (blank or over 1000 characters after trimming gives 400). POST .../versions
++  still requires it. The creation form is unchanged (it has no change log
++  field and keeps sending 'Initial version.', D32). The served OpenAPI
++  (openapi-decided.yaml, regenerated with scripts/build-decided-openapi.py)
++  drops changelog from CreateVocabularyPayload.required and says optional in
++  its description. Tests: VocabularyControllerTest (create without changelog
++  stores Initial version., blank or oversized changelog refused, versions
++  without changelog refused); smoke.sh check 8.
++- D212 (deprecated reference blocks). domain/ReferenceChecker.java: the
++  effectively-deprecated reference now calls result.addIssue instead of
++  addWarning, with the unchanged D47 text and D65 prefix location; the
++  deprecatedVocabularyReference warning code is never returned again. Because
++  issues make the validation fail, both POST endpoints answer 400
++  VocabularyValidationProblem and store nothing (the decided flow of D9/D10;
++  the reference check already runs before the write). The UI needs no new
++  code for the report: both forms already render the issues of a 400 as the
++  'Validation report' region and keep the form open (D14, D90). Tests:
++  ReferenceCheckerTest (blocks with the Use-version hint, blocks with the
++  vocabulary-deprecated sentence, blocks plainly without an ACTIVE
++  alternative, issue location, deprecated and missing reported together,
++  self-reference still ignored), VocabularyServiceTest
++  (validateBlocksDeprecatedReference), VocabularyVersionCreateView.spec.ts
++  (report on a 400 with the D47 text), smoke.sh check 11, browser checks.
++  The served OpenAPI now shows externalReferenceSkipped in every warning
++  example and names D212 in the warning-code description. fuzz-known.yaml
++  records both D211 and D212 as decided differences from the published
++  contract.
++- D213 (a new version reactivates a DEPRECATED vocabulary).
++  store/VocabularyRepository.java createVersion: the vocabulary status is set
++  to ACTIVE in the same SPARQL transaction as the version insert and the
++  older-version deprecation (DELETE ?v vm:status, INSERT "ACTIVE"); a refused
++  or failed request writes nothing. UI: VocabularyVersionCreateView.vue shows
++  'This vocabulary is deprecated. Submitting makes it active again.' in a
++  role=status element before submission when the vocabulary is DEPRECATED,
++  and nothing when it is ACTIVE; no confirmation step. Tests:
++  VocabularyRepositoryTest.newVersionOfDeprecatedVocabularyActivatesItAgain,
++  VocabularyVersionCreateView.spec.ts (warns; ACTIVE shows nothing), smoke.sh
++  check 10, browser checks.
++- D214 (a vocabulary status change cascades to its versions).
++  store/VocabularyRepository.java patchVocabularyStatus: to DEPRECATED every
++  ACTIVE version becomes DEPRECATED; to ACTIVE the highest-numbered version
++  becomes ACTIVE and every other version DEPRECATED; changed versions get the
++  vocabulary's lastUpdateDate, untouched versions keep status, dates and
++  everything else; one transaction. The same-status 409 (service check)
++  still changes nothing. PATCH of one version is unchanged and never touches
++  the vocabulary. UI: VocabularyDetailsView.confirmStatusChange reloads the
++  version list and the open version panel after the PATCH, so every shown
++  version status is the new one. Tests: VocabularyRepositoryTest
++  (vocabularyStatusPatchCascadesToVersions with the date checks and the
++  hand-set-back version; patchStatusChangesVocabularyAndVersion updated to
++  the cascade, including that a version patch leaves the vocabulary status
++  alone), VocabularyDetailsView.spec.ts (status change reloads the versions
++  and shows Deprecated), smoke.sh check 9, browser checks.
++
++Docs touched: docs/glossary.md (changelog, effectively deprecated, both
++status tables, the warning-code table), docs/api-notes.md (operations, limits,
++validation paragraph), TRACEABILITY.md (D211 to D214 rows, decision count
++228), fuzz-known.yaml (two new rows). DEVIATIONS.md gained nothing: the four
++decisions are newer than every text they touch and win; no deviation is
++needed. The store-image CRITICAL deviation of the owner stands as written.
++
++Verification of this round: mvn verify BUILD SUCCESS, 386 tests, 0 failures,
++JaCoCo 98 % line and 93 % branch against the 80 % / 60 % gates, Spotless
++clean. UI: ESLint and Prettier clean, 127 Vitest tests pass, Vite build green.
++The stack was rebuilt (docker compose up -d --build) and verified live:
++smoke.sh passes 18 checks (13 old, 5 new for D211 to D214), the four rules
++were re-checked through the API with their exact issue shapes (400 with
++invalidInput, in body, name vocabularyFile, D47 detail, D65 prefix location;
++409 same status; cascade dates and statuses; refused new version leaves the
++vocabulary DEPRECATED), the served /v1/openapi.yaml matches the decisions,
++and the three changed screens passed 11 Playwright checks. The store was then
++emptied and the full stack left running with bash stack.sh up.
+diff -ruN visteps1-fix3/code/TRACEABILITY.md qwchg1/code/TRACEABILITY.md
+--- visteps1-fix3/code/TRACEABILITY.md	2026-12-29 11:54:01.000000000 +0000
++++ qwchg1/code/TRACEABILITY.md	2027-01-02 12:03:56.099330046 +0000
+@@ -57,7 +57,7 @@
+ 
+ ## 3. Decisions
+ 
+-All 224 decisions of `input/decisions/decisions.json` (D1 to D210, E1 to E8, Q1 to Q6). Decisions that only set scope, defer work to the platform or ask for a document are mapped to that document instead of code.
++All 228 decisions of `input/decisions/decisions.json` (D1 to D214, E1 to E8, Q1 to Q6). Decisions that only set scope, defer work to the platform or ask for a document are mapped to that document instead of code. D211 to D214 of change 1 refine or replace earlier decisions (D3, D4, D9, D10, D11, D14, D32, D33, D37, D39, D46, D47, D65, D79, D160, D208); where both are listed, the newer decision wins.
+ 
+ | Decision | Topic | Where implemented | Tests |
+ |---|---|---|---|
+@@ -284,6 +284,10 @@
+ | D208 | Deprecation compared with the existing build | domain/VocabularyService.java (deprecation compared with the existing build) | VocabularyServiceTest |
+ | D209 | Confirmation before a status change | ui/src/components/ConfirmDialog.vue (confirmation before a status change) | ui/tests/ConfirmDialog.spec.ts |
+ | D210 | External vocabularies screen | ui/src/views/ExternalVocabulary*.vue (external vocabularies screen) | ui/tests/ExternalVocabularyListView.spec.ts, ui/tests/ExternalVocabularySearchView.spec.ts, ui/tests/ExternalVocabularyCreateView.spec.ts |
++| D211 | Change log optional on creation | api/VocabularyController.java (changelog optional on create), openapi-decided.yaml | VocabularyControllerTest |
++| D212 | Deprecated reference blocks (S8) | domain/ReferenceChecker.java (blocking deprecated-reference issue), openapi-decided.yaml (warning code retired) | ReferenceCheckerTest, VocabularyServiceTest, ui/tests/VocabularyVersionCreateView.spec.ts |
++| D213 | New version reactivates a deprecated vocabulary | store/VocabularyRepository.java (createVersion sets vocabulary ACTIVE), ui/src/views/VocabularyVersionCreateView.vue (role status warning) | VocabularyRepositoryTest, ui/tests/VocabularyVersionCreateView.spec.ts |
++| D214 | Vocabulary status change cascades to versions | store/VocabularyRepository.java (patchVocabularyStatus cascade), ui/src/views/VocabularyDetailsView.vue (version list reload) | VocabularyRepositoryTest, ui/tests/VocabularyDetailsView.spec.ts |
+ 
+ ## 4. Not implemented, with the reason
+ 
+diff -ruN visteps1-fix3/code/backend/src/main/java/eu/simpl/vocabularymanager/api/VocabularyController.java qwchg1/code/backend/src/main/java/eu/simpl/vocabularymanager/api/VocabularyController.java
+--- visteps1-fix3/code/backend/src/main/java/eu/simpl/vocabularymanager/api/VocabularyController.java	2026-12-29 10:03:34.000000000 +0000
++++ qwchg1/code/backend/src/main/java/eu/simpl/vocabularymanager/api/VocabularyController.java	2027-01-02 12:03:56.034155902 +0000
+@@ -36,6 +36,8 @@
+     static final Set<String> VERSION_SORTS =
+             Set.of("name", "-name", "status", "-status", "creationDate", "-creationDate");
+     static final Set<String> STATUSES = Set.of("ACTIVE", "DEPRECATED");
++    // D211: changelog left out on POST /vocabularies stores this text.
++    static final String DEFAULT_CREATE_CHANGELOG = "Initial version.";
+ 
+     private final VocabularyService service;
+     private final ObjectMapper mapper;
+@@ -109,10 +111,14 @@
+         ApiSupport.checkQueryParams(ApiSupport.queryParams(request), List.of());
+         ApiSupport.MultipartData data = ApiSupport.readMultipart(request);
+         ApiSupport.checkMultipartFields(data, List.of("vocabularyFile", "name", "description", "changelog"), List.of());
+-        ApiSupport.requireFields(data, List.of("vocabularyFile", "name", "description", "changelog"));
++        ApiSupport.requireFields(data, List.of("vocabularyFile", "name", "description"));
+         String name = ApiSupport.checkedName(data.text("name"));
+         String description = ApiSupport.checkedText(data.text("description"), "description");
+-        String changelog = ApiSupport.checkedText(data.text("changelog"), "changelog");
++        // D211: the changelog may be left out on creation; then version 1 has 'Initial version.'.
++        // When the field is sent, the rules of D37 stay (an empty or blank changelog is refused).
++        String changelog = data.has("changelog")
++                ? ApiSupport.checkedText(data.text("changelog"), "changelog")
++                : DEFAULT_CREATE_CHANGELOG;
+         byte[] file = data.file("vocabularyFile");
+         MDC.put("vocabularyName", name);
+         CreatedVersion created = service.createVocabulary(
+diff -ruN visteps1-fix3/code/backend/src/main/java/eu/simpl/vocabularymanager/domain/ReferenceChecker.java qwchg1/code/backend/src/main/java/eu/simpl/vocabularymanager/domain/ReferenceChecker.java
+--- visteps1-fix3/code/backend/src/main/java/eu/simpl/vocabularymanager/domain/ReferenceChecker.java	2026-12-28 18:33:45.000000000 +0000
++++ qwchg1/code/backend/src/main/java/eu/simpl/vocabularymanager/domain/ReferenceChecker.java	2027-01-02 12:03:56.053926006 +0000
+@@ -12,8 +12,8 @@
+ /**
+  * The reference check of D12: every namespace declared with @prefix or PREFIX is classified as
+  * internal or external. Internal references to a missing vocabulary or version are S7 errors;
+- * references to an effectively deprecated version and unresolvable external namespaces are
+- * warnings (D10, D11, D47). The store is asked once per upload (Q5).
++ * references to an effectively deprecated version are blocking validation errors (D212, D47) and
++ * unresolvable external namespaces are warnings (D10, D11). The store is asked once per upload (Q5).
+  */
+ public final class ReferenceChecker {
+ 
+@@ -185,7 +185,7 @@
+         if (!effectivelyDeprecated) {
+             return;
+         }
+-        // The deprecated-reference warning (D11, D47).
++        // The deprecated-reference error (D212, D47): a blocking issue, not a warning.
+         StringBuilder description = new StringBuilder(
+                 "Referenced internal vocabulary '" + ref.name() + "' version " + referenced + " is deprecated.");
+         if ("DEPRECATED".equals(vocabularyStatus)) {
+@@ -203,11 +203,7 @@
+                 description.append(" Use version ").append(latestActive).append(", the latest ACTIVE version.");
+             }
+         }
+-        result.addWarning(
+-                "deprecatedVocabularyReference",
+-                description.toString(),
+-                location,
+-                ref.decl().position());
++        result.addIssue(description.toString(), location, ref.decl().position());
+     }
+ 
+     private static int firstDelimiter(String text) {
+diff -ruN visteps1-fix3/code/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java qwchg1/code/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java
+--- visteps1-fix3/code/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java	2026-12-29 09:51:41.000000000 +0000
++++ qwchg1/code/backend/src/main/java/eu/simpl/vocabularymanager/store/VocabularyRepository.java	2027-01-02 12:03:56.042060574 +0000
+@@ -739,7 +739,8 @@
+ 
+     /**
+      * Conditional create of the next version (D82, D4): guarded on the latest version number being
+-     * the one read; deprecates every older ACTIVE version in the same transaction; cleans status
++     * the one read; deprecates every older ACTIVE version in the same transaction; sets the
++     * vocabulary ACTIVE again when it was DEPRECATED (D213); cleans status
+      * receipts older than one hour (D176).
+      */
+     public Optional<ReceiptTarget> createVersion(
+@@ -755,7 +756,8 @@
+             String receiptId) {
+         List<String> chunks = contentChunks(contentBase64);
+         StringBuilder insert = new StringBuilder();
+-        insert.append("?v vm:latestVersion ?newVer ; vm:lastUpdateDate ?p_now .")
++        // D213: the vocabulary is set ACTIVE in the same transaction as the new version.
++        insert.append("?v vm:latestVersion ?newVer ; vm:status \"ACTIVE\" ; vm:lastUpdateDate ?p_now .")
+                 .append(" ?r a vm:InternalVocabularyVersion ; vm:vocabulary ?v ; vm:version ?newVer ;")
+                 .append(" vm:status \"ACTIVE\" ; vm:description ?p_desc ; vm:changelog ?p_chlog ;")
+                 .append(" vm:createdBy ?p_cb ; vm:creationDate ?p_now ; vm:lastUpdateDate ?p_now ;")
+@@ -765,7 +767,7 @@
+                 .append(" ?older vm:status \"DEPRECATED\" ; vm:lastUpdateDate ?p_now .");
+         ParameterizedSparqlString pss = Sparql.pss("DELETE { GRAPH "
+                 + G
+-                + " { ?v vm:latestVersion ?oldVer ; vm:lastUpdateDate ?oldDate ."
++                + " { ?v vm:latestVersion ?oldVer ; vm:status ?vStatus ; vm:lastUpdateDate ?oldDate ."
+                 + " ?older vm:status ?olderStatus ; vm:lastUpdateDate ?olderDate ."
+                 + " ?rc ?p ?o . ?rc2 ?p2 ?o2 . } }"
+                 + " INSERT { GRAPH "
+@@ -776,7 +778,7 @@
+                 + " WHERE { GRAPH "
+                 + G
+                 + " { ?v a vm:InternalVocabulary ; vm:name ?p_name ; vm:latestVersion ?oldVer ;"
+-                + " vm:lastUpdateDate ?oldDate . FILTER(?oldVer = ?p_expected)"
++                + " vm:status ?vStatus ; vm:lastUpdateDate ?oldDate . FILTER(?oldVer = ?p_expected)"
+                 + " OPTIONAL { ?older vm:vocabulary ?v ; vm:status ?olderStatus ;"
+                 + " vm:lastUpdateDate ?olderDate . FILTER(?olderStatus = \"ACTIVE\") }"
+                 + " OPTIONAL { ?v vm:statusReceipt ?rc . ?rc vm:receiptTime ?t ; ?p ?o ."
+@@ -801,22 +803,37 @@
+         return readReceipt(receiptId);
+     }
+ 
+-    /** Conditional vocabulary status change (D82), guarded on the status read. */
++    /**
++     * Conditional vocabulary status change (D82), guarded on the status read. D214: to DEPRECATED
++     * every ACTIVE version becomes DEPRECATED; to ACTIVE the latest version becomes ACTIVE and
++     * every other version DEPRECATED. A version whose status changes gets the vocabulary's
++     * lastUpdateDate; a version whose status does not change is left untouched. All in one
++     * transaction.
++     */
+     public Optional<ReceiptTarget> patchVocabularyStatus(
+             String name, String expectedStatus, String newStatus, String now, String cutoff, String receiptId) {
+         ParameterizedSparqlString pss = Sparql.pss("DELETE { GRAPH "
+                 + G
+                 + " { ?v vm:status ?oldStatus ; vm:lastUpdateDate ?oldDate ."
++                + " ?dep vm:status \"DEPRECATED\" ; vm:lastUpdateDate ?depDate ."
++                + " ?act vm:status \"ACTIVE\" ; vm:lastUpdateDate ?actDate ."
+                 + " ?rc ?p ?o . ?rc2 ?p2 ?o2 . } }"
+                 + " INSERT { GRAPH "
+                 + G
+                 + " { ?v vm:status ?p_newStatus ; vm:lastUpdateDate ?p_now ;"
+                 + " vm:statusReceipt ?rcNew ."
+-                + " ?rcNew vm:receiptId ?p_rid ; vm:receiptTime ?p_now . } }"
++                + " ?rcNew vm:receiptId ?p_rid ; vm:receiptTime ?p_now ."
++                + " ?dep vm:status \"ACTIVE\" ; vm:lastUpdateDate ?p_now ."
++                + " ?act vm:status \"DEPRECATED\" ; vm:lastUpdateDate ?p_now . } }"
+                 + " WHERE { GRAPH "
+                 + G
+                 + " { ?v a vm:InternalVocabulary ; vm:name ?p_name ; vm:status ?oldStatus ;"
+-                + " vm:lastUpdateDate ?oldDate . FILTER(?oldStatus = ?p_expectedStatus)"
++                + " vm:latestVersion ?latest ; vm:lastUpdateDate ?oldDate ."
++                + " FILTER(?oldStatus = ?p_expectedStatus)"
++                + " OPTIONAL { ?dep vm:vocabulary ?v ; vm:version ?depVer ; vm:status \"DEPRECATED\" ;"
++                + " vm:lastUpdateDate ?depDate . FILTER(?p_newStatus = \"ACTIVE\" && ?depVer = ?latest) }"
++                + " OPTIONAL { ?act vm:vocabulary ?v ; vm:version ?actVer ; vm:status \"ACTIVE\" ;"
++                + " vm:lastUpdateDate ?actDate . FILTER(?p_newStatus = \"DEPRECATED\" || ?actVer != ?latest) }"
+                 + " OPTIONAL { ?v vm:statusReceipt ?rc . ?rc vm:receiptTime ?t ; ?p ?o ."
+                 + " FILTER(?t < ?p_cutoff) }"
+                 + " OPTIONAL { ?vh vm:vocabulary ?v ; vm:statusReceipt ?rc2 ."
+diff -ruN visteps1-fix3/code/backend/src/main/resources/openapi-decided.yaml qwchg1/code/backend/src/main/resources/openapi-decided.yaml
+--- visteps1-fix3/code/backend/src/main/resources/openapi-decided.yaml	2026-12-28 18:28:11.000000000 +0000
++++ qwchg1/code/backend/src/main/resources/openapi-decided.yaml	2027-01-02 12:03:56.067391189 +0000
+@@ -15,23 +15,27 @@
+ 
+     at most 100 (D22); name 3 to 64 characters with pattern on create (D37);
+ 
+-    description and changelog 1 to 1000 characters after trimming (D37, D56);
++    description and changelog 1 to 1000 characters after trimming (D37, D56); a
+ 
+-    unknown fields, unknown or repeated query parameters and parts with an empty
++    reference to an effectively deprecated internal version is a blocking validation
+ 
+-    name are rejected (D21, D52, D70, D121); a version form field is rejected (D7);
++    error, not a warning (D212); unknown fields, unknown or repeated query
+ 
+-    search array sizes and totals are bounded (D38); at most 20 aliasUris, no
++    parameters and parts with an empty name are rejected (D21, D52, D70, D121); a
+ 
+-    duplicates (D56); absolute URIs only (D73); the file must be valid, non-empty
++    version form field is rejected (D7); search array sizes and totals are bounded
+ 
+-    Turtle (D9, D70); invalid path values give 400 (D49); 406 on an unacceptable
++    (D38); at most 20 aliasUris, no duplicates (D56); absolute URIs only (D73); the
+ 
+-    Accept (D63); 405 on undeclared methods (D67); a multipart request is at most
++    file must be valid, non-empty Turtle (D9, D70); invalid path values give 400
+ 
+-    6 MB and the vocabularyFile part at most 5 MB (D15, D76); a JSON body is at
++    (D49); 406 on an unacceptable Accept (D63); 405 on undeclared methods (D67); a
+ 
+-    most 1 MB (D150); more than 64 multipart parts give 400 (D110).
++    multipart request is at most 6 MB and the vocabularyFile part at most 5 MB
++
++    (D15, D76); a JSON body is at most 1 MB (D150); more than 64 multipart parts
++
++    give 400 (D110).
+ 
+ 
+     Wider than published: the name filter pattern is relaxed (D19); createdBy is
+@@ -42,7 +46,9 @@
+ 
+     latestVersionHref and aliasUris is always present in responses (D110); paging
+ 
+-    links put page and pageSize first (D110).'
++    links put page and pageSize first (D110); the changelog may be left out on
++
++    POST /vocabularies, which then stores ''Initial version.'' (D211).'
+   version: 1.0.0
+   license:
+     name: European Union Public License (EUPL) 1.2
+@@ -487,9 +493,9 @@
+                 creationDate: '2024-03-01T00:00:00Z'
+                 lastUpdateDate: '2024-03-01T00:00:00Z'
+                 validationWarnings:
+-                - code: deprecatedVocabularyReference
+-                  description: Referenced internal vocabulary 'LegacyVocabulary' version 1 is deprecated.
+-                  location: prefix 'legacy' -> 'https://authority.example/vocabulary-manager/content/LegacyVocabulary/versions/1#'
++                - code: externalReferenceSkipped
++                  description: Cannot resolve external namespace 'http://purl.org/dc/terms/' because no cached external vocabulary is registered.
++                  location: prefix 'dcterms' -> 'http://purl.org/dc/terms/'
+         '400':
+           $ref: '#/components/responses/VocabularyValidationBadRequestResponse'
+         '413':
+@@ -1424,16 +1430,16 @@
+       properties:
+         code:
+           type: string
+-          description: Machine-readable warning code.
+-          example: deprecatedVocabularyReference
++          description: Machine-readable warning code. deprecatedVocabularyReference is no longer returned (D212).
++          example: externalReferenceSkipped
+         description:
+           type: string
+           description: Human-readable warning description.
+-          example: Referenced internal vocabulary 'LegacyVocabulary' version 1 is deprecated.
++          example: Cannot resolve external namespace 'http://purl.org/dc/terms/' because no cached external vocabulary is registered.
+         location:
+           type: string
+           description: Validation-specific location string, usually a namespace reference or RDF statement/resource identifier.
+-          example: prefix 'legacy' -> 'https://authority.example/vocabulary-manager/content/LegacyVocabulary/versions/1#'
++          example: prefix 'dcterms' -> 'http://purl.org/dc/terms/'
+     VocabularyStatus:
+       type: string
+       enum:
+@@ -1445,7 +1451,6 @@
+       - vocabularyFile
+       - name
+       - description
+-      - changelog
+       properties:
+         vocabularyFile:
+           type: string
+@@ -1468,7 +1473,7 @@
+           example: Initial version.
+           minLength: 1
+           maxLength: 1000
+-          description: 1 to 1000 characters after trimming (D37).
++          description: Optional (D211). Left out, version 1 stores 'Initial version.'. 1 to 1000 characters after trimming when sent (D37).
+     CreateNewVocabularyVersionPayload:
+       type: object
+       required:
+@@ -1822,9 +1827,9 @@
+           items:
+             $ref: '#/components/schemas/VocabularyValidationWarning'
+           example:
+-          - code: deprecatedVocabularyReference
+-            description: Referenced internal vocabulary 'LegacyVocabulary' version 1 is deprecated.
+-            location: prefix 'legacy' -> 'https://authority.example/vocabulary-manager/content/LegacyVocabulary/versions/1#'
++          - code: externalReferenceSkipped
++            description: Cannot resolve external namespace 'http://purl.org/dc/terms/' because no cached external vocabulary is registered.
++            location: prefix 'dcterms' -> 'http://purl.org/dc/terms/'
+         createdBy:
+           type: string
+           example: johndoe@example.com
+diff -ruN visteps1-fix3/code/backend/src/test/java/eu/simpl/vocabularymanager/api/VocabularyControllerTest.java qwchg1/code/backend/src/test/java/eu/simpl/vocabularymanager/api/VocabularyControllerTest.java
+--- visteps1-fix3/code/backend/src/test/java/eu/simpl/vocabularymanager/api/VocabularyControllerTest.java	2026-12-29 10:03:17.000000000 +0000
++++ qwchg1/code/backend/src/test/java/eu/simpl/vocabularymanager/api/VocabularyControllerTest.java	2027-01-02 12:03:55.981133002 +0000
+@@ -184,7 +184,10 @@
+     }
+ 
+     @Test
+-    void createVocabularyValidatesTheMultipartShape() throws Exception {
++    void createWithoutChangelogStoresInitialVersion() throws Exception {
++        CreatedVersion created = new CreatedVersion(versionRow("Alpha", 1, "ACTIVE"), List.of());
++        when(service.createVocabulary(eq("Alpha"), eq("d"), eq("Initial version."), any(), eq("creator-1")))
++                .thenReturn(created);
+         mvc.perform(post("/v1/vocabularies")
+                         .with(TestSupport.auth())
+                         .with(TestSupport.parts(
+@@ -192,9 +195,48 @@
+                                 TestSupport.part("name", "Alpha"),
+                                 TestSupport.part("description", "d")))
+                         .contentType(MediaType.MULTIPART_FORM_DATA))
++                .andExpect(status().isCreated())
++                .andExpect(jsonPath("$.changelog").value("chlog"));
++    }
++
++    @Test
++    void createWithBlankOrOversizedChangelogIsRefused() throws Exception {
++        mvc.perform(post("/v1/vocabularies")
++                        .with(TestSupport.auth())
++                        .with(TestSupport.parts(
++                                TestSupport.filePart("vocabularyFile", FILE),
++                                TestSupport.part("name", "Alpha"),
++                                TestSupport.part("description", "d"),
++                                TestSupport.part("changelog", "   ")))
++                        .contentType(MediaType.MULTIPART_FORM_DATA))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues[0].name").value("changelog"));
++
++        mvc.perform(post("/v1/vocabularies")
++                        .with(TestSupport.auth())
++                        .with(TestSupport.parts(
++                                TestSupport.filePart("vocabularyFile", FILE),
++                                TestSupport.part("name", "Alpha"),
++                                TestSupport.part("description", "d"),
++                                TestSupport.part("changelog", "x".repeat(1001))))
++                        .contentType(MediaType.MULTIPART_FORM_DATA))
+                 .andExpect(status().isBadRequest())
+                 .andExpect(jsonPath("$.issues[0].name").value("changelog"));
++    }
+ 
++    @Test
++    void newVersionStillRequiresTheChangelog() throws Exception {
++        mvc.perform(post("/v1/vocabularies/Alpha/versions")
++                        .with(TestSupport.auth())
++                        .with(TestSupport.parts(
++                                TestSupport.filePart("vocabularyFile", FILE), TestSupport.part("description", "d")))
++                        .contentType(MediaType.MULTIPART_FORM_DATA))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.issues[0].name").value("changelog"));
++    }
++
++    @Test
++    void createVocabularyValidatesTheMultipartShape() throws Exception {
+         mvc.perform(post("/v1/vocabularies")
+                         .with(TestSupport.auth())
+                         .with(TestSupport.parts(
+diff -ruN visteps1-fix3/code/backend/src/test/java/eu/simpl/vocabularymanager/domain/ReferenceCheckerTest.java qwchg1/code/backend/src/test/java/eu/simpl/vocabularymanager/domain/ReferenceCheckerTest.java
+--- visteps1-fix3/code/backend/src/test/java/eu/simpl/vocabularymanager/domain/ReferenceCheckerTest.java	2026-12-28 18:33:44.000000000 +0000
++++ qwchg1/code/backend/src/test/java/eu/simpl/vocabularymanager/domain/ReferenceCheckerTest.java	2027-01-02 12:03:55.991638052 +0000
+@@ -61,39 +61,41 @@
+     }
+ 
+     @Test
+-    void deprecatedLatestVersionWarnsWithLatestActiveHint() {
++    void deprecatedLatestVersionBlocksWithLatestActiveHint() {
+         TurtleDocument doc = doc("@prefix o: <" + CONTENT + "OtherVocab/> .\no:A a o:B .\n");
+         when(repository.referenceCheck(anyList(), anyList()))
+                 .thenReturn(List.of(
+                         new ReferenceRow("OtherVocab", "ACTIVE", 2, 1, "ACTIVE", null),
+                         new ReferenceRow("OtherVocab", "ACTIVE", 2, 2, "DEPRECATED", null)));
+         ValidationResult result = check(doc, repository, "Own");
+-        assertFalse(result.hasErrors());
+-        assertEquals(1, result.warnings().size());
+-        ValidationResult.Warning warning = result.warnings().get(0);
+-        assertEquals("deprecatedVocabularyReference", warning.code());
+-        assertTrue(warning.description().contains("version 2 is deprecated"));
+-        assertTrue(warning.description().contains("Use version 1, the latest ACTIVE version."));
++        assertTrue(result.hasErrors());
++        assertTrue(result.warnings().isEmpty());
++        assertEquals(1, result.issues().size());
++        ValidationResult.Issue issue = result.issues().get(0);
++        assertTrue(issue.detail().contains("version 2 is deprecated"));
++        assertTrue(issue.detail().contains("Use version 1, the latest ACTIVE version."));
+     }
+ 
+     @Test
+-    void deprecatedVocabularyWarns() {
++    void deprecatedVocabularyBlocks() {
+         TurtleDocument doc = doc("@prefix o: <" + CONTENT + "OtherVocab/> .\no:A a o:B .\n");
+         when(repository.referenceCheck(anyList(), anyList()))
+                 .thenReturn(List.of(new ReferenceRow("OtherVocab", "DEPRECATED", 1, 1, "ACTIVE", null)));
+         ValidationResult result = check(doc, repository, "Own");
+-        assertEquals(1, result.warnings().size());
+-        assertTrue(result.warnings().get(0).description().contains("The vocabulary 'OtherVocab' is deprecated."));
++        assertTrue(result.hasErrors());
++        assertEquals(1, result.issues().size());
++        assertTrue(result.issues().get(0).detail().contains("The vocabulary 'OtherVocab' is deprecated."));
+     }
+ 
+     @Test
+-    void deprecatedVersionWithoutActiveAlternativeWarnsPlainly() {
++    void deprecatedVersionWithoutActiveAlternativeBlocksPlainly() {
+         TurtleDocument doc = doc("@prefix o: <" + CONTENT + "OtherVocab/versions/1> .\no:A a o:B .\n");
+         when(repository.referenceCheck(anyList(), anyList()))
+                 .thenReturn(List.of(new ReferenceRow("OtherVocab", "ACTIVE", 1, 1, "DEPRECATED", null)));
+         ValidationResult result = check(doc, repository, "Own");
+-        assertEquals(1, result.warnings().size());
+-        assertFalse(result.warnings().get(0).description().contains("Use version"));
++        assertTrue(result.hasErrors());
++        assertEquals(1, result.issues().size());
++        assertFalse(result.issues().get(0).detail().contains("Use version"));
+     }
+ 
+     @Test
+@@ -274,14 +276,43 @@
+     }
+ 
+     @Test
+-    void deprecatedVersionWarningHasPrefixLocation() {
++    void deprecatedVersionIssueHasPrefixLocation() {
+         TurtleDocument doc = doc("@prefix o: <" + CONTENT + "OtherVocab/versions/1> .\no:A a o:B .\n");
+         when(repository.referenceCheck(anyList(), anyList()))
+                 .thenReturn(List.of(
+                         new ReferenceRow("OtherVocab", "ACTIVE", 2, 1, "DEPRECATED", null),
+                         new ReferenceRow("OtherVocab", "ACTIVE", 2, 2, "ACTIVE", null)));
+         ValidationResult result = check(doc, repository, "Own");
+-        assertEquals(1, result.warnings().size());
+-        assertTrue(result.warnings().get(0).location().startsWith("prefix 'o' -> '"));
++        assertTrue(result.hasErrors());
++        assertEquals(1, result.issues().size());
++        assertTrue(result.issues().get(0).location().startsWith("prefix 'o' -> '"));
++    }
++
++    @Test
++    void deprecatedAndMissingReferencesAreReportedTogether() {
++        TurtleDocument doc = doc("@prefix o: <" + CONTENT + "Gone/versions/7> .\n"
++                + "@prefix p: <" + CONTENT + "OldVocab/> .\n"
++                + "o:A a o:B .\np:C a p:D .\n");
++        when(repository.referenceCheck(anyList(), anyList()))
++                .thenReturn(List.of(
++                        new ReferenceRow("OldVocab", "ACTIVE", 2, 1, "ACTIVE", null),
++                        new ReferenceRow("OldVocab", "ACTIVE", 2, 2, "DEPRECATED", null)));
++        ValidationResult result = check(doc, repository, "Own");
++        assertTrue(result.hasErrors());
++        assertEquals(2, result.issues().size());
++        assertTrue(result.issues().stream().anyMatch(issue -> issue.detail()
++                .equals("Referenced internal vocabulary 'Gone' version 7 does not exist.")));
++        assertTrue(result.issues().stream().anyMatch(issue -> issue.detail()
++                .startsWith("Referenced internal vocabulary 'OldVocab' version 2 is deprecated.")));
++        assertTrue(result.warnings().isEmpty());
++    }
++
++    @Test
++    void referenceToTheOwnDeprecatedVocabularyStaysIgnored() {
++        TurtleDocument doc = doc("@prefix o: <" + CONTENT + "Own/versions/1> .\no:A a o:B .\n");
++        ValidationResult result = check(doc, repository, "Own");
++        assertFalse(result.hasErrors());
++        assertTrue(result.warnings().isEmpty());
++        verifyNoInteractions(repository);
+     }
+ }
+diff -ruN visteps1-fix3/code/backend/src/test/java/eu/simpl/vocabularymanager/domain/VocabularyServiceTest.java qwchg1/code/backend/src/test/java/eu/simpl/vocabularymanager/domain/VocabularyServiceTest.java
+--- visteps1-fix3/code/backend/src/test/java/eu/simpl/vocabularymanager/domain/VocabularyServiceTest.java	2026-12-28 19:38:51.000000000 +0000
++++ qwchg1/code/backend/src/test/java/eu/simpl/vocabularymanager/domain/VocabularyServiceTest.java	2027-01-02 12:03:55.990342802 +0000
+@@ -796,15 +796,20 @@
+     }
+ 
+     @Test
+-    void validateCollectsReferenceWarnings() {
++    void validateBlocksDeprecatedReference() {
+         byte[] file = ("@prefix o: <" + TestSupport.CONTENT_BASE + "/content/Other/> .\n"
+                         + "<http://other.example/A> o:p <http://other.example/B> .\n")
+                 .getBytes(StandardCharsets.UTF_8);
+         when(repository.referenceCheck(anyList(), anyList()))
+                 .thenReturn(List.of(new ReferenceRow("Other", "ACTIVE", 1, 1, "DEPRECATED", null)));
+         ValidationResult result = service.validate(file, "http://base.example/", "Own");
+-        assertFalse(result.hasErrors());
+-        assertEquals(1, result.warnings().size());
++        assertTrue(result.hasErrors());
++        assertEquals(1, result.issues().size());
++        assertTrue(result.issues()
++                .get(0)
++                .detail()
++                .startsWith("Referenced internal vocabulary 'Other' version 1 is deprecated."));
++        assertTrue(result.warnings().isEmpty());
+     }
+ 
+     @Test
+diff -ruN visteps1-fix3/code/backend/src/test/java/eu/simpl/vocabularymanager/store/VocabularyRepositoryTest.java qwchg1/code/backend/src/test/java/eu/simpl/vocabularymanager/store/VocabularyRepositoryTest.java
+--- visteps1-fix3/code/backend/src/test/java/eu/simpl/vocabularymanager/store/VocabularyRepositoryTest.java	2026-12-28 19:38:51.000000000 +0000
++++ qwchg1/code/backend/src/test/java/eu/simpl/vocabularymanager/store/VocabularyRepositoryTest.java	2027-01-02 12:03:55.982881778 +0000
+@@ -309,31 +309,102 @@
+         assertEquals("Gamma", receipt.get().name());
+         assertNull(receipt.get().version());
+         assertEquals(Optional.of("DEPRECATED"), repository.vocabularyStatus("Gamma"));
++        // D214: the vocabulary deprecation cascades to every ACTIVE version.
++        assertEquals(Optional.of("DEPRECATED"), repository.versionStatus("Gamma", 1));
+ 
+         Optional<ReceiptTarget> wrongExpected =
+                 repository.patchVocabularyStatus("Gamma", "ACTIVE", "DEPRECATED", now(), cutoff(), "rid-gamma-3");
+         assertTrue(wrongExpected.isEmpty());
+ 
+         Optional<ReceiptTarget> versionReceipt =
+-                repository.patchVersionStatus("Gamma", 1, "ACTIVE", "DEPRECATED", now(), cutoff(), "rid-gamma-4");
++                repository.patchVersionStatus("Gamma", 1, "DEPRECATED", "ACTIVE", now(), cutoff(), "rid-gamma-4");
+         assertTrue(versionReceipt.isPresent());
+         assertEquals("Gamma", versionReceipt.get().name());
+         assertEquals(1, versionReceipt.get().version());
+-        assertEquals(Optional.of("DEPRECATED"), repository.versionStatus("Gamma", 1));
++        assertEquals(Optional.of("ACTIVE"), repository.versionStatus("Gamma", 1));
++        // PATCH of one version never changes the vocabulary (D214).
++        assertEquals(Optional.of("DEPRECATED"), repository.vocabularyStatus("Gamma"));
+ 
+         Optional<ReceiptTarget> wrongVersionExpected =
+-                repository.patchVersionStatus("Gamma", 1, "ACTIVE", "DEPRECATED", now(), cutoff(), "rid-gamma-5");
++                repository.patchVersionStatus("Gamma", 1, "DEPRECATED", "ACTIVE", now(), cutoff(), "rid-gamma-5");
+         assertTrue(wrongVersionExpected.isEmpty());
+ 
+         Optional<ReceiptTarget> missingVocab =
+                 repository.patchVocabularyStatus("Nope", "ACTIVE", "DEPRECATED", now(), cutoff(), "rid-gamma-6");
+         assertTrue(missingVocab.isEmpty());
+         Optional<ReceiptTarget> missingVersion =
+-                repository.patchVersionStatus("Gamma", 9, "ACTIVE", "DEPRECATED", now(), cutoff(), "rid-gamma-7");
++                repository.patchVersionStatus("Gamma", 9, "DEPRECATED", "ACTIVE", now(), cutoff(), "rid-gamma-7");
+         assertTrue(missingVersion.isEmpty());
+     }
+ 
+     @Test
++    void vocabularyStatusPatchCascadesToVersions() {
++        byte[] v1 = turtle("<http://example.com/A> <http://example.com/B> \"one\" .\n");
++        byte[] v2 = turtle("<http://example.com/A> <http://example.com/B> \"two\" .\n");
++        createVocab("Cascade", "d1", v1, "rid-cascade-1");
++        repository.createVersion(
++                "Cascade", 1, "d2", "c2", "tester", now(), cutoff(), "hash-cascade-2", b64(v2), "rid-cascade-2");
++        assertEquals(Optional.of("DEPRECATED"), repository.versionStatus("Cascade", 1));
++        assertEquals(Optional.of("ACTIVE"), repository.versionStatus("Cascade", 2));
++
++        // D214 to DEPRECATED: the ACTIVE version 2 changes, the already DEPRECATED version 1 does not.
++        String beforeDeprecate =
++                repository.getVersion("Cascade", 1).orElseThrow().lastUpdateDate();
++        Optional<ReceiptTarget> deprecate =
++                repository.patchVocabularyStatus("Cascade", "ACTIVE", "DEPRECATED", now(), cutoff(), "rid-cascade-3");
++        assertTrue(deprecate.isPresent());
++        assertEquals(Optional.of("DEPRECATED"), repository.versionStatus("Cascade", 2));
++        assertEquals(Optional.of("DEPRECATED"), repository.versionStatus("Cascade", 1));
++        String vocabDate = repository.getVocabulary("Cascade").orElseThrow().lastUpdateDate();
++        assertEquals(
++                vocabDate, repository.getVersion("Cascade", 2).orElseThrow().lastUpdateDate());
++        assertEquals(
++                beforeDeprecate,
++                repository.getVersion("Cascade", 1).orElseThrow().lastUpdateDate());
++
++        // D214 to ACTIVE: only the latest version changes back; version 1 keeps everything as it was.
++        Optional<ReceiptTarget> activate =
++                repository.patchVocabularyStatus("Cascade", "DEPRECATED", "ACTIVE", now(), cutoff(), "rid-cascade-4");
++        assertTrue(activate.isPresent());
++        assertEquals(Optional.of("ACTIVE"), repository.vocabularyStatus("Cascade"));
++        assertEquals(Optional.of("ACTIVE"), repository.versionStatus("Cascade", 2));
++        assertEquals(Optional.of("DEPRECATED"), repository.versionStatus("Cascade", 1));
++        String vocabDate2 = repository.getVocabulary("Cascade").orElseThrow().lastUpdateDate();
++        assertEquals(
++                vocabDate2, repository.getVersion("Cascade", 2).orElseThrow().lastUpdateDate());
++        assertEquals(
++                beforeDeprecate,
++                repository.getVersion("Cascade", 1).orElseThrow().lastUpdateDate());
++
++        // A version set back by hand: activating the vocabulary deprecates it again because it is
++        // not the latest version (D214).
++        repository.patchVersionStatus("Cascade", 1, "DEPRECATED", "ACTIVE", now(), cutoff(), "rid-cascade-5");
++        repository.patchVocabularyStatus("Cascade", "ACTIVE", "DEPRECATED", now(), cutoff(), "rid-cascade-6");
++        repository.patchVocabularyStatus("Cascade", "DEPRECATED", "ACTIVE", now(), cutoff(), "rid-cascade-7");
++        assertEquals(Optional.of("ACTIVE"), repository.versionStatus("Cascade", 2));
++        assertEquals(Optional.of("DEPRECATED"), repository.versionStatus("Cascade", 1));
++    }
++
++    @Test
++    void newVersionOfDeprecatedVocabularyActivatesItAgain() {
++        byte[] v1 = turtle("<http://example.com/A> <http://example.com/B> \"one\" .\n");
++        byte[] v2 = turtle("<http://example.com/A> <http://example.com/B> \"two\" .\n");
++        createVocab("Reactivated", "d1", v1, "rid-react-1");
++        repository.patchVocabularyStatus("Reactivated", "ACTIVE", "DEPRECATED", now(), cutoff(), "rid-react-2");
++        assertEquals(Optional.of("DEPRECATED"), repository.vocabularyStatus("Reactivated"));
++        assertEquals(Optional.of("DEPRECATED"), repository.versionStatus("Reactivated", 1));
++
++        Optional<ReceiptTarget> receipt = repository.createVersion(
++                "Reactivated", 1, "d2", "c2", "tester", now(), cutoff(), "hash-react-2", b64(v2), "rid-react-3");
++        assertTrue(receipt.isPresent());
++        assertEquals(2, receipt.get().version());
++        // D213: the vocabulary is ACTIVE again in the same transaction; the new version is ACTIVE.
++        assertEquals(Optional.of("ACTIVE"), repository.vocabularyStatus("Reactivated"));
++        assertEquals(Optional.of("ACTIVE"), repository.versionStatus("Reactivated", 2));
++        assertEquals(Optional.of("DEPRECATED"), repository.versionStatus("Reactivated", 1));
++    }
++
++    @Test
+     void searchAndReferenceCheckReadTheStore() {
+         byte[] v1 = turtle("<http://example.com/A> <http://example.com/B> \"one\" .\n");
+         byte[] v2 = turtle("<http://example.com/A> <http://example.com/B> \"two\" .\n");
+diff -ruN visteps1-fix3/code/docs/api-notes.md qwchg1/code/docs/api-notes.md
+--- visteps1-fix3/code/docs/api-notes.md	2026-12-28 18:40:15.000000000 +0000
++++ qwchg1/code/docs/api-notes.md	2027-01-02 12:03:56.109393895 +0000
+@@ -14,11 +14,11 @@
+ | Method | Path | Notes |
+ |---|---|---|
+ | GET | `/v1/vocabularies` | List with `name` filter (relaxed pattern, D19), `status`, `creationDate`, `lastUpdated`, `sort`, `page`, `pageSize` (at most 100, D22) |
+-| POST | `/v1/vocabularies` | Multipart: `name`, `description`, `changelog`, file part `vocabularyFile`. 201 with the version body, `Location` header |
++| POST | `/v1/vocabularies` | Multipart: `name`, `description`, optional `changelog` (D211, stores 'Initial version.' when left out), file part `vocabularyFile`. 201 with the version body, `Location` header |
+ | GET | `/v1/vocabularies/{name}` | One vocabulary with its latest version |
+-| PATCH | `/v1/vocabularies/{name}` | Status change, JSON body `{"status": ...}`; conditional on the status read (D82) |
++| PATCH | `/v1/vocabularies/{name}` | Status change, JSON body `{"status": ...}`; conditional on the status read (D82); cascades to the version statuses in the same transaction (D214) |
+ | GET | `/v1/vocabularies/{name}/versions` | Version list, paged |
+-| POST | `/v1/vocabularies/{name}/versions` | New version, multipart like create; deprecates older ACTIVE versions in the same store transaction (D4) |
++| POST | `/v1/vocabularies/{name}/versions` | New version, multipart like create but `changelog` required; deprecates older ACTIVE versions and sets a DEPRECATED vocabulary ACTIVE again in the same store transaction (D4, D213) |
+ | GET | `/v1/vocabularies/{name}/versions/{version}` | One version |
+ | PATCH | `/v1/vocabularies/{name}/versions/{version}` | Version status change (D160) |
+ | POST | `/v1/vocabularies/searches` | Internal search, JSON `{"items": [{"name": ..., "version": optional}]}` |
+@@ -53,7 +53,7 @@
+ | Multipart parts | 64 | 400, one issue `body` (D110, D169) |
+ | pageSize | 100 | 400 (D22) |
+ | name | 3 to 64, `^[A-Z][a-zA-Z0-9]*$` | 400 (D37) |
+-| description, changelog | 1 to 1000 after trimming | 400 (D37, D56) |
++| description, changelog | 1 to 1000 after trimming | 400 (D37, D56); on create changelog may be left out (D211) |
+ | aliasUris | 20, no duplicates | 400 (D56) |
+ | Request target / head | 8192 bytes | 414 / 431 (D158, D178; threshold is the build's choice, see DEVIATIONS.md) |
+ | Concurrent uploads per instance | 4 | 503 with Retry-After 5 (D92) |
+@@ -74,6 +74,8 @@
+ location `line N, column M`. Semantics S1 to S6 run on the parsed file, all
+ errors are returned in one response. S7 (references) classifies every declared
+ namespace as internal or external: internal references to a missing vocabulary
+-or version are errors, references to an effectively deprecated version and
+-unresolvable external namespaces are warnings (D10, D11, D12, D47). The
+-reference check asks the store once per upload (Q5).
++or version are errors. S8: a reference to an effectively deprecated internal
++version is a blocking validation error (D212), with the D47 text as detail and
++the D65 prefix location; it is no longer a warning. Unresolvable external
++namespaces stay warnings (D10, D11, D12, D47). The reference check asks the
++store once per upload (Q5).
+diff -ruN visteps1-fix3/code/docs/glossary.md qwchg1/code/docs/glossary.md
+--- visteps1-fix3/code/docs/glossary.md	2026-12-28 18:39:46.000000000 +0000
++++ qwchg1/code/docs/glossary.md	2027-01-02 12:03:56.111095324 +0000
+@@ -14,12 +14,12 @@
+ | Latest ACTIVE version | The highest-numbered version whose version status is ACTIVE. Always written in full. | none | none (derived from the version list) | "latest version" when ACTIVE is meant | D5 |
+ | Vocabulary status | Lifecycle status of the vocabulary as a whole, stored on the vocabulary, changed only by hand. | `InternalVocabulary.status` | `VocabularyCategory.status`, enum `VocabularyStatus`, query `status`, `PATCH /vocabularies/{vocabularyName}` | "status" without level where the level matters | D3 |
+ | Version status | Lifecycle status of one version, stored on the version. | `InternalVocabularyVersion.status` | `VocabularyMetadata.status`, enum `VocabularyStatus` (shared), `PATCH .../versions/{version}` | none | D3, D4 |
+-| Effectively deprecated | A version whose own status is DEPRECATED or whose vocabulary status is DEPRECATED. Used for the deprecated-reference warning and the UI warnings, never stored. | none | none | none | D3 |
++| Effectively deprecated | A version whose own status is DEPRECATED or whose vocabulary status is DEPRECATED. Used for the deprecated-reference error (D212) and the UI warnings, never stored. | none | none | none | D3 |
+ | Deprecate | Set a vocabulary or a version to DEPRECATED. Nothing is deleted; use is discouraged. | value `DEPRECATED` | `VocabularyStatus.DEPRECATED` | none | D3, D4 |
+ | Publish | The automatic event in which a validated new vocabulary or version is stored as ACTIVE, in the same request. No manual step, no extra state. | none | `201` of `POST /vocabularies` and `POST .../versions` | "made available", "automatically become available" | D6 |
+ | Vocabulary content | The Turtle definition of a version, stored as uploaded and served for download. | `InternalVocabularyVersion.rdfContent` | upload field `vocabularyFile`; `contentHref`; paths `/content/{vocabularyName}[/versions/{version}]` | file, full details, rdfContent (as a term) | D29 |
+ | Description | Human-readable text of a version. The vocabulary shows the description of its latest version. | `InternalVocabularyVersion.description` (`InternalVocabulary.description` to be removed) | `description` | none | D28 |
+-| Changelog | What changed in a version. "Initial version." for version 1 created through the UI. UI label "Change log". | `InternalVocabularyVersion.changelog` | `changelog` | change summary | D31, D32 |
++| Changelog | What changed in a version. Optional on create; left out, version 1 stores "Initial version." (D211). UI label "Change log". | `InternalVocabularyVersion.changelog` | `changelog` | change summary | D31, D32, D211 |
+ | Creation date | When a vocabulary (its version 1), a version or an external vocabulary was created; UTC ISO 8601. UI label "Date created". | `creationDate` | field and query `creationDate` | date created (as a term) | D25, D31 |
+ | Last update date | When the vocabulary or any of its versions last changed (new version or status change); UTC ISO 8601. UI label "Last updated". | `lastUpdateDate` | field `lastUpdateDate`; query and sort value `lastUpdated` | last updated (as a term) | D25, D31 |
+ | Creator | The user who sent the create request: token `email` claim, else `preferred_username`. Stored per version and per external vocabulary; the vocabulary shows version 1's creator. | none (to be added) | `createdBy` (added to the version schemas) | none | D27 |
+@@ -57,10 +57,11 @@
+ | From | To | Caused by | Result |
+ |---|---|---|---|
+ | (none) | ACTIVE | `POST /vocabularies` succeeds | 201 |
+-| ACTIVE | DEPRECATED | `PATCH /vocabularies/{vocabularyName}` status DEPRECATED (admin) | 200; versions unchanged |
+-| DEPRECATED | ACTIVE | `PATCH /vocabularies/{vocabularyName}` status ACTIVE (admin) | 200; versions unchanged |
++| ACTIVE | DEPRECATED | `PATCH /vocabularies/{vocabularyName}` status DEPRECATED (admin) | 200; every ACTIVE version becomes DEPRECATED in the same transaction (D214) |
++| DEPRECATED | ACTIVE | `PATCH /vocabularies/{vocabularyName}` status ACTIVE (admin) | 200; the latest version becomes ACTIVE and every other version DEPRECATED in the same transaction (D214) |
+ | ACTIVE | ACTIVE, or DEPRECATED to DEPRECATED | PATCH with the current status | 409, no change |
+-| any | unchanged | `POST .../versions` | vocabulary status does not change |
++| DEPRECATED | ACTIVE | `POST .../versions` succeeds | the new version is ACTIVE and every older ACTIVE version DEPRECATED in the same transaction (D213) |
++| ACTIVE | unchanged | `POST .../versions` | vocabulary status does not change |
+ 
+ ### Version status
+ 
+@@ -73,6 +74,8 @@
+ |---|---|---|---|
+ | (none) | ACTIVE | `POST /vocabularies` (version 1) or `POST .../versions` (new version) succeeds | 201 |
+ | ACTIVE | DEPRECATED | a newer version of the same vocabulary is created | every older ACTIVE version becomes DEPRECATED in the same transaction |
++| ACTIVE | DEPRECATED | `PATCH /vocabularies/{name}` status DEPRECATED | cascades to every ACTIVE version in the same transaction (D214) |
++| DEPRECATED | ACTIVE | `PATCH /vocabularies/{name}` status ACTIVE | the latest version becomes ACTIVE, every other version DEPRECATED, in the same transaction (D214) |
+ | ACTIVE | DEPRECATED | `PATCH .../versions/{version}` status DEPRECATED (admin) | 200 |
+ | DEPRECATED | ACTIVE | `PATCH .../versions/{version}` status ACTIVE (admin) | 200; other versions unchanged, so two may be ACTIVE |
+ | same | same | PATCH with the current status | 409, no change |
+@@ -93,7 +96,7 @@
+ | Code | When | Emitted in this build |
+ |---|---|---|
+ | `externalReferenceSkipped` | an external namespace is not registered, not a W3C core namespace (rdf, rdfs, owl, xsd, skos) and not the vocabulary's own namespace | yes |
+-| `deprecatedVocabularyReference` | a reference to an effectively deprecated internal version | yes |
++| `deprecatedVocabularyReference` | no longer a warning: a reference to an effectively deprecated internal version is now a blocking validation error (D212) | no |
+ | `semanticReasoningSkipped` | reserved for skipped OWL reasoning | no |
+ 
+ `syntaxError` and `semanticError` are not warning codes. They are kinds of validation error.
+diff -ruN visteps1-fix3/code/fuzz-known.yaml qwchg1/code/fuzz-known.yaml
+--- visteps1-fix3/code/fuzz-known.yaml	2026-12-28 18:28:16.000000000 +0000
++++ qwchg1/code/fuzz-known.yaml	2027-01-02 12:03:55.956103248 +0000
+@@ -38,3 +38,7 @@
+   change: the name filter accepts a wider pattern than the published contract
+ - decision: D5, D10, D27
+   change: latestVersionHref is always filled, validationWarnings is always present, createdBy is present on version objects
++- decision: D211
++  change: on POST /vocabularies the changelog part may be left out, which creates the vocabulary with changelog 'Initial version.'; POST .../versions still requires it
++- decision: D212
++  change: a reference to an effectively deprecated internal version gives a 400 VocabularyValidationProblem with one invalidInput issue per reference, not a 201 with a deprecatedVocabularyReference warning
+diff -ruN visteps1-fix3/code/scripts/build-decided-openapi.py qwchg1/code/scripts/build-decided-openapi.py
+--- visteps1-fix3/code/scripts/build-decided-openapi.py	2026-12-28 18:28:07.000000000 +0000
++++ qwchg1/code/scripts/build-decided-openapi.py	2027-01-02 12:03:56.077383246 +0000
+@@ -43,6 +43,12 @@
+             props[field]["minLength"] = 1
+             props[field]["maxLength"] = 1000
+             props[field]["description"] = (props[field].get("description", "") + " 1 to 1000 characters after trimming (D37).").strip()
++# D211: changelog is optional on POST /vocabularies; left out it stores 'Initial version.'.
++cvp = sch["CreateVocabularyPayload"]
++cvp["required"] = [f for f in cvp.get("required", []) if f != "changelog"]
++cvp["properties"]["changelog"]["description"] = (
++    "Optional (D211). Left out, version 1 stores 'Initial version.'. "
++    "1 to 1000 characters after trimming when sent (D37).")
+ ext = sch["CreateExternalVocabularyPayload"]["properties"]
+ if "description" in ext:
+     ext["description"]["maxLength"] = 1000
+@@ -67,6 +73,32 @@
+ 
+ sch["ExternalVocabulary"]["required"] = sorted(set(sch["ExternalVocabulary"].get("required", []) + ["aliasUris"]))
+ 
++# 4b. D212: the warning code deprecatedVocabularyReference is no longer returned; a deprecated
++# reference is a blocking validation error. No example may show it as a warning.
++def rewrite_warning(node):
++    if isinstance(node, dict):
++        if node.get("code") == "deprecatedVocabularyReference":
++            node["code"] = "externalReferenceSkipped"
++            node["description"] = (
++                "Cannot resolve external namespace 'http://purl.org/dc/terms/' "
++                "because no cached external vocabulary is registered.")
++            node["location"] = "prefix 'dcterms' -> 'http://purl.org/dc/terms/'"
++        for value in node.values():
++            rewrite_warning(value)
++    elif isinstance(node, list):
++        for value in node:
++            rewrite_warning(value)
++
++rewrite_warning(d)
++warn = sch["VocabularyValidationWarning"]["properties"]
++warn["code"]["example"] = "externalReferenceSkipped"
++warn["code"]["description"] = (
++    "Machine-readable warning code. deprecatedVocabularyReference is no longer returned (D212).")
++warn["description"]["example"] = (
++    "Cannot resolve external namespace 'http://purl.org/dc/terms/' "
++    "because no cached external vocabulary is registered.")
++warn["location"]["example"] = "prefix 'dcterms' -> 'http://purl.org/dc/terms/'"
++
+ # 5. The decided differences as documentation (D79, D110).
+ notes = """
+ ## Decided changes against the published contract (D79, D110)
+@@ -76,21 +108,24 @@
+ 
+ Stricter than published: 401 and 403 on every secured operation (D17); pageSize
+ at most 100 (D22); name 3 to 64 characters with pattern on create (D37);
+-description and changelog 1 to 1000 characters after trimming (D37, D56);
+-unknown fields, unknown or repeated query parameters and parts with an empty
+-name are rejected (D21, D52, D70, D121); a version form field is rejected (D7);
+-search array sizes and totals are bounded (D38); at most 20 aliasUris, no
+-duplicates (D56); absolute URIs only (D73); the file must be valid, non-empty
+-Turtle (D9, D70); invalid path values give 400 (D49); 406 on an unacceptable
+-Accept (D63); 405 on undeclared methods (D67); a multipart request is at most
+-6 MB and the vocabularyFile part at most 5 MB (D15, D76); a JSON body is at
+-most 1 MB (D150); more than 64 multipart parts give 400 (D110).
++description and changelog 1 to 1000 characters after trimming (D37, D56); a
++reference to an effectively deprecated internal version is a blocking validation
++error, not a warning (D212); unknown fields, unknown or repeated query
++parameters and parts with an empty name are rejected (D21, D52, D70, D121); a
++version form field is rejected (D7); search array sizes and totals are bounded
++(D38); at most 20 aliasUris, no duplicates (D56); absolute URIs only (D73); the
++file must be valid, non-empty Turtle (D9, D70); invalid path values give 400
++(D49); 406 on an unacceptable Accept (D63); 405 on undeclared methods (D67); a
++multipart request is at most 6 MB and the vocabularyFile part at most 5 MB
++(D15, D76); a JSON body is at most 1 MB (D150); more than 64 multipart parts
++give 400 (D110).
+ 
+ Wider than published: the name filter pattern is relaxed (D19); createdBy is
+ present on version objects (D27); validationWarnings is always present (D10);
+ latestVersionHref is always filled (D5); the 201 body carries createdBy and
+ latestVersionHref and aliasUris is always present in responses (D110); paging
+-links put page and pageSize first (D110).
++links put page and pageSize first (D110); the changelog may be left out on
++POST /vocabularies, which then stores 'Initial version.' (D211).
+ """
+ d["info"]["description"] = (d["info"].get("description", "") + notes).strip()
+ 
+diff -ruN visteps1-fix3/code/smoke.sh qwchg1/code/smoke.sh
+--- visteps1-fix3/code/smoke.sh	2026-12-28 18:09:59.000000000 +0000
++++ qwchg1/code/smoke.sh	2027-01-02 12:03:56.072999221 +0000
+@@ -112,7 +112,60 @@
+     || fail "search content" "$(head -c 300 /tmp/smoke-body.$$)"
+ fi
+ 
+-rm -f /tmp/smoke-v1.$$.ttl /tmp/smoke-v2.$$.ttl /tmp/smoke-body.$$ /tmp/smoke-err.$$
++# 8. D211: a create without a changelog answers 201 and stores 'Initial version.'.
++if status 201 "create without changelog (D211)" -X POST "$API/vocabularies" \
++  -H "Authorization: Bearer $ADMIN" \
++  -F "name=${RUN}b" -F "description=smoke b" \
++  -F "vocabularyFile=@/tmp/smoke-v1.$$.ttl;type=text/turtle"; then
++  grep -q '"changelog":"Initial version."' /tmp/smoke-body.$$ \
++    && pass "create without changelog stores Initial version." \
++    || fail "create without changelog body" "$(head -c 200 /tmp/smoke-body.$$)"
++fi
++
++# 9. D214: deprecating the vocabulary deprecates its ACTIVE versions.
++status 200 "deprecate vocabulary (D214)" -X PATCH "$API/vocabularies/${RUN}a" \
++  -H "Authorization: Bearer $ADMIN" -H "Content-Type: application/json" \
++  -d '{"status":"DEPRECATED"}'
++status 200 "version 2 after vocabulary deprecation (D214)" \
++  "$API/vocabularies/${RUN}a/versions/2" -H "Authorization: Bearer $ADMIN"
++grep -q '"status":"DEPRECATED"' /tmp/smoke-body.$$ \
++  && pass "version 2 is DEPRECATED with the vocabulary" \
++  || fail "version 2 status" "$(head -c 200 /tmp/smoke-body.$$)"
++
++# 10. D213: a new version of the DEPRECATED vocabulary activates it again.
++printf '%s\n' '@prefix ex: <https://example.eu/smoke#> .
++ex:Smoke a ex:Vocabulary .
++ex:Smoke ex:version 3 .
++' > /tmp/smoke-v3.$$.ttl
++if status 201 "new version of deprecated vocabulary (D213)" \
++  -X POST "$API/vocabularies/${RUN}a/versions" \
++  -H "Authorization: Bearer $ADMIN" \
++  -F "description=smoke 3" -F "changelog=third" \
++  -F "vocabularyFile=@/tmp/smoke-v3.$$.ttl;type=text/turtle"; then
++  status 200 "vocabulary after new version (D213)" "$API/vocabularies/${RUN}a" \
++    -H "Authorization: Bearer $ADMIN"
++  grep -q '"status":"ACTIVE"' /tmp/smoke-body.$$ \
++    && pass "vocabulary is ACTIVE again after the new version" \
++    || fail "vocabulary status after new version" "$(head -c 200 /tmp/smoke-body.$$)"
++fi
++
++# 11. D212: a reference to a deprecated version is a blocking validation error.
++printf '%s\n' "@prefix ex: <https://example.eu/smoke#> .
++@prefix t: <https://authority.example/vocabulary-manager/content/${RUN}a/versions/2#> .
++ex:Ref a ex:Thing .
++ex:Ref t:p ex:O .
++" > /tmp/smoke-ref.$$.ttl
++if status 400 "deprecated reference blocks (D212)" -X POST "$API/vocabularies" \
++  -H "Authorization: Bearer $ADMIN" \
++  -F "name=${RUN}c" -F "description=smoke c" -F "changelog=initial" \
++  -F "vocabularyFile=@/tmp/smoke-ref.$$.ttl;type=text/turtle"; then
++  grep -q "is deprecated" /tmp/smoke-body.$$ \
++    && pass "deprecated reference gives the D47 issue" \
++    || fail "deprecated reference issue" "$(head -c 300 /tmp/smoke-body.$$)"
++fi
++
++rm -f /tmp/smoke-v1.$$.ttl /tmp/smoke-v2.$$.ttl /tmp/smoke-v3.$$.ttl \
++  /tmp/smoke-ref.$$.ttl /tmp/smoke-body.$$ /tmp/smoke-err.$$
+ 
+ if [ "$FAILURES" -eq 0 ]; then
+   echo "SMOKE OK"
+diff -ruN visteps1-fix3/code/ui/src/utils/errorTexts.ts qwchg1/code/ui/src/utils/errorTexts.ts
+--- visteps1-fix3/code/ui/src/utils/errorTexts.ts	2026-12-28 18:23:55.000000000 +0000
++++ qwchg1/code/ui/src/utils/errorTexts.ts	2027-01-02 12:03:55.904199121 +0000
+@@ -1,6 +1,6 @@
+ import { ApiError } from '@/api/client';
+ 
+-// Decided UI texts (decisions D18, D34, D35, D36, D60, D72, D76, D209, D210).
++// Decided UI texts (decisions D18, D34, D35, D36, D60, D72, D76, D209, D210, D213).
+ export const FORBIDDEN_TEXT = 'You are not authorized to perform this action.';
+ export const GENERIC_ERROR_TEXT = 'Something went wrong. Retry later or contact support.';
+ export const LIST_LOAD_ERROR_TEXT = 'The vocabulary list could not be loaded.';
+@@ -12,6 +12,9 @@
+ export const SYNTAX_OK_TEXT = 'Syntax check passed.';
+ export const VOCABULARY_DEPRECATED_TEXT = 'This vocabulary is deprecated. Its use is discouraged.';
+ export const VERSION_DEPRECATED_TEXT = 'This version is deprecated.';
++// D213: the new version form of a DEPRECATED vocabulary warns before submission.
++export const REACTIVATION_WARNING_TEXT =
++  'This vocabulary is deprecated. Submitting makes it active again.';
+ 
+ /** The decided text followed by the problem detail, in one alert element (D114). */
+ export function withDetail(text: string, detail: string | null | undefined): string {
+diff -ruN visteps1-fix3/code/ui/src/views/VocabularyDetailsView.vue qwchg1/code/ui/src/views/VocabularyDetailsView.vue
+--- visteps1-fix3/code/ui/src/views/VocabularyDetailsView.vue	2026-12-28 18:58:17.000000000 +0000
++++ qwchg1/code/ui/src/views/VocabularyDetailsView.vue	2027-01-02 12:03:55.883552735 +0000
+@@ -189,6 +189,14 @@
+   const newStatus: VocabularyStatus = current.status === 'ACTIVE' ? 'DEPRECATED' : 'ACTIVE';
+   try {
+     vocabulary.value = await updateVocabularyStatus(current.name, newStatus);
++    // D214: the vocabulary status change cascades to the versions, so the version list and
++    // the open version panel must show the new statuses.
++    versions.value = await loadAllVersions(current.name);
++    if (selectedVersion.value) {
++      selectedVersion.value =
++        versions.value.find((version) => version.version === selectedVersion.value?.version) ??
++        (await getVocabularyVersion(current.name, selectedVersion.value.version));
++    }
+     notice.value = `Status of ${current.name} changed to ${statusLabel(newStatus)}.`;
+     statusError.value = '';
+   } catch (error) {
+diff -ruN visteps1-fix3/code/ui/src/views/VocabularyVersionCreateView.vue qwchg1/code/ui/src/views/VocabularyVersionCreateView.vue
+--- visteps1-fix3/code/ui/src/views/VocabularyVersionCreateView.vue	2026-12-28 19:37:46.000000000 +0000
++++ qwchg1/code/ui/src/views/VocabularyVersionCreateView.vue	2027-01-02 12:03:55.892843043 +0000
+@@ -13,6 +13,7 @@
+ import {
+   FORBIDDEN_TEXT,
+   GENERIC_ERROR_TEXT,
++  REACTIVATION_WARNING_TEXT,
+   VOCABULARY_NOT_FOUND_TEXT,
+   errorMessage,
+   withDetail,
+@@ -67,6 +68,11 @@
+   return `Submitting creates version ${next} and deprecates every older ACTIVE version.`;
+ });
+ 
++// D213: the new version form of a DEPRECATED vocabulary warns before submission.
++const deprecatedLine = computed(() =>
++  vocabulary.value?.status === 'DEPRECATED' ? REACTIVATION_WARNING_TEXT : '',
++);
++
+ const currentContentLabel = computed(() => `${vocabularyName.value}.ttl (current content)`);
+ 
+ onMounted(async () => {
+@@ -194,6 +200,13 @@
+     <ProblemAlert v-else-if="notFound" :message="VOCABULARY_NOT_FOUND_TEXT" />
+     <ProblemAlert v-else-if="loadError" :message="loadError" />
+     <form v-else novalidate @submit.prevent="onSubmit">
++      <p
++        v-if="deprecatedLine"
++        role="status"
++        class="mb-4 rounded border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-800"
++      >
++        {{ deprecatedLine }}
++      </p>
+       <p v-if="fixedLine" class="mb-4 rounded bg-gray-100 p-3 text-sm text-gray-700">
+         {{ fixedLine }}
+       </p>
+diff -ruN visteps1-fix3/code/ui/tests/VocabularyDetailsView.spec.ts qwchg1/code/ui/tests/VocabularyDetailsView.spec.ts
+--- visteps1-fix3/code/ui/tests/VocabularyDetailsView.spec.ts	2026-12-28 18:49:34.000000000 +0000
++++ qwchg1/code/ui/tests/VocabularyDetailsView.spec.ts	2027-01-02 12:03:55.936420898 +0000
+@@ -197,18 +197,42 @@
+     expect(flash.notice).toBeNull();
+   });
+ 
+-  it('changes the status after confirmation and shows the success message (D60, D209)', async () => {
++  it('changes the status after confirmation, shows the message and refreshes the versions (D60, D209, D214)', async () => {
++    mockedGetVersions.mockResolvedValueOnce(
++      pageOf(
++        [
++          makeVersion({ version: 2, status: 'ACTIVE' }),
++          makeVersion({ version: 1, status: 'DEPRECATED', changelog: 'Initial version.' }),
++        ],
++        { total: 2, totalPages: 1 },
++      ),
++    );
+     const { wrapper } = await mountView(VocabularyDetailsView, { route: '/vocabularies/Health' });
+     await flushPromises();
+     await findButton(wrapper, 'Deprecate').trigger('click');
+     const dialog = wrapper.find('[role="dialog"]');
+     expect(dialog.text()).toContain("Do you want to deprecate 'Health'?");
++    mockedGetVersions.mockResolvedValueOnce(
++      pageOf(
++        [
++          makeVersion({ version: 2, status: 'DEPRECATED' }),
++          makeVersion({ version: 1, status: 'DEPRECATED', changelog: 'Initial version.' }),
++        ],
++        { total: 2, totalPages: 1 },
++      ),
++    );
+     await findButton(wrapper, 'Confirm').trigger('click');
+     await flushPromises();
+     expect(mockedPatch).toHaveBeenCalledWith('Health', 'DEPRECATED');
+     expect(wrapper.text()).toContain('Status of Health changed to Deprecated.');
+     // The banner of the now DEPRECATED vocabulary appears.
+     expect(wrapper.text()).toContain('This vocabulary is deprecated. Its use is discouraged.');
++    // D214: the version list is reloaded and shows the cascaded status.
++    expect(mockedGetVersions).toHaveBeenCalledTimes(2);
++    const rows = wrapper.findAll('tbody tr');
++    expect(rows).toHaveLength(2);
++    expect(rows[0].text()).toContain('Deprecated');
++    expect(rows[1].text()).toContain('Deprecated');
+   });
+ 
+   it('hides the write actions from a viewer (D18)', async () => {
+diff -ruN visteps1-fix3/code/ui/tests/VocabularyVersionCreateView.spec.ts qwchg1/code/ui/tests/VocabularyVersionCreateView.spec.ts
+--- visteps1-fix3/code/ui/tests/VocabularyVersionCreateView.spec.ts	2026-12-28 19:41:51.000000000 +0000
++++ qwchg1/code/ui/tests/VocabularyVersionCreateView.spec.ts	2027-01-02 12:03:55.943410291 +0000
+@@ -97,6 +97,59 @@
+     expect(mockedCreate).not.toHaveBeenCalled();
+   });
+ 
++  it('warns before anything is submitted when the vocabulary is DEPRECATED (D213)', async () => {
++    mockedGetVocabulary.mockResolvedValue(
++      makeVocabulary({ name: 'Health', version: 2, status: 'DEPRECATED' }),
++    );
++    const { wrapper } = await mountView(VocabularyVersionCreateView, {
++      route: '/vocabularies/Health/versions/new',
++    });
++    await flushPromises();
++    expect(wrapper.find('[role="status"]').text()).toBe(
++      'This vocabulary is deprecated. Submitting makes it active again.',
++    );
++    expect(mockedCreate).not.toHaveBeenCalled();
++  });
++
++  it('does not show the deprecation warning for an ACTIVE vocabulary (D213)', async () => {
++    const { wrapper } = await mountView(VocabularyVersionCreateView, {
++      route: '/vocabularies/Health/versions/new',
++    });
++    await flushPromises();
++    expect(wrapper.text()).not.toContain('This vocabulary is deprecated.');
++  });
++
++  it('shows a deprecated reference as a validation error and keeps the form open (D212, D14)', async () => {
++    mockedCreate.mockRejectedValue(
++      apiError(400, 'The uploaded content has validation errors.', [
++        {
++          type: 'urn:problem-type:belgif:input-validation:invalidInput',
++          detail:
++            "Referenced internal vocabulary 'Legacy' version 1 is deprecated. Use version 2, the latest ACTIVE version.",
++          in: 'body',
++          name: 'vocabularyFile',
++          location:
++            "prefix 'legacy' -> 'https://authority.example/vocabulary-manager/content/Legacy/versions/1#'",
++        },
++      ]),
++    );
++    const { wrapper } = await mountView(VocabularyVersionCreateView, {
++      route: '/vocabularies/Health/versions/new',
++    });
++    await flushPromises();
++    await wrapper.find('#changelog').setValue('References legacy.');
++    await wrapper.find('form').trigger('submit');
++    await flushPromises();
++    const report = wrapper.find('section[aria-label="Validation report"]');
++    expect(report.exists()).toBe(true);
++    expect(report.find('[role="alert"]').text()).toBe('1 error found');
++    expect(report.text()).toContain(
++      "Referenced internal vocabulary 'Legacy' version 1 is deprecated. Use version 2, the latest ACTIVE version.",
++    );
++    expect(report.text()).toContain("prefix 'legacy' -> '");
++    expect(wrapper.find('#changelog').exists()).toBe(true);
++  });
++
+   it('sends the current content fetched from the API when no new file is chosen (D33)', async () => {
+     const { wrapper, router } = await mountView(VocabularyVersionCreateView, {
+       route: '/vocabularies/Health/versions/new',
